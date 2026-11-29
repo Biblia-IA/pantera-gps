@@ -28,6 +28,7 @@
   --botao:linear-gradient(180deg,#3a444e,#1a1f25 48%,#0d0f12 52%,#2a323b);--botaoTx:#E9EFF5;
   --sombra:0 14px 34px rgba(26,31,37,.16);--grade:rgba(26,31,37,.04);color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html.nativo,html.nativo body{background:transparent!important}
 html,body{height:100%;overflow:hidden;background:var(--fundo);color:var(--tx);font:300 15px/1.45 Geist,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .4s}
 .so-claro{display:none}[data-tema=claro] .so-claro{display:block}[data-tema=claro] .so-escuro{display:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
@@ -204,7 +205,7 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 </style>
 </head>
 <body>
-<div id="mapa"></div><script>self.VERSAO='pantera-v34';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
+<div id="mapa"></div><script>self.VERSAO='pantera-v35';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
 <canvas id="c"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -246,9 +247,9 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 <button id="bCentro" aria-label="Recentralizar" hidden><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21Z" fill="currentColor"/></svg>Recentralizar</button>
 <section id="folha" class="placa"></section>
 
-<script src="cadeado.js?v=v34"></script>
-<script src="dados.js?v=v34"></script>
-<script src="rotas.js?v=v34"></script>
+<script src="cadeado.js?v=v35"></script>
+<script src="dados.js?v=v35"></script>
+<script src="rotas.js?v=v35"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -360,7 +361,7 @@ function ui() {
 }
 function desenharMapa() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (GL) { sincronizarGL(); return; } // motor novo: a MapLibre desenha e, logo depois (evento 'render'), o canvas de cima
+  if (GL) { sincronizarGL(); if (GL.nativo) mandarPontosNativo(); return; } // motor novo: a MapLibre desenha e, logo depois (evento 'render'), o canvas de cima
   cx.fillStyle = PAL.fundo; cx.fillRect(0, 0, W, H);
   cx.lineCap = cx.lineJoin = 'round';
   const raio = Math.hypot(W, H) / cam.z, z = cam.z, esc = Math.max(0.3, Math.min(2.4, z * 1.6));
@@ -545,8 +546,41 @@ function sincronizarGL() {
   if (rota !== rotaGL) { rotaGL = rota; GL.getSource('rota').setData(rota ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: rota.linha.map(p => [p[1], p[0]]) } } : { type: 'FeatureCollection', features: [] }); }
 }
 function temaGL() { if (GL) { rotaGL = undefined; GL.setStyle(estiloGL()); GL.once('styledata', desenhar); } }
+// 29/11: no APK (janela com a ponte "Nativo") o mapa é o da MapLibre nativa do Android, por baixo da página.
+// A página fica transparente e manda pra ele: o estilo (uma vez), a câmera e a seta (a cada quadro), a rota e os pontos.
+function estiloNativo() {
+  const e = estiloGL();
+  e.sources.pontos = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
+  e.sources.seta = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
+  e.layers.push(
+    { id: 'lugares', type: 'circle', source: 'pontos', filter: ['==', ['get', 'k'], 'lugar'], paint: { 'circle-radius': 5, 'circle-color': PAL.lugar, 'circle-stroke-color': PAL.halo, 'circle-stroke-width': 2 } },
+    { id: 'lugares-nome', type: 'symbol', source: 'pontos', filter: ['==', ['get', 'k'], 'lugar'], layout: { 'text-field': ['get', 'n'], 'text-font': ['Open Sans Regular'], 'text-size': 10.5, 'text-anchor': 'left', 'text-offset': [0.9, 0], 'text-letter-spacing': 0.15, 'text-transform': 'uppercase' }, paint: { 'text-color': PAL.lugarTx, 'text-halo-color': PAL.halo, 'text-halo-width': 1.6 } },
+    { id: 'marcas', type: 'circle', source: 'pontos', filter: ['==', ['get', 'k'], 'marca'], paint: { 'circle-radius': 7, 'circle-color': PAL.fundo, 'circle-stroke-color': PAL.marca, 'circle-stroke-width': 1.6 } },
+    { id: 'destino', type: 'circle', source: 'pontos', filter: ['==', ['get', 'k'], 'destino'], paint: { 'circle-radius': 9, 'circle-color': PAL.marca, 'circle-stroke-color': PAL.halo, 'circle-stroke-width': 3 } },
+    { id: 'seta', type: 'symbol', source: 'seta', layout: { 'icon-image': 'p7-' + tema, 'icon-rotate': ['get', 'r'], 'icon-rotation-alignment': 'map', 'icon-pitch-alignment': 'map', 'icon-allow-overlap': true, 'icon-ignore-placement': true } });
+  return e;
+}
+let pontosNativo = '';
+function mandarPontosNativo() {
+  const f = (k, p, n) => p && ({ type: 'Feature', properties: { k, n: n || '' }, geometry: { type: 'Point', coordinates: [p[1], p[0]] } });
+  const fc = JSON.stringify({ type: 'FeatureCollection', features: [...lugares().map(([n, p]) => f('lugar', p, n)), ...marcas.map(m => f('marca', m.p)), f('destino', destino)].filter(Boolean) });
+  if (fc !== pontosNativo) { pontosNativo = fc; Nativo.dados('pontos', fc); }
+}
+function figurinhaNativo() { cx.save(); seta([-999, -999], 0); cx.restore(); Nativo.imagem('p7-' + tema, setaPronta.c.toDataURL('image/png').split(',')[1], DPR); }
+function ligarNativo() {
+  const pronto = () => {
+    GL = { nativo: true,
+      jumpTo(o) { const a = visto || eu; Nativo.camera(o.center[1], o.center[0], o.zoom, o.bearing, o.pitch || 0, (o.padding && o.padding.top) || 0, a ? a[0] : 0, a ? a[1] : 0, a ? rumoVisto : 0, a ? 1 : 0); },
+      getSource: id => ({ setData: d => Nativo.dados(id, JSON.stringify(d)) }),
+      setStyle: st => { self.nativoPronto = () => { figurinhaNativo(); pontosNativo = ''; mandarPontosNativo(); desenhar(); }; Nativo.estilo(JSON.stringify(estiloNativo())); },
+      once: (ev, f) => setTimeout(f, 60), on() {}, project: () => ({ x: -999, y: -999 }) };
+    document.documentElement.classList.add('nativo'); document.body.classList.add('gl'); figurinhaNativo(); mandarPontosNativo(); cx.clearRect(0, 0, cv.width, cv.height); desenhar();
+  };
+  self.nativoPronto = pronto; Nativo.estilo(JSON.stringify(estiloNativo()));
+}
 function ligarGL() {
   if (MOTOR === 'canvas') return;
+  if (self.Nativo) return ligarNativo();
   const s = document.createElement('script'); s.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; s.crossOrigin = 'anonymous';
   s.onload = () => {
     try {
@@ -994,6 +1028,7 @@ function destravarVoz() {
 }
 document.addEventListener('pointerdown', destravarVoz, true); document.addEventListener('click', destravarVoz, true);
 function falar(txt) {
+  if (voz && self.Nativo) { try { Nativo.falar(txt); } catch {} return; } // no APK quem fala é o Android
   if (!voz || !('speechSynthesis' in window)) return;
   try {
     const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = 1.02; u.volume = 1;
