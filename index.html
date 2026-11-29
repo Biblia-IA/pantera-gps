@@ -111,6 +111,11 @@ body.nav #trilho{border-radius:16px}
 .navtopo .sair svg{width:22px;height:22px;stroke-width:1.8}
 .navtopo .tit{font-size:24px;letter-spacing:.06em;padding:0}
 .navtopo .sub{display:block;margin-top:2px;font-size:14px}
+.alts{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:8px 0 2px}.alts:empty{display:none}.alts::-webkit-scrollbar{display:none}
+.alts button{flex:1 0 auto;min-width:96px;padding:7px 10px;border-radius:10px;border:1px solid var(--linha2);text-align:left}
+.alts button b{display:block;font:400 8.5px Michroma,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.alts button span{display:block;font-size:13px;margin-top:2px;white-space:nowrap}
+.alts button.ativo{border-color:var(--prata)}.alts button.ativo b{color:var(--prata)}
 .acoes.tres{grid-template-columns:repeat(3,1fr);margin-top:12px}
 .acoes.tres button{height:46px;font-size:8.5px}
 /* 28/11: card da navegação enxuto (sem alça, X e botões menores) pra sobrar mais mapa */
@@ -199,7 +204,7 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 </style>
 </head>
 <body>
-<div id="mapa"></div><script>self.VERSAO='pantera-v33';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
+<div id="mapa"></div><script>self.VERSAO='pantera-v34';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
 <canvas id="c"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -241,9 +246,9 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 <button id="bCentro" aria-label="Recentralizar" hidden><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21Z" fill="currentColor"/></svg>Recentralizar</button>
 <section id="folha" class="placa"></section>
 
-<script src="cadeado.js?v=v33"></script>
-<script src="dados.js?v=v33"></script>
-<script src="rotas.js?v=v33"></script>
+<script src="cadeado.js?v=v34"></script>
+<script src="dados.js?v=v34"></script>
+<script src="rotas.js?v=v34"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -372,6 +377,7 @@ function desenharMapa() {
     }
   }
   for (const t of vis) if (t.evitar) traco(pts.get(t), PAL.evitar, Math.max(1, 1.4 * esc), [2 * esc + 2, 4 * esc + 3]);
+  if (rota && !navegando) for (const r of alts) if (r !== rota) traco(r.linha.map(p => naTela(xy(p))), PAL.mao, 4);
   if (rota) pintarRota();
   // mão única: chevron fino
   if (z > 0.35) {
@@ -486,7 +492,7 @@ function setaDesenho() {
 // e o canvas de cima fica transparente, com a seta, os lugares e as marcas. Sem internet ou sem WebGL, fica o motor antigo.
 // ?motor=canvas força o antigo (pra comparar no simulador e se der problema no celular).
 const MOTOR = new URLSearchParams(location.search).get('motor') || 'gl';
-let GL = null, rotaGL, inclina = 0; const INCLINA = 45;
+let GL = null, rotaGL, altsGL, inclina = 0; const INCLINA = 45;
 const ORDEM_GL = [5, 6, 0, 1, 2, 3, 4];
 const zoomGL = (z, lat) => Math.log2(40075016.686 * Math.cos(lat * Math.PI / 180) * z / 512);
 const ZG = z => zoomGL(z, LAT0);
@@ -502,7 +508,7 @@ function estiloGL() {
   const miuda = ['any', ['<', ['get', 'c'], 5], ['>=', ['zoom'], ZG(0.1)]];
   return {
     version: 8, glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
-    sources: { ruas: { type: 'geojson', data: ruasGL(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+    sources: { ruas: { type: 'geojson', data: ruasGL(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }, alts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
     layers: [
       { id: 'fundo', type: 'background', paint: { 'background-color': P.fundo } },
       { id: 'borda', type: 'line', source: 'ruas', filter: ['all', miuda, ['any', ['==', ['get', 'ev'], 1], ['in', ['get', 'c'], ['literal', P.borda.map((b, i) => b ? i : -1).filter(i => i >= 0)]]]],
@@ -511,6 +517,7 @@ function estiloGL() {
       { id: 'corpo', type: 'line', source: 'ruas', filter: miuda, layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] },
         paint: { 'line-color': ['case', ['==', ['get', 'ev'], 1], P.rua[4], cor(P.rua)], 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
+      { id: 'alts', type: 'line', source: 'alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.mao, 'line-width': 5, 'line-opacity': 0.85 } },
       { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.brilho, 'line-width': 16, 'line-blur': 12 } },
       { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.faixa, 'line-width': 6 } },
       { id: 'mao', type: 'symbol', source: 'ruas', minzoom: ZG(0.5), filter: ['all', ['!=', ['get', 'm'], 0], ['!=', ['get', 'c'], 5]],
@@ -533,6 +540,8 @@ function sincronizarGL() {
   // inclinação 3D igual ao Maps só navegando com a câmera presa na seta; entra e sai devagar
   const alvoP = navegando && seguir ? INCLINA : 0; if (Math.abs(alvoP - inclina) > 0.3) { inclina += (alvoP - inclina) * 0.12; desenhar(); } else inclina = alvoP;
   GL.jumpTo({ center: [lo, la], zoom: zoomGL(cam.z, la), bearing: -cam.r * 180 / Math.PI, pitch: inclina, padding: { top: Math.max(0, desce), bottom: Math.max(0, -desce), left: 0, right: 0 } });
+  const outras = rota && !navegando ? alts.filter(r => r !== rota) : [], chaveAlt = outras.length + ':' + altI + ':' + alts.length;
+  if (rota !== rotaGL || chaveAlt !== altsGL) { altsGL = chaveAlt; GL.getSource('alts').setData({ type: 'FeatureCollection', features: outras.map(r => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: r.linha.map(p => [p[1], p[0]]) } })) }); }
   if (rota !== rotaGL) { rotaGL = rota; GL.getSource('rota').setData(rota ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: rota.linha.map(p => [p[1], p[0]]) } } : { type: 'FeatureCollection', features: [] }); }
 }
 function temaGL() { if (GL) { rotaGL = undefined; GL.setStyle(estiloGL()); GL.once('styledata', desenhar); } }
@@ -788,8 +797,28 @@ function calcular(silencioso) {
     if (!rota.validada) rota = comMarcas;
   } else rota = Rotas.rota(G, de, destino, { garupa, pico, marcas, rua: praLa && (FIXOS.find(x => x[0] === praLa[0]) || [])[2] });
   if (!rota) { folha(titulo('Sem caminho até ' + nomeDestino), acoes(['Fechar', limpar])); return; }
+  // 29/11: alternativas igual ao Maps; a que ele marcar "Sempre por aqui" fica guardada só neste celular
+  if (!silencioso && !navegando) {
+    const entre = daqui && praLa && daqui !== praLa, a = entre ? daqui[1] : de, b = entre ? praLa[1] : destino;
+    const op = { garupa, pico: entre ? false : pico, marcas, rua: ruaDestino || undefined };
+    alts = [rota, ...Rotas.alternativas(G, a, b, op, rota, 3)];
+    const pref = preferidas[nomeDestino];
+    if (pref && Rotas.metros(pref.de, a) < 400) { const r = Rotas.porPontos(G, [a, ...pref.via, b], op); if (r) { r.preferida = true; alts = [r, ...alts.filter(x => Math.abs(x.m - r.m) > 60)].slice(0, 4); } }
+    altI = 0; rota = alts[0];
+  } else if (!silencioso) alts = [rota];
   preparar();
   if (silencioso) return desenhar();
+  cartaoRota(true);
+}
+let alts = [], altI = 0, preferidas = ler('preferidas', {});
+function salvarPreferida() {
+  // guarda 2 esquinas do caminho escolhido (a 1/3 e 2/3), não a rota inteira
+  const ps = rota.partes.filter(p => p.ti != null), esq = f => ps[Math.max(0, Math.min(ps.length - 1, Math.round(ps.length * f)))].g[0];
+  preferidas[nomeDestino] = { de: rota.linha[0], via: [esq(1 / 3), esq(2 / 3)] }; gravar('preferidas', preferidas);
+  rota.preferida = true; cartaoRota();
+}
+function cartaoRota(primeira) {
+  const h = new Date().getHours() + new Date().getMinutes() / 60, pico = (h >= 7 && h < 8.5) || (h >= 11.5 && h < 13.5) || (h >= 17 && h < 19);
   const num = el('div', '', 'num');
   for (const [v, r] of [[km(rota.m), 'Distância'], [rota.min + ' min', 'a 25 km/h'], ['+' + rota.ganho + ' m', 'Subida']]) { const d = el('div'); d.append(el('b', v), el('span', r)); num.append(d); }
   const avisos = [];
@@ -809,9 +838,17 @@ function calcular(silencioso) {
   const ca = el('div', '', 'aviso info'); ca.id = 'chuvaAviso'; ca.hidden = true; avisos.unshift(ca);
   const leg = el('div', '', 'legenda'); leg.innerHTML = '<span><i></i>Rota</span><span><i class="tr"></i>Avenida que você evita</span>';
   // Navegar aparece sempre; quando a rota não foi conferida no Google, o aviso de cima diz pra olhar as placas
-  folha(titulo(nomeDestino), num, ...avisos, leg,
-    acoes(['Navegar', comecar, 'pri'], ['Google Maps', abrirGoogle], ['Fazer a volta', inverter], botaoGarupa(), ['Fechar', limpar]));
-  enquadrar(); buscarChuva(rota.linha[rota.linha.length >> 1]); mostrarChuva();
+  const escolha = el('div', '', 'alts');
+  if (alts.length > 1) alts.forEach((r, i) => {
+    const b = el('button', '', i === altI ? 'ativo' : ''); b.append(el('b', r.preferida ? 'Sua rota' : i === 0 ? 'Melhor' : 'Opção ' + (i + 1)), el('span', km(r.m) + ' · ' + r.min + ' min'));
+    b.onclick = () => { altI = i; rota = alts[i]; preparar(); cartaoRota(); desenhar(); }; escolha.append(b);
+  });
+  const extra = [];
+  if (alts.length > 1 && !rota.preferida) extra.push(['Sempre por aqui', salvarPreferida]);
+  if (preferidas[nomeDestino]) extra.push(['Esquecer a minha rota', () => { delete preferidas[nomeDestino]; gravar('preferidas', preferidas); calcular(); }]);
+  folha(titulo(nomeDestino), escolha, num, ...avisos, leg,
+    acoes(['Navegar', comecar, 'pri'], ['Google Maps', abrirGoogle], ['Fazer a volta', inverter], botaoGarupa(), ...extra, ['Fechar', limpar]));
+  if (primeira) enquadrar(); buscarChuva(rota.linha[rota.linha.length >> 1]); mostrarChuva();
 }
 // o Google respeita a mão das ruas; as paradas seguram ele no nosso caminho
 function abrirGoogle() {
@@ -838,7 +875,7 @@ function preparar() {
   const l = rota.linha; acum = [0];
   for (let i = 1; i < l.length; i++) acum[i] = acum[i - 1] + Rotas.metros(l[i - 1], l[i]);
   manobras = []; let k = 0;
-  const nomes = rota.partes.map(s => G.trechos.find(t => t.g.length === s.g.length && ((t.g[0] === s.g[0]) || (t.g.at(-1) === s.g[0])))?.nome || '');
+  const nomes = rota.partes.map(s => s.nome != null ? s.nome || '' : G.trechos.find(t => t.g.length === s.g.length && ((t.g[0] === s.g[0]) || (t.g.at(-1) === s.g[0])))?.nome || '');
   for (let i = 0; i < rota.partes.length - 1; i++) {
     k += rota.partes[i].g.length - 1;
     if (!l[k - 1] || !l[k + 1]) continue;
@@ -873,12 +910,13 @@ function andou(p) {
   const falta = acum.at(-1) - onde;
   folhaNav(falta);
   if (avisoAte && performance.now() < avisoAte) return; // deixa o "Marcado" / "Recalculando" na tela
-  const m = manobras.find(m => m.s > onde + 5) || manobras.at(-1);
+  const m = manobras.find(m => m.s > onde + 5) || manobras.at(-1), dm = m.s - onde;
+  zoomAlvo = dm < 120 ? 1.8 : dm < 300 ? 1.4 : dm < 800 ? 1.1 : 0.9;
   avisarVoz(m, m.s - onde);
   placaManobra(m.icone, km(m.s - onde), m.acao + (m.rua ? (m.icone === 'chegada' ? ': ' : ' na ') + m.rua : ''));
 }
 // o card de baixo é montado uma vez só; a cada GPS só o texto muda (redesenhar engolia o toque nos botões)
-let navTit = null, navSub = null, avisoAte = 0, ruaDestino = '', rotaBase = null;
+let navTit = null, navSub = null, avisoAte = 0, ruaDestino = '', rotaBase = null, zoomAlvo = 1.4;
 function sairNav() { const c = parar(); if (c) mostrarCorrida(c); else calcular(); }
 // card da navegação, igual Google Maps: X pra sair + tempo grande + km e hora de chegada; marcas em 3 botões
 function folhaNav(falta) {
@@ -926,7 +964,7 @@ function marcar2(tipo) {
   desenhar();
 }
 async function comecar() {
-  parado(); recentrando++; clearTimeout(voltaT); rotaBase = rota; navTit = null; avisoAte = 0; navegando = true; seguir = true; fora = 0; modo = 'direcao'; document.body.classList.add('nav'); cam.z = 1.4;
+  parado(); recentrando++; clearTimeout(voltaT); rotaBase = rota; navTit = null; avisoAte = 0; navegando = true; seguir = true; fora = 0; modo = 'direcao'; document.body.classList.add('nav'); cam.z = 1.4; zoomAlvo = 1.4;
   falou = {}; chegouFalado = false; falar('Rota iniciada até ' + nomeDestino); iniciarCorrida(); buscarChuva(eu || rota.linha[0]);
   try { trava = await navigator.wakeLock.request('screen'); } catch {}
   if (new URLSearchParams(location.search).has('sim')) simular(); else ligarGps();
@@ -1108,6 +1146,7 @@ function quadro(t) {
     const [x, y] = xy(visto), a = 1 - Math.exp(-dt / 110);
     cam.x += (x - cam.x) * a; cam.y += (y - cam.y) * a;
     if (Math.hypot(x - cam.x, y - cam.y) * cam.z > 0.2) mexe = true; else { cam.x = x; cam.y = y; }
+    if (navegando && Math.abs(Math.log(zoomAlvo / cam.z)) > 0.004) { cam.z *= Math.pow(zoomAlvo / cam.z, 1 - Math.exp(-dt / 1400)); mexe = true; }
     if (modo === 'direcao') {
       const alvo = -rumoVisto * Math.PI / 180, d = ((((alvo - cam.r) % (2 * Math.PI)) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI;
       if (Math.abs(d) > 0.002) { cam.r += d * (1 - Math.exp(-dt / 260)); mexe = true; } else cam.r = alvo;

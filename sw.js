@@ -1,7 +1,7 @@
 // guarda o app inteiro no celular: abre sem internet
 // v32: o motor do mapa (MapLibre) e as letras dos nomes de rua vêm de fora; ficam guardados em 'pantera-ext' na primeira vez,
 // pra o mapa novo abrir sem internet também (sem eles o app cai sozinho no motor antigo)
-const C='pantera-v33', X='pantera-ext', F=['./','index.html','dados.js','cadeado.js','rotas.js','manifest.webmanifest','icone.svg','icone.png'];
+const C='pantera-v34', X='pantera-ext', F=['./','index.html','dados.js','cadeado.js','rotas.js','manifest.webmanifest','icone.svg','icone.png'];
 const FORA=/^https:\/\/(unpkg\.com\/maplibre-gl@|fonts\.openmaptiles\.org\/)/;
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n!==C&&n!==X).map(n=>caches.delete(n))))));

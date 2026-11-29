@@ -62,7 +62,7 @@
     if (op.pico && t.c >= 2 && t.c <= 4) f *= 1.3;
     const sobe = (G.alt[t.b] - G.alt[t.a]) * sentido, grau = sobe / Math.max(t.m, 40);
     if (grau > 0.03) f *= 1 + (grau - 0.03) * (op.garupa ? 60 : 12) + (op.garupa && grau > 0.07 ? 3 : 0);
-    return t.m * f * (op.marcas.get(+t.i) || 1) * (op.marcas.get(t.i + ':' + sentido) || 1);
+    return t.m * f * (op.marcas.get(+t.i) || 1) * (op.marcas.get(t.i + ':' + sentido) || 1) * ((op.extra && op.extra.get(+t.i)) || 1);
   }
 
   function noMaisPerto(G, p) {
@@ -103,7 +103,7 @@
 
   // op.rua: termina no meio da quadra, na rua certa, entrando pela mão permitida
   function rota(G, de, para, op = {}) {
-    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas) };
+    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra };
     const ini = noMaisPerto(G, de);
     if (op.rua) {
       let melhor = null;
@@ -164,6 +164,34 @@
     };
   }
 
-  const api = { carregar, rota, metros, distSeg, KM_BATERIA };
+  // 29/11: rotas alternativas, igual ao Maps. Pesa de leve as ruas das rotas já achadas e procura de novo;
+  // fica só a que for bem diferente (menos de 75% das quadras em comum) e no máximo 45% mais longa que a primeira.
+  function alternativas(G, de, para, op = {}, base, n = 3) {
+    base = base || rota(G, de, para, op); if (!base) return [];
+    const lista = [base], extra = new Map(), ids = r => r.partes.filter(p => p.ti != null).map(p => p.ti);
+    for (let k = 0; k < 7 && lista.length < n; k++) {
+      for (const r of lista) for (const i of ids(r)) extra.set(i, (extra.get(i) || 1) * 1.6);
+      const r = rota(G, de, para, { ...op, extra }); if (!r) break;
+      const s = new Set(ids(r));
+      const parecida = lista.some(o => { const a = ids(o); return a.filter(x => s.has(x)).length / Math.max(a.length, s.size, 1) > 0.75; });
+      if (!parecida && r.m <= base.m * 1.45) lista.push(r);
+    }
+    return lista.slice(1);
+  }
+  // rota passando por pontos (a "sempre por aqui" que o Bruno escolhe fica guardada como 2 pontos do caminho)
+  function porPontos(G, pts, op = {}) {
+    let tudo = null;
+    for (let i = 1; i < pts.length; i++) {
+      const r = rota(G, pts[i - 1], pts[i], i === pts.length - 1 ? op : { ...op, rua: undefined }); if (!r) return null;
+      if (!tudo) { tudo = r; continue; }
+      for (let q = 1; q < r.linha.length; q++) tudo.linha.push(r.linha[q]);
+      tudo.partes.push(...r.partes); tudo.m += r.m; tudo.ganho += r.ganho; tudo.subidas.push(...r.subidas);
+      for (const k of ['evitadas', 'rapidas', 'duvidas']) for (const [n, m] of Object.entries(r[k])) tudo[k][n] = (tudo[k][n] || 0) + m;
+    }
+    tudo.min = Math.round(tudo.m / 1000 / KMH * 60); tudo.cargas = tudo.m / 1000 / KM_BATERIA;
+    return tudo;
+  }
+
+  const api = { carregar, rota, alternativas, porPontos, metros, distSeg, KM_BATERIA };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Rotas = api;
 })(this);
