@@ -94,7 +94,8 @@ body:has(#achados button) #folha,body:has(#achados button) #trilho{visibility:hi
 body.nav #bCentro{height:36px;padding:0 14px 0 11px;border-radius:18px;gap:7px;font-size:8.5px;letter-spacing:.14em}
 body.nav #bCentro svg{width:14px;height:14px}
 @keyframes surgir{from{transform:translateY(12px) scale(.9);opacity:0}}
-body.nav #trilho button:not(#bNorte):not(#bSom){display:none}
+body.nav #trilho button:not(#bNorte):not(#bSom):not(#bSat){display:none}
+#creditoSat{position:fixed;right:8px;bottom:calc(env(safe-area-inset-bottom) + 2px);z-index:1;font-size:8px;color:#fff;text-shadow:0 0 3px #000;opacity:.8;pointer-events:none}#creditoSat[hidden]{display:none}
 body.nav #trilho button{width:54px;height:54px}
 body.nav #trilho{border-radius:16px}
 
@@ -205,7 +206,7 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 </style>
 </head>
 <body>
-<div id="mapa"></div><script>self.VERSAO='pantera-v37';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
+<div id="mapa"></div><script>self.VERSAO='pantera-v38';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
 <canvas id="c"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -241,15 +242,17 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
   <button id="bSom" aria-label="Voz ligada ou desligada" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4Z"/><path class="onda" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/><path class="mudo" d="m16 9 6 6M22 9l-6 6"/></svg></button>
   <button id="bCorridas" aria-label="Corridas gravadas" hidden><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></button>
   <button id="bMarcas" aria-label="Mandar as marcas pro Ultron" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v8h14v-8"/></svg></button>
+  <button id="bSat" aria-label="Satélite"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5M12 3.5C9.4 5.9 8.2 8.7 8.2 12s1.2 6.1 3.8 8.5"/></svg></button>
   <button id="bTema" aria-label="Alternar claro e escuro"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
 </nav>
 
 <button id="bCentro" aria-label="Recentralizar" hidden><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21Z" fill="currentColor"/></svg>Recentralizar</button>
 <section id="folha" class="placa"></section>
+<div id="creditoSat" hidden>Imagens © Esri, Maxar, Earthstar Geographics</div>
 
-<script src="cadeado.js?v=v37"></script>
-<script src="dados.js?v=v37"></script>
-<script src="rotas.js?v=v37"></script>
+<script src="cadeado.js?v=v38"></script>
+<script src="dados.js?v=v38"></script>
+<script src="rotas.js?v=v38"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -493,7 +496,7 @@ function setaDesenho() {
 // e o canvas de cima fica transparente, com a seta, os lugares e as marcas. Sem internet ou sem WebGL, fica o motor antigo.
 // ?motor=canvas força o antigo (pra comparar no simulador e se der problema no celular).
 const MOTOR = new URLSearchParams(location.search).get('motor') || 'gl';
-let GL = null, rotaGL, altsGL, inclina = 0; const INCLINA = 45;
+let GL = null, rotaGL, altsGL, inclina = 0, satelite = ler('satelite', false); const INCLINA = 45;
 const ORDEM_GL = [5, 6, 0, 1, 2, 3, 4];
 const zoomGL = (z, lat) => Math.log2(40075016.686 * Math.cos(lat * Math.PI / 180) * z / 512);
 const ZG = z => zoomGL(z, LAT0);
@@ -509,14 +512,15 @@ function estiloGL() {
   const miuda = ['any', ['<', ['get', 'c'], 5], ['>=', ['zoom'], ZG(0.1)]];
   return {
     version: 8, glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
-    sources: { ruas: { type: 'geojson', data: ruasGL(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }, alts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+    sources: { sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 19 }, ruas: { type: 'geojson', data: ruasGL(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } }, alts: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
     layers: [
       { id: 'fundo', type: 'background', paint: { 'background-color': P.fundo } },
+      { id: 'satelite', type: 'raster', source: 'sat', layout: { visibility: satelite ? 'visible' : 'none' } },
       { id: 'borda', type: 'line', source: 'ruas', filter: ['all', miuda, ['any', ['==', ['get', 'ev'], 1], ['in', ['get', 'c'], ['literal', P.borda.map((b, i) => b ? i : -1).filter(i => i >= 0)]]]],
-        layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] },
+        layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'], visibility: satelite ? 'none' : 'visible' },
         paint: { 'line-color': ['case', ['==', ['get', 'ev'], 1], P.borda[4] || P.borda[3], cor(P.borda)], 'line-width': larg(['+', ['*', 0.3, base], 1.2], ['+', ['*', 2.4, base], 3.4]) } },
       { id: 'corpo', type: 'line', source: 'ruas', filter: miuda, layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] },
-        paint: { 'line-color': ['case', ['==', ['get', 'ev'], 1], P.rua[4], cor(P.rua)], 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
+        paint: { 'line-color': ['case', ['==', ['get', 'ev'], 1], P.rua[4], cor(P.rua)], 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]), 'line-opacity': satelite ? 0.28 : 1 } },
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
       { id: 'alts', type: 'line', source: 'alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.mao, 'line-width': 5, 'line-opacity': 0.85 } },
       { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.brilho, 'line-width': 16, 'line-blur': 12 } },
@@ -525,7 +529,7 @@ function estiloGL() {
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 200, 'icon-image': 'mao-' + tema, 'icon-rotate': ['case', ['<', ['get', 'm'], 0], 180, 0], 'icon-rotation-alignment': 'map', 'icon-padding': 8 } },
       { id: 'nomes', type: 'symbol', source: 'ruas', filter: ['all', ['!=', ['get', 'n'], ''], ['any', ['all', ['==', ['get', 'p'], 1], ['>=', ['zoom'], ZG(0.1)]], ['>=', ['zoom'], ZG(0.28)]]],
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': ['Open Sans Regular'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6, 'text-offset': [0, -0.7] },
-        paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo, 'text-halo-width': 1.6 } },
+        paint: { 'text-color': satelite ? '#FFFFFF' : P.rotulo, 'text-halo-color': satelite ? '#000000' : P.halo, 'text-halo-width': 1.6 } },
     ],
   };
 }
@@ -574,7 +578,7 @@ function ligarNativo() {
       getSource: id => ({ setData: d => Nativo.dados(id, JSON.stringify(d)) }),
       setStyle: st => { self.nativoPronto = () => { figurinhaNativo(); pontosNativo = ''; mandarPontosNativo(); desenhar(); }; Nativo.estilo(JSON.stringify(estiloNativo())); },
       once: (ev, f) => setTimeout(f, 60), on() {}, project: () => ({ x: -999, y: -999 }) };
-    document.documentElement.classList.add('nativo'); document.body.classList.add('gl'); figurinhaNativo(); mandarPontosNativo(); cx.clearRect(0, 0, cv.width, cv.height); desenhar();
+    document.documentElement.classList.add('nativo'); document.body.classList.add('gl'); $('#bSat').classList.toggle('ativo', satelite); $('#creditoSat').hidden = !satelite; figurinhaNativo(); mandarPontosNativo(); cx.clearRect(0, 0, cv.width, cv.height); desenhar();
   };
   self.nativoPronto = pronto; Nativo.estilo(JSON.stringify(estiloNativo()));
 }
@@ -591,7 +595,7 @@ function ligarGL() {
       m.on('error', e => console.warn('MapLibre:', e.error && e.error.message));
       // a seta e os lugares vão no mesmo quadro em que a MapLibre desenhou (um desenho por quadro, sem atraso entre os dois)
       m.on('render', () => { if (GL) { cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H); desenharPorCima(); } });
-      m.once('load', () => { GL = m; document.body.classList.add('gl'); desenhar(); });
+      m.once('load', () => { GL = m; document.body.classList.add('gl'); $('#bSat').classList.toggle('ativo', satelite); $('#creditoSat').hidden = !satelite; desenhar(); });
     } catch (e) { console.warn('sem WebGL, fica o motor antigo', e); }
   };
   s.onerror = () => console.warn('MapLibre não carregou (sem internet?): fica o motor antigo');
@@ -704,6 +708,11 @@ $('#bMarcas').onclick = async () => {
   const area = el('textarea', t, 'campo'); area.style.height = '160px'; area.style.padding = '10px'; area.style.fontSize = '13px'; area.readOnly = true;
   folha(titulo('Marcas pro Ultron'), el('p', copiou ? 'Copiado. Cole no chat do Ultron.' : 'Segure no texto, copie tudo e cole no chat do Ultron.', 'sub'), area,
     acoes(['Apagar todas as marcas', () => { marcas = []; gravar('marcas', marcas); folha(); desenhar(); }], ['Fechar', () => folha()]));
+};
+// 29/11: satélite (só no mapa novo); liga e desliga, fica lembrado neste celular
+$('#bSat').onclick = () => {
+  if (!GL) { folha(titulo('Satélite'), el('p', 'O satélite só funciona com o mapa novo (precisa de internet).', 'sub'), acoes(['Fechar', () => folha()])); return; }
+  satelite = !satelite; gravar('satelite', satelite); $('#bSat').classList.toggle('ativo', satelite); $('#creditoSat').hidden = !satelite; temaGL();
 };
 $('#bTema').onclick =() => { tema = tema === 'escuro' ? 'claro' : 'escuro'; gravar('tema2', tema); aplicarTema(); };
 
