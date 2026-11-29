@@ -59,6 +59,8 @@
     if (t.duvida) f = Math.max(f, 8);
     if (t.penal) f *= t.penal;
     if (t.vel > 40) f = Math.max(f, t.vel >= 60 ? 6 : 3);
+    // 29/11 (Bruno): rua sem nome no mapa costuma ser viela, estrada de terra ou rua de quebrada: só perto da saída e da chegada
+    if (!t.nome && op.livre && metros(t.g[0], op.livre[0]) > 400 && metros(t.g[0], op.livre[1]) > 400) f *= 6;
     if (op.pico && t.c >= 2 && t.c <= 4) f *= 1.3;
     const sobe = (G.alt[t.b] - G.alt[t.a]) * sentido, grau = sobe / Math.max(t.m, 40);
     if (grau > 0.03) f *= 1 + (grau - 0.03) * (op.garupa ? 60 : 12) + (op.garupa && grau > 0.07 ? 3 : 0);
@@ -103,7 +105,7 @@
 
   // op.rua: termina no meio da quadra, na rua certa, entrando pela mão permitida
   function rota(G, de, para, op = {}) {
-    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra };
+    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra, livre: [de, para] };
     const ini = noMaisPerto(G, de);
     if (op.rua) {
       let melhor = null;

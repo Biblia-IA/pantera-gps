@@ -205,7 +205,7 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 </style>
 </head>
 <body>
-<div id="mapa"></div><script>self.VERSAO='pantera-v35';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
+<div id="mapa"></div><script>self.VERSAO='pantera-v36';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
 <canvas id="c"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -247,9 +247,9 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 <button id="bCentro" aria-label="Recentralizar" hidden><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21Z" fill="currentColor"/></svg>Recentralizar</button>
 <section id="folha" class="placa"></section>
 
-<script src="cadeado.js?v=v35"></script>
-<script src="dados.js?v=v35"></script>
-<script src="rotas.js?v=v35"></script>
+<script src="cadeado.js?v=v36"></script>
+<script src="dados.js?v=v36"></script>
+<script src="rotas.js?v=v36"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -829,6 +829,9 @@ function calcular(silencioso) {
     const comMarcas = marcas.length ? Rotas.rota(G, daqui[1], praLa[1], { garupa, marcas, rua }) : rota;
     rota.validada = comMarcas && comMarcas.linha.length === rota.linha.length && (MAPA.confirmadas || []).includes(FIXOS.findIndex(x => x[0] === daqui[0]) + '>' + FIXOS.findIndex(x => x[0] === praLa[0]));
     if (!rota.validada) rota = comMarcas;
+    // 29/11: rota combinada com o Bruno (vem cifrada junto com os lugares): {de: 'Casa', via: [pontos]}
+    const comb = (FIXOS.find(x => x[0] === praLa[0]) || [])[3];
+    if (comb && comb.de === daqui[0] && comb.via) { const r = Rotas.porPontos(G, [daqui[1], ...comb.via, praLa[1]], { garupa, marcas, rua }); if (r) { rota = r; rota.combinada = true; } }
   } else rota = Rotas.rota(G, de, destino, { garupa, pico, marcas, rua: praLa && (FIXOS.find(x => x[0] === praLa[0]) || [])[2] });
   if (!rota) { folha(titulo('Sem caminho até ' + nomeDestino), acoes(['Fechar', limpar])); return; }
   // 29/11: alternativas igual ao Maps; a que ele marcar "Sempre por aqui" fica guardada só neste celular
@@ -858,6 +861,7 @@ function cartaoRota(primeira) {
   const avisos = [];
   const aviso = (t, tipo) => { const d = el('div', '', 'aviso ' + tipo); d.innerHTML = ic(tipo === 'alerta' ? 'alerta' : tipo === 'ok' ? 'ok' : 'info'); d.append(el('span', t)); avisos.push(d); };
   const ev = Object.entries(rota.evitadas), rp = Object.entries(rota.rapidas);
+  if (rota.combinada) aviso('Rota combinada com você: só ruas conhecidas, sem a Nações Unidas', 'ok');
   if (rota.validada) aviso('Confirmada quadra por quadra no Google: sem contramão (' + new Date(MAPA.validado).toLocaleDateString('pt-BR') + ')', 'ok');
   else aviso('Rota ainda não conferida quadra por quadra no Google: fique de olho nas placas de mão', 'alerta');
   for (const [n, m] of ev) aviso(`Passa ${km(m)} pela ${n}`, 'alerta');
@@ -874,7 +878,7 @@ function cartaoRota(primeira) {
   // Navegar aparece sempre; quando a rota não foi conferida no Google, o aviso de cima diz pra olhar as placas
   const escolha = el('div', '', 'alts');
   if (alts.length > 1) alts.forEach((r, i) => {
-    const b = el('button', '', i === altI ? 'ativo' : ''); b.append(el('b', r.preferida ? 'Sua rota' : i === 0 ? 'Melhor' : 'Opção ' + (i + 1)), el('span', km(r.m) + ' · ' + r.min + ' min'));
+    const b = el('button', '', i === altI ? 'ativo' : ''); b.append(el('b', r.preferida ? 'Sua rota' : r.combinada ? 'Combinada' : i === 0 ? 'Melhor' : 'Opção ' + (i + 1)), el('span', km(r.m) + ' · ' + r.min + ' min'));
     b.onclick = () => { altI = i; rota = alts[i]; preparar(); cartaoRota(); desenhar(); }; escolha.append(b);
   });
   const extra = [];
