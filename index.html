@@ -31,6 +31,7 @@
 html,body{height:100%;overflow:hidden;background:var(--fundo);color:var(--tx);font:300 15px/1.45 Geist,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .4s}
 .so-claro{display:none}[data-tema=claro] .so-claro{display:block}[data-tema=claro] .so-escuro{display:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#mapa{position:fixed;inset:0;overflow:hidden;pointer-events:none}#mapa canvas{position:absolute;left:0;top:0}
 button,input{font:inherit;color:inherit;border:0;background:none;-webkit-user-select:none;user-select:none}
 button{cursor:pointer}
 svg.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
@@ -198,7 +199,7 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 </style>
 </head>
 <body>
-<script>self.VERSAO='pantera-v31';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-',''))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
+<div id="mapa"></div><script>self.VERSAO='pantera-v32';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
 <canvas id="c"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -240,9 +241,9 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 <button id="bCentro" aria-label="Recentralizar" hidden><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21Z" fill="currentColor"/></svg>Recentralizar</button>
 <section id="folha" class="placa"></section>
 
-<script src="cadeado.js?v=v31"></script>
-<script src="dados.js?v=v31"></script>
-<script src="rotas.js?v=v31"></script>
+<script src="cadeado.js?v=v32"></script>
+<script src="dados.js?v=v32"></script>
+<script src="rotas.js?v=v32"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -275,6 +276,7 @@ function aplicarTema() {
   PAL = PALETAS[tema];
   document.documentElement.dataset.tema = tema;
   $('meta[name=theme-color]').content = PAL.meta;
+  if (typeof temaGL === 'function') temaGL();
   desenhar();
 }
 
@@ -333,8 +335,10 @@ function pintar(t) {
   pedido = false;
   if (!t || t - uiAntes > 150) { uiAntes = t || 0; ui(); }
   $('#bNorte svg').style.transform = 'rotate(' + cam.r + 'rad)';
-  desenharMapa();
+  const t0 = performance.now(); desenharMapa();
+  const ms = performance.now() - t0; self.PERF.ms = self.PERF.ms ? self.PERF.ms * 0.9 + ms * 0.1 : ms; self.PERF.quadros++; // o simulador lê isto
 }
+self.PERF = { ms: 0, quadros: 0 };
 function ui() {
   $('#bVolta').hidden = !destino;
   $('#bMarcas').hidden = !marcas.length || navegando;
@@ -351,6 +355,7 @@ function ui() {
 }
 function desenharMapa() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (GL) { sincronizarGL(); cx.clearRect(0, 0, W, H); desenharPorCima(); return; } // motor novo: ruas, nomes e rota na placa de vídeo
   cx.fillStyle = PAL.fundo; cx.fillRect(0, 0, W, H);
   cx.lineCap = cx.lineJoin = 'round';
   const raio = Math.hypot(W, H) / cam.z, z = cam.z, esc = Math.max(0.3, Math.min(2.4, z * 1.6));
@@ -398,6 +403,10 @@ function desenharMapa() {
       cx.strokeStyle = PAL.halo; cx.lineWidth = 3; cx.strokeText(curto, 0, -6); cx.fillText(curto, 0, -6); cx.restore();
     }
   }
+  desenharPorCima();
+}
+// o que vai por cima do mapa nos dois motores: marcas, lugares, destino, precisão e a seta
+function desenharPorCima() {
   for (const m of marcas) sinal(naTela(xy(m.p)), m.tipo);
   if (origemManual && (origemFixa || !eu)) losango(naTela(xy(origemManual)), 6, PAL.lugar, true);
   // destinos salvos: losango de aço + nome em maiúsculas espaçadas
@@ -460,6 +469,77 @@ function seta([x, y], ang) {
   cx.shadowBlur = 10; cx.shadowColor = PAL.fio; cx.strokeStyle = PAL.fio; cx.lineWidth = 2; cx.lineCap = 'round';
   cx.beginPath(); cx.moveTo(50, 4); cx.lineTo(50, 64); cx.stroke();
   cx.restore();
+}
+
+// ================= motor GL (28/11): MapLibre desenha as ruas na placa de vídeo, igual o Google Maps =================
+// A câmera continua sendo a "cam" de sempre (gestos, seguir a seta, giro). A cada quadro o mapa da MapLibre só copia a cam,
+// e o canvas de cima fica transparente, com a seta, os lugares e as marcas. Sem internet ou sem WebGL, fica o motor antigo.
+// ?motor=canvas força o antigo (pra comparar no simulador e se der problema no celular).
+const MOTOR = new URLSearchParams(location.search).get('motor') || 'gl';
+let GL = null, rotaGL;
+const ORDEM_GL = [5, 6, 0, 1, 2, 3, 4];
+const zoomGL = (z, lat) => Math.log2(40075016.686 * Math.cos(lat * Math.PI / 180) * z / 512);
+const ZG = z => zoomGL(z, LAT0);
+function ruasGL() {
+  const curto = n => (n || '').replace(/^Rua /, 'R. ').replace(/^Avenida /, 'Av. ').replace(/^Alameda /, 'Al. ');
+  return { type: 'FeatureCollection', features: G.trechos.map(t => ({ type: 'Feature', properties: { c: t.c, ev: t.evitar ? 1 : 0, k: ORDEM_GL.indexOf(t.c), n: curto(t.nome), m: t.mao || 0, p: t.c >= 2 && t.c <= 4 ? 1 : 0 }, geometry: { type: 'LineString', coordinates: t.g.map(p => [p[1], p[0]]) } })) };
+}
+function estiloGL() {
+  const P = PAL, z1 = ZG(0.1875), z2 = ZG(1.5); // esc do motor antigo: 0,3 até 2,4
+  const base = ['case', ['==', ['get', 'ev'], 1], 8, ['match', ['get', 'c'], 0, 2, 1, 4, 2, 6, 3, 8, 4, 9, 2.5]];
+  const larg = (a, b) => ['interpolate', ['exponential', 2], ['zoom'], z1, a, z2, b];
+  const cor = lista => ['match', ['get', 'c'], ...lista.flatMap((v, i) => [i, v || 'rgba(0,0,0,0)']), 'rgba(0,0,0,0)'];
+  const miuda = ['any', ['<', ['get', 'c'], 5], ['>=', ['zoom'], ZG(0.1)]];
+  return {
+    version: 8, glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
+    sources: { ruas: { type: 'geojson', data: ruasGL(), tolerance: 0.2 }, rota: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+    layers: [
+      { id: 'fundo', type: 'background', paint: { 'background-color': P.fundo } },
+      { id: 'borda', type: 'line', source: 'ruas', filter: ['all', miuda, ['any', ['==', ['get', 'ev'], 1], ['in', ['get', 'c'], ['literal', P.borda.map((b, i) => b ? i : -1).filter(i => i >= 0)]]]],
+        layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] },
+        paint: { 'line-color': ['case', ['==', ['get', 'ev'], 1], P.borda[4] || P.borda[3], cor(P.borda)], 'line-width': larg(['+', ['*', 0.3, base], 1.2], ['+', ['*', 2.4, base], 3.4]) } },
+      { id: 'corpo', type: 'line', source: 'ruas', filter: miuda, layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] },
+        paint: { 'line-color': ['case', ['==', ['get', 'ev'], 1], P.rua[4], cor(P.rua)], 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
+      { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
+      { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.brilho, 'line-width': 16, 'line-blur': 12 } },
+      { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.faixa, 'line-width': 6 } },
+      { id: 'mao', type: 'symbol', source: 'ruas', minzoom: ZG(0.35), filter: ['all', ['!=', ['get', 'm'], 0], ['!=', ['get', 'c'], 5]],
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 140, 'icon-image': 'mao-' + tema, 'icon-rotate': ['case', ['<', ['get', 'm'], 0], 180, 0], 'icon-rotation-alignment': 'map', 'icon-padding': 8 } },
+      { id: 'nomes', type: 'symbol', source: 'ruas', filter: ['all', ['!=', ['get', 'n'], ''], ['any', ['all', ['==', ['get', 'p'], 1], ['>=', ['zoom'], ZG(0.1)]], ['>=', ['zoom'], ZG(0.28)]]],
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 260, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': ['Open Sans Regular'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6, 'text-offset': [0, -0.7] },
+        paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo, 'text-halo-width': 1.6 } },
+    ],
+  };
+}
+// a setinha de mão única é desenhada aqui mesmo (duas pontas finas), na cor do tema
+function imagemMao(m, id) {
+  const r = 2, c = document.createElement('canvas'); c.width = 14 * r; c.height = 10 * r; const g = c.getContext('2d');
+  g.scale(r, r); g.strokeStyle = PALETAS[id.slice(4)].mao; g.lineWidth = 1.2; g.lineCap = g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(1, 1); g.lineTo(6, 5); g.lineTo(1, 9); g.moveTo(6, 1); g.lineTo(11, 5); g.lineTo(6, 9); g.stroke();
+  m.addImage(id, g.getImageData(0, 0, c.width, c.height), { pixelRatio: r });
+}
+function sincronizarGL() {
+  const [la, lo] = ll(cam.x, cam.y), desce = 2 * (centroY() - H / 2);
+  GL.jumpTo({ center: [lo, la], zoom: zoomGL(cam.z, la), bearing: -cam.r * 180 / Math.PI, padding: { top: Math.max(0, desce), bottom: Math.max(0, -desce), left: 0, right: 0 } });
+  if (rota !== rotaGL) { rotaGL = rota; GL.getSource('rota').setData(rota ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: rota.linha.map(p => [p[1], p[0]]) } } : { type: 'FeatureCollection', features: [] }); }
+  GL.redraw(); // desenha já, no mesmo quadro da seta (senão a seta "escorrega" um quadro)
+}
+function temaGL() { if (GL) { rotaGL = undefined; GL.setStyle(estiloGL()); GL.once('styledata', desenhar); } }
+function ligarGL() {
+  if (MOTOR === 'canvas') return;
+  const s = document.createElement('script'); s.src = 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js'; s.crossOrigin = 'anonymous';
+  s.onload = () => {
+    try {
+      const [la, lo] = ll(cam.x, cam.y);
+      const m = new maplibregl.Map({ container: 'mapa', style: estiloGL(), interactive: false, attributionControl: false, fadeDuration: 0, renderWorldCopies: false,
+        center: [lo, la], zoom: zoomGL(cam.z, la), minZoom: 8, maxZoom: 21, pixelRatio: DPR });
+      m.on('styleimagemissing', e => { if (e.id.startsWith('mao-')) imagemMao(m, e.id); });
+      m.on('error', e => console.warn('MapLibre:', e.error && e.error.message));
+      m.once('load', () => { GL = m; document.body.classList.add('gl'); desenhar(); });
+    } catch (e) { console.warn('sem WebGL, fica o motor antigo', e); }
+  };
+  s.onerror = () => console.warn('MapLibre não carregou (sem internet?): fica o motor antigo');
+  document.head.append(s);
 }
 
 // ================= movimento =================
@@ -1069,7 +1149,7 @@ function ligarGps() {
 function desligarGps() { if (vigia != null) navigator.geolocation.clearWatch(vigia); vigia = null; }
 
 addEventListener('resize', ajustar);
-aplicarTema(); chips(); ajustar();
+aplicarTema(); chips(); ajustar(); ligarGL();
 if (self.VERSAO) $('.marca span').textContent = 'GPS · BAURU · ' + self.VERSAO.replace('pantera-', ''); // pra conferir de olho que atualizou
 document.fonts?.ready.then(desenhar);
 
