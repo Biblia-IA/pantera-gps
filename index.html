@@ -199,7 +199,7 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 </style>
 </head>
 <body>
-<div id="mapa"></div><script>self.VERSAO='pantera-v32';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
+<div id="mapa"></div><script>self.VERSAO='pantera-v33';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v,n=0;try{n=+(localStorage.getItem(k)||0);if(Date.now()-n<60000)return;localStorage.setItem(k,String(Date.now()))}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-','')+'.'+(Date.now()%100000))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
 <canvas id="c"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -241,9 +241,9 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 <button id="bCentro" aria-label="Recentralizar" hidden><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21Z" fill="currentColor"/></svg>Recentralizar</button>
 <section id="folha" class="placa"></section>
 
-<script src="cadeado.js?v=v32"></script>
-<script src="dados.js?v=v32"></script>
-<script src="rotas.js?v=v32"></script>
+<script src="cadeado.js?v=v33"></script>
+<script src="dados.js?v=v33"></script>
+<script src="rotas.js?v=v33"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -302,7 +302,7 @@ const ICONE = {
 const ic = (n, cls = 'ic') => `<svg class="${cls}" viewBox="0 0 24 24">${ICONE[n]}</svg>`;
 
 // ================= mapa =================
-const cv = $('#c'), cx = cv.getContext('2d');
+const cv = $('#c'); let cx = cv.getContext('2d');
 const LAT0 = -22.33, LON0 = -49.06, KY = 111320, KX = KY * Math.cos(LAT0 * Math.PI / 180);
 const xy = p => [(p[1] - LON0) * KX, -(p[0] - LAT0) * KY];
 const ll = (x, y) => [LAT0 - y / KY, LON0 + x / KX];
@@ -333,7 +333,7 @@ const FONTE = (peso, tam) => `${peso} ${tam}px Geist,-apple-system,system-ui,san
 let uiAntes = 0;
 function pintar(t) {
   pedido = false;
-  if (!t || t - uiAntes > 150) { uiAntes = t || 0; ui(); }
+  if (!t || t - uiAntes > 400) { uiAntes = t || 0; ui(); }
   $('#bNorte svg').style.transform = 'rotate(' + cam.r + 'rad)';
   const t0 = performance.now(); desenharMapa();
   const ms = performance.now() - t0; self.PERF.ms = self.PERF.ms ? self.PERF.ms * 0.9 + ms * 0.1 : ms; self.PERF.quadros++; // o simulador lê isto
@@ -355,7 +355,7 @@ function ui() {
 }
 function desenharMapa() {
   cx.setTransform(DPR, 0, 0, DPR, 0, 0);
-  if (GL) { sincronizarGL(); cx.clearRect(0, 0, W, H); desenharPorCima(); return; } // motor novo: ruas, nomes e rota na placa de vídeo
+  if (GL) { sincronizarGL(); return; } // motor novo: a MapLibre desenha e, logo depois (evento 'render'), o canvas de cima
   cx.fillStyle = PAL.fundo; cx.fillRect(0, 0, W, H);
   cx.lineCap = cx.lineJoin = 'round';
   const raio = Math.hypot(W, H) / cam.z, z = cam.z, esc = Math.max(0.3, Math.min(2.4, z * 1.6));
@@ -406,21 +406,22 @@ function desenharMapa() {
   desenharPorCima();
 }
 // o que vai por cima do mapa nos dois motores: marcas, lugares, destino, precisão e a seta
+const naTelaLL = p => { if (GL) { const q = GL.project([p[1], p[0]]); return [q.x, q.y]; } return naTela(xy(p)); };
 function desenharPorCima() {
-  for (const m of marcas) sinal(naTela(xy(m.p)), m.tipo);
-  if (origemManual && (origemFixa || !eu)) losango(naTela(xy(origemManual)), 6, PAL.lugar, true);
+  for (const m of marcas) sinal(naTelaLL(m.p), m.tipo);
+  if (origemManual && (origemFixa || !eu)) losango(naTelaLL(origemManual), 6, PAL.lugar, true);
   // destinos salvos: losango de aço + nome em maiúsculas espaçadas
   cx.font = FONTE(500, 9.5); cx.textAlign = 'left';
   for (const [n, p] of lugares()) if (p) {
-    const q = naTela(xy(p)); if (q[0] < -60 || q[1] < -20 || q[0] > W + 60 || q[1] > H + 20) continue;
+    const q = naTelaLL(p); if (q[0] < -60 || q[1] < -20 || q[0] > W + 60 || q[1] > H + 20) continue;
     losango(q, 4.5, PAL.lugar);
     const txt = n.toUpperCase().split('').join(String.fromCharCode(8202));
     cx.strokeStyle = PAL.halo; cx.lineWidth = 3.5; cx.strokeText(txt, q[0] + 10, q[1] + 3.5); cx.fillStyle = PAL.lugarTx; cx.fillText(txt, q[0] + 10, q[1] + 3.5);
   }
-  if (destino) alvo(naTela(xy(destino)));
+  if (destino) alvo(naTelaLL(destino));
   const aqui = visto || eu;
-  if (aqui && precisao > 15) { const q = naTela(xy(aqui)); cx.fillStyle = PAL.precisao + '.10)'; cx.strokeStyle = PAL.precisao + '.45)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(...q, precisao * cam.z, 0, 7); cx.fill(); cx.stroke(); }
-  if (aqui) seta(naTela(xy(aqui)), rumoVisto * Math.PI / 180 + cam.r);
+  if (aqui && precisao > 15) { const q = naTelaLL(aqui); cx.fillStyle = PAL.precisao + '.10)'; cx.strokeStyle = PAL.precisao + '.45)'; cx.lineWidth = 1; cx.beginPath(); cx.arc(...q, precisao * cam.z, 0, 7); cx.fill(); cx.stroke(); }
+  if (aqui) seta(naTelaLL(aqui), rumoVisto * Math.PI / 180 + cam.r);
 }
 // a rota é uma linha contínua na cor do tema (prata no escuro, grafite no claro) com o mesmo efeito de luz nos dois
 function pintarRota() {
@@ -456,8 +457,17 @@ function sinal(p, tipo) {
 }
 // você no mapa: o símbolo P7 da Balestra (ponta forjada com o fio de luz), girando com o rumo, com o feixe de luz à frente
 const P7E = new Path2D('M48.6 8L48.6 62L18 88Z'), P7D = new Path2D('M51.4 8L82 88L51.4 62Z');
+let setaPronta = null;
 function seta([x, y], ang) {
-  cx.save(); cx.translate(x, y); cx.rotate(ang);
+  const R = 96, k = DPR;
+  if (!setaPronta || setaPronta.tema !== tema) {
+    const c = document.createElement('canvas'); c.width = c.height = 2 * R * k; const g = c.getContext('2d'); g.scale(k, k); g.translate(R, R);
+    const ant = cx; cx = g; setaDesenho(); cx = ant; setaPronta = { c, tema };
+  }
+  cx.save(); cx.translate(x, y); cx.rotate(ang); cx.drawImage(setaPronta.c, -R, -R, 2 * R, 2 * R); cx.restore();
+}
+function setaDesenho() {
+  cx.save();
   const g = cx.createRadialGradient(0, 0, 8, 0, 0, 84); g.addColorStop(0, 'rgba(' + PAL.luz + ',.34)'); g.addColorStop(1, 'rgba(' + PAL.luz + ',0)');
   cx.fillStyle = g; cx.beginPath(); cx.moveTo(0, 0); cx.arc(0, 0, 84, -Math.PI / 2 - 0.42, -Math.PI / 2 + 0.42); cx.closePath(); cx.fill();
   cx.scale(0.62, 0.62); cx.translate(-50, -54);
@@ -476,7 +486,7 @@ function seta([x, y], ang) {
 // e o canvas de cima fica transparente, com a seta, os lugares e as marcas. Sem internet ou sem WebGL, fica o motor antigo.
 // ?motor=canvas força o antigo (pra comparar no simulador e se der problema no celular).
 const MOTOR = new URLSearchParams(location.search).get('motor') || 'gl';
-let GL = null, rotaGL;
+let GL = null, rotaGL, inclina = 0; const INCLINA = 45;
 const ORDEM_GL = [5, 6, 0, 1, 2, 3, 4];
 const zoomGL = (z, lat) => Math.log2(40075016.686 * Math.cos(lat * Math.PI / 180) * z / 512);
 const ZG = z => zoomGL(z, LAT0);
@@ -492,7 +502,7 @@ function estiloGL() {
   const miuda = ['any', ['<', ['get', 'c'], 5], ['>=', ['zoom'], ZG(0.1)]];
   return {
     version: 8, glyphs: 'https://fonts.openmaptiles.org/{fontstack}/{range}.pbf',
-    sources: { ruas: { type: 'geojson', data: ruasGL(), tolerance: 0.2 }, rota: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
+    sources: { ruas: { type: 'geojson', data: ruasGL(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } } },
     layers: [
       { id: 'fundo', type: 'background', paint: { 'background-color': P.fundo } },
       { id: 'borda', type: 'line', source: 'ruas', filter: ['all', miuda, ['any', ['==', ['get', 'ev'], 1], ['in', ['get', 'c'], ['literal', P.borda.map((b, i) => b ? i : -1).filter(i => i >= 0)]]]],
@@ -503,10 +513,10 @@ function estiloGL() {
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
       { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.brilho, 'line-width': 16, 'line-blur': 12 } },
       { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.faixa, 'line-width': 6 } },
-      { id: 'mao', type: 'symbol', source: 'ruas', minzoom: ZG(0.35), filter: ['all', ['!=', ['get', 'm'], 0], ['!=', ['get', 'c'], 5]],
-        layout: { 'symbol-placement': 'line', 'symbol-spacing': 140, 'icon-image': 'mao-' + tema, 'icon-rotate': ['case', ['<', ['get', 'm'], 0], 180, 0], 'icon-rotation-alignment': 'map', 'icon-padding': 8 } },
+      { id: 'mao', type: 'symbol', source: 'ruas', minzoom: ZG(0.5), filter: ['all', ['!=', ['get', 'm'], 0], ['!=', ['get', 'c'], 5]],
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 200, 'icon-image': 'mao-' + tema, 'icon-rotate': ['case', ['<', ['get', 'm'], 0], 180, 0], 'icon-rotation-alignment': 'map', 'icon-padding': 8 } },
       { id: 'nomes', type: 'symbol', source: 'ruas', filter: ['all', ['!=', ['get', 'n'], ''], ['any', ['all', ['==', ['get', 'p'], 1], ['>=', ['zoom'], ZG(0.1)]], ['>=', ['zoom'], ZG(0.28)]]],
-        layout: { 'symbol-placement': 'line', 'symbol-spacing': 260, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': ['Open Sans Regular'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6, 'text-offset': [0, -0.7] },
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': ['Open Sans Regular'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6, 'text-offset': [0, -0.7] },
         paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo, 'text-halo-width': 1.6 } },
     ],
   };
@@ -520,9 +530,10 @@ function imagemMao(m, id) {
 }
 function sincronizarGL() {
   const [la, lo] = ll(cam.x, cam.y), desce = 2 * (centroY() - H / 2);
-  GL.jumpTo({ center: [lo, la], zoom: zoomGL(cam.z, la), bearing: -cam.r * 180 / Math.PI, padding: { top: Math.max(0, desce), bottom: Math.max(0, -desce), left: 0, right: 0 } });
+  // inclinação 3D igual ao Maps só navegando com a câmera presa na seta; entra e sai devagar
+  const alvoP = navegando && seguir ? INCLINA : 0; if (Math.abs(alvoP - inclina) > 0.3) { inclina += (alvoP - inclina) * 0.12; desenhar(); } else inclina = alvoP;
+  GL.jumpTo({ center: [lo, la], zoom: zoomGL(cam.z, la), bearing: -cam.r * 180 / Math.PI, pitch: inclina, padding: { top: Math.max(0, desce), bottom: Math.max(0, -desce), left: 0, right: 0 } });
   if (rota !== rotaGL) { rotaGL = rota; GL.getSource('rota').setData(rota ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: rota.linha.map(p => [p[1], p[0]]) } } : { type: 'FeatureCollection', features: [] }); }
-  GL.redraw(); // desenha já, no mesmo quadro da seta (senão a seta "escorrega" um quadro)
 }
 function temaGL() { if (GL) { rotaGL = undefined; GL.setStyle(estiloGL()); GL.once('styledata', desenhar); } }
 function ligarGL() {
@@ -531,10 +542,12 @@ function ligarGL() {
   s.onload = () => {
     try {
       const [la, lo] = ll(cam.x, cam.y);
-      const m = new maplibregl.Map({ container: 'mapa', style: estiloGL(), interactive: false, attributionControl: false, fadeDuration: 0, renderWorldCopies: false,
+      const m = new maplibregl.Map({ container: 'mapa', style: estiloGL(), interactive: false, attributionControl: false, fadeDuration: 250, renderWorldCopies: false, maxPitch: 60,
         center: [lo, la], zoom: zoomGL(cam.z, la), minZoom: 8, maxZoom: 21, pixelRatio: DPR });
       m.on('styleimagemissing', e => { if (e.id.startsWith('mao-')) imagemMao(m, e.id); });
       m.on('error', e => console.warn('MapLibre:', e.error && e.error.message));
+      // a seta e os lugares vão no mesmo quadro em que a MapLibre desenhou (um desenho por quadro, sem atraso entre os dois)
+      m.on('render', () => { if (GL) { cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.clearRect(0, 0, W, H); desenharPorCima(); } });
       m.once('load', () => { GL = m; document.body.classList.add('gl'); desenhar(); });
     } catch (e) { console.warn('sem WebGL, fica o motor antigo', e); }
   };
