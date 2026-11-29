@@ -89,6 +89,8 @@ body:has(#achados button) #folha,body:has(#achados button) #trilho{visibility:hi
 #bCentro[hidden]{display:none}
 #bCentro:active{transform:scale(.95)}
 #bCentro svg{width:20px;height:20px}
+body.nav #bCentro{height:36px;padding:0 14px 0 11px;border-radius:18px;gap:7px;font-size:8.5px;letter-spacing:.14em}
+body.nav #bCentro svg{width:14px;height:14px}
 @keyframes surgir{from{transform:translateY(12px) scale(.9);opacity:0}}
 body.nav #trilho button:not(#bNorte):not(#bSom){display:none}
 body.nav #trilho button{width:54px;height:54px}
@@ -110,6 +112,16 @@ body.nav #trilho{border-radius:16px}
 .navtopo .sub{display:block;margin-top:2px;font-size:14px}
 .acoes.tres{grid-template-columns:repeat(3,1fr);margin-top:12px}
 .acoes.tres button{height:46px;font-size:8.5px}
+/* 28/11: card da navegação enxuto (sem alça, X e botões menores) pra sobrar mais mapa */
+body.nav #folha{left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);padding:10px 12px 10px;border-radius:16px;overflow:visible;max-height:none}
+body.nav #folha .alca{display:none}
+body.nav .navtopo{gap:12px;padding:0}
+body.nav .navtopo .sair{width:40px;height:40px}
+body.nav .navtopo .sair svg{width:18px;height:18px}
+body.nav .navtopo .tit{font-size:19px;line-height:1.2}
+body.nav .navtopo .sub{font-size:12.5px;margin-top:0}
+body.nav .acoes.tres{gap:6px;margin-top:8px}
+body.nav .acoes.tres button{height:32px;border-radius:8px;font-size:7.5px;letter-spacing:.12em}
 .tit{font:400 13px/1.5 Michroma,sans-serif;letter-spacing:.12em;text-transform:uppercase;display:block;padding-top:2px}
 .sub{color:var(--mut);font-size:14px;margin-top:4px}
 .num{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0 6px;border-top:1px solid var(--linha);border-bottom:1px solid var(--linha)}
@@ -186,7 +198,7 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 </style>
 </head>
 <body>
-<script>self.VERSAO='pantera-v30';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-',''))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
+<script>self.VERSAO='pantera-v31';(function(){function checar(){fetch('versao.txt?x='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===self.VERSAO)return;var k='tentou-'+v;try{if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1')}catch(e){}location.replace(location.pathname+'?v='+v.replace('pantera-',''))}).catch(function(){})}checar();document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')checar()})})();</script>
 <canvas id="c"></canvas>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -228,9 +240,9 @@ body.nav #gps{bottom:auto;top:calc(env(safe-area-inset-top) + 104px)}
 <button id="bCentro" aria-label="Recentralizar" hidden><svg viewBox="0 0 24 24"><path d="M12 2 20 21 12 16 4 21Z" fill="currentColor"/></svg>Recentralizar</button>
 <section id="folha" class="placa"></section>
 
-<script src="cadeado.js?v=v30"></script>
-<script src="dados.js?v=v30"></script>
-<script src="rotas.js?v=v30"></script>
+<script src="cadeado.js?v=v31"></script>
+<script src="dados.js?v=v31"></script>
+<script src="rotas.js?v=v31"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -301,7 +313,7 @@ let W, H, pedido = false;
 const desenhar = () => { if (!pedido) { pedido = true; requestAnimationFrame(pintar); } };
 const DPR = Math.min(2, devicePixelRatio || 1); // 3x no iPhone pesa e não aparece diferença no mapa
 function ajustar() { W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; uiAntes = 0; desenhar(); }
-const centroY = () => navegando && seguir ? H * 0.68 : H / 2;
+const centroY = () => navegando && seguir ? H * 0.72 : H / 2; // 28/11: card de baixo menor, seta desce (mais rua à frente)
 function naTela(w) {
   const dx = (w[0] - cam.x) * cam.z, dy = (w[1] - cam.y) * cam.z, c = Math.cos(cam.r), s = Math.sin(cam.r);
   return [W / 2 + dx * c - dy * s, centroY() + dx * s + dy * c];
@@ -783,7 +795,7 @@ function folhaNav(falta) {
     navTit = el('b', '', 'tit cromo'); navSub = el('span', '', 'sub'); meio.append(navTit, navSub); topo.append(x, meio);
     const m = el('div', '', 'acoes tres');
     for (const [txt, tipo] of [['Buraco', 'buraco'], ['Interditado', 'interditado'], ['Contramão', 'contramao']]) { const b = el('button', txt); b.onclick = () => marcar2(tipo); m.append(b); }
-    folha(topo, m);
+    mini = false; folha(topo, m);
   }
   const min = Math.max(1, Math.round(falta / 1000 / 25 * 60));
   const chega = new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });

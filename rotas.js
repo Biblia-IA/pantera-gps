@@ -130,7 +130,7 @@
           const r = resumo(G, fim.c.passos);
           const ultimo = fim.x.geo;
           for (let q = r.linha.length ? 1 : 0; q < ultimo.length; q++) r.linha.push(ultimo[q]);
-          r.partes.push({ g: ultimo, ruim: !!t.evitar, subida: false });
+          r.partes.push({ g: ultimo, ruim: !!t.evitar, subida: false, nome: t.nome, m: fim.m, ti: i });
           r.m += fim.m; r.min = Math.round(r.m / 1000 / KMH * 60); r.cargas = r.m / 1000 / KM_BATERIA;
           return r;
         }
@@ -148,7 +148,7 @@
       const ruim = t.evitar || t.vel > 40 || t.c === 4;
       const ate = s > 0 ? t.b : t.a, d = G.alt[ate] - G.alt[de], grau = d / Math.max(t.m, 40);
       for (let j = linha.length ? 1 : 0; j < g.length; j++) linha.push(g[j]);
-      partes.push({ g, ruim: !!ruim, subida: grau >= 0.06 });
+      partes.push({ g, ruim: !!ruim, subida: grau >= 0.06, nome: t.nome, m: t.m, ti: i, s });
       m += t.m; if (d > 0) ganho += d;
       if (t.duvida) duvidas[t.nome || 'rua sem nome'] = (duvidas[t.nome || 'rua sem nome'] || 0) + t.m;
       if (ruim) { const k = t.nome || 'via sem nome'; (t.evitar ? evitadas : rapidas)[k] = ((t.evitar ? evitadas : rapidas)[k] || 0) + t.m; }
