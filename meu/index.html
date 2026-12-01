@@ -1,0 +1,2047 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080B12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Volt">
+<link rel="icon" type="image/svg+xml" href="icone.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-180.png">
+<title>Volt</title>
+<meta name="versao" content="meu-v3">
+<meta name="robots" content="noindex">
+<script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root{
+  --fundo:#080B12; --vidro:rgba(12,16,25,.9); --vidro-solido:rgba(12,16,25,.97); --sup:#141A28; --sup2:#1B2334; --linha:rgba(255,255,255,.08); --linha2:rgba(255,255,255,.22);
+  --txt:#F3F6FB; --txt2:#D7DEEA; --mudo:#93A0B8; --neon:#C6FF3A; --neon-tinta:#0C1400; --neon-suave:rgba(198,255,58,.14);
+  --neon-txt:#C6FF3A; --neon-forte:#C6FF3A; --neon-borda:rgba(198,255,58,.5); --neon-sombra:rgba(198,255,58,.4); --neon-aro:0 0 0 0 transparent;
+  --brilho-txt:0 0 28px rgba(198,255,58,.45); --sombra:0 18px 50px rgba(0,0,0,.5); --vinheta:rgba(4,6,10,.55); --veu:rgba(5,7,12,.62); --ambar-suave:rgba(255,181,52,.1);
+  --ciano:#3DE8FF; --ambar:#FFB534; --rosa:#FF5C7A;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
+  --mola:cubic-bezier(.2,.9,.25,1);
+}
+/* modo dia: pensado pra sol forte no guidão. O verde-limão continua nos preenchimentos; onde é texto, escurece. */
+:root[data-tema="dia"]{
+  --fundo:#E6EAF0; --vidro:rgba(255,255,255,.95); --vidro-solido:#FFFFFF; --sup:#EEF1F6; --sup2:#FFFFFF; --linha:rgba(13,24,45,.14); --linha2:rgba(13,24,45,.32);
+  --txt:#0B1220; --txt2:#273247; --mudo:#48546A; --neon-suave:rgba(150,210,0,.22);
+  --neon-txt:#345A00; --neon-forte:#6FA800; --neon-borda:#6FA800; --neon-sombra:rgba(80,125,0,.3); --neon-aro:inset 0 0 0 1.5px rgba(60,100,0,.55);
+  --ciano:#006F8A; --ambar:#874C00; --rosa:#C2183D;
+  --brilho-txt:none; --sombra:0 10px 30px rgba(20,30,50,.2); --vinheta:transparent; --veu:rgba(230,234,240,.72); --ambar-suave:rgba(255,181,52,.24);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--fundo);color:var(--txt);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.35;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ciano);outline-offset:2px}
+[hidden]{display:none!important}
+.num{font-family:'Space Grotesk','Manrope',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+i[data-ic],i.ic{display:inline-flex;flex:none}
+.svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+
+#mapa{position:fixed;inset:0;background:var(--fundo)}
+#mapa::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,var(--vinheta) 100%)}
+.maplibregl-canvas{outline:none}
+#semMapa{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;padding:32px;text-align:center;background:var(--fundo);color:var(--mudo)}
+#semMapa p{margin:0}
+#semMapa button{height:48px;padding:0 22px;border-radius:24px;background:var(--neon);color:var(--neon-tinta);font-weight:800}
+#carregando{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;background:var(--fundo);color:var(--mudo);font-weight:700;font-size:14px;transition:opacity .35s ease,visibility 0s linear .35s}
+#carregando.some{opacity:0;visibility:hidden}
+#carregando.some .gira{animation:none}
+.gira{width:22px;height:22px;border-radius:50%;border:3px solid var(--linha2);border-top-color:var(--neon-forte);animation:gira .8s linear infinite;flex:none}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+/* ---------- telas e entradas ---------- */
+.tela{position:fixed;inset:0;z-index:5;pointer-events:none}
+.entra{pointer-events:auto;opacity:0;visibility:hidden;transition:opacity .26s ease,transform .44s var(--mola),visibility 0s linear .44s}
+.entra.cima{transform:translateY(-20px)}
+.entra.baixo{transform:translateY(46px)}
+.entra.cresce{transform:scale(.92)}
+body[data-tela="inicio"] #telaInicio .entra,
+body[data-tela="rota"] #telaRota .entra,
+body[data-tela="nav"] #telaNav .entra,
+body[data-tela="chegou"] #telaChegou .entra{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.vidro{background:var(--vidro);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--linha);box-shadow:var(--sombra)}
+/* navegação: sem desfoque (pesa em Android de entrada); fundo quase sólido */
+body[data-tela="nav"] .vidro{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--vidro-solido);box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.toque{transition:transform .14s ease,background-color .18s ease,box-shadow .18s ease,border-color .18s ease,color .18s ease}
+.toque:active{transform:scale(.95)}
+
+/* ---------- INÍCIO ---------- */
+#buscaBox{position:absolute;top:calc(var(--st) + 12px);left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);border-radius:26px;overflow:hidden}
+.campo{display:flex;align-items:center;gap:10px;height:58px;padding:0 8px 0 18px}
+.campo>i{color:var(--neon-txt)}
+#busca,#escolhaQ{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--txt);font:700 17px 'Manrope',sans-serif;-webkit-appearance:none;appearance:none}
+#busca::placeholder,#escolhaQ::placeholder{color:var(--mudo);font-weight:600}
+#busca::-webkit-search-cancel-button,#escolhaQ::-webkit-search-cancel-button{display:none}
+/* De / Para (30/11): linha "De" com menu e inverter no início; caixa De/Para na tela de rota */
+.dp{display:flex;align-items:center;height:50px;padding:0 4px;border-bottom:1px solid var(--linha)}
+.dpBt{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--txt2);flex:none}
+.dpBt:hover,.dpLinha:hover{background:var(--sup2)}
+.dpBt.volta{color:var(--ciano)}
+.dpLinha{flex:1;min-width:0;height:44px;display:flex;align-items:center;gap:9px;padding:0 8px;border-radius:14px;text-align:left;font-size:14.5px}
+.dpLinha small{flex:none;width:34px;color:var(--mudo);font-weight:800;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.dpLinha b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pt{width:10px;height:10px;border-radius:50%;background:var(--ciano);box-shadow:0 0 0 4px rgba(61,232,255,.2);flex:none}
+.pt.para{background:var(--neon-forte);box-shadow:0 0 0 4px var(--neon-suave)}
+#rotaDP{position:absolute;top:calc(var(--st) + 10px);left:calc(var(--sl) + 12px);right:calc(var(--sr) + 64px);border-radius:22px;display:flex;align-items:center;padding:2px 4px 2px 6px}
+#rotaDP .dpCol{flex:1;min-width:0}
+#rotaDP .dp{height:44px;padding:0;border-bottom:0}
+#rotaDP .dp+.dp{border-top:1px solid var(--linha)}
+#pegar{position:fixed;z-index:20;top:calc(var(--st) + 12px);left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);height:54px;border-radius:27px;padding:0 5px 0 16px;display:flex;align-items:center;gap:9px;font-weight:700;font-size:13.5px}
+#pegar>i{color:var(--ciano)}
+#pegar span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pegar button{height:44px;padding:0 15px;border-radius:22px;background:var(--sup2);border:1px solid var(--linha2);font-weight:800;font-size:13.5px;flex:none}
+body.pegando .tela .entra{opacity:0!important;visibility:hidden!important}
+.orig{width:20px;height:20px;border-radius:50%;background:var(--fundo);border:5px solid var(--ciano);box-shadow:0 0 0 3px rgba(61,232,255,.28),0 3px 10px rgba(0,0,0,.35);pointer-events:none}
+#limpar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--mudo)}
+#resultados{max-height:min(52vh,420px);max-height:min(52dvh,420px);overflow-y:auto;border-top:1px solid var(--linha);padding:6px;overscroll-behavior:contain}
+.res{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;border-radius:18px;text-align:left;animation:sobe .3s var(--mola) both}
+.res:hover,.res:active{background:var(--sup2)}
+.res .bola{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--neon-suave);color:var(--neon-txt);flex:none}
+.res.rua .bola,.res.atalho .bola{background:rgba(61,232,255,.12);color:var(--ciano)}
+.res.salvo .bola .svg{fill:currentColor}
+.res b{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res small{display:block;color:var(--mudo);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.res>span:last-child{min-width:0;flex:1}
+.vazioBusca{margin:0;padding:18px 14px;color:var(--mudo);font-size:14px}
+@keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+#painelInicio{position:absolute;left:0;right:0;bottom:0;border-radius:30px 30px 0 0;padding:20px calc(var(--sr) + 16px) calc(var(--sb) + 10px) calc(var(--sl) + 16px);border-bottom:0}
+body.buscando[data-tela="inicio"] #telaInicio #painelInicio{opacity:0;visibility:hidden;transform:translateY(46px);transition-delay:0s,0s,.44s}
+#btnCentro{position:absolute;right:calc(var(--sr) + 12px);top:-62px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;color:var(--ciano)}
+.btnTema{color:var(--txt2)}
+#btnTema{position:absolute;right:calc(var(--sr) + 72px);top:-62px;width:50px;height:50px;border-radius:50%;display:grid;place-items:center}
+#btnTemaRota{position:absolute;top:calc(var(--st) + 10px);right:calc(var(--sr) + 12px);width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+#btnTemaNav{padding:0}
+.ola{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.ola .selo{width:46px;height:46px;border-radius:16px;display:grid;place-items:center;background:var(--neon);color:var(--neon-tinta);box-shadow:0 0 26px var(--neon-sombra),var(--neon-aro);flex:none}
+.ola .selo .svg{fill:currentColor;stroke:none}
+.ola .marca{display:block;margin-bottom:3px;font:700 11.5px/1 'Space Grotesk',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--neon-txt)}
+.ola h1{margin:0;font:700 23px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+.ola p{margin:3px 0 0;color:var(--mudo);font-size:13.5px}
+.ola p b{color:var(--txt);font-weight:700}
+.rotulo{font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mudo);margin:0 0 8px}
+#favs{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 4px;scrollbar-width:none}
+#favs::-webkit-scrollbar{display:none}
+.fav{display:flex;align-items:center;gap:8px;height:48px;padding:0 16px 0 12px;border-radius:24px;background:var(--sup);border:1px solid var(--linha);font-weight:700;font-size:14px;white-space:nowrap;flex:none;max-width:230px}
+.fav span{overflow:hidden;text-overflow:ellipsis}
+.fav i{color:var(--neon-txt)}
+.fav .svg{fill:currentColor;width:18px;height:18px}
+.fav.cofre .svg{fill:none}
+.fav:hover{border-color:var(--neon-borda)}
+.semFav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;border:1.5px dashed var(--linha2);color:var(--mudo);font-size:13.5px}
+.semFav i{color:var(--neon-txt)}
+.semFav b{color:var(--txt)}
+.dica{display:flex;align-items:center;gap:8px;margin:12px 0 0;color:var(--mudo);font-size:13px}
+.dica i{color:var(--ciano)}
+.dica .svg{width:18px;height:18px}
+.rodape{margin:14px 0 0;text-align:center;font-size:11px;color:var(--mudo);opacity:.85;letter-spacing:.02em;line-height:1.5}
+.rodape a{color:inherit;text-decoration:none}
+
+/* ---------- ROTA ---------- */
+#folha{position:absolute;left:0;right:0;bottom:0;border-radius:30px 30px 0 0;border-bottom:0;max-height:calc(100% - var(--st) - 116px);display:flex;flex-direction:column}
+#alca{position:relative;width:100%;height:30px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab}
+#alca::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--linha2);transition:transform .2s,background-color .2s}
+#alca::after{content:"";position:absolute;left:0;right:0;top:-14px;height:44px}
+#alca:hover::before,#alca:active::before{transform:scaleX(1.35);background:var(--neon-forte)}
+.folhaCorpo{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:0 calc(var(--sr) + 16px) calc(var(--sb) + 14px) calc(var(--sl) + 16px)}
+.cab{display:flex;align-items:center;gap:8px}
+.redondo{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--sup);border:1px solid var(--linha);flex:none}
+.cab .tit{flex:1;min-width:0}
+#rotaNome{margin:0;font:700 20px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.02em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+#rotaSub{margin:2px 0 0;color:var(--mudo);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btnFav.on{color:var(--neon-txt);border-color:var(--neon-borda);background:var(--neon-suave)}
+#btnFav.on .svg{fill:currentColor}
+#btnFav.pula{animation:pula .45s var(--mola)}
+@keyframes pula{40%{transform:scale(1.25) rotate(-12deg)}}
+.painel{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;align-items:stretch;margin:14px 0 0}
+.painel .grande{display:flex;flex-direction:column;justify-content:center;padding:4px 12px 4px 4px}
+.painel .grande .lin{display:flex;align-items:baseline;gap:6px}
+#rotaChega{margin-top:7px;color:var(--mudo);font-size:13px;font-weight:700;white-space:nowrap}
+#rotaChega b{color:var(--txt);font-weight:700;font-size:14.5px}
+.painel .grande .num{font-size:60px;font-weight:700;line-height:.9;color:var(--neon-txt);text-shadow:var(--brilho-txt)}
+.painel .grande em{font-style:normal;font-weight:800;color:var(--neon-txt);font-size:16px}
+.dado{background:var(--sup);border:1px solid var(--linha);border-radius:18px;padding:10px 12px;min-width:0;display:flex;flex-direction:column;justify-content:center}
+.dado .num{font-size:22px;font-weight:700;line-height:1.1;white-space:nowrap}
+.dado small{color:var(--mudo);font-size:12px;font-weight:600;white-space:nowrap}
+.dobra{display:grid;grid-template-rows:1fr;transition:grid-template-rows .38s var(--mola),opacity .25s ease}
+.dobra>div{overflow:hidden;min-height:0}
+.dobra.fechada{grid-template-rows:0fr;opacity:0}
+#alts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:14px 0 0}
+#alts.quatro{grid-auto-flow:row;grid-template-columns:1fr 1fr}
+#alts.quatro .alt{min-height:0}
+#btnDaqui{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:6px;color:var(--ciano)}
+#btnDaqui .svg{width:19px;height:19px}
+
+.alt{min-width:0;min-height:66px;padding:8px 7px 8px 8px;border-radius:16px;background:var(--sup);border:1.5px solid var(--linha);text-align:left}
+.alt b{display:block;font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt small{display:block;color:var(--mudo);font-size:11.5px;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alt.on{border-color:var(--neon-forte);background:var(--neon-suave)}
+.alt.on b{color:var(--neon-txt)}
+#modo,#transito{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:12px;padding:4px;border-radius:26px;background:var(--sup);border:1px solid var(--linha)}
+#modo::before,#transito::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:22px;background:var(--sup2);border:1px solid rgba(61,232,255,.45);box-shadow:0 0 18px rgba(61,232,255,.18);transition:transform .34s var(--mola)}
+#modo.garupa::before,#transito.on::before{transform:translateX(100%)}
+#modo button,#transito button{position:relative;height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;color:var(--mudo);border-radius:22px}
+#modo button[aria-pressed="true"],#transito button[aria-pressed="true"]{color:var(--txt)}
+#modo button[aria-pressed="true"] i,#transito button[aria-pressed="true"] i{color:var(--ciano)}
+#modo .svg,#transito .svg{width:19px;height:19px}
+#btnAvisos{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:8px 14px;border-radius:18px;background:var(--ambar-suave);border:1px solid rgba(255,181,52,.45);color:var(--ambar);font-weight:700;font-size:14px;text-align:left}
+#btnAvisos span{flex:1}
+#btnAvisos .seta{transition:transform .3s var(--mola)}
+#btnAvisos[aria-expanded="true"] .seta{transform:rotate(180deg)}
+#avisos{list-style:none;margin:0;padding:8px 0 0}
+#avisos li{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;font-size:13.5px;color:var(--txt2);border-bottom:1px solid var(--linha)}
+#avisos li:last-child{border-bottom:0}
+#avisos li i{color:var(--ambar);margin-top:1px}
+#avisos li.sobe i{color:var(--ciano)}
+#avisos .svg{width:18px;height:18px}
+#tranquilo{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 14px;border-radius:18px;background:var(--neon-suave);color:var(--neon-txt);font-weight:700;font-size:13.5px}
+.primario{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;margin-top:14px;border-radius:30px;background:var(--neon);color:var(--neon-tinta);font:700 19px 'Space Grotesk',sans-serif;letter-spacing:-.01em;box-shadow:0 10px 34px var(--neon-sombra),inset 0 -3px 0 rgba(0,0,0,.14),var(--neon-aro);position:relative;overflow:hidden}
+.primario .svg{fill:currentColor;stroke:none}
+.primario::after{content:"";position:absolute;top:0;bottom:0;left:0;width:40%;transform:translateX(-160%);background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent)}
+body[data-tela="rota"] #btnIniciar::after,body[data-tela="chegou"] #btnInicio::after{animation:brilho 3.2s ease-in-out 2}
+@keyframes brilho{0%,55%{transform:translateX(-160%)}100%{transform:translateX(330%)}}
+.primario:hover{box-shadow:0 12px 40px var(--neon-sombra),inset 0 -3px 0 rgba(0,0,0,.14),var(--neon-aro)}
+
+/* ---------- NAVEGAÇÃO ---------- */
+#faixa{position:absolute;top:calc(var(--st) + 10px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);max-width:460px;margin:0 auto;border-radius:26px;padding:12px 16px 12px 12px;display:flex;align-items:center;gap:14px}
+#manIcone{position:relative;width:72px;height:72px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);display:grid;place-items:center;flex:none;box-shadow:0 0 22px var(--neon-sombra),var(--neon-aro)}
+#manIcone::after{content:"";position:absolute;inset:-5px;border-radius:26px;border:3px solid var(--neon-forte);opacity:0;pointer-events:none}
+#manIcone .svg{width:46px;height:46px;stroke-width:2.6}
+#manIcone.troca{animation:troca .4s var(--mola)}
+@keyframes troca{from{transform:scale(.6) rotate(-20deg);opacity:.2}to{transform:none;opacity:1}}
+#faixa.perto #manIcone::after{animation:pisca 1s ease-out infinite}
+@keyframes pisca{from{opacity:.95;transform:scale(.88)}to{opacity:0;transform:scale(1.1)}}
+#faixa .txt{min-width:0;flex:1}
+#manDist{font-size:38px;font-weight:700;line-height:1;white-space:nowrap}
+#manDist em{font-style:normal;font-size:19px;color:var(--mudo);margin-left:4px;font-weight:600}
+#manTexto{margin-top:4px;font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#manRua{color:var(--mudo);font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#navBaixo{position:absolute;left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 10px);max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#navBaixo>*{pointer-events:auto}
+#navBaixo .lado{display:flex;justify-content:flex-end;gap:10px;pointer-events:none}
+#navBaixo .lado>*{pointer-events:auto}
+.flut{height:50px;min-width:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-weight:700;font-size:14px}
+#btnSom{padding:0;color:var(--neon-txt)}
+#btnSom[aria-pressed="false"]{color:var(--mudo)}
+#btnRecentrar{color:var(--ciano)}
+#alertas{display:flex;gap:8px}
+.alerta{flex:1;min-width:0;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;font-weight:700;font-size:12.5px;white-space:nowrap}
+.alerta .svg{width:18px;height:18px}
+.alerta[data-tipo="Buraco"] i{color:var(--ambar)}
+.alerta[data-tipo="Interditado"] i{color:var(--rosa)}
+.alerta[data-tipo="Contramão"] i{color:var(--ciano)}
+.alerta.ok{background:var(--neon);color:var(--neon-tinta);border-color:var(--neon-forte)}
+.alerta.ok i{color:inherit}
+#barra{border-radius:28px;padding:14px 12px 12px 18px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
+#trilho{position:absolute;left:0;right:0;top:0;height:4px;background:var(--linha)}
+#navProg{height:100%;width:100%;background:var(--neon-forte);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s linear}
+#barra .esq{display:flex;flex-direction:column;flex:none}
+#barra .min{display:flex;align-items:baseline;gap:5px}
+#navVel{margin-top:3px;color:var(--txt2);font-size:13.5px;font-weight:700;white-space:nowrap}
+#navMin{font-size:42px;font-weight:700;line-height:1;color:var(--neon-txt);text-shadow:var(--brilho-txt)}
+#barra .min em{font-style:normal;font-weight:800;color:var(--neon-txt);font-size:14px}
+#barra .resto{flex:1;min-width:0;border-left:1px solid var(--linha);padding-left:14px}
+#navKm{font-size:19px;font-weight:700;line-height:1.15;white-space:nowrap}
+#barra .resto small{display:block;color:var(--mudo);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#barra .resto small b{color:var(--txt)}
+#btnSair{height:50px;padding:0 18px;border-radius:25px;background:rgba(255,92,122,.14);border:1px solid rgba(255,92,122,.4);color:var(--rosa);font-weight:800;font-size:14.5px;display:flex;align-items:center;gap:6px;flex:none}
+#btnSair .svg{width:18px;height:18px}
+#btnSair.certeza{background:var(--rosa);border-color:var(--rosa);color:#fff;padding:0 13px;font-size:14px}
+
+/* ---------- CHEGOU ---------- */
+#telaChegou{display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,7,12,0);transition:background .4s}
+body[data-tela="chegou"] #telaChegou{background:var(--veu);pointer-events:auto}
+#cartaoChegou{width:100%;max-width:360px;border-radius:32px;padding:30px 22px 22px;text-align:center}
+.trofeu{width:92px;height:92px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:var(--neon);color:var(--neon-tinta);box-shadow:0 0 0 10px rgba(198,255,58,.14),0 0 60px rgba(198,255,58,.55)}
+.trofeu .svg{width:46px;height:46px;stroke-width:2.6}
+body[data-tela="chegou"] .trofeu{animation:chega .7s var(--mola) .1s both}
+@keyframes chega{from{transform:scale(.3) rotate(-30deg);opacity:0}}
+#cartaoChegou h2{margin:0;font:700 30px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+#chegouNome{margin:6px 0 0;color:var(--mudo);font-size:15px;font-weight:600}
+#chegouResumo{display:flex;justify-content:center;gap:10px;margin:18px 0 4px}
+#chegouResumo{gap:8px}
+#chegouResumo .dado{flex:1;align-items:center;padding:10px 6px}
+#chegouResumo .dado .num{font-size:19px}
+#chegouResumo .dado small{font-size:11.5px}
+.secundario{width:100%;height:50px;margin-top:8px;border-radius:25px;color:var(--mudo);font-weight:700}
+.secundario:hover{color:var(--txt)}
+
+/* ---------- toast e marcadores ---------- */
+#toast{position:fixed;z-index:40;left:0;right:0;top:calc(var(--st) + 82px);margin:0 auto;width:max-content;max-width:calc(100% - 32px);padding:11px 18px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);font-weight:800;font-size:14px;line-height:1.25;box-shadow:0 10px 30px var(--neon-sombra),var(--neon-aro);display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(-12px) scale(.94);pointer-events:none;transition:opacity .22s,transform .36s var(--mola)}
+body[data-tela="inicio"] #toast{top:calc(var(--st) + 132px)}
+body[data-tela="rota"] #toast{top:calc(var(--st) + 114px)}
+body[data-tela="nav"] #toast{top:calc(var(--st) + 122px)}
+#toast i{flex:none}
+#toast .gira{width:16px;height:16px;border-color:rgba(12,20,0,.22);border-top-color:var(--neon-tinta)}
+#toast.on{opacity:1;transform:none}
+#toast .svg{width:18px;height:18px;stroke-width:3}
+.eu{width:48px;height:48px;pointer-events:none}
+.eu .onda{position:absolute;inset:0;border-radius:50%;background:rgba(61,232,255,.3);animation:onda 2.2s ease-out infinite}
+.eu .ponto{position:absolute;inset:14px;border-radius:50%;background:var(--ciano);border:3px solid #fff;box-shadow:0 0 18px rgba(61,232,255,.9)}
+.eu .seta{position:absolute;inset:0;width:48px;height:48px;display:none}
+body[data-tela="nav"] .eu .seta{display:block}
+body[data-tela="nav"] .eu .ponto{display:none}
+@keyframes onda{from{transform:scale(.35);opacity:.9}to{transform:scale(1.25);opacity:0}}
+.pino{width:34px;height:44px;pointer-events:none}
+.pino .gota{position:absolute;left:2px;top:0;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--neon);box-shadow:0 0 22px rgba(198,255,58,.7)}
+.pino .miolo{position:absolute;left:12px;top:10px;width:10px;height:10px;border-radius:50%;background:var(--neon-tinta)}
+.pino .cai{position:absolute;inset:0;animation:cai .5s var(--mola)}
+:root[data-tema="dia"] .pino .gota{box-shadow:0 0 0 2px #24400A,0 5px 12px rgba(20,30,50,.35)}
+:root[data-tema="dia"] .eu .ponto{background:#00A6CC;box-shadow:0 0 0 2px rgba(0,60,80,.5),0 3px 10px rgba(20,30,50,.35)}
+@keyframes cai{from{transform:translateY(-26px);opacity:0}}
+
+/* ---------- GPS, trânsito, viagens e crédito (30/11) ---------- */
+#ondeLinha{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ondeLinha .gira{width:14px;height:14px;border-width:2px}
+#gpsBox{margin:0 0 14px;padding:12px 14px;border-radius:20px;background:var(--ambar-suave);border:1px solid rgba(255,181,52,.45);font-size:13.5px;color:var(--txt2)}
+#gpsBox p{margin:0}
+#gpsBox .bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#gpsBox button{height:46px;padding:0 16px;border-radius:23px;font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+#gpsBox .svg{width:18px;height:18px}
+.btCheio{background:var(--neon);color:var(--neon-tinta);box-shadow:var(--neon-aro)}
+.btVazio{background:var(--sup2);border:1px solid var(--linha2);color:var(--txt)}
+.rotLinha{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px}
+.rotLinha .rotulo{margin:0}
+#btnSalvos{position:relative;display:flex;align-items:center;gap:2px;height:28px;color:var(--mudo);font-size:12.5px;font-weight:700}
+#btnSalvos::after{content:"";position:absolute;inset:-9px -8px}
+#btnSalvos .svg{width:15px;height:15px}
+#btnSalvos:hover{color:var(--txt)}
+#transito{margin-top:8px}
+#transito button{font-size:13.5px;gap:6px}
+#transito.on::before{border-color:rgba(255,181,52,.6);box-shadow:0 0 18px rgba(255,181,52,.16)}
+#transito.on button[aria-pressed="true"] i{color:var(--ambar)}
+#dicaPico{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:8px;padding:8px 14px;border-radius:18px;background:rgba(61,232,255,.1);border:1px solid rgba(61,232,255,.4);color:var(--ciano);font-weight:700;font-size:13.5px;text-align:left}
+#dicaPico span{flex:1}
+#dicaPico .svg{width:19px;height:19px}
+#seloGps{margin-right:auto;color:var(--ambar);font-size:13px;padding:0 14px 0 12px;gap:6px}
+#seloGps .svg{width:18px;height:18px}
+#seloGps:not([hidden])~#btnRecentrar span{display:none}
+#seloPrevia{margin-right:auto;background:#FFB534;border-color:#FFB534;color:#1A1000;font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase;padding:0 16px 0 12px;gap:6px}
+#seloPrevia .svg{width:18px;height:18px;fill:currentColor;stroke:none}
+#seloPrevia:not([hidden])~#btnRecentrar span{display:none}
+#viagens,.modal{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:var(--veu);opacity:0;visibility:hidden;transition:opacity .22s ease,visibility 0s linear .22s}
+#viagens.on,.modal.on{opacity:1;visibility:visible;transition-delay:0s}
+#viagensCx,.modalCx{width:100%;max-width:460px;max-height:calc(100% - var(--st) - 48px);display:flex;flex-direction:column;border-radius:30px 30px 0 0;background:var(--vidro-solido);border:1px solid var(--linha);border-bottom:0;box-shadow:var(--sombra);padding:16px calc(var(--sr) + 16px) calc(var(--sb) + 14px) calc(var(--sl) + 16px);transform:translateY(30px);transition:transform .4s var(--mola)}
+#viagens.on #viagensCx,.modal.on .modalCx{transform:none}
+#viagens .cab h2,.modal .cab h2{margin:0;flex:1;min-width:0;font:700 21px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.02em}
+#viagensVazio,.vazioCx{margin:18px 0 8px;padding:18px 16px;border-radius:20px;border:1.5px dashed var(--linha2);color:var(--mudo);font-size:14px;text-align:center}
+#viagensVazio b,.vazioCx b{display:block;color:var(--txt);font-size:15.5px;margin-bottom:4px}
+/* ---------- menu, salvos, sobre, escolha de lugar e PIN (30/11) ---------- */
+.logo{display:block;flex:none;border-radius:24%}
+.modal .cab .logo{margin-right:4px}
+.lema{margin:1px 0 0;color:var(--mudo);font-size:13px;font-weight:600}
+.itens{margin:12px 0 0;overflow-y:auto;overscroll-behavior:contain}
+.item{display:flex;align-items:center;gap:14px;width:100%;min-height:58px;padding:0 10px;border-radius:18px;text-align:left;font-weight:700;font-size:16px}
+.item:hover,.item:active{background:var(--sup2)}
+.item>i:first-child{color:var(--neon-txt)}
+.item span{flex:1;min-width:0}
+.item em{font-style:normal;color:var(--mudo);font-size:14px;font-weight:700}
+.item .fim{color:var(--mudo)}
+.item .fim .svg{width:18px;height:18px}
+.item+.item{border-top:1px solid var(--linha);border-top-left-radius:0;border-top-right-radius:0}
+#mCofre>i:first-child{color:var(--ambar)}
+.modalSub{margin:8px 2px 0;color:var(--mudo);font-size:13px}
+#salvosTranca{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:10px 10px 10px 14px;border-radius:18px;background:var(--ambar-suave);border:1px solid rgba(255,181,52,.45);color:var(--txt2);font-size:13.5px;font-weight:600}
+#salvosTranca>i{color:var(--ambar)}
+#salvosTranca span{flex:1;min-width:0}
+#salvosTranca button{height:44px;padding:0 14px;border-radius:22px;font-weight:800;font-size:13.5px;flex:none}
+#salvosLista{list-style:none;margin:10px 0 0;padding:0;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+#salvosLista li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--linha)}
+#salvosLista li:last-child{border-bottom:0}
+#salvosLista .res{flex:1;min-width:0;padding:8px 6px;animation:none}
+.svDe{flex:none;height:44px;padding:0 12px;border-radius:22px;background:var(--sup);border:1px solid var(--linha2);color:var(--ciano);font-weight:800;font-size:12.5px;white-space:nowrap}
+.svX{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--rosa)}
+.svX .svg{width:19px;height:19px}
+.svX:hover{background:rgba(255,92,122,.14)}
+#sobre .modalCx{text-align:center;align-items:center}
+#sobre .cab{align-self:stretch;justify-content:flex-end}
+#sobre .logo{margin:0 auto 12px}
+#sobre h2{margin:0;font:700 30px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+#sobre p{margin:6px 0 0;color:var(--txt2);font-size:14px}
+#sobre .versao{color:var(--mudo);font-size:13px;font-weight:700}
+#sobre .linhaS{align-self:stretch;margin:16px 0 0;padding:14px 0 0;border-top:1px solid var(--linha)}
+#sobre .osm{color:var(--mudo);font-size:12.5px;margin-bottom:8px}
+#sobre a{color:var(--ciano);text-decoration:underline;text-underline-offset:2px}
+.modal.cheio{align-items:stretch}
+.modal.cheio .modalCx{max-height:none;border-radius:0;border:0;padding-top:calc(var(--st) + 14px)}
+.campo.cx{flex:none;height:54px;margin-top:12px;padding:0 14px;border-radius:20px;background:var(--sup);border:1px solid var(--linha2)}
+#escolhaLista{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-top:8px}
+#pin{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:var(--fundo);padding:calc(var(--st) + 16px) 20px calc(var(--sb) + 12px);overflow-y:auto}
+.pinCx{width:100%;max-width:320px;display:flex;flex-direction:column;align-items:center;text-align:center}
+#pin h2{margin:12px 0 0;font:700 28px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.03em}
+#pinMsg{margin:6px 0 0;min-height:20px;color:var(--mudo);font-size:14.5px;font-weight:600}
+#pin.erro #pinMsg{color:var(--rosa);font-weight:800}
+#pinPts{display:flex;gap:16px;margin:20px 0 22px}
+#pinPts span{width:16px;height:16px;border-radius:50%;border:2px solid var(--linha2);transition:background-color .12s,border-color .12s,transform .2s var(--mola)}
+#pinPts span.on{background:var(--neon-forte);border-color:var(--neon-forte);transform:scale(1.12)}
+#pin.erro #pinPts{animation:treme .4s ease}
+#pin.erro #pinPts span{border-color:var(--rosa)}
+@keyframes treme{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+#pinTec{display:grid;grid-template-columns:repeat(3,76px);gap:14px 22px;justify-content:center}
+#pinTec button{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:var(--sup);border:1px solid var(--linha2);font:700 30px 'Space Grotesk',sans-serif;color:var(--txt)}
+#pinTec button:active{background:var(--neon-suave);border-color:var(--neon-borda)}
+#pinTec button.apaga{background:none;border-color:transparent;color:var(--mudo)}
+#pinTec button .svg{width:28px;height:28px}
+#pinPular{margin-top:14px;display:flex;align-items:center;justify-content:center}
+#pin.ocupado #pinTec{opacity:.5;pointer-events:none}
+#viagensLista{list-style:none;margin:10px 0 0;padding:0;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+#viagensLista li{padding:11px 2px;border-bottom:1px solid var(--linha)}
+#viagensLista li:last-child{border-bottom:0}
+#viagensLista .topo{display:flex;align-items:baseline;gap:10px}
+#viagensLista .topo b{flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viagensLista .topo small{color:var(--mudo);font-size:12.5px;font-weight:600;white-space:nowrap;flex:none}
+#viagensLista .nums{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-top:4px;font-size:14.5px;font-weight:700;color:var(--txt2)}
+#viagensLista .nums span:first-child{color:var(--neon-txt)}
+#viagensLista .nums em{font:600 11.5px 'Manrope',sans-serif;font-style:normal;color:var(--ambar);letter-spacing:0}
+#btnApagar{flex:none;width:100%;height:48px;margin-top:10px;border-radius:24px;background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.4);color:var(--rosa);font-weight:800;font-size:14px}
+#btnApagar.certeza{background:var(--rosa);border-color:var(--rosa);color:#fff}
+/* navegação: nada de enfeite animado por cima do mapa */
+body[data-tela="nav"] #mapa::after{display:none}
+body[data-tela="nav"] .eu .onda{display:none;animation:none}
+/* celular: sem desfoque em nenhuma tela (pesa no aparelho); fundo quase sólido */
+@media (max-width:759px){
+  .vidro{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--vidro-solido)}
+}
+
+/* ---------- telas largas ---------- */
+@media (min-width:760px){
+  #buscaBox{left:24px;top:24px;right:auto;width:400px}
+  #painelInicio{left:24px;bottom:24px;right:auto;width:400px;border-radius:30px;border-bottom:1px solid var(--linha);padding:20px 16px 14px}
+  #btnCentro{right:0}
+  #btnTema{right:60px}
+  #btnTemaRota{top:22px;right:24px}
+  #rotaDP{left:24px;right:auto;top:24px;width:372px}
+  #folha{left:24px;bottom:24px;right:auto;width:420px;border-radius:30px;border-bottom:1px solid var(--linha);max-height:calc(100% - 166px)}
+  .folhaCorpo{padding:0 16px 16px}
+  #faixa{top:24px}
+  #navBaixo{bottom:24px}
+  #toast,body[data-tela="rota"] #toast,body[data-tela="inicio"] #toast{top:84px}
+  body[data-tela="nav"] #toast{top:140px}
+  #viagens,.modal,.modal.cheio{align-items:center}
+  #viagensCx,.modalCx,.modal.cheio .modalCx{border-radius:30px;border:1px solid var(--linha);padding:16px;max-height:calc(100% - 96px)}
+  .modal.cheio .modalCx{height:640px}
+}
+@media (max-height:740px){
+  #modo button,#transito button{height:40px}
+  #modo,#transito{margin-top:8px}
+  .alt{min-height:60px}
+  #alts{margin-top:10px}
+  .painel{margin-top:10px}
+  .primario{margin-top:10px}
+}
+@media (max-height:640px){
+  .painel .grande .num{font-size:46px}
+  .primario{height:54px}
+  #manIcone{width:60px;height:60px}
+  #manDist{font-size:32px}
+  #pinTec{grid-template-columns:repeat(3,64px);gap:10px 22px}
+  #pinTec button{width:64px;height:64px;font-size:26px}
+  #pinPts{margin:14px 0 16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .entra.cima,.entra.baixo,.entra.cresce{transform:none}
+}
+</style>
+</head>
+<body data-tela="inicio">
+<div id="mapa" aria-label="Mapa de Bauru"></div>
+<div id="carregando" role="status"><span class="gira"></span>Carregando o mapa…</div>
+<div id="semMapa" hidden><p>Não deu pra carregar o mapa agora.<br>Confira a internet e tente de novo.</p><button type="button" onclick="location.reload()">Tentar de novo</button></div>
+
+<!-- 1. INÍCIO -->
+<section class="tela" id="telaInicio" aria-label="Início">
+  <div id="buscaBox" class="vidro entra cima">
+    <div class="dp">
+      <button id="btnMenu" class="dpBt toque" type="button" aria-label="Abrir o menu" aria-haspopup="dialog"><i data-ic="menu"></i></button>
+      <button id="deBtn" class="dpLinha toque" type="button" aria-label="Mudar de onde a rota sai"><span class="pt"></span><small>De</small><b id="deNome">Minha localização</b></button>
+      <button id="deVolta" class="dpBt volta toque" type="button" aria-label="Voltar a sair da minha localização" hidden><i data-ic="alvo"></i></button>
+      <button id="btnInverter" class="dpBt toque" type="button" aria-label="Inverter De e Para"><i data-ic="troca"></i></button>
+    </div>
+    <label class="campo">
+      <i data-ic="lupa"></i>
+      <input id="busca" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Para onde?" aria-label="Para onde?">
+      <button id="limpar" class="toque" type="button" aria-label="Limpar busca" hidden><i data-ic="x"></i></button>
+    </label>
+    <div id="resultados" aria-label="Resultados da busca" hidden></div>
+  </div>
+  <div id="painelInicio" class="vidro entra baixo">
+    <button id="btnCentro" class="vidro toque" type="button" aria-label="Voltar o mapa pra onde estou"><i data-ic="alvo"></i></button>
+    <button id="btnTema" class="btnTema vidro toque" type="button"></button>
+    <div class="ola">
+      <div class="selo"><i data-ic="raio"></i></div>
+      <div>
+        <span class="marca">Volt</span>
+        <h1>Bora rodar?</h1>
+        <p id="ondeLinha" role="status"></p>
+      </div>
+    </div>
+    <div id="gpsBox" hidden>
+      <p id="gpsTxt"></p>
+      <div class="bts">
+        <button id="btnGps" class="btCheio toque" type="button" hidden><i data-ic="alvo"></i><span id="btnGpsTxt">Ativar localização</span></button>
+        <button id="btnDemo" class="btVazio toque" type="button" hidden>Usar ponto de demonstração</button>
+      </div>
+    </div>
+    <div class="rotLinha"><p class="rotulo">Seus lugares</p><button id="btnSalvos" class="toque" type="button">Ver salvos<i data-ic="seta"></i></button></div>
+    <div id="favs"></div>
+    <div id="semFav" class="semFav" hidden><i data-ic="estrela"></i><span>Nada salvo ainda. Escolha um destino e toque na <b>estrela</b> pra ele aparecer aqui.</span></div>
+    <p class="dica"><i data-ic="dedo"></i>Dica: toque no mapa pra ir até um ponto.</p>
+    <p class="rodape">Desenvolvido por Balestra Corporation</p>
+  </div>
+</section>
+
+<!-- 2. ROTA -->
+<section class="tela" id="telaRota" aria-label="Rota">
+  <div id="rotaDP" class="vidro entra cima">
+    <div class="dpCol">
+      <div class="dp">
+        <button id="rotaDeBtn" class="dpLinha toque" type="button" aria-label="Mudar de onde a rota sai"><span class="pt"></span><small>De</small><b id="rotaDeNome"></b></button>
+        <button id="rotaDeVolta" class="dpBt volta toque" type="button" aria-label="Voltar a sair da minha localização" hidden><i data-ic="alvo"></i></button>
+      </div>
+      <div class="dp">
+        <button id="rotaParaBtn" class="dpLinha toque" type="button" aria-label="Mudar o destino"><span class="pt para"></span><small>Para</small><b id="rotaParaNome"></b></button>
+      </div>
+    </div>
+    <button id="btnInverterRota" class="dpBt toque" type="button" aria-label="Inverter De e Para"><i data-ic="troca"></i></button>
+  </div>
+  <button id="btnTemaRota" class="btnTema vidro toque entra cima" type="button"></button>
+  <div id="folha" class="vidro entra baixo">
+    <button id="alca" type="button" aria-label="Mostrar mais ou menos detalhes" aria-expanded="true"></button>
+    <div class="folhaCorpo">
+      <div class="cab">
+        <button id="btnVoltar" class="redondo toque" type="button" aria-label="Fechar rota e voltar"><i data-ic="volta"></i></button>
+        <div class="tit">
+          <h2 id="rotaNome"></h2>
+          <p id="rotaSub"></p>
+        </div>
+        <button id="btnFav" class="redondo toque" type="button" aria-pressed="false" aria-label="Salvar nos seus lugares"><i data-ic="estrela"></i></button>
+      </div>
+      <div class="painel">
+        <div class="grande"><div class="lin"><span class="num" id="rotaMin">0</span><em>min</em></div><div id="rotaChega"></div></div>
+        <div class="dado"><span class="num" id="rotaKm">0</span><small>de caminho</small></div>
+        <div class="dado"><span class="num"><span id="rotaSobe">0</span> m</span><small>de subida</small></div>
+      </div>
+      <div class="dobra" id="dobraExtra"><div>
+        <div id="alts" role="group" aria-label="Outros caminhos"></div>
+        <div id="modo" role="group" aria-label="Quem vai na scooter">
+          <button type="button" id="modoSo" class="toque" aria-pressed="true"><i data-ic="pessoa"></i>Sozinho</button>
+          <button type="button" id="modoGarupa" class="toque" aria-pressed="false"><i data-ic="dupla"></i>Com garupa</button>
+        </div>
+        <div id="transito" role="group" aria-label="Como está o trânsito">
+          <button type="button" id="transNormal" class="toque" aria-pressed="true"><i data-ic="rua"></i>Trânsito normal</button>
+          <button type="button" id="transMuito" class="toque" aria-pressed="false"><i data-ic="alerta"></i>Muito trânsito</button>
+        </div>
+        <button id="dicaPico" class="toque" type="button" hidden><i data-ic="relogio"></i><span>Horário de pico: quer um caminho por ruas mais calmas?</span></button>
+        <button id="btnAvisos" class="toque" type="button" aria-expanded="false" aria-controls="avisos" hidden><i data-ic="alerta"></i><span id="avisosTitulo"></span><i data-ic="chevron" class="seta"></i></button>
+        <div class="dobra fechada" id="dobraAvisos"><div><ul id="avisos"></ul></div></div>
+        <p id="tranquilo" hidden><i data-ic="check"></i>Caminho tranquilo: sem avenida movimentada nem subida forte.</p>
+      </div></div>
+      <button id="btnIniciar" class="primario toque" type="button"><i data-ic="raio"></i>Iniciar</button>
+      <button id="btnDaqui" class="secundario toque" type="button" hidden><i data-ic="alvo"></i>Navegar daqui</button>
+    </div>
+  </div>
+</section>
+
+<!-- 3. NAVEGAÇÃO -->
+<section class="tela" id="telaNav" aria-label="Navegação">
+  <div id="faixa" class="vidro entra cima">
+    <div id="manIcone"></div>
+    <div class="txt">
+      <div id="manDist" class="num"></div>
+      <div id="manTexto"></div>
+      <div id="manRua"></div>
+    </div>
+  </div>
+  <div id="navBaixo" class="entra baixo">
+    <div class="lado">
+      <div id="seloPrevia" class="flut vidro" role="status" hidden><i data-ic="play"></i>Prévia</div>
+      <div id="seloGps" class="flut vidro" role="status" hidden><i data-ic="alerta"></i>GPS fraco</div>
+      <button id="btnRecentrar" class="flut vidro toque" type="button" aria-label="Voltar o mapa pra mim" hidden><i data-ic="alvo"></i><span>Voltar pra mim</span></button>
+      <button id="btnTemaNav" class="btnTema flut vidro toque" type="button"></button>
+      <button id="btnSom" class="flut vidro toque" type="button" aria-pressed="false" aria-label="Voz desligada. Toque pra ligar"></button>
+    </div>
+    <div id="alertas" role="group" aria-label="Avisar outros pilotos">
+      <button class="alerta vidro toque" type="button" data-tipo="Buraco"><i data-ic="buraco"></i>Buraco</button>
+      <button class="alerta vidro toque" type="button" data-tipo="Interditado"><i data-ic="bloqueio"></i>Interditado</button>
+      <button class="alerta vidro toque" type="button" data-tipo="Contramão"><i data-ic="contramao"></i>Contramão</button>
+    </div>
+    <div id="barra" class="vidro">
+      <div id="trilho"><div id="navProg"></div></div>
+      <div class="esq"><div class="min"><span id="navMin" class="num">0</span><em>min</em></div><div id="navVel" class="num" hidden></div></div>
+      <div class="resto">
+        <div id="navKm" class="num"></div>
+        <small>Chega às <b id="navChega" class="num"></b></small>
+      </div>
+      <button id="btnSair" class="toque" type="button"><i data-ic="x"></i>Sair</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHEGADA -->
+<section class="tela" id="telaChegou" aria-label="Chegada">
+  <div id="cartaoChegou" class="vidro entra cresce" role="dialog" aria-labelledby="chegouTitulo">
+    <div class="trofeu"><i data-ic="check"></i></div>
+    <h2 id="chegouTitulo">Você chegou!</h2>
+    <p id="chegouNome"></p>
+    <div id="chegouResumo">
+      <div class="dado"><span class="num" id="chegouKm"></span><small>rodados</small></div>
+      <div class="dado"><span class="num" id="chegouTempo"></span><small>de viagem</small></div>
+      <div class="dado"><span class="num" id="chegouMedia"></span><small>km/h em média</small></div>
+    </div>
+    <button id="btnInicio" class="primario toque" type="button">Voltar ao início</button>
+    <button id="btnDeNovo" class="secundario toque" type="button">Ver a rota de novo</button>
+  </div>
+</section>
+
+<!-- MINHAS VIAGENS -->
+<div id="viagens" role="dialog" aria-modal="true" aria-labelledby="viagensTit" inert>
+  <div id="viagensCx">
+    <div class="cab"><h2 id="viagensTit">Minhas viagens</h2><button id="btnFecharViagens" class="redondo toque" type="button" aria-label="Fechar"><i data-ic="x"></i></button></div>
+    <p id="viagensVazio" hidden><b>Nenhuma viagem ainda</b>Quando você rodar com o GPS, cada viagem aparece aqui: distância, tempo e velocidade média. Fica só neste aparelho.</p>
+    <ul id="viagensLista"></ul>
+    <button id="btnApagar" class="toque" type="button" hidden>Apagar histórico</button>
+  </div>
+</div>
+
+<!-- MENU -->
+<div id="menu" class="modal" role="dialog" aria-modal="true" aria-labelledby="menuTit" inert>
+  <div class="modalCx">
+    <div class="cab"><img class="logo" src="icone.svg" alt="" width="42" height="42"><div class="tit"><h2 id="menuTit">Volt</h2><p class="lema">Vai de Volt</p></div><button class="redondo toque" type="button" data-fecha aria-label="Fechar o menu"><i data-ic="x"></i></button></div>
+    <div class="itens">
+      <button id="mSalvos" class="item toque" type="button"><i data-ic="estrela"></i><span>Salvos</span><i data-ic="seta" class="fim"></i></button>
+      <button id="mViagens" class="item toque" type="button"><i data-ic="relogio"></i><span>Minhas viagens</span><i data-ic="seta" class="fim"></i></button>
+      <button id="mTema" class="item toque" type="button"><i id="mTemaIc" class="ic"></i><span>Tema</span><em id="mTemaV"></em></button>
+      <button id="mVoz" class="item toque" type="button"><i id="mVozIc" class="ic"></i><span>Voz</span><em id="mVozV"></em></button>
+      <button id="mSobre" class="item toque" type="button"><i data-ic="info"></i><span>Sobre</span><i data-ic="seta" class="fim"></i></button>
+      <button id="mCofre" class="item toque" type="button" hidden><i data-ic="cadeado"></i><span id="mCofreTxt">Trancar meus lugares</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- SALVOS -->
+<div id="salvos" class="modal" role="dialog" aria-modal="true" aria-labelledby="salvosTit" inert>
+  <div class="modalCx">
+    <div class="cab"><h2 id="salvosTit">Salvos</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
+    <p id="salvosSub" class="modalSub">Toque num lugar pra ir até ele. “Sair daqui” usa o lugar como ponto de partida.</p>
+    <div id="salvosTranca" hidden><i data-ic="cadeado"></i><span>Seus lugares estão trancados.</span><button id="salvosAbrir" class="btCheio toque" type="button">Abrir com PIN</button></div>
+    <p id="salvosVazio" class="vazioCx" hidden><b>Nada salvo ainda</b>Escolha um destino e toque na estrela: ele passa a aparecer aqui e no início. Fica só neste aparelho.</p>
+    <ul id="salvosLista"></ul>
+  </div>
+</div>
+
+<!-- SOBRE -->
+<div id="sobre" class="modal" role="dialog" aria-modal="true" aria-labelledby="sobreTit" inert>
+  <div class="modalCx">
+    <div class="cab"><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
+    <img class="logo" src="icone.svg" alt="" width="72" height="72">
+    <h2 id="sobreTit">Volt</h2>
+    <p class="lema">Vai de Volt</p>
+    <p class="versao">Versão <span id="sobreVersao"></span></p>
+    <p class="linhaS">Desenvolvido por Balestra Corporation</p>
+    <p class="osm">Dados do mapa <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores do OpenStreetMap</a>, licença ODbL</p>
+  </div>
+</div>
+
+<!-- ESCOLHER LUGAR (De ou Para) -->
+<div id="escolha" class="modal cheio" role="dialog" aria-modal="true" aria-labelledby="escolhaTit" inert>
+  <div class="modalCx">
+    <div class="cab"><h2 id="escolhaTit">Sair de onde?</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
+    <label class="campo cx"><i data-ic="lupa"></i><input id="escolhaQ" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Buscar lugar ou rua" aria-label="Buscar lugar ou rua"></label>
+    <div id="escolhaLista"></div>
+  </div>
+</div>
+
+<!-- escolher um ponto tocando no mapa -->
+<div id="pegar" class="vidro" role="status" hidden><i data-ic="dedo"></i><span id="pegarTxt"></span><button id="pegarX" class="toque" type="button">Cancelar</button></div>
+
+<!-- PIN do cofre (só na versão pessoal) -->
+<div id="pin" role="dialog" aria-modal="true" aria-labelledby="pinTit" hidden>
+  <div class="pinCx">
+    <img class="logo" src="icone.svg" alt="" width="60" height="60">
+    <h2 id="pinTit">Volt</h2>
+    <p id="pinMsg" role="status" aria-live="polite"></p>
+    <div id="pinPts" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <div id="pinTec" role="group" aria-label="Teclado do PIN">
+      <button type="button" class="toque" data-k="1">1</button><button type="button" class="toque" data-k="2">2</button><button type="button" class="toque" data-k="3">3</button>
+      <button type="button" class="toque" data-k="4">4</button><button type="button" class="toque" data-k="5">5</button><button type="button" class="toque" data-k="6">6</button>
+      <button type="button" class="toque" data-k="7">7</button><button type="button" class="toque" data-k="8">8</button><button type="button" class="toque" data-k="9">9</button>
+      <span></span><button type="button" class="toque" data-k="0">0</button><button type="button" class="toque apaga" data-k="apaga" aria-label="Apagar"><i data-ic="apaga"></i></button>
+    </div>
+    <button id="pinPular" class="secundario toque" type="button">Entrar sem meus lugares</button>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
+
+<script src="dados.js?v=3"></script>
+<script src="rotas.js?v=3"></script>
+<script src="areas.js?v=3"></script>
+<script src="cadeado.js?v=3"></script>
+<script src="nucleo.js?v=3"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var N = window.Nucleo;
+
+  // ---------- ícones ----------
+  var svg = function (d) { return '<svg class="svg" viewBox="0 0 24 24" aria-hidden="true">' + d + '</svg>'; };
+  var IC = {
+    lupa: svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/>'),
+    x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    pin: svg('<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.3"/>'),
+    rua: svg('<path d="M5 21 9 3M19 21 15 3M12 5v2.5M12 10.5V13M12 16v2.5"/>'),
+    estrela: svg('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>'),
+    volta: svg('<path d="M15 5l-7 7 7 7"/>'),
+    alvo: svg('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>'),
+    som: svg('<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>'),
+    mudo: svg('<path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+    raio: svg('<path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/>'),
+    chevron: svg('<path d="M6 9l6 6 6-6"/>'),
+    alerta: svg('<path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17.2v.3"/>'),
+    subida: svg('<path d="M3 18l6-7 4 3 8-9"/><path d="M16 5h5v5"/>'),
+    buraco: svg('<ellipse cx="12" cy="16" rx="8.5" ry="3.5"/><path d="M12 4v6M8 5.5l1.5 4M16 5.5l-1.5 4"/>'),
+    bloqueio: svg('<circle cx="12" cy="12" r="8.5"/><path d="M7 12h10"/>'),
+    contramao: svg('<path d="M8 20V5M5 8l3-3 3 3M16 4v15M13 16l3 3 3-3"/>'),
+    pessoa: svg('<circle cx="12" cy="7.5" r="3.2"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/>'),
+    dupla: svg('<circle cx="9" cy="8" r="2.9"/><path d="M3.5 19.5a5.5 5.5 0 0 1 11 0"/><circle cx="17" cy="9" r="2.3"/><path d="M16.6 14.2a4.6 4.6 0 0 1 4.1 5.3"/>'),
+    check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    sol: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>'),
+    lua: svg('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>'),
+    seta: svg('<path d="M9 6l6 6-6 6"/>'),
+    relogio: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'),
+    dedo: svg('<path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l4.6 1a2 2 0 0 1 1.5 2.4L17 19.5a2 2 0 0 1-2 1.5h-3.6a2 2 0 0 1-1.6-.8L6 15l1-1a1.5 1.5 0 0 1 2 0z"/>'),
+    menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+    troca: svg('<path d="M8 20V5M5 8l3-3 3 3M16 4v15M13 16l3 3 3-3"/>'),
+    cadeado: svg('<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/>'),
+    play: svg('<path d="M8 5v14l11-7z"/>'),
+    apaga: svg('<path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z"/><path d="M12.5 10l4 4M16.5 10l-4 4"/>')
+  };
+  var SETA = {
+    direita: svg('<path d="M7 20v-7a4 4 0 0 1 4-4h7"/><path d="M14 5l4 4-4 4"/>'),
+    esquerda: svg('<path d="M17 20v-7a4 4 0 0 0-4-4H6"/><path d="M10 5 6 9l4 4"/>'),
+    retorno: svg('<path d="M7 20V10a4.5 4.5 0 0 1 9 0v6"/><path d="M12.5 12.5 16 16l3.5-3.5"/>'),
+    chegada: svg('<path d="M6 21V4"/><path d="M6 5h11l-2.2 3.5L17 12H6"/>'),
+    frente: svg('<path d="M12 20V5M6 11l6-6 6 6"/>')
+  };
+  document.querySelectorAll('[data-ic]').forEach(function (e) { e.innerHTML = IC[e.getAttribute('data-ic')] || ''; });
+
+  if (!N || !window.maplibregl) { $('carregando').classList.add('some'); $('semMapa').hidden = false; return; }
+
+  // ---------- utilidades ----------
+  var reduz = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ll = function (p) { return [p[1], p[0]]; };              // [lat,lon] do Nucleo -> [lon,lat] da MapLibre
+  var largo = function () { return window.innerWidth >= 760; };
+  var VAZIO = { type: 'FeatureCollection', features: [] };
+  // com ?sim na URL tudo é simulado (partida no ponto de demonstração); sem ?sim vale o GPS do aparelho
+  var temSim = /[?&]sim(?=[&=#]|$)/.test(location.search);
+  var PARTIDA = { nome: N.PARTIDA_DEMO.nome, p: N.PARTIDA_DEMO.p };
+  var temPartida = temSim;                                       // já sei de onde a rota sai?
+  var gps = { estado: temSim ? 'sim' : 'pedir', watch: null, primeira: true };   // sim | pedir | procurando | ok | fora | negado | falha | demo
+  var metros = function (a, b) { var k = Math.cos(a[0] * Math.PI / 180); return Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * k); };
+  var tempoTxt = function (s) { s = Math.max(0, Math.round(s || 0)); if (s < 60) return s + ' s'; var m = Math.round(s / 60); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
+  var hora = function (min) { return new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
+  var dAng = function (a, b) { return ((b - a + 540) % 360) - 180; };
+  var curto = function (n) { return String(n || '').replace(/^Rua /, 'R. ').replace(/^Avenida /, 'Av. ').replace(/^Alameda /, 'Al. ').replace(/^Rodovia /, 'Rod. '); };
+  var calar = function () { try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (err) {} };
+
+  var guarda = function (k) { try { return localStorage.getItem(k); } catch (err) { return null; } };
+  var grava = function (k, v) { try { localStorage.setItem(k, v); } catch (err) {} };
+  var vozSalva = guarda('pub-voz');                              // null = nunca escolheu: liga no 1º toque em Iniciar
+  var tema = guarda('pub-tema') === 'dia' ? 'dia' : 'noite';
+
+  var E = { tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, transito: guarda('pub-transito') === '1', som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
+  var VERSAO = '1.0';
+  // De: null = "Minha localização" (GPS; no ?sim é o ponto de demonstração). Com um lugar aqui, a rota sai dele e a navegação vira prévia.
+  var ORIGEM = null;
+  var NOME_EU = 'Minha localização';
+  var sem = function (s) { return String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  // cofre (só na versão pessoal): lugares do dono, abrem com o PIN
+  var cofre = N.cofre || null;
+  var cofreTem = function () { try { return !!(cofre && cofre.tem()); } catch (err) { return false; } };
+  var cofreAberto = function () { try { return !!(cofre && cofre.aberto()); } catch (err) { return false; } };
+  // lista única dos salvos: primeiro os do cofre (com o ponto exato, pra base reconhecer), depois os favoritos do aparelho
+  function salvosTodos() {
+    var a = [];
+    if (cofreAberto()) { try { (cofre.lugares() || []).forEach(function (x) { if (x && x.nome && x.p) a.push({ nome: x.nome, sub: x.sub || 'Lugar salvo', p: x.p, cofre: true }); }); } catch (err) {} }
+    (N.favoritos.listar() || []).forEach(function (f) {
+      if (!a.some(function (x) { return x.nome === f.nome; })) a.push({ nome: f.nome, sub: f.sub || 'Seu lugar salvo', p: f.p, cofre: false });
+    });
+    return a;
+  }
+  // busca: salvos pelo nome primeiro, depois os resultados do mapa
+  function procurar(q) {
+    var k = sem(q); if (k.length < 2) return [];
+    var meus = salvosTodos().filter(function (x) { return sem(x.nome).indexOf(k) >= 0; }).slice(0, 4)
+      .map(function (x) { return { nome: x.nome, sub: x.sub, p: x.p, cofre: x.cofre, tipo: x.cofre ? 'cofre' : 'salvo' }; });
+    var doMapa = (N.buscar(q) || []).filter(function (r) { return !meus.some(function (x) { return x.nome === r.nome; }); });
+    return meus.concat(doMapa).slice(0, 10);
+  }
+  function htmlRes(r, i, extra) {
+    var t = r.tipo || 'lugar', ic = t === 'rua' ? IC.rua : t === 'cofre' ? IC.cadeado : t === 'salvo' ? IC.estrela : t === 'atalho' ? IC[r.ic] : IC.pin;
+    return '<button type="button" class="res toque ' + t + (extra ? ' ' + extra : '') + '" data-i="' + i + '" style="animation-delay:' + (Math.min(i, 8) * 28) + 'ms">' +
+      '<span class="bola">' + ic + '</span><span><b>' + esc(r.nome) + '</b><small>' + esc(r.sub || '') + '</small></span></button>';
+  }
+  var nav = null, raf = 0, pronto = false;
+  var ZOOM_NAV = 17, TIQUE = 300;
+
+  // ---------- mapa ----------
+  var PALETAS = {
+    noite: {
+      fundo: '#0A0E17',
+      rua: ['#2C3549', '#353F57', '#424F6C', '#516184', '#60739C', '#1D2433', '#1D2433'],
+      borda: '#05070B', evitar: '#C0507A', rotulo: '#CBD4E5', halo: '#0A0E17',
+      rota: '#C6FF3A', rotaLuz: '#A8FF00', alt: '#8198CC', verde: '#12291F', agua: '#10305A'
+    },
+    dia: {
+      fundo: '#E6EAF0',
+      rua: ['#FFFFFF', '#FFFFFF', '#FFF1BF', '#FFE08A', '#FFCF66', '#F4F6F9', '#F4F6F9'],
+      borda: '#A7B1C1', evitar: '#C2456B', rotulo: '#1F2A3C', halo: '#FFFFFF',
+      rota: '#B9F51E', rotaLuz: '#B9F51E', alt: '#66799F', verde: '#C6E6BF', agua: '#A3D0F5'
+    }
+  };
+  var corRuas = function (P) { var e = ['match', ['get', 'c']]; P.rua.forEach(function (v, i) { e.push(i, v); }); e.push(P.rua[1]); return e; };
+  var luzBase = function () { return tema === 'dia' ? 0 : 0.55; };
+  function falhouMapa() {
+    if (pronto) return;
+    $('carregando').classList.add('some');
+    $('semMapa').hidden = false;
+  }
+  var L = N.LIMITES, map;
+  try {
+    map = new maplibregl.Map({
+      container: 'mapa', style: N.estilo(PALETAS[tema]), center: ll(N.CENTRO), zoom: 13, minZoom: 10.5, maxZoom: 19, maxPitch: 60,
+      attributionControl: false, fadeDuration: 0, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      maxBounds: [[L[0][0] - 0.15, L[0][1] - 0.15], [L[1][0] + 0.15, L[1][1] + 0.15]]
+    });
+  } catch (err) { falhouMapa(); return; }
+
+  var elEu = document.createElement('div');
+  elEu.className = 'eu';
+  elEu.innerHTML = '<div class="onda"></div><div class="ponto"></div><svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 40 40 24 32 8 40z" fill="#3DE8FF" stroke="#04121A" stroke-width="2.5" stroke-linejoin="round"/></svg>';
+  var eu = new maplibregl.Marker({ element: elEu, rotationAlignment: 'map', pitchAlignment: 'viewport' }).setLngLat(ll(PARTIDA.p));
+  var euNoMapa = false;
+  function mostrarEu() { if (!euNoMapa) { eu.addTo(map); euNoMapa = true; } }
+  if (temPartida) mostrarEu();
+  var elPino = document.createElement('div');
+  elPino.className = 'pino';
+  elPino.innerHTML = '<div class="cai"><div class="gota"></div><div class="miolo"></div></div>';
+  var pino = new maplibregl.Marker({ element: elPino, anchor: 'bottom' });
+  var elOrig = document.createElement('div');
+  elOrig.className = 'orig';
+  var orig = new maplibregl.Marker({ element: elOrig }), origNoMapa = false;   // de onde a rota sai, quando não é da minha localização
+
+  function fonte(id, dados) { var s = pronto && map.getSource(id); if (s) s.setData(dados); }
+
+  // troca as cores do mapa no lugar (sem recarregar o estilo), então a rota e as alternativas desenhadas ficam
+  function pintarMapa() {
+    if (!pronto) return;
+    var P = PALETAS[tema], dia = tema === 'dia';
+    var s = function (cam, prop, v) { try { if (map.getLayer(cam)) map.setPaintProperty(cam, prop, v); } catch (err) {} };
+    var ca = N.coresAreas(P);
+    s('fundo', 'background-color', P.fundo);
+    s('verde', 'fill-color', ca.verde);
+    s('agua', 'fill-color', ca.agua);
+    s('rio', 'line-color', ca.agua);
+    s('borda', 'line-color', P.borda);
+    s('corpo', 'line-color', corRuas(P));
+    s('evitar', 'line-color', P.evitar);
+    s('alts', 'line-color', P.alt);
+    s('alts', 'line-opacity', dia ? 0.9 : 0.65);
+    s('rota-borda', 'line-opacity', dia ? 1 : 0);
+    s('rota-luz', 'line-color', P.rotaLuz);
+    s('rota-luz', 'line-opacity', luzBase());
+    s('rota', 'line-color', P.rota);
+    s('rota-fio', 'line-opacity', dia ? 0 : 0.85);
+    s('nomes', 'text-color', P.rotulo);
+    s('nomes', 'text-halo-color', P.halo);
+    s('marcas', 'circle-stroke-color', dia ? '#0B1220' : '#FFFFFF');
+  }
+
+  // se o mapa não carregar (sem internet, WebGL travado), avisa em vez de ficar numa tela vazia
+  var erroT = 0, limiteT = setTimeout(falhouMapa, 20000);
+  map.on('error', function () { if (!pronto && !erroT) erroT = setTimeout(falhouMapa, 4000); });
+
+  map.on('load', function () {
+    pronto = true;
+    clearTimeout(erroT); clearTimeout(limiteT);
+    $('semMapa').hidden = true;
+    $('carregando').classList.add('some');
+    var redondo = { 'line-cap': 'round', 'line-join': 'round' };
+    try {
+      map.addLayer({ id: 'rota-borda', type: 'line', source: 'rota', layout: redondo, paint: { 'line-color': '#1F3A00', 'line-width': 10, 'line-opacity': 0 } }, 'rota-luz');
+      map.addLayer({ id: 'rota-fio', type: 'line', source: 'rota', layout: redondo, paint: { 'line-color': '#F6FFD9', 'line-width': 1.6, 'line-opacity': 0.85 } }, 'nomes');
+      map.addSource('marcas', { type: 'geojson', data: VAZIO });
+      map.addLayer({ id: 'marcas', type: 'circle', source: 'marcas', paint: {
+        'circle-radius': 7, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFFFFF',
+        'circle-color': ['match', ['get', 't'], 'Buraco', '#FFB534', 'Interditado', '#FF5C7A', '#3DE8FF'] } });
+      map.setLayoutProperty('nomes', 'text-size', 12);
+      map.setPaintProperty('nomes', 'text-halo-width', 1.8);
+    } catch (err) {}
+    pintarMapa();
+    // se tocaram em algo antes de o mapa ficar pronto, desenha agora
+    if (E.rotas.length && (E.tela === 'rota' || E.tela === 'nav')) desenhar();
+    if (E.tela === 'rota' && E.rotas.length) { enquadrar(); iniciarPulso(); }
+    if (nav) { fonte('alts', VAZIO); camadasNav(true); }
+    try { N.liberar(); } catch (err) {}
+  });
+
+  // na navegação o mapa fica mais leve: sem o brilho da rota, sem a borda das ruas e sem o tracejado
+  function camadasNav(leve) {
+    if (!pronto) return;
+    ['rota-luz', 'borda', 'evitar'].forEach(function (c) {
+      try { if (map.getLayer(c)) map.setLayoutProperty(c, 'visibility', leve ? 'none' : 'visible'); } catch (err) {}
+    });
+  }
+
+  // brilho da rota "respira" só por alguns segundos ao abrir a tela de rota (e nunca na navegação)
+  var pulsoRaf = 0, pulsoT = 0, pulsoIni = 0, PULSO_MS = 5000;
+  function pararPulso() {
+    if (pulsoRaf) { cancelAnimationFrame(pulsoRaf); pulsoRaf = 0; }
+    if (pronto) { try { map.setPaintProperty('rota-luz', 'line-opacity', luzBase()); } catch (err) {} }
+  }
+  function pulso(t) {
+    pulsoRaf = 0;
+    var dt = t - pulsoIni;
+    if (E.tela !== 'rota' || dt >= PULSO_MS) { pararPulso(); return; }
+    pulsoRaf = requestAnimationFrame(pulso);
+    if (t - pulsoT < 80) return;
+    pulsoT = t;
+    try { map.setPaintProperty('rota-luz', 'line-opacity', 0.55 + 0.2 * Math.sin(dt / 420) * (1 - dt / PULSO_MS)); } catch (err) {}
+  }
+  function iniciarPulso() {
+    pararPulso();
+    if (reduz || tema === 'dia' || !pronto || E.tela !== 'rota') return;
+    pulsoIni = performance.now(); pulsoT = 0;
+    pulsoRaf = requestAnimationFrame(pulso);
+  }
+
+  // ---------- troca de tela ----------
+  function tela(nome) {
+    E.tela = nome;
+    document.body.setAttribute('data-tela', nome);
+    if (nome !== 'rota') pararPulso();
+  }
+
+  // tipo: 'ok' (padrão), 'aviso' ou 'calc' (fica até alguém esconder)
+  var toastT = 0, toastTipo = '';
+  function toast(txt, tipo) {
+    toastTipo = tipo || 'ok';
+    $('toastIc').innerHTML = toastTipo === 'calc' ? '<span class="gira"></span>' : toastTipo === 'aviso' ? IC.alerta : IC.check;
+    $('toastTxt').textContent = txt;
+    $('toast').classList.add('on');
+    clearTimeout(toastT);
+    if (toastTipo !== 'calc') toastT = setTimeout(esconderToast, 2600);
+  }
+  function esconderToast() { clearTimeout(toastT); toastTipo = ''; $('toast').classList.remove('on'); }
+
+  function contar(el, alvo) {
+    el._alvo = alvo;
+    if (reduz || !alvo) { el.textContent = alvo; return; }
+    var t0 = performance.now(), dur = 480;
+    (function passo(t) {
+      if (el._alvo !== alvo) return;
+      var f = Math.max(0, Math.min(1, (t - t0) / dur)), e = 1 - Math.pow(1 - f, 3);
+      el.textContent = Math.round(alvo * e);
+      if (f < 1) requestAnimationFrame(passo);
+    })(t0);
+  }
+
+  // ---------- 1. INÍCIO: busca e favoritos ----------
+  var busca = $('busca');
+  function marcarBuscando() { document.body.classList.toggle('buscando', document.activeElement === busca || !!busca.value.trim()); }
+  function renderBusca() {
+    var q = busca.value.trim(), cx = $('resultados');
+    $('limpar').hidden = !q;
+    E.res = q.length >= 2 ? procurar(q) : [];
+    if (q.length < 2) { cx.hidden = true; cx.innerHTML = ''; }
+    else if (!E.res.length) { cx.hidden = false; cx.innerHTML = '<p class="vazioBusca">Não achei nada com esse nome. Tente o nome de uma rua ou de um lugar conhecido.</p>'; }
+    else {
+      cx.hidden = false;
+      cx.innerHTML = E.res.map(function (r, i) { return htmlRes(r, i); }).join('');
+    }
+    marcarBuscando();
+  }
+  function fecharBusca() { busca.value = ''; busca.blur(); renderBusca(); }
+  busca.addEventListener('input', renderBusca);
+  busca.addEventListener('focus', marcarBuscando);
+  busca.addEventListener('blur', function () { setTimeout(marcarBuscando, 60); });
+  busca.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && E.res.length) { ev.preventDefault(); escolher(E.res[0]); }
+    if (ev.key === 'Escape') fecharBusca();
+  });
+  $('limpar').addEventListener('click', function (ev) { ev.preventDefault(); busca.value = ''; renderBusca(); busca.focus(); });
+  $('resultados').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.res'); if (!b) return;
+    var r = E.res[+b.getAttribute('data-i')]; if (r) escolher(r);
+  });
+
+  function renderFavs() {
+    var lista = salvosTodos(), cx = $('favs');                    // os lugares do cofre vêm primeiro
+    E.favs = lista;
+    $('semFav').hidden = lista.length > 0;
+    cx.hidden = !lista.length;
+    cx.innerHTML = lista.map(function (f, i) {
+      return '<button type="button" class="fav toque' + (f.cofre ? ' cofre' : '') + '" data-i="' + i + '" title="' + esc(f.nome) + '"><i class="ic">' + (f.cofre ? IC.cadeado : IC.estrela) + '</i><span>' + esc(f.nome) + '</span></button>';
+    }).join('');
+  }
+  $('favs').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.fav'); if (!b) return;
+    var f = E.favs[+b.getAttribute('data-i')];
+    if (f && f.p) escolher(f);
+  });
+  $('btnCentro').addEventListener('click', function () {
+    if (!temPartida) { toast(gps.estado === 'procurando' ? 'Ainda procurando o GPS…' : 'Ainda não sei onde você está', 'aviso'); return; }
+    map.easeTo({ center: ll(PARTIDA.p), zoom: 15, pitch: 0, bearing: 0, duration: reduz ? 0 : 700 });
+  });
+
+  // ---------- 2. ROTA ----------
+  function rotaAtual() { return E.rotas[E.i]; }
+
+  // cálculo fora do toque: mostra "Calculando…", espera a tela pintar (dois quadros) e só então calcula; cancela o pendente se tocarem de novo
+  var calcN = 0, calcOn = false;
+  function cancelarCalc() {
+    if (!calcOn) return;
+    calcOn = false; calcN++;
+    if (toastTipo === 'calc') esconderToast();
+  }
+  function depoisDePintar(fn) {
+    var foi = false, t = 0;
+    var vai = function () { if (foi) return; foi = true; clearTimeout(t); fn(); };
+    t = setTimeout(vai, 400);                                    // plano B: aba em segundo plano não roda requestAnimationFrame
+    requestAnimationFrame(function () { requestAnimationFrame(vai); });
+  }
+  function semPartida() {
+    return gps.estado === 'procurando' ? 'Ainda procurando o GPS…' : gps.estado === 'fora' ? 'Você está fora da área do mapa (por enquanto só Bauru)' : 'Ative a localização ou use o ponto de demonstração';
+  }
+  function partidaP() { return ORIGEM ? ORIGEM.p : PARTIDA.p; }
+  function pedirRotas(dest, op, feito) {
+    cancelarCalc();
+    if (!ORIGEM && !temPartida) { toast(semPartida(), 'aviso'); feito(null); return; }
+    toast('Calculando o caminho…', 'calc');
+    var n = ++calcN; calcOn = true;
+    depoisDePintar(function () {
+      if (n !== calcN || !calcOn) return;
+      calcOn = false;
+      var rs = [], motivo = '';
+      try { rs = N.rotas(partidaP(), dest.p, { garupa: !!op.garupa, transito: !!op.transito }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
+      rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
+      esconderToast();
+      if (!rs.length) {
+        toast(motivo === 'perto' ? (ORIGEM ? 'A partida e o destino são o mesmo lugar' : 'Você já está aí') : motivo === 'fora' ? 'Esse ponto fica fora da área do mapa' : 'Não achei caminho até aí', 'aviso');
+        feito(null);
+        return;
+      }
+      feito(rs);
+    });
+  }
+
+  var alvo = { garupa: false, transito: E.transito };            // o que os seletores (garupa e trânsito) estão mostrando
+  function opAtual() { return { garupa: E.garupa, transito: E.transito }; }
+  function lugar(x) { return { nome: x.nome, sub: x.sub || '', p: x.p, cofre: !!x.cofre }; }   // o ponto vai como veio (o do cofre tem de ser o exato)
+  function escolher(dest) {
+    var d = lugar(dest);
+    busca.value = ''; busca.blur(); renderBusca();
+    pedirRotas(d, opAtual(), function (rs) {
+      if (!rs) return;
+      E.destino = d; E.rotas = rs; E.i = 0; alvo = opAtual();
+      mostrarRota();
+    });
+  }
+
+  // ---------- De e Para ----------
+  function pintarDePara() {
+    var tem = !!ORIGEM, nome = tem ? ORIGEM.nome : NOME_EU;
+    $('deNome').textContent = nome; $('rotaDeNome').textContent = nome;
+    $('deVolta').hidden = !tem; $('rotaDeVolta').hidden = !tem;
+    $('rotaParaNome').textContent = E.destino ? E.destino.nome : '';
+    $('btnIniciar').innerHTML = '<i class="ic">' + (tem ? IC.play : IC.raio) + '</i>' + (tem ? 'Ver prévia' : 'Iniciar');
+    $('btnDaqui').hidden = !tem;
+    if (tem) { orig.setLngLat(ll(ORIGEM.p)); if (!origNoMapa) { orig.addTo(map); origNoMapa = true; } }
+    else if (origNoMapa) { orig.remove(); origNoMapa = false; }
+  }
+  // o = lugar {nome, sub, p} ou null (volta pra minha localização). Na tela de rota já recalcula; se não der, desfaz.
+  function definirOrigem(o) {
+    var velha = ORIGEM;
+    if (!o && !velha) return;
+    ORIGEM = o ? lugar(o) : null;
+    pintarDePara();
+    if (E.tela === 'rota' && E.destino) {
+      pedirRotas(E.destino, opAtual(), function (rs) {
+        if (!rs) { ORIGEM = velha; pintarDePara(); return; }
+        E.rotas = rs; E.i = 0; alvo = opAtual();
+        mostrarRota();
+        toast(ORIGEM ? 'Saindo de ' + ORIGEM.nome + ': é só uma prévia' : 'Saindo da sua localização');
+      });
+      return;
+    }
+    if (ORIGEM) {
+      toast('Saindo de ' + ORIGEM.nome + '. Agora escolha o destino.');
+      try { map.easeTo({ center: ll(ORIGEM.p), zoom: 15, pitch: 0, bearing: 0, duration: reduz ? 0 : 700 }); } catch (err) {}
+    } else toast('Saindo da sua localização');
+  }
+  function inverter() {
+    var d = E.tela === 'rota' ? E.destino : null, o = ORIGEM;
+    if (!d && !o) { toast('Escolha um destino primeiro', 'aviso'); return; }
+    if (d && !o && !temPartida) { toast(semPartida(), 'aviso'); return; }
+    var novoPara = o ? lugar(o) : { nome: simulando() ? PARTIDA.nome : NOME_EU, sub: 'Onde você está agora', p: [PARTIDA.p[0], PARTIDA.p[1]], cofre: false };
+    ORIGEM = d ? lugar(d) : null;
+    pintarDePara();
+    pedirRotas(novoPara, opAtual(), function (rs) {
+      if (!rs) { ORIGEM = o; pintarDePara(); return; }
+      E.destino = novoPara; E.rotas = rs; E.i = 0; alvo = opAtual();
+      mostrarRota();
+      toast('Invertido: ' + (ORIGEM ? ORIGEM.nome : NOME_EU) + ' → ' + novoPara.nome);
+    });
+  }
+  $('btnInverter').addEventListener('click', inverter);
+  $('btnInverterRota').addEventListener('click', inverter);
+  $('deVolta').addEventListener('click', function () { definirOrigem(null); });
+  $('rotaDeVolta').addEventListener('click', function () { definirOrigem(null); });
+  $('btnDaqui').addEventListener('click', function () { definirOrigem(null); });
+
+  // escolher o De ou o Para tocando num ponto do mapa
+  function pegarNoMapa(campo) {
+    E.pegando = campo;
+    $('pegarTxt').textContent = campo === 'de' ? 'Toque no mapa: partida' : 'Toque no mapa: destino';
+    $('pegar').hidden = false;
+    document.body.classList.add('pegando');
+  }
+  function pararPegar() {
+    if (!E.pegando) return;
+    E.pegando = '';
+    $('pegar').hidden = true;
+    document.body.classList.remove('pegando');
+  }
+  $('pegarX').addEventListener('click', pararPegar);
+
+  function mostrarRota() {
+    pino.setLngLat(ll(E.destino.p)).addTo(map);
+    renderRota();
+    tela('rota');
+    desenhar();
+    requestAnimationFrame(enquadrar);
+    iniciarPulso();
+  }
+
+  function desenhar() {
+    var r = rotaAtual(); if (!r) return;
+    fonte('rota', r.geojson);
+    fonte('alts', { type: 'FeatureCollection', features: E.rotas.map(function (x, i) {
+      return i === E.i ? null : { type: 'Feature', properties: { i: i }, geometry: x.geojson.geometry };
+    }).filter(Boolean) });
+  }
+
+  function enquadrar() {
+    if (!E.rotas.length) return;
+    var lo0 = 1e9, la0 = 1e9, lo1 = -1e9, la1 = -1e9;
+    E.rotas.forEach(function (r) {
+      for (var k = 0; k < r.linha.length; k++) {
+        var p = r.linha[k];
+        if (p[0] < la0) la0 = p[0];
+        if (p[0] > la1) la1 = p[0];
+        if (p[1] < lo0) lo0 = p[1];
+        if (p[1] > lo1) lo1 = p[1];
+      }
+    });
+    var H = window.innerHeight, W = window.innerWidth;
+    var pad = largo()
+      ? { top: 70, bottom: 70, left: Math.min(480, W - 240), right: 70 }
+      : { top: 128, bottom: Math.max(0, Math.min($('folha').offsetHeight + 24, H - 128 - 110)), left: 40, right: 40 };
+    try { map.fitBounds([[lo0, la0], [lo1, la1]], { padding: pad, pitch: 0, bearing: 0, maxZoom: 16.5, duration: reduz ? 0 : 750 }); } catch (err) {}
+  }
+
+  // rótulo só afirma o que os números mostrados confirmam (compara já arredondado como aparece na tela)
+  function rotulos() {
+    var dm = function (r) { var m = Math.round((r.m || 0) / 10) * 10; return m >= 1000 ? Math.round(m / 100) : m / 100; };
+    var dg = function (r) { return Math.max(0, Math.round(r.ganho || 0)); };
+    return E.rotas.map(function (r, i) {
+      if (r.rotulo) return String(r.rotulo);                     // rota combinada do cofre: vale o nome que a base deu
+      if (i === 0) return 'Recomendado';
+      var outras = E.rotas.filter(function (x) { return x !== r; });
+      if (outras.every(function (x) { return dm(r) < dm(x); })) return 'Mais curto';
+      if (outras.every(function (x) { return dg(r) < dg(x); })) return 'Menos subida';
+      return 'Opção ' + (i + 1);
+    });
+  }
+
+  // quanto dois caminhos se parecem (0 a 1): parte dos pontos de um que também está no outro
+  function parecida(a, b) {
+    if (!a || !b) return 0;
+    var ch = function (p) { return p[0].toFixed(5) + ',' + p[1].toFixed(5); };
+    var parte = function (x, y) {
+      var tem = {}, n = 0, k;
+      for (k = 0; k < y.linha.length; k++) tem[ch(y.linha[k])] = 1;
+      for (k = 0; k < x.linha.length; k++) if (tem[ch(x.linha[k])]) n++;
+      return n / (x.linha.length || 1);
+    };
+    return Math.min(parte(a, b), parte(b, a));
+  }
+
+  function pintarChega() {
+    var r = rotaAtual(); if (!r) return;
+    $('rotaChega').innerHTML = 'chega <b class="num">' + esc(hora(Math.max(1, r.min || 0))) + '</b>';
+  }
+  setInterval(function () { if (E.tela === 'rota') pintarChega(); }, 20000);
+
+  function listaAvisos(r) {
+    var a = [], k, ev = r.evitadas || {}, rp = r.rapidas || {};
+    for (k in ev) if (ev[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(ev[k]) + ' por avenida movimentada: ' + curto(k) });
+    for (k in rp) if (rp[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(rp[k]) + ' por via rápida: ' + curto(k) + '. Vá com atenção.' });
+    (r.subidas || []).forEach(function (s) {
+      a.push({ c: 'sobe', t: (s.grau >= 10 ? 'Subida forte' : 'Subida') + ' de ' + N.km(s.m) + ' em ' + curto(s.rua) + (E.garupa ? '. Com garupa a scooter sobe mais devagar.' : '') });
+    });
+    return a;
+  }
+
+  function renderDados() {
+    var r = rotaAtual(); if (!r) return;
+    contar($('rotaMin'), Math.max(1, r.min || 0));
+    pintarChega();
+    $('rotaKm').textContent = N.km(r.m);
+    contar($('rotaSobe'), Math.max(0, Math.round(r.ganho || 0)));
+    var nomes = rotulos(), varias = E.rotas.length > 1;
+    $('alts').hidden = !varias;
+    $('alts').classList.toggle('quatro', E.rotas.length > 3);
+    $('alts').innerHTML = !varias ? '' : E.rotas.map(function (x, i) {
+      return '<button type="button" class="alt toque' + (i === E.i ? ' on' : '') + '" data-i="' + i + '" aria-pressed="' + (i === E.i) + '"><b>' + esc(nomes[i]) + '</b><small>' + Math.max(1, x.min || 0) + ' min · ' + N.km(x.m) + '</small><small>sobe ' + Math.max(0, Math.round(x.ganho || 0)) + ' m</small></button>';
+    }).join('');
+    var av = listaAvisos(r), mostra = av.slice(0, 6);
+    $('btnAvisos').hidden = !av.length;
+    $('tranquilo').hidden = av.length > 0;
+    $('avisosTitulo').textContent = av.length === 1 ? '1 aviso no caminho' : av.length + ' avisos no caminho';
+    $('avisos').innerHTML = mostra.map(function (x) {
+      return '<li class="' + x.c + '"><i class="ic">' + (x.c === 'sobe' ? IC.subida : IC.alerta) + '</i><span>' + esc(x.t) + '</span></li>';
+    }).join('') + (av.length > mostra.length ? '<li><i class="ic">' + IC.alerta + '</i><span>E mais ' + (av.length - mostra.length) + ' trecho(s) parecido(s).</span></li>' : '');
+    if (!av.length) abrirAvisos(false);
+    return av.length;
+  }
+
+  function renderRota() {
+    var d = E.destino;
+    $('rotaNome').textContent = d.nome;
+    $('rotaSub').textContent = d.sub || 'Bauru';
+    pintarDePara();
+    $('btnFav').hidden = !!d.cofre;                               // lugar do cofre já é salvo (e não dá pra apagar)
+    pintarModo();
+    renderFav();
+    var n = renderDados();
+    abrirAvisos(n > 0 && (largo() || n <= 1));
+    dobrarFolha(false);
+  }
+
+  function ehFav() { var d = E.destino; return !!d && (N.favoritos.listar() || []).some(function (f) { return f.nome === d.nome; }); }
+  function renderFav() {
+    var on = ehFav(), b = $('btnFav');
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', on ? 'Tirar dos seus lugares' : 'Salvar nos seus lugares');
+  }
+  $('btnFav').addEventListener('click', function () {
+    var d = E.destino; if (!d) return;
+    if (ehFav()) { N.favoritos.remover(d.nome); toast('Tirado dos seus lugares'); }
+    else {
+      N.favoritos.salvar(d.nome, d.p, d.sub);
+      if (ehFav()) toast('Salvo nos seus lugares');
+      else { toast('Não consegui salvar neste modo de navegação', 'aviso'); return; }
+    }
+    var b = $('btnFav'); b.classList.remove('pula'); void b.offsetWidth; b.classList.add('pula');
+    renderFav(); renderFavs();
+  });
+
+  function trocar(i) {
+    if (i === E.i || !E.rotas[i]) return;
+    E.i = i; desenhar(); renderDados();
+  }
+  $('alts').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.alt'); if (b) trocar(+b.getAttribute('data-i'));
+  });
+
+  function pintarModo() {
+    var g = alvo.garupa, t = alvo.transito, pico = false;
+    $('modo').classList.toggle('garupa', g);
+    $('modoSo').setAttribute('aria-pressed', String(!g));
+    $('modoGarupa').setAttribute('aria-pressed', String(g));
+    $('transito').classList.toggle('on', t);
+    $('transNormal').setAttribute('aria-pressed', String(!t));
+    $('transMuito').setAttribute('aria-pressed', String(t));
+    try { pico = !!N.horaDePico(); } catch (err) {}
+    $('dicaPico').hidden = !(pico && !t);
+  }
+  function mudarOpcao(ch, v) {
+    if (alvo[ch] === v || !E.destino) return;
+    alvo[ch] = v; pintarModo();
+    if (alvo.garupa === E.garupa && alvo.transito === E.transito) { cancelarCalc(); return; }   // voltou atrás antes de o cálculo rodar
+    var velha = rotaAtual(), iVelho = E.i, quer = { garupa: alvo.garupa, transito: alvo.transito };
+    pedirRotas(E.destino, quer, function (rs) {
+      if (!rs) { alvo = opAtual(); pintarModo(); return; }
+      // tenta manter a alternativa que a pessoa tinha escolhido
+      var j = 0, nota = parecida(velha, rs[0]);
+      if (iVelho > 0) rs.forEach(function (r, k) { var n = parecida(velha, r); if (n > nota) { nota = n; j = k; } });
+      var mesma = nota >= 0.9;
+      E.garupa = quer.garupa; E.transito = quer.transito; E.rotas = rs; E.i = mesma ? j : 0; alvo = opAtual();
+      grava('pub-transito', E.transito ? '1' : '0');
+      mostrarRota();
+      if (ch === 'transito') {
+        if (mesma) toast(v ? 'Muito trânsito: mesmo caminho' : 'Trânsito normal: mesmo caminho');
+        else toast(v ? 'Recalculei por ruas mais calmas: confira o caminho' : 'Recalculei pro trânsito normal: confira o caminho', 'aviso');
+      } else if (mesma) toast(v ? 'Com garupa: mesmo caminho' : 'Sozinho: mesmo caminho');
+      else toast(v ? 'Recalculei com garupa: confira o caminho' : 'Recalculei sem garupa: confira o caminho', 'aviso');
+    });
+  }
+  $('modoSo').addEventListener('click', function () { mudarOpcao('garupa', false); });
+  $('modoGarupa').addEventListener('click', function () { mudarOpcao('garupa', true); });
+  $('transNormal').addEventListener('click', function () { mudarOpcao('transito', false); });
+  $('transMuito').addEventListener('click', function () { mudarOpcao('transito', true); });
+  $('dicaPico').addEventListener('click', function () { mudarOpcao('transito', true); });
+
+  function abrirAvisos(abre) {
+    $('dobraAvisos').classList.toggle('fechada', !abre);
+    $('dobraAvisos').inert = !abre;
+    $('btnAvisos').setAttribute('aria-expanded', String(!!abre));
+  }
+  $('btnAvisos').addEventListener('click', function () { abrirAvisos($('dobraAvisos').classList.contains('fechada')); });
+
+  // folha de baixo: recolhe (só o essencial) ou expande (tudo)
+  function dobrarFolha(mini) {
+    var d = $('dobraExtra'), mudou = d.classList.contains('fechada') !== !!mini;
+    d.classList.toggle('fechada', !!mini);
+    d.inert = !!mini;
+    $('alca').setAttribute('aria-expanded', String(!mini));
+    if (mudou && E.tela === 'rota') setTimeout(function () { if (E.tela === 'rota') enquadrar(); }, reduz ? 0 : 400);
+  }
+  (function () {
+    var alca = $('alca'), y0 = null, arrastou = false;
+    alca.addEventListener('pointerdown', function (ev) { y0 = ev.clientY; arrastou = false; try { alca.setPointerCapture(ev.pointerId); } catch (err) {} });
+    alca.addEventListener('pointerup', function (ev) {
+      if (y0 === null) return;
+      var dy = ev.clientY - y0; y0 = null;
+      if (Math.abs(dy) > 18) { arrastou = true; dobrarFolha(dy > 0); setTimeout(function () { arrastou = false; }, 80); }
+    });
+    alca.addEventListener('pointercancel', function () { y0 = null; });
+    alca.addEventListener('click', function () {
+      if (arrastou) { arrastou = false; return; }
+      dobrarFolha(!$('dobraExtra').classList.contains('fechada'));
+    });
+  })();
+
+  $('btnVoltar').addEventListener('click', voltarInicio);
+  $('btnIniciar').addEventListener('click', iniciar);
+
+  // toque no mapa: escolhe destino (início) ou troca de caminho (rota).
+  // No início o toque espera 300 ms: se vier outro nesse tempo é duplo toque (zoom), e nenhum dos dois vira destino.
+  var cliqueT = 0, cliqueQuando = 0;
+  map.on('click', function (ev) {
+    if (E.pegando || E.tela === 'inicio') {
+      var agora = Date.now(), duplo = agora - cliqueQuando < 300;
+      cliqueQuando = agora;
+      clearTimeout(cliqueT); cliqueT = 0;
+      if (duplo) return;
+      if (!E.pegando && document.body.classList.contains('buscando')) { fecharBusca(); return; }
+      var lo = ev.lngLat.lng, la = ev.lngLat.lat;
+      cliqueT = setTimeout(function () {
+        cliqueT = 0;
+        var campo = E.pegando;
+        if (!campo && E.tela !== 'inicio') return;
+        if (lo < L[0][0] || lo > L[1][0] || la < L[0][1] || la > L[1][1]) { toast('Esse ponto fica fora do mapa de Bauru', 'aviso'); return; }
+        var pt = { nome: 'Ponto no mapa', sub: 'Escolhido com um toque', p: [la, lo] };
+        pararPegar();
+        if (campo === 'de') definirOrigem(pt); else escolher(pt);
+      }, 300);
+    } else if (E.tela === 'rota' && pronto) {
+      var x = ev.point.x, y = ev.point.y, f = [];
+      try { f = map.queryRenderedFeatures([[x - 14, y - 14], [x + 14, y + 14]], { layers: ['alts'] }); } catch (err) {}
+      if (f.length && f[0].properties) trocar(+f[0].properties.i);
+    }
+  });
+
+  // ---------- 3. NAVEGAÇÃO: GPS de verdade; com ?sim (ou no ponto de demonstração) anda sozinha ----------
+  var PITCH_NAV = 42;
+  function simulando() { return temSim || gps.estado === 'demo'; }
+  function camera(p, rumo) {
+    // olha um pouco à frente pra seta ficar na parte de baixo da tela
+    var cosLat = Math.cos(p[0] * Math.PI / 180);
+    var mpp = 40075016.686 * cosLat / (512 * Math.pow(2, ZOOM_NAV));
+    var d = window.innerHeight * 0.16 * mpp, rad = rumo * Math.PI / 180;
+    return { center: [p[1] + d * Math.sin(rad) / (111320 * cosLat), p[0] + d * Math.cos(rad) / 111320], bearing: rumo, pitch: PITCH_NAV, zoom: ZOOM_NAV };
+  }
+
+  // só escreve na tela o que mudou (a faixa é repintada a cada posição do GPS)
+  var U = {};
+  function poe(id, v, html) {
+    if (U[id] === v) return;
+    U[id] = v;
+    if (html) $(id).innerHTML = v; else $(id).textContent = v;
+  }
+  function pintarVel(v) {
+    var tem = v != null && v >= 0, t = tem ? Math.round(v) + ' km/h' : '';
+    if (U.vel === t) return;
+    U.vel = t; $('navVel').hidden = !tem; $('navVel').textContent = t;
+  }
+  function seloGps(on) {
+    on = !!on;
+    if (U.selo === on) return;
+    U.selo = on; $('seloGps').hidden = !on;
+  }
+  function pintarNav(d) {
+    var m = d.manobra, ic = SETA[m.icone] ? m.icone : 'frente';
+    if (ic !== E.icone) {
+      E.icone = ic;
+      var el = $('manIcone'); el.innerHTML = SETA[ic];
+      el.classList.remove('troca'); void el.offsetWidth; el.classList.add('troca');
+    }
+    var par = N.km(Math.max(0, m.dist)).split(' ');
+    poe('manDist', esc(par[0]) + '<em>' + esc(par[1] || '') + '</em>', true);
+    var chegada = m.icone === 'chegada';
+    poe('manTexto', chegada ? 'Seu destino' : m.texto);
+    poe('manRua', chegada ? (E.destino ? E.destino.nome : '') : (m.rua ? 'em ' + curto(m.rua) : 'Siga a linha verde'));
+    var perto = m.dist < 120;
+    if (U.perto !== perto) { U.perto = perto; $('faixa').classList.toggle('perto', perto); }
+    poe('navMin', String(d.min));
+    poe('navKm', N.km(d.falta));
+    poe('navChega', d.chega);
+    var total = nav ? nav.rota.m : 0, sx = 'scaleX(' + (total ? Math.min(1, d.andado / total) : 0).toFixed(3) + ')';
+    if (U.prog !== sx) { U.prog = sx; $('navProg').style.transform = sx; }
+    pintarVel(d.vel);
+  }
+  function pintarComeco(r) {
+    var m0 = r.manobras[0], min0 = Math.max(1, r.min || 0);
+    pintarNav({ falta: r.m, min: min0, chega: hora(min0), andado: 0, manobra: { dist: m0.s, icone: m0.icone, texto: m0.texto, rua: m0.rua } });
+  }
+
+  // narrador da base (Nucleo.narrador): avisa cada curva de longe, perto e na hora, e o "siga em frente"
+  var narr = N.narrador();
+  function anunciar(d) {
+    if (d.chegou) return;                       // a chegada é falada em chegar()
+    var f = narr.evento(d);
+    if (f && E.som) N.falar(f.texto, f.urgente);
+  }
+
+  // diário da viagem (Nucleo.historico): viagem simulada não é gravada (a base cuida disso)
+  function abrirViagem(r) {
+    try { nav.viagem = N.historico.viagem(r, { destino: E.destino ? E.destino.nome : '', garupa: E.garupa, transito: E.transito, simulada: !nav.real }); }
+    catch (err) { nav.viagem = null; }
+  }
+  function fecharViagem(chegou) {
+    if (!nav || !nav.viagem) return null;
+    var v = nav.viagem, reg = null;
+    nav.viagem = null;
+    try { reg = v.fechar(!!chegou); } catch (err) {}
+    if (reg) nav.kmAnt += reg.kmAndado || 0;
+    return reg;
+  }
+
+  // liga quem alimenta a navegação: o GPS (seguir) ou o simulador
+  function ligarGuia(r) {
+    if (!nav) return;
+    if (nav.sim) { nav.sim.parar(); nav.sim = null; }
+    var s = nav.real ? N.seguir(r, aoTique, { erro: erroNav }) : N.simular(r, aoTique, { ms: TIQUE });
+    if (nav && !nav.sim) nav.sim = s; else s.parar();
+  }
+
+  function iniciar() {
+    var r = rotaAtual(); if (!r || nav) return;
+    cancelarCalc(); alvo = opAtual(); pintarModo();
+    if (vozSalva === null) { vozSalva = '1'; E.som = true; grava('pub-voz', '1'); renderSom(); }   // padrão: voz ligada a partir do 1º Iniciar
+    travarTela();
+    var previa = !!ORIGEM, real = !previa && !simulando();       // De diferente da minha localização: é prévia (anda sozinha, não grava)
+    pararPegar();
+    pararLocalizar();                                            // um "watch" de GPS por vez: na navegação quem ouve é o seguir()
+    var p0 = r.linha[0], rumo0 = N.azim(p0, r.linha[1] || p0);
+    $('seloPrevia').hidden = !previa; $('alertas').hidden = previa;
+    nav = { rota: r, real: real, previa: previa, pos: p0, de: p0, para: p0, t0: performance.now(), dur: TIQUE, tq: 0, quieto: false, rumo: rumo0, alvo: rumo0, livre: false, sim: null, espera: 0, fim: false,
+      viagem: null, ini: Date.now(), kmAnt: 0, recalculando: false, recalcAte: 0 };
+    abrirViagem(r);
+    E.falada = ''; E.icone = '';
+    $('btnRecentrar').hidden = true;
+    desenhar();
+    fonte('alts', VAZIO);
+    camadasNav(true);
+    tela('nav');
+    mostrarEu();
+    eu.setLngLat(ll(p0)).setRotation(rumo0);
+    pintarComeco(r);
+    var cam = camera(p0, rumo0); cam.duration = reduz ? 0 : 900;
+    map.easeTo(cam);
+    var ini = narr.iniciar(E.destino && E.destino.nome); if (E.som) N.falar(ini.texto, true);
+    nav.espera = setTimeout(function () {
+      if (!nav) return;
+      ligarGuia(nav.rota);
+      if (nav && !reduz) raf = requestAnimationFrame(quadro);
+    }, reduz ? 60 : 960);
+  }
+
+  function aoTique(d) {
+    if (!nav || !d) return;
+    if (d.semSinal) { seloGps(true); return; }
+    if (d.fora) { recalcular(d.p); return; }
+    if (!d.p || !d.manobra) return;
+    seloGps(false);
+    var agora = performance.now();
+    // o GPS chega mais ou menos de 1 em 1 s: a seta desliza de uma posição pra outra nesse tempo
+    nav.dur = nav.real ? Math.max(400, Math.min(1500, agora - nav.t0)) : TIQUE;
+    nav.de = metros(nav.pos, d.p) > 250 ? d.p : nav.pos;
+    nav.para = d.p; nav.t0 = agora; nav.alvo = d.rumo; nav.quieto = false;
+    if (nav.real) PARTIDA = { nome: 'sua localização', p: d.bruto || d.p };
+    if (nav.viagem) { try { nav.viagem.ponto(d); } catch (err) {} }
+    pintarNav(d);
+    if (!d.chegou) anunciar(d);
+    if (reduz) {
+      nav.pos = d.p; nav.rumo = d.rumo;
+      eu.setLngLat(ll(d.p)).setRotation(d.rumo);
+      if (!nav.livre) map.jumpTo(camera(d.p, d.rumo));
+    }
+    if (d.chegou && !nav.fim) { nav.fim = true; nav.espera = setTimeout(chegar, reduz ? 0 : 380); }
+  }
+
+  function erroNav(c) {
+    if (!nav) return;
+    if (c === 'negado') {
+      voltarRota();
+      toast('A localização foi bloqueada. Libere nos ajustes pra navegar.', 'aviso');
+    } else seloGps(true);
+  }
+
+  // saiu do caminho: pede outro a partir de onde está e segue o novo
+  function recalcular(p) {
+    if (!nav || nav.fim || nav.recalculando || !E.destino || !p) return;
+    if (Date.now() < nav.recalcAte) return;
+    nav.recalculando = true;
+    if (nav.sim) { nav.sim.parar(); nav.sim = null; }
+    PARTIDA = { nome: 'sua localização', p: p };
+    toast('Recalculando…', 'calc');
+    if (E.som) N.falar('Recalculando', true);
+    depoisDePintar(function () {
+      if (!nav || !nav.recalculando) return;
+      var rs = [], motivo = '';
+      try { rs = N.rotas(p, E.destino.p, { garupa: E.garupa, transito: E.transito }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
+      rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
+      nav.recalculando = false;
+      if (toastTipo === 'calc') esconderToast();
+      if (!rs.length) {
+        if (motivo === 'perto') { nav.fim = true; chegar(); return; }
+        nav.recalcAte = Date.now() + 15000;
+        toast(motivo === 'fora' ? 'Você saiu da área do mapa' : 'Não achei caminho daqui. Volte pra linha verde.', 'aviso');
+        ligarGuia(nav.rota);
+        return;
+      }
+      fecharViagem(false);                                       // o trecho feito na rota antiga fecha aqui; a rota nova abre outro
+      var r = rs[0];
+      E.rotas = rs; E.i = 0;
+      nav.rota = r; nav.recalcAte = Date.now() + 8000;
+      abrirViagem(r);
+      fonte('rota', r.geojson); fonte('alts', VAZIO);
+      narr.iniciar(E.destino.nome);
+      pintarComeco(r);
+      ligarGuia(r);
+    });
+  }
+
+  // laço por quadro: no máximo ~30 por segundo, e o giro da seta é suavizado por tempo (não por quadro)
+  function quadro(t) {
+    if (!nav) return;
+    raf = requestAnimationFrame(quadro);
+    var dt = t - nav.tq;
+    if (dt < 30) return;
+    nav.tq = t;
+    if (dt > 250) dt = 250;
+    var f = Math.max(0, Math.min(1, (t - nav.t0) / nav.dur));
+    var giro = dAng(nav.rumo, nav.alvo);
+    if (f >= 1 && Math.abs(giro) < 0.2) { if (nav.quieto) return; nav.quieto = true; }   // parado (semáforo): não redesenha o mapa à toa
+    var p = [nav.de[0] + (nav.para[0] - nav.de[0]) * f, nav.de[1] + (nav.para[1] - nav.de[1]) * f];
+    nav.pos = p;
+    nav.rumo = (nav.rumo + giro * (1 - Math.exp(-dt / 130)) + 360) % 360;
+    eu.setLngLat(ll(p)).setRotation(nav.rumo);
+    if (!nav.livre) map.jumpTo(camera(p, nav.rumo));
+  }
+
+  // mantém a tela acesa durante a navegação (onde o navegador deixa)
+  var trava = null;
+  function travarTela() {
+    try {
+      if (!navigator.wakeLock || trava) return;
+      navigator.wakeLock.request('screen').then(function (w) {
+        if (!nav || trava) { try { w.release(); } catch (err) {} return; }
+        trava = w;
+        w.addEventListener('release', function () { if (trava === w) trava = null; });
+      }).catch(function () {});
+    } catch (err) {}
+  }
+  function soltarTela() {
+    var w = trava; trava = null;
+    try { if (w) w.release().catch(function () {}); } catch (err) {}
+  }
+  document.addEventListener('visibilitychange', function () { if (nav && document.visibilityState === 'visible') travarTela(); });
+
+  // marcadores dos avisos (Buraco / Interditado / Contramão): no máximo 20, somem ao sair ou chegar
+  var marcas = [];
+  function marcar(tipo) {
+    if (!nav || !nav.pos) return;
+    marcas.push({ type: 'Feature', properties: { t: tipo }, geometry: { type: 'Point', coordinates: ll(nav.pos) } });
+    if (marcas.length > 20) marcas.shift();
+    fonte('marcas', { type: 'FeatureCollection', features: marcas });
+  }
+  function limparMarcas() { marcas = []; fonte('marcas', VAZIO); }
+
+  function limparNav() {
+    var era = !!nav;
+    if (nav) { clearTimeout(nav.espera); if (nav.sim) nav.sim.parar(); fecharViagem(false); }
+    cancelAnimationFrame(raf);
+    nav = null;
+    $('btnRecentrar').hidden = true;
+    $('seloPrevia').hidden = true; $('alertas').hidden = false;
+    armarSair(false);
+    limparMarcas();
+    soltarTela();
+    calar();
+    seloGps(false); pintarVel(null);
+    $('faixa').classList.remove('perto');
+    U = {};
+    camadasNav(false);
+    if (toastTipo === 'calc') esconderToast();
+    if (era) retomarLocalizar();
+  }
+
+  function chegar() {
+    if (!nav) return;
+    var r = nav.rota, seg = Math.round((Date.now() - nav.ini) / 1000), previa = !!nav.previa;
+    var reg = fecharViagem(true), kmT = reg ? nav.kmAnt : r.m / 1000;
+    limparNav();
+    if (!temPartida && euNoMapa) { eu.remove(); euNoMapa = false; }
+    $('chegouTitulo').textContent = previa ? 'Fim da prévia' : 'Você chegou!';
+    var media = seg > 20 && kmT > 0 ? kmT / (seg / 3600) : null;
+    $('chegouNome').textContent = E.destino ? E.destino.nome : '';
+    $('chegouKm').textContent = N.km(kmT * 1000);
+    $('chegouTempo').textContent = tempoTxt(seg);
+    $('chegouMedia').textContent = media == null ? '–' : String(Math.round(media));
+    tela('chegou');
+    if (E.destino) map.easeTo({ center: ll(E.destino.p), zoom: 16, pitch: 0, bearing: 0, duration: reduz ? 0 : 900 });
+    if (E.som) N.falar(previa ? 'Fim da prévia.' : 'Você chegou ao seu destino.', true);
+  }
+
+  // depois de uma navegação (ou prévia) o marcador volta pra onde a pessoa está; sem posição conhecida, some
+  function euNoLugar() {
+    if (temPartida) eu.setLngLat(ll(PARTIDA.p)).setRotation(0);
+    else if (euNoMapa) { eu.remove(); euNoMapa = false; }
+  }
+  function voltarRota() {
+    limparNav();
+    euNoLugar();
+    var r = rotaAtual();
+    if (!r || !E.destino) { voltarInicio(); return; }
+    tela('rota');
+    desenhar();
+    // com o GPS: se a pessoa já andou, o caminho mostrado tem de sair de onde ela está agora
+    if (!ORIGEM && !simulando() && temPartida && metros(PARTIDA.p, r.linha[0]) > 60) {
+      pedirRotas(E.destino, opAtual(), function (rs) {
+        if (!rs) { voltarInicio(); return; }
+        E.rotas = rs; E.i = 0; alvo = opAtual();
+        mostrarRota();
+      });
+      return;
+    }
+    enquadrar();
+    iniciarPulso();
+  }
+
+  function voltarInicio() {
+    cancelarCalc();
+    limparNav();
+    E.destino = null; E.rotas = []; E.i = 0;
+    ORIGEM = null;                                                // fechou a rota: o De volta pra minha localização (o padrão seguro na rua)
+    pararPegar();
+    pintarDePara();
+    fonte('rota', VAZIO); fonte('alts', VAZIO);
+    pino.remove();
+    euNoLugar();
+    renderFavs();
+    tela('inicio');
+    var aqui = !temSim && temPartida;
+    map.easeTo({ center: ll(aqui ? PARTIDA.p : N.CENTRO), zoom: aqui ? 15 : 13, pitch: 0, bearing: 0, duration: reduz ? 0 : 800 });
+  }
+
+  // ---------- GPS na tela de início ----------
+  function pintarGps() {
+    var e = gps.estado, l = $('ondeLinha'), txt = '', bG = '', bD = false;
+    if (e === 'sim') l.innerHTML = 'Você está em <b>' + esc(PARTIDA.nome) + '</b>';
+    else if (e === 'demo') l.innerHTML = 'Demonstração: saindo de <b>' + esc(N.PARTIDA_DEMO.nome) + '</b>';
+    else if (e === 'ok') l.innerHTML = 'Saindo da <b>sua localização</b>';
+    else if (e === 'procurando') l.innerHTML = '<span class="gira"></span>Procurando o GPS…';
+    else if (e === 'fora') l.textContent = 'Fora da área do mapa';
+    else l.textContent = 'Localização desligada';
+    if (e === 'pedir') { txt = 'Pra traçar o caminho a partir de onde você está, ative a localização.'; bG = 'Ativar localização'; bD = true; }
+    else if (e === 'negado') { txt = 'A localização está bloqueada pra este site. No iPhone: Ajustes > Privacidade e Segurança > Serviços de Localização, deixe ligado e permita pro Safari. Depois toque em "Tentar de novo".'; bG = 'Tentar de novo'; bD = true; }
+    else if (e === 'falha') { txt = 'Não consegui achar sua posição. Confira se a localização do aparelho está ligada e vá pra um lugar aberto.'; bG = 'Tentar de novo'; bD = true; }
+    else if (e === 'fora') { txt = 'Você está fora da área do mapa (por enquanto só Bauru).'; bD = true; }
+    else if (e === 'demo') { txt = 'Ponto de demonstração: a navegação anda sozinha, sem usar o GPS.'; bG = 'Usar meu GPS'; }
+    $('gpsBox').hidden = !txt;
+    $('gpsTxt').textContent = txt;
+    $('btnGps').hidden = !bG;
+    $('btnGpsTxt').textContent = bG || 'Ativar localização';
+    $('btnDemo').hidden = !bD;
+  }
+  function pararLocalizar() { if (gps.watch) { try { gps.watch.parar(); } catch (err) {} gps.watch = null; } }
+  function retomarLocalizar() {
+    if (temSim || gps.watch || nav) return;
+    if (gps.estado === 'ok' || gps.estado === 'procurando' || gps.estado === 'fora' || gps.estado === 'falha') gps.watch = N.localizar(aoLocalizar, aoErroGps);
+  }
+  function ligarGps() {
+    pararLocalizar();
+    gps.estado = 'procurando'; temPartida = false;
+    pintarGps();
+    var w = N.localizar(aoLocalizar, aoErroGps);
+    if (gps.estado !== 'negado') gps.watch = w; else { try { w.parar(); } catch (err) {} }
+  }
+  function aoLocalizar(g) {
+    if (nav || !g || !g.p) return;
+    var antes = gps.estado;
+    if (antes === 'demo' || antes === 'sim') return;
+    grava('pub-gps', '1');
+    if (!g.dentro) {
+      gps.estado = 'fora'; temPartida = false;
+      if (antes !== 'fora') pintarGps();
+      return;
+    }
+    gps.estado = 'ok'; temPartida = true;
+    PARTIDA = { nome: 'sua localização', p: g.p };
+    mostrarEu();
+    eu.setLngLat(ll(g.p));
+    if (antes !== 'ok') pintarGps();
+    if (gps.primeira) {                                          // só a primeira posição centraliza o mapa; depois o marcador anda e o mapa fica onde a pessoa deixou
+      gps.primeira = false;
+      if (E.tela === 'inicio') { try { map.easeTo({ center: ll(g.p), zoom: 15, duration: reduz ? 0 : 800 }); } catch (err) {} }
+    }
+  }
+  function aoErroGps(c) {
+    if (nav || gps.estado === 'demo' || gps.estado === 'sim') return;
+    if (c === 'negado') { pararLocalizar(); gps.estado = 'negado'; temPartida = false; }
+    else if (gps.estado === 'ok') return;                        // já tinha posição: um tropeço do sinal não derruba a tela
+    else gps.estado = 'falha';
+    pintarGps();
+  }
+  function usarDemo() {
+    pararLocalizar();
+    gps.estado = 'demo'; temPartida = true;
+    PARTIDA = { nome: N.PARTIDA_DEMO.nome, p: N.PARTIDA_DEMO.p };
+    mostrarEu();
+    eu.setLngLat(ll(PARTIDA.p)).setRotation(0);
+    pintarGps();
+    try { map.easeTo({ center: ll(PARTIDA.p), zoom: 14.5, duration: reduz ? 0 : 800 }); } catch (err) {}
+    toast('Saindo de ' + PARTIDA.nome);
+  }
+  $('btnGps').addEventListener('click', function () { gps.primeira = true; ligarGps(); });
+  $('btnDemo').addEventListener('click', usarDemo);
+
+  // ---------- minhas viagens ----------
+  var DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+  function renderViagens() {
+    var v = [];
+    try { v = N.historico.listar() || []; } catch (err) {}
+    $('viagensVazio').hidden = v.length > 0;
+    $('btnApagar').hidden = !v.length;
+    $('viagensLista').innerHTML = v.slice(0, 80).map(function (x) {
+      var d = new Date(x.quando), ok = !isNaN(d.getTime());
+      var quando = ok ? DIAS[d.getDay()] + ', ' + d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+      return '<li><div class="topo"><b>' + esc(x.destino || 'Destino sem nome') + '</b><small>' + esc(quando) + '</small></div>' +
+        '<div class="nums num"><span>' + esc(N.km((+x.kmAndado || 0) * 1000)) + '</span><span>' + esc(tempoTxt(x.segundos)) + '</span>' +
+        (x.kmh != null ? '<span>média ' + Math.round(+x.kmh || 0) + ' km/h</span>' : '') + (x.chegou ? '' : '<em>não concluída</em>') + '</div></li>';
+    }).join('');
+  }
+  var apagarT = 0;
+  function armarApagar(on) {
+    clearTimeout(apagarT); apagarT = 0;
+    var b = $('btnApagar');
+    b.classList.toggle('certeza', !!on);
+    b.textContent = on ? 'Apagar tudo mesmo? Toque de novo' : 'Apagar histórico';
+    if (on) apagarT = setTimeout(function () { armarApagar(false); }, 3500);
+  }
+  function abrirViagens(abre) {
+    var cx = $('viagens');
+    if (abre) { armarApagar(false); renderViagens(); }
+    cx.classList.toggle('on', !!abre);
+    cx.inert = !abre;
+    if (abre) { try { $('btnFecharViagens').focus({ preventScroll: true }); } catch (err) {} }
+  }
+  $('btnFecharViagens').addEventListener('click', function () { abrirViagens(false); });
+  $('viagens').addEventListener('click', function (ev) { if (ev.target === $('viagens')) abrirViagens(false); });
+
+  // ---------- menu, salvos, sobre e escolha de lugar ----------
+  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha'];
+  function abrirModal(id, abre) {
+    var cx = $(id);
+    cx.classList.toggle('on', !!abre);
+    cx.inert = !abre;
+    if (abre) { try { cx.querySelector('[data-fecha]').focus({ preventScroll: true }); } catch (err) {} }
+  }
+  function fecharModais() {
+    MODAIS.forEach(function (id) { if ($(id).classList.contains('on')) abrirModal(id, false); });
+    if ($('viagens').classList.contains('on')) abrirViagens(false);
+  }
+  MODAIS.forEach(function (id) {
+    $(id).addEventListener('click', function (ev) { if (ev.target === $(id) || ev.target.closest('[data-fecha]')) abrirModal(id, false); });
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (!$('pin').hidden) {
+      if (/^[0-9]$/.test(ev.key)) { ev.preventDefault(); teclaPin(ev.key); }
+      else if (ev.key === 'Backspace') { ev.preventDefault(); teclaPin('apaga'); }
+      return;
+    }
+    if (ev.key === 'Escape') { if (E.pegando) pararPegar(); fecharModais(); }
+  });
+
+  function pintarMenu() {
+    var dia = tema === 'dia', ab = cofreAberto();
+    $('mTemaIc').innerHTML = dia ? IC.sol : IC.lua;
+    $('mTemaV').textContent = dia ? 'Dia' : 'Noite';
+    $('mTema').setAttribute('aria-label', 'Tema: ' + (dia ? 'dia' : 'noite') + '. Toque pra trocar');
+    $('mVozIc').innerHTML = E.som ? IC.som : IC.mudo;
+    $('mVozV').textContent = E.som ? 'Ligada' : 'Desligada';
+    $('mVoz').setAttribute('aria-label', 'Voz ' + (E.som ? 'ligada' : 'desligada') + '. Toque pra trocar');
+    $('mCofre').hidden = !cofreTem();
+    $('mCofreTxt').textContent = ab ? 'Trancar meus lugares' : 'Abrir meus lugares';
+  }
+  $('btnMenu').addEventListener('click', function () { fecharBusca(); pintarMenu(); abrirModal('menu', true); });
+  $('mSalvos').addEventListener('click', function () { abrirModal('menu', false); abrirSalvos(); });
+  $('btnSalvos').addEventListener('click', function () { abrirSalvos(); });
+  $('mViagens').addEventListener('click', function () { abrirModal('menu', false); abrirViagens(true); });
+  $('mTema').addEventListener('click', trocarTema);
+  $('mVoz').addEventListener('click', trocarVoz);
+  $('mSobre').addEventListener('click', function () { abrirModal('menu', false); $('sobreVersao').textContent = VERSAO; abrirModal('sobre', true); });
+  $('mCofre').addEventListener('click', function () {
+    abrirModal('menu', false);
+    if (!cofreAberto()) { abrirPin(true); return; }
+    try { cofre.trancar(); } catch (err) {}
+    if (ORIGEM && ORIGEM.cofre) { ORIGEM = null; pintarDePara(); }
+    renderFavs(); pintarMenu();
+    toast('Lugares trancados. O PIN volta na próxima abertura.');
+  });
+
+  // Salvos: lugares do cofre (cadeado, não dá pra apagar) e favoritos do aparelho (com remover)
+  function renderSalvos() {
+    var l = salvosTodos();
+    E.salvos = l;
+    $('salvosSub').hidden = !l.length;
+    $('salvosVazio').hidden = l.length > 0;
+    $('salvosTranca').hidden = !(cofreTem() && !cofreAberto());
+    $('salvosLista').innerHTML = l.map(function (x, i) {
+      return '<li>' + htmlRes({ nome: x.nome, sub: x.sub, tipo: x.cofre ? 'cofre' : 'salvo' }, i) +
+        '<button type="button" class="svDe toque" data-de="' + i + '" aria-label="Sair de ' + esc(x.nome) + '">Sair daqui</button>' +
+        (x.cofre ? '' : '<button type="button" class="svX toque" data-x="' + i + '" aria-label="Remover ' + esc(x.nome) + ' dos salvos">' + IC.x + '</button>') + '</li>';
+    }).join('');
+  }
+  function abrirSalvos() { renderSalvos(); abrirModal('salvos', true); }
+  $('salvosLista').addEventListener('click', function (ev) {
+    var bx = ev.target.closest('[data-x]'), bd = ev.target.closest('[data-de]'), br = ev.target.closest('.res');
+    var b = bx || bd || br; if (!b) return;
+    var x = E.salvos[+b.getAttribute(bx ? 'data-x' : bd ? 'data-de' : 'data-i')]; if (!x) return;
+    if (bx) {
+      N.favoritos.remover(x.nome);
+      renderSalvos(); renderFavs();
+      toast('Tirado dos seus lugares');
+      return;
+    }
+    abrirModal('salvos', false);
+    if (bd) definirOrigem(x); else escolher(x);
+  });
+  $('salvosAbrir').addEventListener('click', function () { abrirModal('salvos', false); abrirPin(true); });
+
+  // escolha de lugar pro De (início e rota) e pro Para (rota): atalhos, salvos e busca
+  var esco = { campo: 'de', itens: [] };
+  function renderEscolha() {
+    var q = $('escolhaQ').value.trim(), itens = [];
+    if (q.length < 2) {
+      if (esco.campo === 'de') itens.push({ acao: 'eu', tipo: 'atalho', ic: 'alvo', nome: NOME_EU, sub: ORIGEM ? 'Voltar a sair de onde você está' : 'É de onde a rota sai agora' });
+      itens.push({ acao: 'mapa', tipo: 'atalho', ic: 'dedo', nome: 'Escolher no mapa', sub: 'Toque num ponto do mapa' });
+      salvosTodos().forEach(function (x) { itens.push({ nome: x.nome, sub: x.sub, p: x.p, cofre: x.cofre, tipo: x.cofre ? 'cofre' : 'salvo' }); });
+    } else itens = procurar(q);
+    esco.itens = itens;
+    $('escolhaLista').innerHTML = itens.length ? itens.map(function (r, i) { return htmlRes(r, i); }).join('')
+      : '<p class="vazioBusca">Não achei nada com esse nome. Tente o nome de uma rua ou de um lugar conhecido.</p>';
+  }
+  function abrirEscolha(campo) {
+    esco.campo = campo;
+    $('escolhaTit').textContent = campo === 'de' ? 'Sair de onde?' : 'Para onde?';
+    $('escolhaQ').value = '';
+    renderEscolha();
+    abrirModal('escolha', true);
+  }
+  function usarEscolha(it) {
+    var campo = esco.campo;
+    try { $('escolhaQ').blur(); } catch (err) {}
+    abrirModal('escolha', false);
+    if (it.acao === 'eu') { definirOrigem(null); return; }
+    if (it.acao === 'mapa') { pegarNoMapa(campo); return; }
+    if (campo === 'de') definirOrigem(it); else escolher(it);
+  }
+  $('escolhaQ').addEventListener('input', renderEscolha);
+  $('escolhaQ').addEventListener('keydown', function (ev) {
+    if (ev.key !== 'Enter') return;
+    ev.preventDefault();
+    var it = esco.itens.filter(function (x) { return !x.acao; })[0];
+    if (it && $('escolhaQ').value.trim().length >= 2) usarEscolha(it);
+  });
+  $('escolhaLista').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.res'); if (!b) return;
+    var it = esco.itens[+b.getAttribute('data-i')]; if (it) usarEscolha(it);
+  });
+  $('deBtn').addEventListener('click', function () { fecharBusca(); abrirEscolha('de'); });
+  $('rotaDeBtn').addEventListener('click', function () { abrirEscolha('de'); });
+  $('rotaParaBtn').addEventListener('click', function () { abrirEscolha('para'); });
+
+  // ---------- PIN do cofre ----------
+  var pinV = '', pinOcupado = false, PIN_MSG = 'Digite seu PIN pra abrir seus lugares';
+  function pintarPin() {
+    var pts = $('pinPts').children;
+    for (var k = 0; k < pts.length; k++) pts[k].classList.toggle('on', k < pinV.length);
+  }
+  function abrirPin(abre) {
+    pinV = ''; pinOcupado = false;
+    $('pin').classList.remove('erro', 'ocupado');
+    $('pinMsg').textContent = PIN_MSG;
+    pintarPin();
+    $('pin').hidden = !abre;
+  }
+  function teclaPin(k) {
+    if (pinOcupado || $('pin').hidden) return;
+    if (k === 'apaga') pinV = pinV.slice(0, -1);
+    else if (pinV.length < 4) pinV += k;
+    if ($('pin').classList.contains('erro')) { $('pin').classList.remove('erro'); $('pinMsg').textContent = PIN_MSG; }
+    pintarPin();
+    if (pinV.length < 4) return;
+    pinOcupado = true;
+    $('pin').classList.add('ocupado');
+    $('pinMsg').textContent = 'Abrindo…';
+    var pr;
+    try { pr = Promise.resolve(cofre.abrir(pinV)); } catch (err) { pr = Promise.reject(err); }
+    pr.then(function () {
+      abrirPin(false);
+      renderFavs(); pintarMenu();
+      toast('Seus lugares estão abertos');
+    }, function () {
+      pinV = ''; pinOcupado = false;
+      pintarPin();
+      $('pin').classList.remove('ocupado');
+      void $('pinPts').offsetWidth;
+      $('pin').classList.add('erro');
+      $('pinMsg').textContent = 'PIN errado. Tente de novo.';
+    });
+  }
+  $('pinTec').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-k]'); if (b) teclaPin(b.getAttribute('data-k'));
+  });
+  $('pinPular').addEventListener('click', function () { abrirPin(false); });
+  $('btnApagar').addEventListener('click', function () {
+    if (!$('btnApagar').classList.contains('certeza')) { armarApagar(true); return; }
+    armarApagar(false);
+    try { N.historico.limpar(); } catch (err) {}
+    renderViagens();
+    toast('Histórico apagado');
+  });
+
+  // a pessoa mexeu no mapa durante a navegação: solta a câmera e oferece voltar
+  function soltar(ev) {
+    if (!nav || nav.livre || !ev || !ev.originalEvent) return;
+    nav.livre = true; $('btnRecentrar').hidden = false;
+  }
+  map.on('dragstart', soltar);
+  map.on('zoomstart', soltar);
+  map.on('rotatestart', soltar);
+  map.on('pitchstart', soltar);
+  $('btnRecentrar').addEventListener('click', function () {
+    if (nav) { nav.livre = false; nav.quieto = false; }
+    $('btnRecentrar').hidden = true;
+  });
+
+  // sair pede confirmação: o botão vira "Sair mesmo?" por 3 s e só o 2º toque encerra
+  var sairT = 0;
+  function armarSair(on) {
+    clearTimeout(sairT); sairT = 0;
+    var b = $('btnSair');
+    b.classList.toggle('certeza', !!on);
+    b.innerHTML = on ? 'Sair mesmo?' : '<i class="ic">' + IC.x + '</i>Sair';
+    if (on) sairT = setTimeout(function () { armarSair(false); }, 3000);
+  }
+  $('btnSair').addEventListener('click', function () {
+    if ($('btnSair').classList.contains('certeza')) { armarSair(false); voltarRota(); }
+    else armarSair(true);
+  });
+  $('btnInicio').addEventListener('click', voltarInicio);
+  $('btnDeNovo').addEventListener('click', voltarRota);
+
+  function renderSom() {
+    var b = $('btnSom');
+    b.setAttribute('aria-pressed', String(E.som));
+    b.setAttribute('aria-label', E.som ? 'Voz ligada. Toque pra desligar' : 'Voz desligada. Toque pra ligar');
+    b.innerHTML = '<i class="ic">' + (E.som ? IC.som : IC.mudo) + '</i>';
+    pintarMenu();
+  }
+  function trocarVoz() {
+    E.som = !E.som; vozSalva = E.som ? '1' : '0'; grava('pub-voz', vozSalva); renderSom();
+    if (E.som) N.falar('Voz ligada'); else calar();
+    toast(E.som ? 'Voz ligada' : 'Voz desligada');
+  }
+  $('btnSom').addEventListener('click', trocarVoz);
+
+  $('alertas').addEventListener('click', function (ev) {
+    var b = ev.target.closest('.alerta'); if (!b) return;
+    marcar(b.getAttribute('data-tipo'));
+    b.classList.add('ok');
+    setTimeout(function () { b.classList.remove('ok'); }, 900);
+    toast('Marcado, obrigado!');
+  });
+
+  // ---------- modo dia / noite ----------
+  function pintarTema() {
+    var dia = tema === 'dia';
+    if (dia) document.documentElement.setAttribute('data-tema', 'dia'); else document.documentElement.removeAttribute('data-tema');
+    var mt = document.querySelector('meta[name="theme-color"]');
+    if (mt) mt.setAttribute('content', dia ? '#E6EAF0' : '#080B12');
+    document.querySelectorAll('.btnTema').forEach(function (b) {
+      b.innerHTML = '<i class="ic">' + (dia ? IC.lua : IC.sol) + '</i>';
+      b.setAttribute('aria-label', dia ? 'Mudar pro modo noite' : 'Mudar pro modo dia, pra sol forte');
+    });
+    pintarMapa();
+    pintarMenu();
+  }
+  function trocarTema() {
+    tema = tema === 'dia' ? 'noite' : 'dia';
+    grava('pub-tema', tema);
+    if (pulsoRaf) pararPulso();
+    pintarTema();
+    toast(tema === 'dia' ? 'Modo dia' : 'Modo noite');
+  }
+  document.querySelectorAll('.btnTema').forEach(function (b) { b.addEventListener('click', trocarTema); });
+
+  var resizeT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () { if (E.tela === 'rota') enquadrar(); }, 200);
+  });
+
+  // ---------- começo ----------
+  pintarGps();
+  // sem ?sim: da 1ª vez o pedido de localização sai de um toque (botão "Ativar localização"); depois de já ter funcionado, liga sozinho
+  if (!temSim && guarda('pub-gps') === '1') ligarGps();
+  // versão pessoal: se este aparelho ainda não abriu o cofre, pede o PIN (dá pra pular)
+  if (cofreTem()) { var lembrou = false; try { lembrou = !!cofre.lembrar(); } catch (err) {} if (!lembrou) abrirPin(true); }
+  pintarDePara();
+  renderFavs();
+  renderSom();
+  pintarTema();
+})();
+</script>
+</body>
+</html>

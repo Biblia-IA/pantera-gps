@@ -1,0 +1,310 @@
+// Núcleo da versão pública do GPS de scooter (30/11/2026). Sem nada pessoal: só o mapa de Bauru e o motor de rotas.
+// As telas (opcao-1.html, opcao-2.html, ...) cuidam só do visual e usam isto:
+//
+//   Nucleo.PARTIDA_DEMO            {nome, p:[lat,lon]}  ponto público pra usar quando não há GPS (simulador)
+//   Nucleo.LIMITES                 [[lonMin,latMin],[lonMax,latMax]] da área com mapa
+//   Nucleo.buscar(texto)           -> [{nome, sub, p}]  lugares e ruas de Bauru (até 8)
+//   Nucleo.rotas(de, para, {garupa}) -> [rota, ...]     a 1ª é a melhor; as outras são alternativas (0 a 2)
+//        rota: { linha:[[lat,lon]...], m, min, ganho, evitadas:{nome:m}, rapidas:{nome:m}, subidas:[{rua,m,grau}],
+//                manobras:[{s, icone:'direita'|'esquerda'|'retorno'|'chegada', texto, rua}], acum:[...], geojson }
+//   Nucleo.simular(rota, cb, {passo, ms}) -> {parar()}   anda sozinho pela rota; cb({p, rumo, andado, falta, min, chega, manobra:{dist, icone, texto, rua}, chegou})
+//   Nucleo.rotas(de, para, {garupa, transito})   transito:true = foge de avenidas e vias principais ("muito trânsito")
+//   Nucleo.horaDePico()            -> true em dia de semana nos horários de pico (pra sugerir a opção de trânsito)
+//   Nucleo.seguir(rota, cb, {erro}) -> {parar()}   navegação com o GPS de verdade; mesmo cb do simular, mais {fora:true,p} e {semSinal:true}
+//   Nucleo.localizar(cb, erro)     -> {parar()}   posição atual: cb({p, precisao, dentro})
+//   Nucleo.historico.viagem(rota, {destino, garupa, transito, simulada}) -> {ponto(e), fechar(chegou)} ; .listar() ; .limpar()
+//   Nucleo.coresAreas(paleta)      -> {verde, agua}  cores das camadas 'verde', 'agua' e 'rio' (pra trocar no modo dia/noite)
+//   Nucleo.liberar()               libera a cópia das ruas depois que o mapa carregou
+//   Nucleo.cofre                   (só na versão pessoal) .tem() .aberto() .lembrar() .abrir(pin) -> Promise .lugares() -> [{nome,p,sub}] .trancar()
+//                                    Com o cofre aberto, rotas() entre dois lugares do cofre pode devolver rotas com r.combinada=true e r.rotulo
+//                                    ("Combinada", "Sem Nações"): mostre o r.rotulo no lugar de "Recomendado"/"Opção N".
+//   Nucleo.favoritos.listar() / .salvar(nome, p, sub) / .remover(nome)    (ficam só neste aparelho)
+//   Nucleo.estilo(paleta)          -> estilo MapLibre com as ruas de Bauru (fontes: ruas, rota, alts; camadas: fundo, borda, corpo, evitar, alts, rota-luz, rota, nomes)
+//   Nucleo.linha(rota)             -> GeoJSON da rota;  Nucleo.km(m) -> "1,2 km";  Nucleo.falar(txt, urgente)
+//   Nucleo.narrador()              -> { iniciar(nomeDestino), evento(e) }: devolve {texto, urgente} pra passar ao falar(), ou null.
+//                                    Avisa cada curva de longe (~400 m), perto (~100 m) e na hora, mais "siga em frente por X" e a chegada.
+(function () {
+  'use strict';
+  const M = self.MAPA, G = Rotas.carregar(M);
+  const sem = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const LAT0 = -22.33, KY = 111320, KX = KY * Math.cos(LAT0 * Math.PI / 180);
+  const azim = (a, b) => (Math.atan2((b[1] - a[1]) * KX, (b[0] - a[0]) * KY) * 180 / Math.PI + 360) % 360;
+  const km = m => { m = Math.round((+m || 0) / 10) * 10; return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, m) + ' m'; };
+  const curto = n => (n || '').replace(/^Rua /, 'R. ').replace(/^Avenida /, 'Av. ').replace(/^Alameda /, 'Al. ');
+
+  // ---------- busca: lugares públicos + ruas ----------
+  const LUG = (M.lugares || []).map(([n, la, lo, rua]) => ({ nome: n, sub: rua || 'Bauru', p: [la / 1e5, lo / 1e5], k: sem(n), tipo: 'lugar' }));
+  const porRua = new Map();
+  for (const t of G.trechos) { if (!t.nome) continue; let r = porRua.get(t.nome); if (!r) porRua.set(t.nome, r = []); r.push(t.g[t.g.length >> 1]); }
+  const RUAS = [...porRua].map(([nome, pts]) => ({ nome, sub: 'Rua em Bauru', p: pts[pts.length >> 1], k: sem(nome), tipo: 'rua' }));
+  function buscar(texto) {
+    const q = sem(texto); if (q.length < 2) return [];
+    const nota = x => x.k.startsWith(q) ? 0 : x.k.includes(' ' + q) ? 1 : x.k.includes(q) ? 2 : 9;
+    const acha = lista => lista.map(x => [nota(x), x]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0] || a[1].nome.length - b[1].nome.length).map(([, x]) => x);
+    return [...acha(LUG).slice(0, 5), ...acha(RUAS).slice(0, 5)].slice(0, 8).map(({ nome, sub, p, tipo }) => ({ nome, sub, p, tipo }));
+  }
+
+  // ---------- rotas ----------
+  function preparar(r) {
+    const l = r.linha, acum = [0];
+    for (let i = 1; i < l.length; i++) acum[i] = acum[i - 1] + Rotas.metros(l[i - 1], l[i]);
+    const manobras = []; let k = 0;
+    for (let i = 0; i < r.partes.length - 1; i++) {
+      k += r.partes[i].g.length - 1;
+      if (!l[k - 1] || !l[k + 1]) continue;
+      const g = ((azim(l[k], l[k + 1]) - azim(l[k - 1], l[k]) + 540) % 360) - 180;
+      if (Math.abs(g) < 35) continue;
+      const a = r.partes[i].nome || '', b = r.partes[i + 1].nome || '';
+      const lado = g > 0 ? 'direita' : 'esquerda', retorno = Math.abs(g) > 165 && !!a && a === b, curva = !!a && a === b && !retorno;
+      const ant = manobras.at(-1);
+      // duas curvas coladas (menos de 20 m) viram uma instrução só: "Vire à direita e logo à esquerda"
+      if (ant && acum[k] - ant.s < 20 && !retorno && ant.icone !== 'retorno') { if (!ant.depois) { ant.depois = lado; ant.texto = ant.lado === lado ? 'Faça o contorno à ' + lado : ant.texto + ' e logo à ' + lado; } if (b && a !== b) ant.rua = b; continue; }
+      manobras.push({ s: acum[k], icone: retorno ? 'retorno' : lado, texto: retorno ? 'Faça o retorno' : (curva ? 'Curva à ' : 'Vire à ') + lado, rua: b && a !== b ? b : '', lado });
+    }
+    manobras.push({ s: acum.at(-1), icone: 'chegada', texto: 'Chegada', rua: '' });
+    r.acum = acum; r.manobras = manobras; r.geojson = linha(r);
+    return r;
+  }
+  function rotas(de, para, op = {}) {
+    // lugares do cofre (versão pessoal): chegada pela rua certa e rotas combinadas com o dono
+    const pertoDe = q => PRIV.find(x => Rotas.metros(x.p, q) < 200), dest = para && pertoDe(para), orig = de && pertoDe(de);
+    const o = { garupa: !!op.garupa, pico: !!op.transito, rua: (dest && dest.rua) || undefined };
+    // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
+    const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
+    if (!dentro(de) || !dentro(para)) { self.Nucleo.motivo = 'fora'; return []; }
+    const base = Rotas.rota(G, de, para, o);
+    if (!base) { self.Nucleo.motivo = 'sem-caminho'; return []; }
+    if (base.linha.length < 2 || base.m < 15) { self.Nucleo.motivo = 'perto'; return []; }
+    self.Nucleo.motivo = '';
+    let lista = [base, ...Rotas.alternativas(G, de, para, o, base, 3)];
+    if (dest && orig && dest !== orig) for (const c of dest.combos) {
+      if (!c || c.de !== orig.nome || !c.via) continue;
+      const extra = c.evitar ? new Map(G.trechos.map((t, i) => [i, t]).filter(([, t]) => c.evitar.includes(t.nome)).map(([i]) => [i, 300])) : undefined;
+      const r = Rotas.porPontos(G, [de, ...c.via, para], { ...o, extra }); if (!r) continue;
+      r.combinada = true; r.rotulo = c.nome || 'Combinada';
+      if (c.padrao === false) lista.splice(1, 0, r); else lista.unshift(r);   // "Sem Nações" entra como opção; a combinada vira a principal
+    }
+    lista = lista.filter((r, i) => lista.findIndex(x => Math.abs(x.m - r.m) < 60) === i).slice(0, 4);
+    return lista.map(preparar);
+  }
+  const linha = r => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: r.linha.map(p => [p[1], p[0]]) } });
+
+  // ---------- simulação da navegação (pro simulador; no celular de verdade entra o GPS) ----------
+  function simular(rota, cb, op = {}) {
+    const passo = op.passo || 3.5, ms = op.ms || 300, ac = rota.acum, l = rota.linha; let s = 0;
+    if (!l || l.length < 2) return { parar() {} };
+    const tique = () => {
+      s = Math.min(ac.at(-1), s + passo);
+      let i = ac.findIndex(a => a >= s); if (i < 1) i = 1;
+      const a = l[i - 1], b = l[i], f = (s - ac[i - 1]) / ((ac[i] - ac[i - 1]) || 1);
+      const p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], falta = ac.at(-1) - s;
+      const m = rota.manobras.find(m => m.s > s + 5) || rota.manobras.at(-1), min = Math.max(1, Math.round(falta / 1000 / 25 * 60));
+      const chegou = falta < 12;
+      cb({ p, rumo: azim(a, b), andado: s, falta, min, chega: new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        manobra: { dist: m.s - s, icone: m.icone, texto: m.texto, rua: m.rua }, chegou });
+      if (chegou) clearInterval(id);
+    };
+    const id = setInterval(tique, ms); tique();
+    return { parar: () => clearInterval(id) };
+  }
+
+  // ---------- favoritos (só neste aparelho) ----------
+  const CH = 'pub-favoritos';
+  const ler = () => { try { const v = JSON.parse(localStorage.getItem(CH)); return Array.isArray(v) ? v.filter(f => f && f.nome && Array.isArray(f.p)) : []; } catch { return []; } };
+  const gravar = v => { try { localStorage.setItem(CH, JSON.stringify(v)); } catch {} };
+  const favoritos = {
+    listar: ler,
+    salvar(nome, p, sub) { if (!nome || !Array.isArray(p)) return ler(); const v = ler().filter(f => f.nome !== nome); v.unshift({ nome, p, sub: sub || '' }); const c = v.slice(0, 20); gravar(c); return c; },
+    remover(nome) { const v = ler().filter(f => f.nome !== nome); gravar(v); return v; },
+  };
+
+  // ---------- estilo do mapa (MapLibre) ----------
+  const zoomDe = z => Math.log2(40075016.686 * Math.cos(LAT0 * Math.PI / 180) * z / 512);
+  const ORDEM = [5, 6, 0, 1, 2, 3, 4];
+  let ruasCache = null;
+  function ruasGeoJSON() {
+    return ruasCache || (ruasCache = { type: 'FeatureCollection', features: G.trechos.map(t => ({ type: 'Feature',
+      properties: { c: t.c, ev: t.evitar ? 1 : 0, k: ORDEM.indexOf(t.c), n: curto(t.nome), m: t.mao || 0, p: t.c >= 2 && t.c <= 4 ? 1 : 0 },
+      geometry: { type: 'LineString', coordinates: t.g.map(p => [p[1], p[0]]) } })) });
+  }
+  // pasta desta base (pra achar as letras do mapa), e as cores de verde/água conforme o fundo ser claro ou escuro
+  const BASE = (() => { try { const e = document.currentScript; if (e && e.src) return e.src.replace(/[^/]*$/, ''); } catch {} return ''; })();
+  function coresAreas(P) {
+    const h = (P.fundo || '#000').replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16), claro = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 128;
+    return { verde: P.verde || (claro ? '#CDE8C9' : '#10271D'), agua: P.agua || (claro ? '#A9D3F2' : '#0E2A47') };
+  }
+  // paleta: { fundo, rua:[7 cores por classe 0..6], borda (cor ou null), evitar, rotulo, halo, rota, rotaLuz, alt, fonte }
+  function estilo(P) {
+    const z1 = zoomDe(0.1875), z2 = zoomDe(1.5), vazio = { type: 'FeatureCollection', features: [] };
+    const base = ['case', ['==', ['get', 'ev'], 1], 8, ['match', ['get', 'c'], 0, 2, 1, 4, 2, 6, 3, 8, 4, 9, 2.5]];
+    const larg = (a, b) => ['interpolate', ['exponential', 2], ['zoom'], z1, a, z2, b];
+    const cor = ['match', ['get', 'c'], ...P.rua.flatMap((v, i) => [i, v]), P.rua[1]];
+    const camadas = [{ id: 'fundo', type: 'background', paint: { 'background-color': P.fundo } }], ca = coresAreas(P);
+    if (self.AREAS) camadas.push(
+      { id: 'verde', type: 'fill', source: 'areas', filter: ['==', ['get', 'k'], 'verde'], paint: { 'fill-color': ca.verde } },
+      { id: 'agua', type: 'fill', source: 'areas', filter: ['==', ['get', 'k'], 'agua'], paint: { 'fill-color': ca.agua } },
+      { id: 'rio', type: 'line', source: 'areas', filter: ['==', ['get', 'k'], 'rio'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ca.agua, 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1, 16, 4] } });
+    if (P.borda) camadas.push({ id: 'borda', type: 'line', source: 'ruas', filter: ['<', ['get', 'c'], 5], layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] },
+      paint: { 'line-color': P.borda, 'line-width': larg(['+', ['*', 0.3, base], 1.2], ['+', ['*', 2.4, base], 3.4]) } });
+    camadas.push(
+      { id: 'corpo', type: 'line', source: 'ruas', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] }, paint: { 'line-color': cor, 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
+      { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar || P.rotulo, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
+      { id: 'alts', type: 'line', source: 'alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.alt || P.rotulo, 'line-width': 5, 'line-opacity': 0.7 } },
+      { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rotaLuz || P.rota, 'line-width': 16, 'line-blur': 12, 'line-opacity': 0.55 } },
+      { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rota, 'line-width': 6 } },
+      { id: 'nomes', type: 'symbol', source: 'ruas', filter: ['all', ['!=', ['get', 'n'], ''], ['any', ['all', ['==', ['get', 'p'], 1], ['>=', ['zoom'], zoomDe(0.1)]], ['>=', ['zoom'], zoomDe(0.28)]]],
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6 },
+        paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } });
+    return { version: 8, glyphs: BASE + 'letras-{fontstack}-{range}.pbf',
+      sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: vazio }, alts: { type: 'geojson', data: vazio } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
+  }
+
+  // ---------- cofre (versão pessoal): lugares salvos do dono, cifrados em cadeado.js, abrem com o PIN ----------
+  let PRIV = [];
+  const normPriv = l => (Array.isArray(l) ? l : []).filter(x => x && Array.isArray(x[1])).map(x => ({ nome: x[0], p: x[1], rua: x[2] || '', combos: [].concat(x[3] || []) }));
+  const cofre = {
+    tem: () => !!self.CADEADO,                       // esta cópia do app tem cofre?
+    aberto: () => PRIV.length > 0,
+    lugares: () => PRIV.map(({ nome, p, rua }) => ({ nome, p, sub: rua || 'Lugar salvo' })),
+    // abrir(pin) -> Promise com a lista; rejeita se o PIN estiver errado
+    async abrir(pin) {
+      const C = self.CADEADO, b = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveKey']);
+      const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(C.sal), iterations: C.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const l = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(C.iv) }, k, b(C.dados))));
+      PRIV = normPriv(l); try { localStorage.setItem('pub-cofre', JSON.stringify({ iv: C.iv, lugares: l })); } catch {}
+      return cofre.lugares();
+    },
+    // lembrar() -> true se este aparelho já abriu o cofre antes (não pede o PIN de novo)
+    lembrar() { try { const g = JSON.parse(localStorage.getItem('pub-cofre')); if (g && self.CADEADO && g.iv === self.CADEADO.iv) { PRIV = normPriv(g.lugares); return PRIV.length > 0; } } catch {} return false; },
+    trancar() { PRIV = []; try { localStorage.removeItem('pub-cofre'); } catch {} },
+  };
+
+  // ---------- GPS de verdade (no celular); o simular() fica só pro simulador ----------
+  function projetar(rota, p, desde) {
+    const l = rota.linha, ac = rota.acum, k = Math.cos(p[0] * Math.PI / 180); let melhor = null;
+    for (let i = 1; i < l.length; i++) {
+      const a = l[i - 1], b = l[i], ax = (a[1] - p[1]) * k, ay = a[0] - p[0], bx = (b[1] - p[1]) * k, by = b[0] - p[0], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy;
+      const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy) * 111320, s = ac[i - 1] + t * (ac[i] - ac[i - 1]);
+      const nota = d + (s < desde - 30 ? 30 : 0) + (s > desde + 400 ? 15 : 0);   // prefere seguir pra frente, perto de onde estava
+      if (!melhor || nota < melhor.nota) melhor = { nota, d, s, i, t };
+    }
+    return melhor;
+  }
+  // seguir(rota, cb, {erro}) -> {parar()} . cb recebe o mesmo formato do simular, mais: real:true, precisao (m), vel (km/h ou null).
+  // Também pode chamar cb({fora:true, p}) quando a pessoa saiu da rota (quem chama recalcula) e cb({semSinal:true}) com GPS ruim.
+  function seguir(rota, cb, op = {}) {
+    if (!navigator.geolocation) { if (op.erro) op.erro('sem-gps'); return { parar() {} }; }
+    let andado = 0, fora = 0, fim = false;
+    const id = navigator.geolocation.watchPosition(g => {
+      if (fim) return;
+      const p = [g.coords.latitude, g.coords.longitude], acc = g.coords.accuracy || 0;
+      if (acc > 80) { cb({ semSinal: true, precisao: acc }); return; }
+      const pr = projetar(rota, p, andado);
+      if (pr.d > Math.max(45, acc * 1.5)) { if (++fora >= 3) { fora = 0; cb({ fora: true, p, precisao: acc }); } return; }
+      fora = 0; andado = pr.s;
+      const l = rota.linha, a = l[pr.i - 1], b = l[pr.i], v = g.coords.speed, h = g.coords.heading;
+      const rumo = v > 1.5 && h != null && !Number.isNaN(h) ? h : azim(a, b);
+      const falta = rota.acum.at(-1) - andado, m = rota.manobras.find(m => m.s > andado + 5) || rota.manobras.at(-1), min = Math.max(1, Math.round(falta / 1000 / 25 * 60)), chegou = falta < 25;
+      cb({ p: [a[0] + (b[0] - a[0]) * pr.t, a[1] + (b[1] - a[1]) * pr.t], bruto: p, real: true, rumo, andado, falta, min,
+        chega: new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+        manobra: { dist: m.s - andado, icone: m.icone, texto: m.texto, rua: m.rua }, chegou, precisao: acc, vel: v >= 0 && v != null ? v * 3.6 : null });
+      if (chegou) { fim = true; navigator.geolocation.clearWatch(id); }
+    }, e => { if (op.erro) op.erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+    return { parar() { fim = true; try { navigator.geolocation.clearWatch(id); } catch {} } };
+  }
+  // localizar(cb, erro) -> {parar()} : posição atual pra tela inicial. cb({p, precisao, dentro}) ; dentro = está na área com mapa
+  function localizar(cb, erro) {
+    if (!navigator.geolocation) { if (erro) erro('sem-gps'); return { parar() {} }; }
+    const id = navigator.geolocation.watchPosition(g => { const p = [g.coords.latitude, g.coords.longitude]; cb({ p, precisao: g.coords.accuracy || 0, dentro: p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1 }); },
+      e => { if (erro) erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
+    return { parar() { try { navigator.geolocation.clearWatch(id); } catch {} } };
+  }
+
+  // ---------- trânsito e histórico ----------
+  // Sem dados de trânsito ao vivo (isso exigiria serviço pago). O que existe: (1) a opção "muito trânsito", que faz o motor
+  // fugir das avenidas e vias principais; (2) o horário de pico como sugestão; (3) um diário de cada viagem neste aparelho
+  // (dia da semana, hora, tempo real, velocidade por rua), que é a base pro app aprender onde e quando é lento.
+  const horaDePico = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60, s = d.getDay(); return s > 0 && s < 6 && ((h >= 6.75 && h < 8.5) || (h >= 11.5 && h < 13.5) || (h >= 17 && h < 19.25)); };
+  const CHH = 'pub-historico';
+  const lerH = () => { try { const v = JSON.parse(localStorage.getItem(CHH)); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const historico = {
+    listar: lerH,
+    limpar() { try { localStorage.removeItem(CHH); } catch {} },
+    // viagem(rota, {destino, garupa, transito, simulada}) -> { ponto(e), fechar(chegou) } ; fechar grava e devolve o registro
+    viagem(rota, info = {}) {
+      const t0 = Date.now(), ruas = new Map(); let ult = null, andado = 0, ini = 0;
+      const cortes = []; let ac = 0; for (const p of rota.partes) { cortes.push([ac, p.nome || '']); ac += p.m || 0; }
+      const ruaEm = s => { let n = ''; for (const [c, nome] of cortes) { if (c > s) break; n = nome; } return n; };
+      return {
+        ponto(e) {
+          if (!e || e.andado == null) return; const agora = Date.now();
+          if (ult && e.andado > ult.s) { const n = ruaEm(ult.s); if (n) { const r = ruas.get(n) || { m: 0, s: 0 }; r.m += e.andado - ult.s; r.s += (agora - ult.t) / 1000; ruas.set(n, r); } }
+          if (!ult) ini = e.andado; ult = { s: e.andado, t: agora }; andado = e.andado;
+        },
+        fechar(chegou) {
+          const d = new Date(t0), seg = Math.round((Date.now() - t0) / 1000), kmAnd = Math.max(0, andado - ini) / 1000;
+          const reg = { quando: d.toISOString(), dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d), destino: info.destino || '', garupa: !!info.garupa, transito: !!info.transito, simulada: !!info.simulada,
+            kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
+            ruas: [...ruas].filter(([, r]) => r.m >= 80 && r.s >= 8).map(([n, r]) => ({ n, m: Math.round(r.m), kmh: +(r.m / r.s * 3.6).toFixed(1) })) };
+          if (!reg.simulada && seg >= 30) { const v = lerH(); v.unshift(reg); try { localStorage.setItem(CHH, JSON.stringify(v.slice(0, 200))); } catch {} }
+          return reg;
+        },
+      };
+    },
+  };
+
+  let lo0 = 1e9, la0 = 1e9, lo1 = -1e9, la1 = -1e9;
+  for (const p of G.pos) { if (p[0] < la0) la0 = p[0]; if (p[0] > la1) la1 = p[0]; if (p[1] < lo0) lo0 = p[1]; if (p[1] > lo1) lo1 = p[1]; }
+  // ---------- narrador (30/11): voz mais natural e frases de GPS de verdade ----------
+  // Escolhe a melhor voz em português do Brasil que o aparelho tiver (as "naturais"/"neurais" primeiro).
+  let vozBoa = null;
+  function escolherVoz() {
+    try {
+      const vs = speechSynthesis.getVoices().filter(v => /^pt[-_]BR/i.test(v.lang));
+      const nota = v => (/natural|neural|enhanced|premium|siri/i.test(v.name) ? 8 : 0) + (/google/i.test(v.name) ? 5 : 0) + (/francisca|luciana|thalita|fernanda/i.test(v.name) ? 3 : 0) + (v.localService ? 1 : 0);
+      vozBoa = vs.sort((a, b) => nota(b) - nota(a))[0] || null;
+    } catch {}
+  }
+  try { escolherVoz(); speechSynthesis.addEventListener('voiceschanged', escolherVoz); } catch {}
+  // falar(txt): entra na fila; falar(txt, true): interrompe o que estiver falando (instrução urgente)
+  function falar(txt, urgente) {
+    try {
+      if (!txt) return; if (!vozBoa) escolherVoz();
+      const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; if (vozBoa) u.voice = vozBoa; u.rate = 1.03; u.pitch = 1; u.volume = 1;
+      const corta = (urgente && speechSynthesis.speaking) || speechSynthesis.pending;
+      if (corta) { speechSynthesis.cancel(); setTimeout(() => { try { speechSynthesis.speak(u); } catch {} }, 70); }
+      else speechSynthesis.speak(u);
+      if (speechSynthesis.paused) speechSynthesis.resume();
+    } catch {}
+  }
+  const dizDist = m => { if (m >= 950) { const k = Math.round(m / 100) / 10; return (k === 1 ? '1 quilômetro' : String(k).replace('.', ',') + ' quilômetros'); } return Math.max(50, Math.floor((m + 10) / 50) * 50) + ' metros'; };
+  const naRua = r => !r ? '' : (/^(Rua|Avenida|Alameda|Travessa|Praça|Rodovia|Via|Viela|Estrada|Marginal|Servidão|Ciclovia|Passagem) /i.test(r) ? ' na ' : /^(Viaduto|Acesso|Corredor|Largo|Túnel|Trevo|Anel) /i.test(r) ? ' no ' : ' em ') + r;
+  // narrador(): devolve { iniciar(nomeDestino), evento(e) } ; evento recebe o mesmo "e" do simular (ou do GPS) e devolve
+  // { texto, urgente } quando tem algo a dizer, ou null. Cada curva é avisada em até 3 momentos: de longe, perto e na hora.
+  function narrador() {
+    let dito = new Map(), ultima = null, chegou = false;
+    return {
+      iniciar(nome) { dito = new Map(); ultima = null; chegou = false; return { texto: 'Vamos lá' + (nome ? ' até ' + nome : '') + '.', urgente: true }; },
+      evento(e) {
+        if (!e || !e.manobra) return null;
+        if (e.chegou) { if (chegou) return null; chegou = true; return { texto: 'Você chegou ao seu destino.', urgente: true }; }
+        const m = e.manobra, id = Math.round((e.andado + m.dist) / 5), d = m.dist, fim = m.icone === 'chegada';
+        const tx = m.texto || 'Siga', novo = !dito.has(id), oque = fim ? 'seu destino' : tx.toLowerCase() + naRua(m.rua);
+        if (novo) dito.set(id, d <= 70 ? 2 : 0);   // curva que já surge colada: pula o "em X metros" e fala só o "agora"
+        let fase = 0, texto = '';
+        if (d <= 35) { fase = 3; texto = fim ? 'Seu destino está logo à frente.' : 'Agora, ' + tx.toLowerCase() + naRua(m.rua) + '.'; }
+        else if (d <= 130) { fase = 2; texto = fim ? 'Em ' + dizDist(d) + ', você chega ao seu destino.' : 'Em ' + dizDist(d) + ', ' + oque + '.'; }
+        else if (d <= 450 && d > 220) { fase = 1; texto = fim ? 'Seu destino fica a ' + dizDist(d) + '.' : 'Em ' + dizDist(d) + ', ' + oque + '.'; }
+        else if (novo && d >= 700) { ultima = id; return { texto: 'Siga em frente por ' + dizDist(d) + '.', urgente: false }; }
+        if (!fase || fase <= (dito.get(id) || 0)) return null;
+        ultima = id; dito.set(id, fase);
+        return { texto, urgente: fase >= 2 };
+      },
+    };
+  }
+
+  self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
+    buscar, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
+    cofre, liberar() { ruasCache = null; } };
+})();
