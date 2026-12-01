@@ -15,6 +15,9 @@
 //   Nucleo.historico.viagem(rota, {destino, garupa, transito, simulada}) -> {ponto(e), fechar(chegou)} ; .listar() ; .limpar()
 //   Nucleo.coresAreas(paleta)      -> {verde, agua}  cores das camadas 'verde', 'agua' e 'rio' (pra trocar no modo dia/noite)
 //   Nucleo.liberar()               libera a cópia das ruas depois que o mapa carregou
+//   Nucleo.cofre                   (só na versão pessoal) .tem() .aberto() .lembrar() .abrir(pin) -> Promise .lugares() -> [{nome,p,sub}] .trancar()
+//                                    Com o cofre aberto, rotas() entre dois lugares do cofre pode devolver rotas com r.combinada=true e r.rotulo
+//                                    ("Combinada", "Sem Nações"): mostre o r.rotulo no lugar de "Recomendado"/"Opção N".
 //   Nucleo.favoritos.listar() / .salvar(nome, p, sub) / .remover(nome)    (ficam só neste aparelho)
 //   Nucleo.estilo(paleta)          -> estilo MapLibre com as ruas de Bauru (fontes: ruas, rota, alts; camadas: fundo, borda, corpo, evitar, alts, rota-luz, rota, nomes)
 //   Nucleo.linha(rota)             -> GeoJSON da rota;  Nucleo.km(m) -> "1,2 km";  Nucleo.falar(txt, urgente)
@@ -63,7 +66,9 @@
     return r;
   }
   function rotas(de, para, op = {}) {
-    const o = { garupa: !!op.garupa, pico: !!op.transito };
+    // lugares do cofre (versão pessoal): chegada pela rua certa e rotas combinadas com o dono
+    const pertoDe = q => PRIV.find(x => Rotas.metros(x.p, q) < 200), dest = para && pertoDe(para), orig = de && pertoDe(de);
+    const o = { garupa: !!op.garupa, pico: !!op.transito, rua: (dest && dest.rua) || undefined };
     // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
     const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
     if (!dentro(de) || !dentro(para)) { self.Nucleo.motivo = 'fora'; return []; }
@@ -71,7 +76,16 @@
     if (!base) { self.Nucleo.motivo = 'sem-caminho'; return []; }
     if (base.linha.length < 2 || base.m < 15) { self.Nucleo.motivo = 'perto'; return []; }
     self.Nucleo.motivo = '';
-    return [base, ...Rotas.alternativas(G, de, para, o, base, 3)].map(preparar);
+    let lista = [base, ...Rotas.alternativas(G, de, para, o, base, 3)];
+    if (dest && orig && dest !== orig) for (const c of dest.combos) {
+      if (!c || c.de !== orig.nome || !c.via) continue;
+      const extra = c.evitar ? new Map(G.trechos.map((t, i) => [i, t]).filter(([, t]) => c.evitar.includes(t.nome)).map(([i]) => [i, 300])) : undefined;
+      const r = Rotas.porPontos(G, [de, ...c.via, para], { ...o, extra }); if (!r) continue;
+      r.combinada = true; r.rotulo = c.nome || 'Combinada';
+      if (c.padrao === false) lista.splice(1, 0, r); else lista.unshift(r);   // "Sem Nações" entra como opção; a combinada vira a principal
+    }
+    lista = lista.filter((r, i) => lista.findIndex(x => Math.abs(x.m - r.m) < 60) === i).slice(0, 4);
+    return lista.map(preparar);
   }
   const linha = r => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: r.linha.map(p => [p[1], p[0]]) } });
 
@@ -144,6 +158,27 @@
     return { version: 8, glyphs: BASE + 'letras-{fontstack}-{range}.pbf',
       sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: vazio }, alts: { type: 'geojson', data: vazio } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
   }
+
+  // ---------- cofre (versão pessoal): lugares salvos do dono, cifrados em cadeado.js, abrem com o PIN ----------
+  let PRIV = [];
+  const normPriv = l => (Array.isArray(l) ? l : []).filter(x => x && Array.isArray(x[1])).map(x => ({ nome: x[0], p: x[1], rua: x[2] || '', combos: [].concat(x[3] || []) }));
+  const cofre = {
+    tem: () => !!self.CADEADO,                       // esta cópia do app tem cofre?
+    aberto: () => PRIV.length > 0,
+    lugares: () => PRIV.map(({ nome, p, rua }) => ({ nome, p, sub: rua || 'Lugar salvo' })),
+    // abrir(pin) -> Promise com a lista; rejeita se o PIN estiver errado
+    async abrir(pin) {
+      const C = self.CADEADO, b = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveKey']);
+      const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(C.sal), iterations: C.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const l = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(C.iv) }, k, b(C.dados))));
+      PRIV = normPriv(l); try { localStorage.setItem('pub-cofre', JSON.stringify({ iv: C.iv, lugares: l })); } catch {}
+      return cofre.lugares();
+    },
+    // lembrar() -> true se este aparelho já abriu o cofre antes (não pede o PIN de novo)
+    lembrar() { try { const g = JSON.parse(localStorage.getItem('pub-cofre')); if (g && self.CADEADO && g.iv === self.CADEADO.iv) { PRIV = normPriv(g.lugares); return PRIV.length > 0; } } catch {} return false; },
+    trancar() { PRIV = []; try { localStorage.removeItem('pub-cofre'); } catch {} },
+  };
 
   // ---------- GPS de verdade (no celular); o simular() fica só pro simulador ----------
   function projetar(rota, p, desde) {
@@ -271,5 +306,5 @@
 
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
     buscar, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
-    liberar() { ruasCache = null; } };
+    cofre, liberar() { ruasCache = null; } };
 })();
