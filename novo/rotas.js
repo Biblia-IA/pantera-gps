@@ -170,7 +170,8 @@
   // fica só a que for bem diferente (menos de 75% das quadras em comum) e no máximo 45% mais longa que a primeira.
   function alternativas(G, de, para, op = {}, base, n = 3) {
     base = base || rota(G, de, para, op); if (!base) return [];
-    const lista = [base], extra = new Map(), ids = r => r.partes.filter(p => p.ti != null).map(p => p.ti);
+    // 01/12: parte do op.extra de quem chamou (ciclovia, alagamento) em vez de jogá-lo fora
+    const lista = [base], extra = new Map(op.extra || []), ids = r => r.partes.filter(p => p.ti != null).map(p => p.ti);
     for (let k = 0; k < 7 && lista.length < n; k++) {
       for (const r of lista) for (const i of ids(r)) extra.set(i, (extra.get(i) || 1) * 1.6);
       const r = rota(G, de, para, { ...op, extra }); if (!r) break;

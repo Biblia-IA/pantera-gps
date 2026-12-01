@@ -25,6 +25,11 @@
 //                                    ("Combinada", "Sem Nações"): mostre o r.rotulo no lugar de "Recomendado"/"Opção N".
 //   Nucleo.favoritos.listar() / .salvar(nome, p, sub) / .remover(nome)    (ficam só neste aparelho)
 //   Nucleo.estilo(paleta)          -> estilo MapLibre com as ruas de Bauru (fontes: ruas, rota, alts; camadas: fundo, borda, corpo, evitar, alts, rota-luz, rota, nomes)
+//   Nucleo.rotas(de, para, {garupa, alagamento})   alagamento:true = foge (×30) das quadras perto dos pontos de alagamento (alagamentos.js); use só chovendo.
+//        Toda rota também traz r.cicloM (metros em ciclovia/ciclofaixa, preferidas de leve ×0,85) e r.alagamentos (nomes dos pontos por onde passa).
+//   Nucleo.tempo(p, forcar) -> Promise {temp, desc, icone, chovendo, intens, mmh, prob, resumo, horas:[{hora,temp,prob,mm,icone}]} (Open-Meteo, cache 10 min; null sem internet)
+//   Nucleo.tempoUltimo()    -> o último tempo lido (ou null)
+//   Nucleo.estilo também tem a fonte 'ciclo' e as camadas 'ciclo-luz' e 'ciclo' (paleta: ciclo, cicloLuz)
 //   Nucleo.linha(rota)             -> GeoJSON da rota;  Nucleo.km(m) -> "1,2 km";  Nucleo.falar(txt, urgente)
 //   Nucleo.narrador()              -> { iniciar(nomeDestino), evento(e) }: devolve {texto, urgente} pra passar ao falar(), ou null.
 //                                    Avisa cada curva de longe (~400 m), perto (~100 m) e na hora, mais "siga em frente por X" e a chegada.
@@ -153,7 +158,7 @@
   function rotas(de, para, op = {}) {
     // lugares do cofre (versão pessoal): chegada pela rua certa e rotas combinadas com o dono
     const pertoDe = q => PRIV.find(x => Rotas.metros(x.p, q) < 200), dest = para && pertoDe(para), orig = de && pertoDe(de);
-    const o = { garupa: !!op.garupa, pico: !!op.transito, rua: (dest && dest.rua) || undefined };
+    const o = { garupa: !!op.garupa, pico: !!op.transito, rua: (dest && dest.rua) || undefined, extra: extraBase(!!op.alagamento) };   // op.alagamento: desviar dos pontos de alagamento (só quando está chovendo)
     // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
     const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
     if (!dentro(de) || !dentro(para)) { self.Nucleo.motivo = 'fora'; return []; }
@@ -164,12 +169,18 @@
     let lista = [base, ...Rotas.alternativas(G, de, para, o, base, 3)];
     if (dest && orig && dest !== orig) for (const c of dest.combos) {
       if (!c || c.de !== orig.nome || !c.via) continue;
-      const extra = c.evitar ? new Map(G.trechos.map((t, i) => [i, t]).filter(([, t]) => c.evitar.includes(t.nome)).map(([i]) => [i, 300])) : undefined;
+      const extra = new Map(o.extra); if (c.evitar) G.trechos.forEach((t, i) => { if (c.evitar.includes(t.nome)) extra.set(i, (extra.get(i) || 1) * 300); });
       const r = Rotas.porPontos(G, [de, ...c.via, para], { ...o, extra }); if (!r) continue;
       r.combinada = true; r.rotulo = c.nome || 'Combinada';
       if (c.padrao === false) lista.splice(1, 0, r); else lista.unshift(r);   // "Sem Nações" entra como opção; a combinada vira a principal
     }
     lista = lista.filter((r, i) => lista.findIndex(x => Math.abs(x.m - r.m) < 60) === i).slice(0, 4);
+    lista.forEach(r => { marcarRota(r); r.desviaAlag = !!op.alagamento; });
+    // desviando de alagamento: se o desvio ficou bem mais longo, o caminho de sempre entra como última opção ("Sem desvio"), com o aviso
+    if (op.alagamento) {
+      const normal = Rotas.rota(G, de, para, { ...o, extra: extraBase(false) });
+      if (normal) { marcarRota(normal); if (normal.alagamentos.length && lista[0].m > normal.m * 1.3) { normal.rotulo = 'Sem desvio'; lista.push(normal); } }
+    }
     return lista.map(preparar);
   }
   const linha = r => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: r.linha.map(p => [p[1], p[0]]) } });
@@ -234,6 +245,9 @@
     camadas.push(
       { id: 'corpo', type: 'line', source: 'ruas', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] }, paint: { 'line-color': cor, 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar || P.rotulo, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
+      // 01/12: ciclovias e ciclofaixas mapeadas, em verde neon (a cor do risco do Volt), por baixo das rotas
+      { id: 'ciclo-luz', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || P.rota, 'line-width': larg(4, 14), 'line-blur': larg(3, 8), 'line-opacity': P.cicloLuz != null ? P.cicloLuz : 0.35 } },
+      { id: 'ciclo', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || P.rota, 'line-width': larg(1.6, 4.5), 'line-opacity': 0.95 } },
       { id: 'alts', type: 'line', source: 'alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.alt || P.rotulo, 'line-width': 5, 'line-opacity': 0.7 } },
       { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rotaLuz || P.rota, 'line-width': 16, 'line-blur': 12, 'line-opacity': 0.55 } },
       { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rota, 'line-width': 6 } },
@@ -241,7 +255,7 @@
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6 },
         paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } });
     return { version: 8, glyphs: BASE + 'letras-{fontstack}-{range}.pbf',
-      sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: vazio }, alts: { type: 'geojson', data: vazio } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
+      sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: vazio }, alts: { type: 'geojson', data: vazio }, ciclo: { type: 'geojson', data: self.CICLOVIAS || vazio, tolerance: 0.3, maxzoom: 15 } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
   }
 
   // ---------- cofre (versão pessoal): lugares salvos do dono, cifrados em cadeado.js, abrem com o PIN ----------
@@ -339,6 +353,112 @@
     },
   };
 
+  // ---------- ciclovias e alagamentos no roteador (01/12/2026) ----------
+  // As duas listas viram "op.extra" do Rotas: um multiplicador por quadra (índice do trecho).
+  //   ciclovia/ciclofaixa mapeada (ciclovias.js + highway=cycleway do grafo): × 0,85 (preferência leve)
+  //   alagamento (alagamentos.js), só com a opção ligada E chovendo: × 30 nas quadras a menos de r metros do ponto
+  const CICLO_F = 0.85, ALAG_F = 30;
+  // distância (m) de p até o segmento a-b, tudo [lat,lon]
+  const dSeg = (p, a, b) => Rotas.distSeg(p, a, b);
+  // grade de ~110 m pra achar rápido os segmentos perto de um ponto
+  function grade(segs) {
+    const g = new Map(), k = (la, lo) => Math.floor(la * 900) + ':' + Math.floor(lo * 900);
+    segs.forEach((s, i) => {
+      const [a, b] = s, la0 = Math.min(a[0], b[0]), la1 = Math.max(a[0], b[0]), lo0 = Math.min(a[1], b[1]), lo1 = Math.max(a[1], b[1]);
+      for (let x = Math.floor(la0 * 900); x <= Math.floor(la1 * 900); x++) for (let y = Math.floor(lo0 * 900); y <= Math.floor(lo1 * 900); y++) { const c = x + ':' + y; let l = g.get(c); if (!l) g.set(c, l = []); l.push(i); }
+    });
+    return { perto(p, raio) { const out = new Set(), d = Math.ceil(raio / 110); const x0 = Math.floor(p[0] * 900), y0 = Math.floor(p[1] * 900); for (let x = x0 - d; x <= x0 + d; x++) for (let y = y0 - d; y <= y0 + d; y++) for (const i of g.get(x + ':' + y) || []) out.add(i); return out; } };
+  }
+  let CICLO = null;
+  function trechosCiclo() {
+    if (CICLO) return CICLO;
+    CICLO = new Set(); G.trechos.forEach((t, i) => { if (t.c === 0) CICLO.add(i); });
+    const segs = [];
+    for (const f of (self.CICLOVIAS && self.CICLOVIAS.features) || []) { const c = f.geometry.coordinates; for (let j = 1; j < c.length; j++) segs.push([[c[j - 1][1], c[j - 1][0]], [c[j][1], c[j][0]]]); }
+    if (!segs.length) return CICLO;
+    const gr = grade(segs);
+    G.trechos.forEach((t, i) => {
+      if (CICLO.has(i) || t.c >= 4) return;
+      // a quadra conta se o meio de cada pedaço dela fica a menos de 14 m da ciclovia e na mesma direção (ciclofaixa pintada na rua)
+      let ok = 0, n = 0;
+      for (let j = 1; j < t.g.length; j++) {
+        const a = t.g[j - 1], b = t.g[j], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], az = azim(a, b); n++;
+        for (const s of gr.perto(m, 20)) { const [c, d] = segs[s]; if (dSeg(m, c, d) > 14) continue; const dif = Math.abs(((azim(c, d) - az + 540) % 360) - 180); if (dif < 30 || dif > 150) { ok++; break; } }
+      }
+      if (n && ok / n >= 0.6) CICLO.add(i);
+    });
+    return CICLO;
+  }
+  let ALAG = null;   // Map índice do trecho -> nome do ponto de alagamento
+  function trechosAlag() {
+    if (ALAG) return ALAG;
+    ALAG = new Map(); const segs = [];
+    for (const a of self.ALAGAMENTOS || []) { const ps = a.pts || []; if (ps.length === 1) segs.push([ps[0], ps[0], a]); for (let j = 1; j < ps.length; j++) segs.push([ps[j - 1], ps[j], a]); }
+    if (!segs.length) return ALAG;
+    const gr = grade(segs);
+    G.trechos.forEach((t, i) => {
+      for (const p of t.g) {
+        for (const s of gr.perto(p, 200)) { const [c, d, a] = segs[s]; if (dSeg(p, c, d) <= a.r) { ALAG.set(i, a.nome); return; } }
+      }
+      // quadra comprida: confere também o meio de cada pedaço
+      for (let j = 1; j < t.g.length; j++) { const m = [(t.g[j - 1][0] + t.g[j][0]) / 2, (t.g[j - 1][1] + t.g[j][1]) / 2]; for (const s of gr.perto(m, 200)) { const [c, d, a] = segs[s]; if (dSeg(m, c, d) <= a.r) { ALAG.set(i, a.nome); return; } } }
+    });
+    return ALAG;
+  }
+  // extra(alag) -> Map pro Rotas
+  function extraBase(alag) {
+    const ex = new Map();
+    for (const i of trechosCiclo()) ex.set(i, CICLO_F);
+    if (alag) for (const i of trechosAlag().keys()) ex.set(i, (ex.get(i) || 1) * ALAG_F);
+    return ex;
+  }
+  // o que a rota tem de ciclovia (m) e por quais pontos de alagamento ela passa (nomes)
+  function marcarRota(r) {
+    const ci = trechosCiclo(), al = trechosAlag(); let m = 0; const nomes = new Set();
+    for (const p of r.partes) { if (p.ti == null) continue; if (ci.has(p.ti)) m += p.m || 0; if (al.has(p.ti)) nomes.add(al.get(p.ti)); }
+    r.cicloM = Math.round(m); r.alagamentos = [...nomes];
+    return r;
+  }
+
+  // ---------- tempo agora e nas próximas horas (Open-Meteo: grátis, sem chave; a coordenada vai arredondada a ~1 km) ----------
+  const WMO = c => c === 0 ? ['Céu limpo', 'sol'] : c <= 2 ? ['Poucas nuvens', 'solnuvem'] : c === 3 ? ['Nublado', 'nuvem'] : c <= 48 ? ['Neblina', 'nuvem'] : c <= 57 ? ['Garoa', 'chuva'] : c === 61 ? ['Chuva fraca', 'chuva'] : c === 63 ? ['Chuva', 'chuva'] : c <= 67 ? ['Chuva forte', 'chuva'] : c <= 77 ? ['Neve', 'nuvem'] : c === 80 ? ['Pancadas fracas', 'chuva'] : c <= 82 ? ['Pancadas de chuva', 'chuva'] : ['Trovoada', 'raio'];
+  const intens = mmh => mmh < 0.1 ? '' : mmh < 2.5 ? 'fraca' : mmh < 7.6 ? 'moderada' : 'forte';
+  let tempoCache = null, tempoPend = null;
+  // tempo(p, forcar) -> Promise {temp, desc, icone, dia, chovendo, intens, mmh, prob, resumo, horas:[{hora, temp, prob, mm, icone}], quando} ou null sem internet
+  async function tempo(p, forcar) {
+    p = p || [-22.3249, -49.07];
+    const ch = p[0].toFixed(2) + ',' + p[1].toFixed(2);
+    if (!forcar && tempoCache && tempoCache.ch === ch && Date.now() - tempoCache.t < 10 * 6e4) return tempoCache.v;
+    if (tempoPend && tempoPend.ch === ch) return tempoPend.pr;
+    const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + p[0].toFixed(2) + '&longitude=' + p[1].toFixed(2) +
+      '&current=temperature_2m,precipitation,weather_code,is_day&minutely_15=precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day' +
+      '&forecast_hours=7&forecast_minutely_15=16&timezone=America%2FSao_Paulo';
+    const pr = (async () => {
+      try {
+        const r = await fetch(u); if (!r.ok) return tempoCache ? tempoCache.v : null;
+        const j = await r.json(), c = j.current || {}, h = j.hourly || {}, mq = j.minutely_15 || {};
+        const agoraMm = Math.max(+c.precipitation || 0, (mq.precipitation || [])[0] || 0);   // mm nos 15 min de agora
+        const mmh = agoraMm * 4, codigo = +c.weather_code || 0, [desc, ic] = WMO(codigo);
+        const chovendo = mmh >= 0.2 || (codigo >= 51 && codigo <= 67) || codigo >= 80;
+        const horas = (h.time || []).slice(1, 6).map((t, i) => { const k = i + 1, cod = h.weather_code[k]; return { hora: t.slice(11, 13) + 'h', temp: Math.round(h.temperature_2m[k]), prob: h.precipitation_probability[k], mm: h.precipitation[k], icone: WMO(cod)[1] === 'sol' && !h.is_day[k] ? 'lua' : WMO(cod)[1], desc: WMO(cod)[0] }; });
+        // resumo de chuva: está chovendo? começa em quanto tempo? senão a maior chance das próximas 3 h
+        let resumo = '';
+        const mm15 = mq.precipitation || [], t15 = mq.time || [];
+        if (chovendo) { let k = 0; while (k < mm15.length && mm15[k] >= 0.05) k++; resumo = (intens(mmh) ? 'Chuva ' + intens(mmh) : desc) + (k > 0 && k < mm15.length ? ' até ' + t15[k].slice(11, 16) : ' agora'); }
+        else {
+          const k = mm15.findIndex((v, i) => i > 0 && v >= 0.05);
+          if (k > 0) resumo = 'Chuva em ' + k * 15 + ' min';
+          else { const pm = Math.max(0, ...horas.slice(0, 3).map(x => x.prob || 0)); const hp = horas.slice(0, 3).find(x => x.prob === pm); resumo = pm >= 40 ? pm + '% de chance de chuva' + (hp ? ' às ' + hp.hora : '') : 'Sem chuva nas próximas 3 h'; }
+        }
+        const v = { temp: Math.round(c.temperature_2m), desc: chovendo && intens(mmh) ? 'Chuva ' + intens(mmh) : desc, icone: chovendo ? (codigo >= 95 ? 'raio' : 'chuva') : (ic === 'sol' && !c.is_day ? 'lua' : ic), dia: !!c.is_day,
+          chovendo, intens: intens(mmh), mmh: +mmh.toFixed(1), prob: (h.precipitation_probability || [])[0], resumo, horas, quando: new Date() };
+        tempoCache = { ch, t: Date.now(), v }; return v;
+      } catch { return tempoCache ? tempoCache.v : null; } finally { tempoPend = null; }
+    })();
+    tempoPend = { ch, pr }; return pr;
+  }
+  const tempoUltimo = () => tempoCache ? tempoCache.v : null;
+
   let lo0 = 1e9, la0 = 1e9, lo1 = -1e9, la1 = -1e9;
   for (const p of G.pos) { if (p[0] < la0) la0 = p[0]; if (p[0] > la1) la1 = p[0]; if (p[1] < lo0) lo0 = p[1]; if (p[1] > lo1) lo1 = p[1]; }
   // ---------- narrador (30/11): voz mais natural e frases de GPS de verdade ----------
@@ -391,5 +511,5 @@
 
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
     buscar, buscarOnline, relatos, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
-    cofre, liberar() { ruasCache = null; } };
+    cofre, tempo, tempoUltimo, liberar() { ruasCache = null; } };
 })();
