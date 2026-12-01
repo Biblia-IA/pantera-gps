@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v4">
+<meta name="versao" content="meu-v5">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,6 +213,33 @@ body.buscando[data-tela="inicio"] #telaInicio #painelInicio{opacity:0;visibility
 #avisos li i{color:var(--ambar);margin-top:1px}
 #avisos li.sobe i{color:var(--ciano)}
 #avisos .svg{width:18px;height:18px}
+/* 01/12: tempo (Open-Meteo) na tela inicial, na rota e na navegação */
+#tempoBox{margin:-4px 0 14px;padding:10px 12px;border-radius:18px;background:var(--sup);border:1px solid var(--linha)}
+#tempoBox .tAgora{display:flex;align-items:center;gap:10px}
+#tempoBox .tAgora .ic .svg{width:26px;height:26px;color:var(--ciano)}
+#tempoBox.chove .tAgora .ic .svg{color:var(--neon-forte)}
+#tTemp{font-size:26px;font-weight:700;line-height:1}
+#tempoBox .tTxt{min-width:0;display:flex;flex-direction:column}
+#tempoBox .tTxt b{font-size:14px}
+#tempoBox .tTxt small{color:var(--mudo);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tHoras{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0 0}
+#tHoras div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;border-radius:10px;font-size:12px;color:var(--mudo)}
+#tHoras div .svg{width:18px;height:18px;color:var(--txt2)}
+#tHoras div b{color:var(--txt);font-size:13px}
+#tHoras div em{font-style:normal;font-size:11px;font-weight:700;color:var(--ciano)}
+#tHoras div.mol em{color:var(--neon-txt)}
+#rotaTempo{display:flex;align-items:center;gap:8px;margin:10px 0 0;color:var(--mudo);font-size:13px;font-weight:600}
+#rotaTempo .svg{width:18px;height:18px;color:var(--ciano)}
+#rotaTempo.chove .svg{color:var(--neon-forte)}
+#rotaTempo span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#navTempo{margin-right:auto;font-size:13.5px;padding:0 14px 0 12px;gap:6px}
+#navTempo .svg{width:18px;height:18px;color:var(--ciano)}
+#navTempo.chove .svg{color:var(--neon-forte)}
+#seloPrevia:not([hidden])~#navTempo,#seloGps:not([hidden])~#navTempo{display:none}
+#navTempo:not([hidden])~#btnRecentrar span{display:none}
+#avisos li.alag .svg{color:var(--ciano)}
+.item[role="switch"] em{color:var(--mudo)}
+.item[role="switch"][aria-checked="true"] em{color:var(--neon-txt)}
 #tranquilo{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 14px;border-radius:18px;background:var(--neon-suave);color:var(--neon-txt);font-weight:700;font-size:13.5px}
 .primario{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;margin-top:14px;border-radius:30px;background:var(--neon);color:var(--neon-tinta);font:700 19px 'Space Grotesk',sans-serif;letter-spacing:-.01em;box-shadow:0 10px 34px var(--neon-sombra),inset 0 -3px 0 rgba(0,0,0,.14),var(--neon-aro);position:relative;overflow:hidden}
 .primario .svg{fill:currentColor;stroke:none}
@@ -528,6 +555,10 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
         <p id="ondeLinha" role="status"></p>
       </div>
     </div>
+    <div id="tempoBox" role="status" aria-live="polite" hidden>
+      <div class="tAgora"><i id="tIc" class="ic"></i><b id="tTemp" class="num"></b><div class="tTxt"><b id="tDesc"></b><small id="tResumo"></small></div></div>
+      <div id="tHoras" aria-label="Próximas horas"></div>
+    </div>
     <div id="gpsBox" hidden>
       <p id="gpsTxt"></p>
       <div class="bts">
@@ -574,6 +605,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
         <div class="dado"><span class="num" id="rotaKm">0</span><small>de caminho</small></div>
         <div class="dado"><span class="num"><span id="rotaSobe">0</span> m</span><small>de subida</small></div>
       </div>
+      <p id="rotaTempo" role="status" hidden></p>
       <div class="dobra" id="dobraExtra"><div>
         <div id="alts" role="group" aria-label="Outros caminhos"></div>
         <div id="modo" role="group" aria-label="Quem vai na scooter">
@@ -604,6 +636,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     <div class="lado">
       <div id="seloPrevia" class="flut vidro" role="status" hidden><i data-ic="play"></i>Prévia</div>
       <div id="seloGps" class="flut vidro" role="status" hidden><i data-ic="alerta"></i>GPS fraco</div>
+      <div id="navTempo" class="flut vidro" role="status" hidden></div>
       <button id="btnRecentrar" class="flut vidro toque" type="button" aria-label="Voltar o mapa pra mim" hidden><i data-ic="alvo"></i><span>Voltar pra mim</span></button>
       <button id="btnTemaNav" class="btnTema flut vidro toque" type="button"></button>
       <button id="btnSom" class="flut vidro toque" type="button" aria-pressed="false" aria-label="Voz desligada. Toque pra ligar"></button>
@@ -662,6 +695,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       <button id="mRelatos" class="item toque" type="button"><i data-ic="transito"></i><span>Meus avisos</span><em id="mRelatosN"></em><i data-ic="seta" class="fim"></i></button>
       <button id="mTema" class="item toque" type="button"><i id="mTemaIc" class="ic"></i><span>Tema</span><em id="mTemaV"></em></button>
       <button id="mVoz" class="item toque" type="button"><i id="mVozIc" class="ic"></i><span>Voz</span><em id="mVozV"></em></button>
+      <button id="mAlag" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="chuva"></i><span>Desviar de alagamentos quando chover</span><em id="mAlagV"></em></button>
       <button id="mSobre" class="item toque" type="button"><i data-ic="info"></i><span>Sobre</span><i data-ic="seta" class="fim"></i></button>
       <button id="mCofre" class="item toque" type="button" hidden><i data-ic="cadeado"></i><span id="mCofreTxt">Trancar meus lugares</span></button>
     </div>
@@ -759,12 +793,14 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=4"></script>
-<script src="rotas.js?v=4"></script>
-<script src="areas.js?v=4"></script>
-<script src="lugares.js?v=4"></script>
-<script src="cadeado.js?v=4"></script>
-<script src="nucleo.js?v=4"></script>
+<script src="dados.js?v=5"></script>
+<script src="rotas.js?v=5"></script>
+<script src="areas.js?v=5"></script>
+<script src="lugares.js?v=5"></script>
+<script src="ciclovias.js?v=5"></script>
+<script src="alagamentos.js?v=5"></script>
+<script src="cadeado.js?v=5"></script>
+<script src="nucleo.js?v=5"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function () {
@@ -809,6 +845,9 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     bairro: svg('<path d="M3.5 20.5h17M5.5 20.5V10l5-3.5v14M10.5 20.5V4.5h8v16M13.5 8.5h2M13.5 12h2M13.5 15.5h2"/>'),
     globo: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/>'),
     lapis: svg('<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3 3"/>'),
+    nuvem: svg('<path d="M7 18.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6A3.8 3.8 0 0 1 17.5 18.5z"/>'),
+    solnuvem: svg('<path d="M8.5 4.5V3M3.5 9H2M4.9 5.4l-1-1M12.1 5.4l1-1"/><path d="M5.6 11.3A3.5 3.5 0 1 1 11.8 8"/><path d="M9.5 20a3.8 3.8 0 0 1-.4-7.6 5 5 0 0 1 9.5 1.4A3.2 3.2 0 0 1 18.3 20z"/>'),
+    chuva: svg('<path d="M7 15.5a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.4 1.6 3.8 3.8 0 0 1-.3 7.4"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/>'),
     copia: svg('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>')
   };
   var SETA = {
@@ -846,7 +885,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   var tema = guarda('pub-tema') === 'dia' ? 'dia' : 'noite';
 
   try { localStorage.removeItem('pub-transito'); } catch (err) {}   // a opção "Muito trânsito" saiu (01/12): ninguém fica preso nela
-  var E = { tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
+  var alagSalvo = guarda('pub-alag') === '1';                   // 01/12: "Desviar de alagamentos quando chover" (começa desligado)
+  var E = { alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
   var VERSAO = '1.0';
   // De: null = "Minha localização" (GPS; no ?sim é o ponto de demonstração). Com um lugar aqui, a rota sai dele e a navegação vira prévia.
   var ORIGEM = null;
@@ -963,13 +1003,13 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       fundo: '#0A0E17',
       rua: ['#2C3549', '#353F57', '#424F6C', '#516184', '#60739C', '#1D2433', '#1D2433'],
       borda: '#05070B', evitar: '#C0507A', rotulo: '#CBD4E5', halo: '#0A0E17',
-      rota: '#C6FF3A', rotaLuz: '#A8FF00', alt: '#8198CC', verde: '#12291F', agua: '#10305A'
+      rota: '#C6FF3A', rotaLuz: '#A8FF00', alt: '#8198CC', verde: '#12291F', agua: '#10305A', ciclo: '#C6FF3A', cicloLuz: 0.35
     },
     dia: {
       fundo: '#E6EAF0',
       rua: ['#FFFFFF', '#FFFFFF', '#FFF1BF', '#FFE08A', '#FFCF66', '#F4F6F9', '#F4F6F9'],
       borda: '#A7B1C1', evitar: '#C2456B', rotulo: '#1F2A3C', halo: '#FFFFFF',
-      rota: '#B9F51E', rotaLuz: '#B9F51E', alt: '#66799F', verde: '#C6E6BF', agua: '#A3D0F5'
+      rota: '#B9F51E', rotaLuz: '#B9F51E', alt: '#66799F', verde: '#C6E6BF', agua: '#A3D0F5', ciclo: '#8FD400', cicloLuz: 0.3
     }
   };
   var corRuas = function (P) { var e = ['match', ['get', 'c']]; P.rua.forEach(function (v, i) { e.push(i, v); }); e.push(P.rua[1]); return e; };
@@ -1018,6 +1058,9 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     s('borda', 'line-color', P.borda);
     s('corpo', 'line-color', corRuas(P));
     s('evitar', 'line-color', P.evitar);
+    s('ciclo', 'line-color', P.ciclo);
+    s('ciclo-luz', 'line-color', P.ciclo);
+    s('ciclo-luz', 'line-opacity', P.cicloLuz);
     s('alts', 'line-color', P.alt);
     s('alts', 'line-opacity', dia ? 0.9 : 0.65);
     s('rota-borda', 'line-opacity', dia ? 1 : 0);
@@ -1061,7 +1104,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   // na navegação o mapa fica mais leve: sem o brilho da rota, sem a borda das ruas e sem o tracejado
   function camadasNav(leve) {
     if (!pronto) return;
-    ['rota-luz', 'borda', 'evitar'].forEach(function (c) {
+    ['rota-luz', 'borda', 'evitar', 'ciclo-luz'].forEach(function (c) {
       try { if (map.getLayer(c)) map.setLayoutProperty(c, 'visibility', leve ? 'none' : 'visible'); } catch (err) {}
     });
   }
@@ -1202,7 +1245,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       if (n !== calcN || !calcOn) return;
       calcOn = false;
       var rs = [], motivo = '';
-      try { rs = N.rotas(partidaP(), dest.p, { garupa: !!op.garupa }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
+      try { rs = N.rotas(partidaP(), dest.p, { garupa: !!op.garupa, alagamento: desviaAlag() }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
       rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
       esconderToast();
       if (!rs.length) {
@@ -1367,6 +1410,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var a = [], k, ev = r.evitadas || {}, rp = r.rapidas || {};
     for (k in ev) if (ev[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(ev[k]) + ' por avenida movimentada: ' + curto(k) });
     for (k in rp) if (rp[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(rp[k]) + ' por via rápida: ' + curto(k) + '. Vá com atenção.' });
+    if (r.alagamentos && r.alagamentos.length && (E.chuva || r.rotulo === 'Sem desvio')) a.unshift({ c: 'alag', t: (E.chuva ? 'Chovendo: passa' : 'Passa') + ' perto de ponto de alagamento: ' + r.alagamentos.join('; ') + (E.alag ? '' : '. Dá pra desviar: menu > Desviar de alagamentos.') });
     (r.subidas || []).forEach(function (s) {
       a.push({ c: 'sobe', t: (s.grau >= 10 ? 'Subida forte' : 'Subida') + ' de ' + N.km(s.m) + ' em ' + curto(s.rua) + (E.garupa ? '. Com garupa a scooter sobe mais devagar.' : '') });
     });
@@ -1390,7 +1434,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('tranquilo').hidden = av.length > 0;
     $('avisosTitulo').textContent = av.length === 1 ? '1 aviso no caminho' : av.length + ' avisos no caminho';
     $('avisos').innerHTML = mostra.map(function (x) {
-      return '<li class="' + x.c + '"><i class="ic">' + (x.c === 'sobe' ? IC.subida : IC.alerta) + '</i><span>' + esc(x.t) + '</span></li>';
+      return '<li class="' + x.c + '"><i class="ic">' + (x.c === 'sobe' ? IC.subida : x.c === 'alag' ? IC.chuva : IC.alerta) + '</i><span>' + esc(x.t) + '</span></li>';
     }).join('') + (av.length > mostra.length ? '<li><i class="ic">' + IC.alerta + '</i><span>E mais ' + (av.length - mostra.length) + ' trecho(s) parecido(s).</span></li>' : '');
     if (!av.length) abrirAvisos(false);
     return av.length;
@@ -1404,6 +1448,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('btnFav').hidden = !!d.cofre;                               // lugar do cofre já é salvo (e não dá pra apagar)
     pintarModo();
     renderFav();
+    pintarTempo();
     var n = renderDados();
     abrirAvisos(n > 0 && (largo() || n <= 1));
     dobrarFolha(false);
@@ -1724,7 +1769,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     depoisDePintar(function () {
       if (!nav || !nav.recalculando) return;
       var rs = [], motivo = '';
-      try { rs = N.rotas(p, E.destino.p, { garupa: E.garupa }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
+      try { rs = N.rotas(p, E.destino.p, { garupa: E.garupa, alagamento: desviaAlag() }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
       rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
       nav.recalculando = false;
       if (toastTipo === 'calc') esconderToast();
@@ -2007,6 +2052,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('mVozIc').innerHTML = E.som ? IC.som : IC.mudo;
     $('mVozV').textContent = E.som ? 'Ligada' : 'Desligada';
     $('mVoz').setAttribute('aria-label', 'Voz ' + (E.som ? 'ligada' : 'desligada') + '. Toque pra trocar');
+    $('mAlag').setAttribute('aria-checked', String(E.alag));
+    $('mAlagV').textContent = E.alag ? 'Ligado' : 'Desligado';
     var nr = relatosTodos().length;
     $('mRelatosN').textContent = nr ? String(nr) : '';
     $('mCofre').hidden = !cofreTem();
@@ -2019,6 +2066,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   $('mRelatos').addEventListener('click', function () { abrirModal('menu', false); abrirRelatos(); });
   $('mTema').addEventListener('click', trocarTema);
   $('mVoz').addEventListener('click', trocarVoz);
+  $('mAlag').addEventListener('click', function () {
+    E.alag = !E.alag; grava('pub-alag', E.alag ? '1' : '0'); pintarMenu();
+    toast(E.alag ? (E.chuva ? 'Chovendo: o caminho vai desviar dos pontos de alagamento' : 'Ligado. Quando chover, o caminho desvia dos pontos de alagamento') : 'Desvio de alagamentos desligado');
+    refazerPorChuva(true);
+  });
   $('mSobre').addEventListener('click', function () { abrirModal('menu', false); $('sobreVersao').textContent = VERSAO; abrirModal('sobre', true); });
   $('mCofre').addEventListener('click', function () {
     abrirModal('menu', false);
@@ -2313,6 +2365,60 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     clearTimeout(resizeT);
     resizeT = setTimeout(function () { if (E.tela === 'rota') enquadrar(); }, 200);
   });
+
+  // ---------- tempo (01/12): Open-Meteo pela base (N.tempo); atualiza a cada 5 min e quando volta pro app ----------
+  function desviaAlag() { return !!(E.alag && E.chuva); }
+  function curtoTempo(t) { return t.chovendo ? (t.intens ? 'Chuva ' + t.intens : t.desc) : /^Chuva em/.test(t.resumo) ? t.resumo : t.desc; }
+  function pintarTempo() {
+    var t = E.tempo;
+    $('tempoBox').hidden = !t; $('rotaTempo').hidden = !t; $('navTempo').hidden = !t;
+    if (!t) return;
+    var ic = IC[t.icone] || IC.nuvem;
+    $('tempoBox').classList.toggle('chove', !!t.chovendo);
+    $('tIc').innerHTML = ic; $('tTemp').textContent = t.temp + '°'; $('tDesc').textContent = t.desc; $('tResumo').textContent = t.resumo;
+    $('tHoras').innerHTML = (t.horas || []).map(function (h) {
+      return '<div class="' + ((h.prob || 0) >= 50 || (h.mm || 0) >= 0.2 ? 'mol' : '') + '"><span>' + esc(h.hora) + '</span>' + (IC[h.icone] || IC.nuvem) + '<b class="num">' + h.temp + '°</b><em>' + (h.prob != null ? h.prob + '%' : '') + '</em></div>';
+    }).join('');
+    $('tHoras').setAttribute('aria-label', 'Próximas horas: ' + (t.horas || []).map(function (h) { return h.hora + ' ' + h.temp + ' graus, ' + h.prob + '% de chuva'; }).join('; '));
+    var extra = desviaAlag() ? ' · desviando de alagamentos' : '';
+    $('rotaTempo').className = t.chovendo ? 'chove' : '';
+    $('rotaTempo').innerHTML = ic + '<span>' + esc(t.temp + '° · ' + t.resumo + extra) + '</span>';
+    $('navTempo').className = 'flut vidro' + (t.chovendo ? ' chove' : '');
+    $('navTempo').innerHTML = ic + '<span>' + esc(t.temp + '° · ' + curtoTempo(t)) + '</span>';
+    $('navTempo').setAttribute('aria-label', 'Tempo: ' + t.temp + ' graus, ' + t.resumo);
+  }
+  // a chuva começou/parou (ou a opção mudou): refaz o caminho se o atual passa perto de alagamento (ou se havia desvio e não precisa mais)
+  function refazerPorChuva(trocouOpcao) {
+    var quer = desviaAlag();
+    if (nav) {
+      if (nav.previa || nav.fim || !nav.rota) return;
+      var precisa = quer ? (nav.rota.alagamentos || []).length > 0 : !!nav.rota.desviaAlag;
+      if (!precisa) return;
+      if (quer) { toast('Chovendo: refazendo o caminho longe dos alagamentos'); if (E.som) N.falar('Começou a chover. Vou desviar dos pontos de alagamento.', false); }
+      nav.recalcAte = 0; recalcular(nav.para || nav.pos);
+      return;
+    }
+    if (E.tela === 'rota' && E.destino) {
+      var r = rotaAtual(); if (!r) return;
+      var precisaR = quer ? (r.alagamentos || []).length > 0 : !!r.desviaAlag;
+      if (precisaR) escolher(E.destino); else if (trocouOpcao) { pintarTempo(); renderDados(); }
+    }
+  }
+  function atualizarTempo(forcar) {
+    var p = (nav && (nav.para || nav.pos)) || (temPartida ? PARTIDA.p : N.CENTRO);
+    var pr; try { pr = N.tempo(p, forcar); } catch (err) { return; }
+    if (!pr || !pr.then) return;
+    pr.then(function (t) {
+      if (!t) return;
+      var antes = E.chuva; E.tempo = t; E.chuva = !!t.chovendo;
+      pintarTempo();
+      if (E.tela === 'rota' && E.rotas.length) renderDados();
+      if (antes !== E.chuva && E.alag) refazerPorChuva(false);
+    }, function () {});
+  }
+  setTimeout(function () { atualizarTempo(false); }, 600);
+  setInterval(function () { atualizarTempo(!!nav); }, 5 * 60e3);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) atualizarTempo(false); });
 
   // ---------- começo ----------
   pintarGps();
