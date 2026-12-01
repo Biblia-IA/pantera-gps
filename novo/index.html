@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v3">
+<meta name="versao" content="novo-v4">
 <script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,7 +24,7 @@
   --txt:#F3F6FB; --txt2:#D7DEEA; --mudo:#93A0B8; --neon:#C6FF3A; --neon-tinta:#0C1400; --neon-suave:rgba(198,255,58,.14);
   --neon-txt:#C6FF3A; --neon-forte:#C6FF3A; --neon-borda:rgba(198,255,58,.5); --neon-sombra:rgba(198,255,58,.4); --neon-aro:0 0 0 0 transparent;
   --brilho-txt:0 0 28px rgba(198,255,58,.45); --sombra:0 18px 50px rgba(0,0,0,.5); --vinheta:rgba(4,6,10,.55); --veu:rgba(5,7,12,.62); --ambar-suave:rgba(255,181,52,.1);
-  --ciano:#3DE8FF; --ambar:#FFB534; --rosa:#FF5C7A;
+  --ciano:#3DE8FF; --ambar:#FFB534; --rosa:#FF5C7A; --lilas:#B79CFF;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px); --sl:env(safe-area-inset-left,0px); --sr:env(safe-area-inset-right,0px);
   --mola:cubic-bezier(.2,.9,.25,1);
 }
@@ -33,7 +33,7 @@
   --fundo:#E6EAF0; --vidro:rgba(255,255,255,.95); --vidro-solido:#FFFFFF; --sup:#EEF1F6; --sup2:#FFFFFF; --linha:rgba(13,24,45,.14); --linha2:rgba(13,24,45,.32);
   --txt:#0B1220; --txt2:#273247; --mudo:#48546A; --neon-suave:rgba(150,210,0,.22);
   --neon-txt:#345A00; --neon-forte:#6FA800; --neon-borda:#6FA800; --neon-sombra:rgba(80,125,0,.3); --neon-aro:inset 0 0 0 1.5px rgba(60,100,0,.55);
-  --ciano:#006F8A; --ambar:#874C00; --rosa:#C2183D;
+  --ciano:#006F8A; --ambar:#874C00; --rosa:#C2183D; --lilas:#5B34C7;
   --brilho-txt:none; --sombra:0 10px 30px rgba(20,30,50,.2); --vinheta:transparent; --veu:rgba(230,234,240,.72); --ambar-suave:rgba(255,181,52,.24);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -105,12 +105,22 @@ body.pegando .tela .entra{opacity:0!important;visibility:hidden!important}
 .res{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:8px 10px;border-radius:18px;text-align:left;animation:sobe .3s var(--mola) both}
 .res:hover,.res:active{background:var(--sup2)}
 .res .bola{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--neon-suave);color:var(--neon-txt);flex:none}
-.res.rua .bola,.res.atalho .bola{background:rgba(61,232,255,.12);color:var(--ciano)}
+.res.rua .bola,.res.atalho .bola,.res.ponto .bola,.res.mapa .bola{background:rgba(61,232,255,.12);color:var(--ciano)}
+.res.online .bola{background:var(--ambar-suave);color:var(--ambar)}
+.res.parado{animation:none}
+.res .tp{flex:none;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mudo);padding:3px 7px;border-radius:9px;border:1px solid var(--linha2)}
 .res.salvo .bola .svg{fill:currentColor}
 .res b{display:block;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .res small{display:block;color:var(--mudo);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.res>span:last-child{min-width:0;flex:1}
-.vazioBusca{margin:0;padding:18px 14px;color:var(--mudo);font-size:14px}
+.res>span.tx{min-width:0;flex:1}
+.vazioBusca{margin:0;padding:14px 12px 6px;color:var(--txt2);font-size:14.5px;font-weight:700}
+.vazioBusca small{display:block;margin-top:3px;color:var(--mudo);font-size:13px;font-weight:600}
+.secBusca{display:flex;align-items:center;gap:8px;margin:0;padding:10px 12px 4px;color:var(--mudo);font-size:11.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.secBusca .gira{width:14px;height:14px;border-width:2px}
+.secBusca.proc{letter-spacing:0;text-transform:none;font-size:13.5px;font-weight:700;padding:14px 12px}
+.ajudaBusca{margin:6px 6px 8px;padding:12px 14px;border-radius:18px;background:rgba(61,232,255,.1);border:1px solid rgba(61,232,255,.4);color:var(--txt2);font-size:13.5px}
+.ajudaBusca b{display:block;color:var(--txt);font-size:14.5px;margin-bottom:3px}
+.ajudaBusca span{display:block;margin-top:6px;color:var(--mudo);font-size:12.5px}
 @keyframes sobe{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 #painelInicio{position:absolute;left:0;right:0;bottom:0;border-radius:30px 30px 0 0;padding:20px calc(var(--sr) + 16px) calc(var(--sb) + 10px) calc(var(--sl) + 16px);border-bottom:0}
@@ -185,13 +195,13 @@ body.buscando[data-tela="inicio"] #telaInicio #painelInicio{opacity:0;visibility
 .alt small{display:block;color:var(--mudo);font-size:11.5px;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .alt.on{border-color:var(--neon-forte);background:var(--neon-suave)}
 .alt.on b{color:var(--neon-txt)}
-#modo,#transito{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:12px;padding:4px;border-radius:26px;background:var(--sup);border:1px solid var(--linha)}
-#modo::before,#transito::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:22px;background:var(--sup2);border:1px solid rgba(61,232,255,.45);box-shadow:0 0 18px rgba(61,232,255,.18);transition:transform .34s var(--mola)}
-#modo.garupa::before,#transito.on::before{transform:translateX(100%)}
-#modo button,#transito button{position:relative;height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;color:var(--mudo);border-radius:22px}
-#modo button[aria-pressed="true"],#transito button[aria-pressed="true"]{color:var(--txt)}
-#modo button[aria-pressed="true"] i,#transito button[aria-pressed="true"] i{color:var(--ciano)}
-#modo .svg,#transito .svg{width:19px;height:19px}
+#modo{position:relative;display:grid;grid-template-columns:1fr 1fr;margin-top:12px;padding:4px;border-radius:26px;background:var(--sup);border:1px solid var(--linha)}
+#modo::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:22px;background:var(--sup2);border:1px solid rgba(61,232,255,.45);box-shadow:0 0 18px rgba(61,232,255,.18);transition:transform .34s var(--mola)}
+#modo.garupa::before{transform:translateX(100%)}
+#modo button{position:relative;height:46px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;font-size:14px;color:var(--mudo);border-radius:22px}
+#modo button[aria-pressed="true"]{color:var(--txt)}
+#modo button[aria-pressed="true"] i{color:var(--ciano)}
+#modo .svg{width:19px;height:19px}
 #btnAvisos{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:12px;padding:8px 14px;border-radius:18px;background:var(--ambar-suave);border:1px solid rgba(255,181,52,.45);color:var(--ambar);font-weight:700;font-size:14px;text-align:left}
 #btnAvisos span{flex:1}
 #btnAvisos .seta{transition:transform .3s var(--mola)}
@@ -232,12 +242,14 @@ body[data-tela="rota"] #btnIniciar::after,body[data-tela="chegou"] #btnInicio::a
 #btnSom{padding:0;color:var(--neon-txt)}
 #btnSom[aria-pressed="false"]{color:var(--mudo)}
 #btnRecentrar{color:var(--ciano)}
-#alertas{display:flex;gap:8px}
-.alerta{flex:1;min-width:0;height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:5px;padding:0 6px;font-weight:700;font-size:12.5px;white-space:nowrap}
-.alerta .svg{width:18px;height:18px}
-.alerta[data-tipo="Buraco"] i{color:var(--ambar)}
-.alerta[data-tipo="Interditado"] i{color:var(--rosa)}
-.alerta[data-tipo="Contramão"] i{color:var(--ciano)}
+/* quatro avisos lado a lado: ícone em cima, nome embaixo (cabe em 360 px) */
+#alertas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.alerta{min-width:0;height:58px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 2px;font-weight:800;font-size:11.5px;letter-spacing:-.01em;white-space:nowrap}
+.alerta .svg{width:21px;height:21px}
+.alerta[data-tipo="buraco"] i{color:var(--ambar)}
+.alerta[data-tipo="interditado"] i{color:var(--rosa)}
+.alerta[data-tipo="contramao"] i{color:var(--ciano)}
+.alerta[data-tipo="transito"] i{color:var(--lilas)}
 .alerta.ok{background:var(--neon);color:var(--neon-tinta);border-color:var(--neon-forte)}
 .alerta.ok i{color:inherit}
 #barra{border-radius:28px;padding:14px 12px 12px 18px;display:flex;align-items:center;gap:14px;position:relative;overflow:hidden}
@@ -314,13 +326,6 @@ body[data-tela="nav"] .eu .ponto{display:none}
 #btnSalvos::after{content:"";position:absolute;inset:-9px -8px}
 #btnSalvos .svg{width:15px;height:15px}
 #btnSalvos:hover{color:var(--txt)}
-#transito{margin-top:8px}
-#transito button{font-size:13.5px;gap:6px}
-#transito.on::before{border-color:rgba(255,181,52,.6);box-shadow:0 0 18px rgba(255,181,52,.16)}
-#transito.on button[aria-pressed="true"] i{color:var(--ambar)}
-#dicaPico{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin-top:8px;padding:8px 14px;border-radius:18px;background:rgba(61,232,255,.1);border:1px solid rgba(61,232,255,.4);color:var(--ciano);font-weight:700;font-size:13.5px;text-align:left}
-#dicaPico span{flex:1}
-#dicaPico .svg{width:19px;height:19px}
 #seloGps{margin-right:auto;color:var(--ambar);font-size:13px;padding:0 14px 0 12px;gap:6px}
 #seloGps .svg{width:18px;height:18px}
 #seloGps:not([hidden])~#btnRecentrar span{display:none}
@@ -357,6 +362,43 @@ body[data-tela="nav"] .eu .ponto{display:none}
 #salvosLista li{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--linha)}
 #salvosLista li:last-child{border-bottom:0}
 #salvosLista .res{flex:1;min-width:0;padding:8px 6px;animation:none}
+#salvosLista li.meu{flex-wrap:wrap;padding-bottom:8px}
+#salvosLista li.meu .res{flex:1 1 100%}
+#salvosLista li.meu .svDe{margin-left:58px}
+.svRen{flex:none;height:44px;padding:0 12px;border-radius:22px;background:var(--sup);border:1px solid var(--linha2);color:var(--txt2);font-weight:800;font-size:12.5px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.svRen .svg{width:16px;height:16px}
+#salvosLista li.meu .svX{margin-left:auto}
+/* ---------- meus avisos (trânsito, buraco, interditado, contramão) ---------- */
+#relFiltro{display:flex;gap:6px;overflow-x:auto;margin:12px -16px 0;padding:0 16px 2px;scrollbar-width:none;flex:none}
+#relFiltro::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 14px;border-radius:22px;background:var(--sup);border:1px solid var(--linha2);color:var(--txt2);font-weight:800;font-size:13px;white-space:nowrap}
+.chip[aria-pressed="true"]{background:var(--neon-suave);border-color:var(--neon-borda);color:var(--neon-txt)}
+#relLista{list-style:none;margin:8px 0 0;padding:0;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+#relLista li{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--linha)}
+#relLista li:last-child{border-bottom:0}
+#relLista .bola{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:var(--sup);border:1px solid var(--linha);flex:none}
+#relLista li[data-t="transito"] .bola{color:var(--lilas)}
+#relLista li[data-t="buraco"] .bola{color:var(--ambar)}
+#relLista li[data-t="interditado"] .bola{color:var(--rosa)}
+#relLista li[data-t="contramao"] .bola{color:var(--ciano)}
+#relLista .tx{min-width:0;flex:1}
+#relLista b{display:block;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#relLista small{display:block;color:var(--mudo);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#relLista small em{font-style:normal;color:var(--txt2);font-weight:800}
+#relTexto{flex:none;width:100%;height:120px;margin-top:10px;padding:10px 12px;border-radius:16px;background:var(--sup);border:1px solid var(--linha2);color:var(--txt);font:600 12.5px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:none;-webkit-user-select:text;user-select:text}
+#relBts{display:flex;gap:8px;margin-top:10px;flex:none}
+#relBts button{flex:1;min-width:0;height:48px;border-radius:24px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+#relBts .svg{width:18px;height:18px}
+#relApagar{background:rgba(255,92,122,.12);border:1px solid rgba(255,92,122,.4);color:var(--rosa)}
+#relApagar.certeza{background:var(--rosa);border-color:var(--rosa);color:#fff;font-size:13px}
+/* ---------- caixinha de nome (salvar com nome próprio / renomear): fica em cima, fora do teclado do celular ---------- */
+#nome{align-items:flex-start;z-index:35}
+#nome .modalCx{margin-top:calc(var(--st) + 16px);border-radius:26px;border:1px solid var(--linha);max-width:428px;width:calc(100% - 24px);padding:16px;transform:translateY(-20px)}
+#nomeQ{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--txt);font:700 17px 'Manrope',sans-serif;-webkit-appearance:none;appearance:none}
+#nomeQ::placeholder{color:var(--mudo);font-weight:600}
+#nomeErro{margin:8px 2px 0;color:var(--rosa);font-size:13px;font-weight:800}
+#nomeBts{display:flex;gap:8px;margin-top:12px}
+#nomeBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
 .svDe{flex:none;height:44px;padding:0 12px;border-radius:22px;background:var(--sup);border:1px solid var(--linha2);color:var(--ciano);font-weight:800;font-size:12.5px;white-space:nowrap}
 .svX{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--rosa)}
 .svX .svg{width:19px;height:19px}
@@ -425,13 +467,14 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   #navBaixo{bottom:24px}
   #toast,body[data-tela="rota"] #toast,body[data-tela="inicio"] #toast{top:84px}
   body[data-tela="nav"] #toast{top:140px}
-  #viagens,.modal,.modal.cheio{align-items:center}
+  #viagens,.modal,.modal.cheio,#nome{align-items:center}
+  #nome .modalCx{margin-top:0}
   #viagensCx,.modalCx,.modal.cheio .modalCx{border-radius:30px;border:1px solid var(--linha);padding:16px;max-height:calc(100% - 96px)}
   .modal.cheio .modalCx{height:640px}
 }
 @media (max-height:740px){
-  #modo button,#transito button{height:40px}
-  #modo,#transito{margin-top:8px}
+  #modo button{height:40px}
+  #modo{margin-top:8px}
   .alt{min-height:60px}
   #alts{margin-top:10px}
   .painel{margin-top:10px}
@@ -536,11 +579,6 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
           <button type="button" id="modoSo" class="toque" aria-pressed="true"><i data-ic="pessoa"></i>Sozinho</button>
           <button type="button" id="modoGarupa" class="toque" aria-pressed="false"><i data-ic="dupla"></i>Com garupa</button>
         </div>
-        <div id="transito" role="group" aria-label="Como está o trânsito">
-          <button type="button" id="transNormal" class="toque" aria-pressed="true"><i data-ic="rua"></i>Trânsito normal</button>
-          <button type="button" id="transMuito" class="toque" aria-pressed="false"><i data-ic="alerta"></i>Muito trânsito</button>
-        </div>
-        <button id="dicaPico" class="toque" type="button" hidden><i data-ic="relogio"></i><span>Horário de pico: quer um caminho por ruas mais calmas?</span></button>
         <button id="btnAvisos" class="toque" type="button" aria-expanded="false" aria-controls="avisos" hidden><i data-ic="alerta"></i><span id="avisosTitulo"></span><i data-ic="chevron" class="seta"></i></button>
         <div class="dobra fechada" id="dobraAvisos"><div><ul id="avisos"></ul></div></div>
         <p id="tranquilo" hidden><i data-ic="check"></i>Caminho tranquilo: sem avenida movimentada nem subida forte.</p>
@@ -569,10 +607,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       <button id="btnTemaNav" class="btnTema flut vidro toque" type="button"></button>
       <button id="btnSom" class="flut vidro toque" type="button" aria-pressed="false" aria-label="Voz desligada. Toque pra ligar"></button>
     </div>
-    <div id="alertas" role="group" aria-label="Avisar outros pilotos">
-      <button class="alerta vidro toque" type="button" data-tipo="Buraco"><i data-ic="buraco"></i>Buraco</button>
-      <button class="alerta vidro toque" type="button" data-tipo="Interditado"><i data-ic="bloqueio"></i>Interditado</button>
-      <button class="alerta vidro toque" type="button" data-tipo="Contramão"><i data-ic="contramao"></i>Contramão</button>
+    <div id="alertas" role="group" aria-label="Marcar um aviso neste ponto">
+      <button class="alerta vidro toque" type="button" data-tipo="buraco"><i data-ic="buraco"></i>Buraco</button>
+      <button class="alerta vidro toque" type="button" data-tipo="interditado"><i data-ic="bloqueio"></i>Interditado</button>
+      <button class="alerta vidro toque" type="button" data-tipo="contramao"><i data-ic="contramao"></i>Contramão</button>
+      <button class="alerta vidro toque" type="button" data-tipo="transito"><i data-ic="transito"></i>Trânsito</button>
     </div>
     <div id="barra" class="vidro">
       <div id="trilho"><div id="navProg"></div></div>
@@ -619,6 +658,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     <div class="itens">
       <button id="mSalvos" class="item toque" type="button"><i data-ic="estrela"></i><span>Salvos</span><i data-ic="seta" class="fim"></i></button>
       <button id="mViagens" class="item toque" type="button"><i data-ic="relogio"></i><span>Minhas viagens</span><i data-ic="seta" class="fim"></i></button>
+      <button id="mRelatos" class="item toque" type="button"><i data-ic="transito"></i><span>Meus avisos</span><em id="mRelatosN"></em><i data-ic="seta" class="fim"></i></button>
       <button id="mTema" class="item toque" type="button"><i id="mTemaIc" class="ic"></i><span>Tema</span><em id="mTemaV"></em></button>
       <button id="mVoz" class="item toque" type="button"><i id="mVozIc" class="ic"></i><span>Voz</span><em id="mVozV"></em></button>
       <button id="mSobre" class="item toque" type="button"><i data-ic="info"></i><span>Sobre</span><i data-ic="seta" class="fim"></i></button>
@@ -635,6 +675,28 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     <div id="salvosTranca" hidden><i data-ic="cadeado"></i><span>Seus lugares estão trancados.</span><button id="salvosAbrir" class="btCheio toque" type="button">Abrir com PIN</button></div>
     <p id="salvosVazio" class="vazioCx" hidden><b>Nada salvo ainda</b>Escolha um destino e toque na estrela: ele passa a aparecer aqui e no início. Fica só neste aparelho.</p>
     <ul id="salvosLista"></ul>
+  </div>
+</div>
+
+<!-- MEUS AVISOS -->
+<div id="relatos" class="modal" role="dialog" aria-modal="true" aria-labelledby="relatosTit" inert>
+  <div class="modalCx">
+    <div class="cab"><h2 id="relatosTit">Meus avisos</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
+    <p id="relSub" class="modalSub">O que você marcou no caminho, com rua, dia e hora. Fica só neste aparelho.</p>
+    <div id="relFiltro" role="group" aria-label="Filtrar por tipo">
+      <button type="button" class="chip toque" data-f="" aria-pressed="true">Todos</button>
+      <button type="button" class="chip toque" data-f="transito" aria-pressed="false">Trânsito</button>
+      <button type="button" class="chip toque" data-f="buraco" aria-pressed="false">Buraco</button>
+      <button type="button" class="chip toque" data-f="interditado" aria-pressed="false">Interditado</button>
+      <button type="button" class="chip toque" data-f="contramao" aria-pressed="false">Contramão</button>
+    </div>
+    <p id="relVazio" class="vazioCx" hidden></p>
+    <ul id="relLista"></ul>
+    <textarea id="relTexto" readonly aria-label="Texto dos avisos pra copiar" hidden></textarea>
+    <div id="relBts">
+      <button id="relCopiar" class="btVazio toque" type="button"><i data-ic="copia"></i>Copiar tudo</button>
+      <button id="relApagar" class="toque" type="button">Apagar avisos</button>
+    </div>
   </div>
 </div>
 
@@ -660,6 +722,20 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   </div>
 </div>
 
+<!-- NOME PRÓPRIO de um lugar salvo (salvar ou renomear) -->
+<div id="nome" class="modal" role="dialog" aria-modal="true" aria-labelledby="nomeTit" inert>
+  <div class="modalCx">
+    <div class="cab"><h2 id="nomeTit">Salvar com que nome?</h2><button class="redondo toque" type="button" data-fecha aria-label="Cancelar"><i data-ic="x"></i></button></div>
+    <p id="nomeSub" class="modalSub">Dê o nome que você usa. Depois é só buscar por ele.</p>
+    <label class="campo cx"><i data-ic="estrela"></i><input id="nomeQ" type="text" enterkeyhint="done" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="40" placeholder="Ex.: Casa da Ana" aria-label="Nome do lugar"></label>
+    <p id="nomeErro" role="alert" hidden></p>
+    <div id="nomeBts">
+      <button id="nomeCancelar" class="btVazio toque" type="button">Cancelar</button>
+      <button id="nomeSalvar" class="btCheio toque" type="button">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <!-- escolher um ponto tocando no mapa -->
 <div id="pegar" class="vidro" role="status" hidden><i data-ic="dedo"></i><span id="pegarTxt"></span><button id="pegarX" class="toque" type="button">Cancelar</button></div>
 
@@ -682,10 +758,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=3"></script>
-<script src="rotas.js?v=3"></script>
-<script src="areas.js?v=3"></script>
-<script src="nucleo.js?v=3"></script>
+<script src="dados.js?v=4"></script>
+<script src="rotas.js?v=4"></script>
+<script src="areas.js?v=4"></script>
+<script src="lugares.js?v=4"></script>
+<script src="nucleo.js?v=4"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function () {
@@ -725,7 +802,12 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     cadeado: svg('<rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     info: svg('<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.3"/>'),
     play: svg('<path d="M8 5v14l11-7z"/>'),
-    apaga: svg('<path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z"/><path d="M12.5 10l4 4M16.5 10l-4 4"/>')
+    apaga: svg('<path d="M9 6h10a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-6-6z"/><path d="M12.5 10l4 4M16.5 10l-4 4"/>'),
+    transito: svg('<rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="17" r="1.3"/><path d="M4.5 8H8M4.5 13H8M16 8h3.5M16 13h3.5"/>'),
+    bairro: svg('<path d="M3.5 20.5h17M5.5 20.5V10l5-3.5v14M10.5 20.5V4.5h8v16M13.5 8.5h2M13.5 12h2M13.5 15.5h2"/>'),
+    globo: svg('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5z"/>'),
+    lapis: svg('<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14.5 6l3 3"/>'),
+    copia: svg('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>')
   };
   var SETA = {
     direita: svg('<path d="M7 20v-7a4 4 0 0 1 4-4h7"/><path d="M14 5l4 4-4 4"/>'),
@@ -761,7 +843,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   var vozSalva = guarda('pub-voz');                              // null = nunca escolheu: liga no 1º toque em Iniciar
   var tema = guarda('pub-tema') === 'dia' ? 'dia' : 'noite';
 
-  var E = { tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, transito: guarda('pub-transito') === '1', som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
+  try { localStorage.removeItem('pub-transito'); } catch (err) {}   // a opção "Muito trânsito" saiu (01/12): ninguém fica preso nela
+  var E = { tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
   var VERSAO = '1.0';
   // De: null = "Minha localização" (GPS; no ?sim é o ponto de demonstração). Com um lugar aqui, a rota sai dele e a navegação vira prévia.
   var ORIGEM = null;
@@ -783,15 +866,91 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   // busca: salvos pelo nome primeiro, depois os resultados do mapa
   function procurar(q) {
     var k = sem(q); if (k.length < 2) return [];
-    var meus = salvosTodos().filter(function (x) { return sem(x.nome).indexOf(k) >= 0; }).slice(0, 4)
+    var toks = k.split(' ');
+    var meus = salvosTodos().filter(function (x) { var n = sem(x.nome); return toks.every(function (t) { return n.indexOf(t) >= 0; }); }).slice(0, 4)
       .map(function (x) { return { nome: x.nome, sub: x.sub, p: x.p, cofre: x.cofre, tipo: x.cofre ? 'cofre' : 'salvo' }; });
-    var doMapa = (N.buscar(q) || []).filter(function (r) { return !meus.some(function (x) { return x.nome === r.nome; }); });
+    var doMapa = [];
+    try { doMapa = N.buscar(q) || []; } catch (err) {}
+    doMapa = doMapa.filter(function (r) { return !meus.some(function (x) { return x.nome === r.nome; }); });
     return meus.concat(doMapa).slice(0, 10);
   }
-  function htmlRes(r, i, extra) {
-    var t = r.tipo || 'lugar', ic = t === 'rua' ? IC.rua : t === 'cofre' ? IC.cadeado : t === 'salvo' ? IC.estrela : t === 'atalho' ? IC[r.ic] : IC.pin;
+  // cada resultado mostra de onde veio: ícone + etiqueta discreta
+  var TIPOS = { lugar: ['pin', 'Lugar'], bairro: ['bairro', 'Bairro'], rua: ['rua', 'Rua'], ponto: ['alvo', 'Ponto'], mapa: ['dedo', 'Ponto'], online: ['globo', 'Internet'], cofre: ['cadeado', 'Cofre'], salvo: ['estrela', 'Salvo'] };
+  function htmlRes(r, i, extra, semEtiqueta) {
+    var t = r.tipo || 'lugar', T = TIPOS[t], ic = t === 'atalho' ? IC[r.ic] : IC[(T || TIPOS.lugar)[0]];
     return '<button type="button" class="res toque ' + t + (extra ? ' ' + extra : '') + '" data-i="' + i + '" style="animation-delay:' + (Math.min(i, 8) * 28) + 'ms">' +
-      '<span class="bola">' + ic + '</span><span><b>' + esc(r.nome) + '</b><small>' + esc(r.sub || '') + '</small></span></button>';
+      '<span class="bola">' + ic + '</span><span class="tx"><b>' + esc(r.nome) + '</b><small>' + esc(r.sub || '') + '</small></span>' +
+      (T && !semEtiqueta ? '<em class="tp">' + T[1] + '</em>' : '') + '</button>';
+  }
+
+  // ---------- busca completa (De e Para): na hora o que o aparelho sabe; se vier pouco, procura mais na internet ----------
+  var BUSCAS = {};
+  function estadoBusca(ch) { return BUSCAS[ch] || (BUSCAS[ch] = { q: null, online: [], estado: '', t: 0, ajuda: '' }); }
+  var linkCurto = function (q) { return /(maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i.test(q); };
+  var ehLink = function (q) { return /^https?:\/\//i.test(q) || linkCurto(q); };
+  function buscaDe(ch, q, repinta) {
+    var S = estadoBusca(ch), local = q.length >= 2 ? procurar(q) : [];
+    if (q !== S.q) {
+      clearTimeout(S.t); S.q = q; S.online = []; S.estado = '';
+      if (q.length >= 2) S.ajuda = '';
+      var colado = local.length === 1 && local[0].tipo === 'ponto';
+      if (!colado && !ehLink(q) && local.length < 4 && sem(q).replace(/[^a-z0-9]/g, '').length >= 4) {
+        S.estado = 'procurando';
+        S.t = setTimeout(function () {
+          var pr;
+          try { pr = Promise.resolve(N.buscarOnline(q)); } catch (err) { pr = Promise.resolve([]); }
+          pr = Promise.race([pr, new Promise(function (ok) { setTimeout(function () { ok([]); }, 7000); })]);   // internet lenta: não fica "procurando" pra sempre
+          pr.then(function (rs) { return Array.isArray(rs) ? rs : []; }, function () { return []; }).then(function (rs) {
+            if (S.q !== q) return;                               // resposta atrasada: o texto já mudou
+            var ja = procurar(q), novos = [];
+            rs.forEach(function (r) {
+              if (!r || !r.nome || !r.p) return;
+              var k = sem(r.nome), igual = function (x) { return sem(x.nome) === k && metros(x.p, r.p) < 150; };
+              if (!ja.some(igual) && !novos.some(igual) && !novos.some(function (x) { return sem(x.nome) === k && x.sub === (r.sub || 'Bauru'); })) novos.push({ nome: r.nome, sub: r.sub || 'Bauru', p: r.p, tipo: 'online' });
+            });
+            S.online = novos.slice(0, 6); S.estado = 'feito';
+            repinta();
+          });
+        }, 600);
+      }
+    }
+    return { local: local, online: S.online, procurando: S.estado === 'procurando', S: S };
+  }
+  var AJUDA = {
+    link: '<b>Colar link do Google Maps</b>Abra o lugar no Google Maps, toque em Compartilhar, copie o link e cole aqui no campo.' +
+      '<span>Link curto (maps.app.goo.gl) não funciona: tem que ser o link completo ou a coordenada, tipo -22.32613, -49.05449. Pra pegar a coordenada, segure o dedo no lugar dentro do Google Maps.</span>',
+    rua: '<b>Buscar pelo nome da rua</b>Digite o nome da rua, tipo “Rua Antônio Alves”.<span>Com o número junto (“Rua Antônio Alves 500”) eu procuro o endereço na internet.</span>'
+  };
+  function htmlAjuda(tipo) { return AJUDA[tipo] ? '<div class="ajudaBusca" role="status">' + AJUDA[tipo] + '</div>' : ''; }
+  // algum resultado tem todas as palavras que a pessoa digitou? (se não, a lista é só "parecido": as saídas continuam à mão)
+  var GENERICAS = { edificio: 1, predio: 1, condominio: 1, residencial: 1, conjunto: 1, loja: 1, rua: 1, avenida: 1, alameda: 1, das: 1, dos: 1, bauru: 1 };
+  function temExato(B, q) {
+    var toks = sem(q).split(' ').filter(function (t) { return t.length >= 3 && !GENERICAS[t]; });
+    if (!toks.length) return true;
+    return B.local.concat(B.online).some(function (r) {
+      if (r.tipo === 'ponto') return true;
+      var n = sem(r.nome + ' ' + (r.sub || ''));
+      return toks.every(function (t) { return n.indexOf(t) >= 0; });
+    });
+  }
+  function htmlSaidas(q, soBotoes) {
+    var msg = linkCurto(q) ? 'Esse é um link curto, e ele não abre aqui.<small>Cole o link completo do Google Maps ou a coordenada.</small>'
+      : ehLink(q) ? 'Não achei a coordenada nesse link.<small>Cole o link completo do Google Maps ou a coordenada.</small>'
+      : 'Não achei esse nome no mapa.<small>Dá pra chegar lá de outro jeito:</small>';
+    var s = function (acao, ic, nome, sub) { return '<button type="button" class="res toque atalho parado" data-saida="' + acao + '"><span class="bola">' + IC[ic] + '</span><span class="tx"><b>' + nome + '</b><small>' + sub + '</small></span></button>'; };
+    return (soBotoes ? '<p class="secBusca">Não é nenhum desses?</p>' : '<p class="vazioBusca" role="status">' + msg + '</p>') +
+      s('mapa', 'dedo', 'Escolher no mapa', 'Toque no ponto e depois salve com o nome que quiser') +
+      s('link', 'globo', 'Colar link do Google Maps', 'Ou a coordenada do lugar') +
+      s('rua', 'rua', 'Buscar pelo nome da rua', 'Rua e número, se souber');
+  }
+  function htmlBusca(B, q, parado) {
+    var n = B.local.length, p = parado ? 'parado' : '';
+    var h = B.local.map(function (r, i) { return htmlRes(r, i, p); }).join('');
+    if (B.online.length) h += '<p class="secBusca">Mais resultados</p>' + B.online.map(function (r, i) { return htmlRes(r, n + i); }).join('');
+    if (B.procurando) h += '<p class="secBusca proc" role="status"><span class="gira"></span>Procurando mais…</p>';
+    else if (!n && !B.online.length) h += htmlSaidas(q);
+    else if (!temExato(B, q)) h += htmlSaidas(q, true);
+    return h;
   }
   var nav = null, raf = 0, pronto = false;
   var ZOOM_NAV = 17, TIQUE = 300;
@@ -885,7 +1044,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       map.addSource('marcas', { type: 'geojson', data: VAZIO });
       map.addLayer({ id: 'marcas', type: 'circle', source: 'marcas', paint: {
         'circle-radius': 7, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFFFFF',
-        'circle-color': ['match', ['get', 't'], 'Buraco', '#FFB534', 'Interditado', '#FF5C7A', '#3DE8FF'] } });
+        'circle-color': ['match', ['get', 't'], 'buraco', '#FFB534', 'interditado', '#FF5C7A', 'transito', '#A77BFF', '#3DE8FF'] } });
       map.setLayoutProperty('nomes', 'text-size', 12);
       map.setPaintProperty('nomes', 'text-halo-width', 1.8);
     } catch (err) {}
@@ -961,22 +1120,25 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   // ---------- 1. INÍCIO: busca e favoritos ----------
   var busca = $('busca');
   function marcarBuscando() { document.body.classList.toggle('buscando', document.activeElement === busca || !!busca.value.trim()); }
-  function renderBusca() {
+  function repintaBusca() { renderBusca(true); }
+  function renderBusca(parado) {
     var q = busca.value.trim(), cx = $('resultados');
     $('limpar').hidden = !q;
-    E.res = q.length >= 2 ? procurar(q) : [];
-    if (q.length < 2) { cx.hidden = true; cx.innerHTML = ''; }
-    else if (!E.res.length) { cx.hidden = false; cx.innerHTML = '<p class="vazioBusca">Não achei nada com esse nome. Tente o nome de uma rua ou de um lugar conhecido.</p>'; }
-    else {
-      cx.hidden = false;
-      cx.innerHTML = E.res.map(function (r, i) { return htmlRes(r, i); }).join('');
-    }
+    var B = buscaDe('para', q, repintaBusca);
+    E.res = B.local.concat(B.online);
+    if (q.length < 2) { cx.hidden = !B.S.ajuda; cx.innerHTML = htmlAjuda(B.S.ajuda); }
+    else { cx.hidden = false; cx.innerHTML = htmlBusca(B, q, parado === true); }
     marcarBuscando();
   }
-  function fecharBusca() { busca.value = ''; busca.blur(); renderBusca(); }
+  function fecharBusca() { estadoBusca('para').ajuda = ''; busca.value = ''; busca.blur(); renderBusca(); }
   busca.addEventListener('input', renderBusca);
   busca.addEventListener('focus', marcarBuscando);
-  busca.addEventListener('blur', function () { setTimeout(marcarBuscando, 60); });
+  busca.addEventListener('blur', function () {
+    setTimeout(function () {
+      if (document.activeElement !== busca && !busca.value.trim() && estadoBusca('para').ajuda) { estadoBusca('para').ajuda = ''; renderBusca(); }
+      marcarBuscando();
+    }, 60);
+  });
   busca.addEventListener('keydown', function (ev) {
     if (ev.key === 'Enter' && E.res.length) { ev.preventDefault(); escolher(E.res[0]); }
     if (ev.key === 'Escape') fecharBusca();
@@ -984,6 +1146,9 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   $('limpar').addEventListener('click', function (ev) { ev.preventDefault(); busca.value = ''; renderBusca(); busca.focus(); });
   $('resultados').addEventListener('click', function (ev) {
     var b = ev.target.closest('.res'); if (!b) return;
+    var saida = b.getAttribute('data-saida');
+    if (saida === 'mapa') { fecharBusca(); pegarNoMapa('para'); return; }
+    if (saida) { busca.value = ''; estadoBusca('para').ajuda = saida; renderBusca(); busca.focus(); return; }
     var r = E.res[+b.getAttribute('data-i')]; if (r) escolher(r);
   });
 
@@ -1035,7 +1200,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       if (n !== calcN || !calcOn) return;
       calcOn = false;
       var rs = [], motivo = '';
-      try { rs = N.rotas(partidaP(), dest.p, { garupa: !!op.garupa, transito: !!op.transito }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
+      try { rs = N.rotas(partidaP(), dest.p, { garupa: !!op.garupa }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
       rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
       esconderToast();
       if (!rs.length) {
@@ -1047,12 +1212,13 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     });
   }
 
-  var alvo = { garupa: false, transito: E.transito };            // o que os seletores (garupa e trânsito) estão mostrando
-  function opAtual() { return { garupa: E.garupa, transito: E.transito }; }
-  function lugar(x) { return { nome: x.nome, sub: x.sub || '', p: x.p, cofre: !!x.cofre }; }   // o ponto vai como veio (o do cofre tem de ser o exato)
+  var alvo = { garupa: false };                                  // o que o seletor de garupa está mostrando
+  function opAtual() { return { garupa: E.garupa }; }
+  // o ponto vai como veio (o do cofre tem de ser o exato). semNome: veio de toque no mapa, coordenada colada ou da internet (ao salvar, pede um nome)
+  function lugar(x) { return { nome: x.nome, sub: x.sub || '', p: x.p, cofre: !!x.cofre, semNome: x.semNome != null ? !!x.semNome : (x.tipo === 'mapa' || x.tipo === 'ponto' || x.tipo === 'online') }; }
   function escolher(dest) {
     var d = lugar(dest);
-    busca.value = ''; busca.blur(); renderBusca();
+    estadoBusca('para').ajuda = ''; busca.value = ''; busca.blur(); renderBusca();
     pedirRotas(d, opAtual(), function (rs) {
       if (!rs) return;
       E.destino = d; E.rotas = rs; E.i = 0; alvo = opAtual();
@@ -1248,17 +1414,59 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     b.setAttribute('aria-pressed', String(on));
     b.setAttribute('aria-label', on ? 'Tirar dos seus lugares' : 'Salvar nos seus lugares');
   }
+  function pulaFav() { var b = $('btnFav'); b.classList.remove('pula'); void b.offsetWidth; b.classList.add('pula'); renderFav(); renderFavs(); }
   $('btnFav').addEventListener('click', function () {
     var d = E.destino; if (!d) return;
-    if (ehFav()) { N.favoritos.remover(d.nome); toast('Tirado dos seus lugares'); }
-    else {
-      N.favoritos.salvar(d.nome, d.p, d.sub);
-      if (ehFav()) toast('Salvo nos seus lugares');
-      else { toast('Não consegui salvar neste modo de navegação', 'aviso'); return; }
+    if (ehFav()) { N.favoritos.remover(d.nome); toast('Tirado dos seus lugares'); pulaFav(); return; }
+    if (d.semNome) {                                             // ponto do mapa, coordenada colada ou achado na internet: a pessoa dá o nome
+      var r = rotaAtual(), ult = '';                            // sugestão: a rua por onde a rota chega
+      ((r && r.manobras) || []).forEach(function (m) { if (m && m.rua) ult = m.rua; });
+      pedirNome({ titulo: 'Salvar com que nome?', sub: 'Dê o nome que você usa (“Casa da Ana”, “Edifício Cravina”). Depois é só buscar por ele.',
+        valor: /^Ponto (no mapa|colado)$/.test(d.nome) ? (ult ? 'Perto da ' + curto(ult) : '') : d.nome,
+        feito: function (nome) {
+          if (E.destino !== d) return;
+          N.favoritos.salvar(nome, d.p, /^Ponto (no mapa|colado)$/.test(d.nome) ? 'Seu lugar salvo' : d.sub);
+          if (!(N.favoritos.listar() || []).some(function (f) { return f.nome === nome; })) { toast('Não consegui salvar neste modo de navegação', 'aviso'); return; }
+          if (/^Ponto (no mapa|colado)$/.test(d.nome)) d.sub = 'Seu lugar salvo';
+          d.nome = nome; d.semNome = false;
+          $('rotaNome').textContent = d.nome; $('rotaSub').textContent = d.sub || 'Bauru'; pintarDePara();
+          toast('Salvo como “' + nome + '”');
+          pulaFav();
+        } });
+      return;
     }
-    var b = $('btnFav'); b.classList.remove('pula'); void b.offsetWidth; b.classList.add('pula');
-    renderFav(); renderFavs();
+    N.favoritos.salvar(d.nome, d.p, d.sub);
+    if (ehFav()) toast('Salvo nos seus lugares');
+    else { toast('Não consegui salvar neste modo de navegação', 'aviso'); return; }
+    pulaFav();
   });
+
+  // caixinha de nome do próprio app (salvar com nome próprio e renomear). op: {titulo, sub, valor, antigo, feito(nome)}
+  var nomeOp = null;
+  function pedirNome(op) {
+    nomeOp = op;
+    $('nomeTit').textContent = op.titulo;
+    $('nomeSub').textContent = op.sub || '';
+    $('nomeErro').hidden = true;
+    var q = $('nomeQ'); q.value = op.valor || '';
+    abrirModal('nome', true);
+    try { q.focus({ preventScroll: true }); q.select(); } catch (err) {}
+  }
+  function salvarNome() {
+    var op = nomeOp; if (!op) return;
+    var nome = $('nomeQ').value.replace(/\s+/g, ' ').trim(), er = '';
+    if (nome.length < 2) er = 'Escreva um nome pra esse lugar.';
+    else if (nome !== op.antigo && salvosTodos().some(function (x) { return sem(x.nome) === sem(nome) && x.nome !== op.antigo; })) er = 'Já tem um lugar salvo com esse nome. Escolha outro.';
+    if (er) { $('nomeErro').textContent = er; $('nomeErro').hidden = false; try { $('nomeQ').focus(); } catch (err) {} return; }
+    nomeOp = null;
+    try { $('nomeQ').blur(); } catch (err) {}
+    abrirModal('nome', false);
+    op.feito(nome);
+  }
+  $('nomeSalvar').addEventListener('click', salvarNome);
+  $('nomeCancelar').addEventListener('click', function () { nomeOp = null; try { $('nomeQ').blur(); } catch (err) {} abrirModal('nome', false); });
+  $('nomeQ').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); salvarNome(); } });
+  $('nomeQ').addEventListener('input', function () { $('nomeErro').hidden = true; });
 
   function trocar(i) {
     if (i === E.i || !E.rotas[i]) return;
@@ -1269,42 +1477,30 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
 
   function pintarModo() {
-    var g = alvo.garupa, t = alvo.transito, pico = false;
+    var g = alvo.garupa;
     $('modo').classList.toggle('garupa', g);
     $('modoSo').setAttribute('aria-pressed', String(!g));
     $('modoGarupa').setAttribute('aria-pressed', String(g));
-    $('transito').classList.toggle('on', t);
-    $('transNormal').setAttribute('aria-pressed', String(!t));
-    $('transMuito').setAttribute('aria-pressed', String(t));
-    try { pico = !!N.horaDePico(); } catch (err) {}
-    $('dicaPico').hidden = !(pico && !t);
   }
   function mudarOpcao(ch, v) {
     if (alvo[ch] === v || !E.destino) return;
     alvo[ch] = v; pintarModo();
-    if (alvo.garupa === E.garupa && alvo.transito === E.transito) { cancelarCalc(); return; }   // voltou atrás antes de o cálculo rodar
-    var velha = rotaAtual(), iVelho = E.i, quer = { garupa: alvo.garupa, transito: alvo.transito };
+    if (alvo.garupa === E.garupa) { cancelarCalc(); return; }   // voltou atrás antes de o cálculo rodar
+    var velha = rotaAtual(), iVelho = E.i, quer = { garupa: alvo.garupa };
     pedirRotas(E.destino, quer, function (rs) {
       if (!rs) { alvo = opAtual(); pintarModo(); return; }
       // tenta manter a alternativa que a pessoa tinha escolhido
       var j = 0, nota = parecida(velha, rs[0]);
       if (iVelho > 0) rs.forEach(function (r, k) { var n = parecida(velha, r); if (n > nota) { nota = n; j = k; } });
       var mesma = nota >= 0.9;
-      E.garupa = quer.garupa; E.transito = quer.transito; E.rotas = rs; E.i = mesma ? j : 0; alvo = opAtual();
-      grava('pub-transito', E.transito ? '1' : '0');
+      E.garupa = quer.garupa; E.rotas = rs; E.i = mesma ? j : 0; alvo = opAtual();
       mostrarRota();
-      if (ch === 'transito') {
-        if (mesma) toast(v ? 'Muito trânsito: mesmo caminho' : 'Trânsito normal: mesmo caminho');
-        else toast(v ? 'Recalculei por ruas mais calmas: confira o caminho' : 'Recalculei pro trânsito normal: confira o caminho', 'aviso');
-      } else if (mesma) toast(v ? 'Com garupa: mesmo caminho' : 'Sozinho: mesmo caminho');
+      if (mesma) toast(v ? 'Com garupa: mesmo caminho' : 'Sozinho: mesmo caminho');
       else toast(v ? 'Recalculei com garupa: confira o caminho' : 'Recalculei sem garupa: confira o caminho', 'aviso');
     });
   }
   $('modoSo').addEventListener('click', function () { mudarOpcao('garupa', false); });
   $('modoGarupa').addEventListener('click', function () { mudarOpcao('garupa', true); });
-  $('transNormal').addEventListener('click', function () { mudarOpcao('transito', false); });
-  $('transMuito').addEventListener('click', function () { mudarOpcao('transito', true); });
-  $('dicaPico').addEventListener('click', function () { mudarOpcao('transito', true); });
 
   function abrirAvisos(abre) {
     $('dobraAvisos').classList.toggle('fechada', !abre);
@@ -1355,7 +1551,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
         var campo = E.pegando;
         if (!campo && E.tela !== 'inicio') return;
         if (lo < L[0][0] || lo > L[1][0] || la < L[0][1] || la > L[1][1]) { toast('Esse ponto fica fora do mapa de Bauru', 'aviso'); return; }
-        var pt = { nome: 'Ponto no mapa', sub: 'Escolhido com um toque', p: [la, lo] };
+        var pt = { nome: 'Ponto no mapa', sub: 'Escolhido com um toque', p: [la, lo], tipo: 'mapa' };
         pararPegar();
         if (campo === 'de') definirOrigem(pt); else escolher(pt);
       }, 300);
@@ -1430,7 +1626,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
   // diário da viagem (Nucleo.historico): viagem simulada não é gravada (a base cuida disso)
   function abrirViagem(r) {
-    try { nav.viagem = N.historico.viagem(r, { destino: E.destino ? E.destino.nome : '', garupa: E.garupa, transito: E.transito, simulada: !nav.real }); }
+    try { nav.viagem = N.historico.viagem(r, { destino: E.destino ? E.destino.nome : '', garupa: E.garupa, transito: false, simulada: !nav.real }); }
     catch (err) { nav.viagem = null; }
   }
   function fecharViagem(chegou) {
@@ -1461,7 +1657,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var p0 = r.linha[0], rumo0 = N.azim(p0, r.linha[1] || p0);
     $('seloPrevia').hidden = !previa; $('alertas').hidden = previa;
     nav = { rota: r, real: real, previa: previa, pos: p0, de: p0, para: p0, t0: performance.now(), dur: TIQUE, tq: 0, quieto: false, rumo: rumo0, alvo: rumo0, livre: false, sim: null, espera: 0, fim: false,
-      viagem: null, ini: Date.now(), kmAnt: 0, recalculando: false, recalcAte: 0 };
+      viagem: null, ini: Date.now(), kmAnt: 0, recalculando: false, recalcAte: 0, vel: null };
     abrirViagem(r);
     E.falada = ''; E.icone = '';
     $('btnRecentrar').hidden = true;
@@ -1493,6 +1689,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     nav.dur = nav.real ? Math.max(400, Math.min(1500, agora - nav.t0)) : TIQUE;
     nav.de = metros(nav.pos, d.p) > 250 ? d.p : nav.pos;
     nav.para = d.p; nav.t0 = agora; nav.alvo = d.rumo; nav.quieto = false;
+    nav.vel = d.vel != null && d.vel >= 0 ? d.vel : null;
     if (nav.real) PARTIDA = { nome: 'sua localização', p: d.bruto || d.p };
     if (nav.viagem) { try { nav.viagem.ponto(d); } catch (err) {} }
     pintarNav(d);
@@ -1525,7 +1722,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     depoisDePintar(function () {
       if (!nav || !nav.recalculando) return;
       var rs = [], motivo = '';
-      try { rs = N.rotas(p, E.destino.p, { garupa: E.garupa, transito: E.transito }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
+      try { rs = N.rotas(p, E.destino.p, { garupa: E.garupa }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
       rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
       nav.recalculando = false;
       if (toastTipo === 'calc') esconderToast();
@@ -1584,11 +1781,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   }
   document.addEventListener('visibilitychange', function () { if (nav && document.visibilityState === 'visible') travarTela(); });
 
-  // marcadores dos avisos (Buraco / Interditado / Contramão): no máximo 20, somem ao sair ou chegar
+  // marcadores dos avisos (Buraco / Interditado / Contramão / Trânsito): no máximo 20, somem ao sair ou chegar
   var marcas = [];
-  function marcar(tipo) {
-    if (!nav || !nav.pos) return;
-    marcas.push({ type: 'Feature', properties: { t: tipo }, geometry: { type: 'Point', coordinates: ll(nav.pos) } });
+  function marcar(tipo, p) {
+    if (!nav || !p) return;
+    marcas.push({ type: 'Feature', properties: { t: tipo }, geometry: { type: 'Point', coordinates: ll(p) } });
     if (marcas.length > 20) marcas.shift();
     fonte('marcas', { type: 'FeatureCollection', features: marcas });
   }
@@ -1777,7 +1974,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   $('viagens').addEventListener('click', function (ev) { if (ev.target === $('viagens')) abrirViagens(false); });
 
   // ---------- menu, salvos, sobre e escolha de lugar ----------
-  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha'];
+  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome'];
   function abrirModal(id, abre) {
     var cx = $(id);
     cx.classList.toggle('on', !!abre);
@@ -1808,6 +2005,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('mVozIc').innerHTML = E.som ? IC.som : IC.mudo;
     $('mVozV').textContent = E.som ? 'Ligada' : 'Desligada';
     $('mVoz').setAttribute('aria-label', 'Voz ' + (E.som ? 'ligada' : 'desligada') + '. Toque pra trocar');
+    var nr = relatosTodos().length;
+    $('mRelatosN').textContent = nr ? String(nr) : '';
     $('mCofre').hidden = !cofreTem();
     $('mCofreTxt').textContent = ab ? 'Trancar meus lugares' : 'Abrir meus lugares';
   }
@@ -1815,6 +2014,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   $('mSalvos').addEventListener('click', function () { abrirModal('menu', false); abrirSalvos(); });
   $('btnSalvos').addEventListener('click', function () { abrirSalvos(); });
   $('mViagens').addEventListener('click', function () { abrirModal('menu', false); abrirViagens(true); });
+  $('mRelatos').addEventListener('click', function () { abrirModal('menu', false); abrirRelatos(); });
   $('mTema').addEventListener('click', trocarTema);
   $('mVoz').addEventListener('click', trocarVoz);
   $('mSobre').addEventListener('click', function () { abrirModal('menu', false); $('sobreVersao').textContent = VERSAO; abrirModal('sobre', true); });
@@ -1835,16 +2035,29 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('salvosVazio').hidden = l.length > 0;
     $('salvosTranca').hidden = !(cofreTem() && !cofreAberto());
     $('salvosLista').innerHTML = l.map(function (x, i) {
-      return '<li>' + htmlRes({ nome: x.nome, sub: x.sub, tipo: x.cofre ? 'cofre' : 'salvo' }, i) +
+      return '<li' + (x.cofre ? '' : ' class="meu"') + '>' + htmlRes({ nome: x.nome, sub: x.sub, tipo: x.cofre ? 'cofre' : 'salvo' }, i, '', true) +
         '<button type="button" class="svDe toque" data-de="' + i + '" aria-label="Sair de ' + esc(x.nome) + '">Sair daqui</button>' +
-        (x.cofre ? '' : '<button type="button" class="svX toque" data-x="' + i + '" aria-label="Remover ' + esc(x.nome) + ' dos salvos">' + IC.x + '</button>') + '</li>';
+        (x.cofre ? '' : '<button type="button" class="svRen toque" data-ren="' + i + '" aria-label="Renomear ' + esc(x.nome) + '">' + IC.lapis + 'Renomear</button>' +
+          '<button type="button" class="svX toque" data-x="' + i + '" aria-label="Remover ' + esc(x.nome) + ' dos salvos">' + IC.x + '</button>') + '</li>';
     }).join('');
   }
   function abrirSalvos() { renderSalvos(); abrirModal('salvos', true); }
   $('salvosLista').addEventListener('click', function (ev) {
-    var bx = ev.target.closest('[data-x]'), bd = ev.target.closest('[data-de]'), br = ev.target.closest('.res');
-    var b = bx || bd || br; if (!b) return;
-    var x = E.salvos[+b.getAttribute(bx ? 'data-x' : bd ? 'data-de' : 'data-i')]; if (!x) return;
+    var bx = ev.target.closest('[data-x]'), bd = ev.target.closest('[data-de]'), bn = ev.target.closest('[data-ren]'), br = ev.target.closest('.res');
+    var b = bx || bd || bn || br; if (!b) return;
+    var x = E.salvos[+b.getAttribute(bx ? 'data-x' : bd ? 'data-de' : bn ? 'data-ren' : 'data-i')]; if (!x) return;
+    if (bn) {
+      pedirNome({ titulo: 'Renomear', sub: 'A busca passa a achar esse lugar pelo nome novo.', valor: x.nome, antigo: x.nome, feito: function (nome) {
+        if (nome === x.nome) return;
+        N.favoritos.remover(x.nome);
+        N.favoritos.salvar(nome, x.p, x.sub === 'Seu lugar salvo' ? '' : x.sub);
+        if (E.destino && E.destino.nome === x.nome && !E.destino.cofre) { E.destino.nome = nome; if (E.tela === 'rota') $('rotaNome').textContent = nome; }
+        if (ORIGEM && ORIGEM.nome === x.nome && !ORIGEM.cofre) ORIGEM.nome = nome;
+        pintarDePara(); renderSalvos(); renderFavs(); if (E.tela === 'rota') renderFav();
+        toast('Agora se chama “' + nome + '”');
+      } });
+      return;
+    }
     if (bx) {
       N.favoritos.remover(x.nome);
       renderSalvos(); renderFavs();
@@ -1858,19 +2071,22 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
   // escolha de lugar pro De (início e rota) e pro Para (rota): atalhos, salvos e busca
   var esco = { campo: 'de', itens: [] };
-  function renderEscolha() {
-    var q = $('escolhaQ').value.trim(), itens = [];
+  function repintaEscolha() { renderEscolha(true); }
+  function renderEscolha(parado) {
+    var q = $('escolhaQ').value.trim(), itens = [], h = '';
+    var B = buscaDe('escolha', q, repintaEscolha);
     if (q.length < 2) {
       if (esco.campo === 'de') itens.push({ acao: 'eu', tipo: 'atalho', ic: 'alvo', nome: NOME_EU, sub: ORIGEM ? 'Voltar a sair de onde você está' : 'É de onde a rota sai agora' });
       itens.push({ acao: 'mapa', tipo: 'atalho', ic: 'dedo', nome: 'Escolher no mapa', sub: 'Toque num ponto do mapa' });
       salvosTodos().forEach(function (x) { itens.push({ nome: x.nome, sub: x.sub, p: x.p, cofre: x.cofre, tipo: x.cofre ? 'cofre' : 'salvo' }); });
-    } else itens = procurar(q);
+      h = htmlAjuda(B.S.ajuda) + itens.map(function (r, i) { return htmlRes(r, i); }).join('');
+    } else { itens = B.local.concat(B.online); h = htmlBusca(B, q, parado === true); }
     esco.itens = itens;
-    $('escolhaLista').innerHTML = itens.length ? itens.map(function (r, i) { return htmlRes(r, i); }).join('')
-      : '<p class="vazioBusca">Não achei nada com esse nome. Tente o nome de uma rua ou de um lugar conhecido.</p>';
+    $('escolhaLista').innerHTML = h;
   }
   function abrirEscolha(campo) {
     esco.campo = campo;
+    estadoBusca('escolha').ajuda = '';
     $('escolhaTit').textContent = campo === 'de' ? 'Sair de onde?' : 'Para onde?';
     $('escolhaQ').value = '';
     renderEscolha();
@@ -1893,6 +2109,9 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
   $('escolhaLista').addEventListener('click', function (ev) {
     var b = ev.target.closest('.res'); if (!b) return;
+    var saida = b.getAttribute('data-saida');
+    if (saida === 'mapa') { usarEscolha({ acao: 'mapa' }); return; }
+    if (saida) { $('escolhaQ').value = ''; estadoBusca('escolha').ajuda = saida; renderEscolha(); $('escolhaQ').focus(); return; }
     var it = esco.itens[+b.getAttribute('data-i')]; if (it) usarEscolha(it);
   });
   $('deBtn').addEventListener('click', function () { fecharBusca(); abrirEscolha('de'); });
@@ -1993,12 +2212,76 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   }
   $('btnSom').addEventListener('click', trocarVoz);
 
+  // os quatro avisos da navegação: cada toque vira um registro (rua, ponto, dia e hora) em Nucleo.relatos. Na prévia não grava nada.
   $('alertas').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.alerta'); if (!b) return;
-    marcar(b.getAttribute('data-tipo'));
+    var b = ev.target.closest('.alerta'); if (!b || !nav || nav.previa || !nav.pos) return;
+    var tipo = b.getAttribute('data-tipo'), p = [nav.pos[0], nav.pos[1]], reg = null;
+    try { reg = N.relatos.registrar(tipo, p, { vel: nav.vel != null ? nav.vel : undefined, destino: E.destino ? E.destino.nome : '' }); } catch (err) {}
+    if (!reg) { toast('Não consegui gravar esse aviso', 'aviso'); return; }
+    marcar(tipo, p);
     b.classList.add('ok');
     setTimeout(function () { b.classList.remove('ok'); }, 900);
-    toast('Marcado, obrigado!');
+    if (tipo === 'transito') {
+      var d = new Date(reg.quando), h = (isNaN(d.getTime()) ? new Date() : d).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      toast(reg.rua ? 'Trânsito marcado em ' + curto(reg.rua) + ' · ' + h : 'Trânsito marcado · ' + h);
+    } else toast('Marcado, obrigado!');
+  });
+
+  // ---------- meus avisos ----------
+  var RTIPOS = { transito: ['transito', 'Trânsito'], buraco: ['buraco', 'Buraco'], interditado: ['bloqueio', 'Interditado'], contramao: ['contramao', 'Contramão'] };
+  var relF = '';
+  function relatosTodos() { try { return N.relatos.listar() || []; } catch (err) { return []; } }
+  function renderRelatos() {
+    var todos = relatosTodos(), v = relF ? todos.filter(function (r) { return r.tipo === relF; }) : todos;
+    $('relFiltro').hidden = !todos.length; $('relSub').hidden = !todos.length;
+    $('relBts').hidden = !todos.length;
+    if (!todos.length) $('relTexto').hidden = true;
+    document.querySelectorAll('#relFiltro .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(c.getAttribute('data-f') === relF)); });
+    var vz = $('relVazio');
+    vz.hidden = v.length > 0;
+    if (!todos.length) vz.innerHTML = '<b>Nenhum aviso ainda</b>Quando você marcar trânsito, buraco ou rua fechada no caminho, aparece aqui.';
+    else if (!v.length) vz.innerHTML = '<b>Nada desse tipo</b>Nenhum aviso de “' + esc((RTIPOS[relF] || ['', 'isso'])[1].toLowerCase()) + '” por enquanto.';
+    $('relLista').innerHTML = v.slice(0, 200).map(function (r) {
+      var T = RTIPOS[r.tipo] || ['alerta', 'Aviso'], d = new Date(r.quando), ok = !isNaN(d.getTime());
+      var quando = ok ? DIAS[d.getDay()] + ', ' + d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+      return '<li data-t="' + esc(r.tipo) + '"><span class="bola">' + IC[T[0]] + '</span><span class="tx"><b>' + esc(r.rua ? curto(r.rua) : 'Rua sem nome') + '</b>' +
+        '<small><em>' + T[1] + '</em> · ' + esc(quando) + (r.vel != null ? ' · ' + Math.round(+r.vel || 0) + ' km/h' : '') + '</small></span></li>';
+    }).join('');
+  }
+  var relApT = 0;
+  function armarRelApagar(on) {
+    clearTimeout(relApT); relApT = 0;
+    var b = $('relApagar');
+    b.classList.toggle('certeza', !!on);
+    b.textContent = on ? 'Apagar mesmo? Toque de novo' : 'Apagar avisos';
+    if (on) relApT = setTimeout(function () { armarRelApagar(false); }, 3500);
+  }
+  function abrirRelatos() { relF = ''; armarRelApagar(false); $('relTexto').hidden = true; renderRelatos(); abrirModal('relatos', true); }
+  $('relFiltro').addEventListener('click', function (ev) {
+    var c = ev.target.closest('.chip'); if (!c) return;
+    relF = c.getAttribute('data-f') || ''; renderRelatos();
+  });
+  function mostrarTextoRelatos(txt) {
+    var t = $('relTexto');
+    t.value = txt; t.hidden = false;
+    try { t.focus({ preventScroll: true }); t.select(); t.setSelectionRange(0, txt.length); } catch (err) {}
+    toast('Não deu pra copiar sozinho: segure no texto e copie', 'aviso');
+  }
+  $('relCopiar').addEventListener('click', function () {
+    var txt = '';
+    try { txt = N.relatos.exportar() || ''; } catch (err) {}
+    if (!txt) { toast('Não tem aviso pra copiar', 'aviso'); return; }
+    try {
+      navigator.clipboard.writeText(txt).then(function () { $('relTexto').hidden = true; toast('Avisos copiados (' + relatosTodos().length + ')'); }, function () { mostrarTextoRelatos(txt); });
+    } catch (err) { mostrarTextoRelatos(txt); }
+  });
+  $('relApagar').addEventListener('click', function () {
+    if (!$('relApagar').classList.contains('certeza')) { armarRelApagar(true); return; }
+    armarRelApagar(false);
+    try { N.relatos.limpar(); } catch (err) {}
+    relF = ''; $('relTexto').hidden = true;
+    renderRelatos(); pintarMenu();
+    toast('Avisos apagados');
   });
 
   // ---------- modo dia / noite ----------

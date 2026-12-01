@@ -3,7 +3,12 @@
 //
 //   Nucleo.PARTIDA_DEMO            {nome, p:[lat,lon]}  ponto público pra usar quando não há GPS (simulador)
 //   Nucleo.LIMITES                 [[lonMin,latMin],[lonMax,latMax]] da área com mapa
-//   Nucleo.buscar(texto)           -> [{nome, sub, p}]  lugares e ruas de Bauru (até 8)
+//   Nucleo.buscar(texto)           -> [{nome, sub, p, tipo}]  lugares e ruas de Bauru (até 9); tolera erro de digitação; aceita coordenada
+//                                    colada ("-22.34, -49.05") e link completo do Google Maps (tipo:'ponto')
+//   Nucleo.buscarOnline(texto)     -> Promise [{nome, sub, p, tipo:'online'}]  busca na internet (grátis, sem chave) pra endereço com número
+//                                    e lugares fora do mapa embutido; use quando buscar() achar pouco; sem internet devolve []
+//   Nucleo.relatos.registrar(tipo, p, {vel, destino}) -> registro {tipo, p, rua, quando, dia, hora, pico, vel}   tipo: 'transito'|'buraco'|'interditado'|'contramao'
+//   Nucleo.relatos.listar(tipo?) / .exportar() -> texto / .limpar()        (ficam só neste aparelho)
 //   Nucleo.rotas(de, para, {garupa}) -> [rota, ...]     a 1ª é a melhor; as outras são alternativas (0 a 2)
 //        rota: { linha:[[lat,lon]...], m, min, ganho, evitadas:{nome:m}, rapidas:{nome:m}, subidas:[{rua,m,grau}],
 //                manobras:[{s, icone:'direita'|'esquerda'|'retorno'|'chegada', texto, rua}], acum:[...], geojson }
@@ -32,17 +37,97 @@
   const km = m => { m = Math.round((+m || 0) / 10) * 10; return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, m) + ' m'; };
   const curto = n => (n || '').replace(/^Rua /, 'R. ').replace(/^Avenida /, 'Av. ').replace(/^Alameda /, 'Al. ');
 
-  // ---------- busca: lugares públicos + ruas ----------
+  // ---------- busca: lugares públicos + ruas (01/12: mais lugares, tolera erro de digitação, aceita coordenada e link do Maps) ----------
   const LUG = (M.lugares || []).map(([n, la, lo, rua]) => ({ nome: n, sub: rua || 'Bauru', p: [la / 1e5, lo / 1e5], k: sem(n), tipo: 'lugar' }));
+  // lugares.js (opcional): todo lugar com nome do OpenStreetMap em Bauru (prédios, lojas, praças, bairros...)
+  for (const [n, la, lo, t] of (self.LUGARES_EXTRA || [])) {
+    const p = [la / 1e5, lo / 1e5], k = sem(n);
+    if (!LUG.some(x => x.k === k && Rotas.metros(x.p, p) < 150)) LUG.push({ nome: n, sub: t || 'Bauru', p, k, tipo: t === 'Bairro' ? 'bairro' : 'lugar' });
+  }
   const porRua = new Map();
   for (const t of G.trechos) { if (!t.nome) continue; let r = porRua.get(t.nome); if (!r) porRua.set(t.nome, r = []); r.push(t.g[t.g.length >> 1]); }
   const RUAS = [...porRua].map(([nome, pts]) => ({ nome, sub: 'Rua em Bauru', p: pts[pts.length >> 1], k: sem(nome), tipo: 'rua' }));
-  function buscar(texto) {
-    const q = sem(texto); if (q.length < 2) return [];
-    const nota = x => x.k.startsWith(q) ? 0 : x.k.includes(' ' + q) ? 1 : x.k.includes(q) ? 2 : 9;
-    const acha = lista => lista.map(x => [nota(x), x]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0] || a[1].nome.length - b[1].nome.length).map(([, x]) => x);
-    return [...acha(LUG).slice(0, 5), ...acha(RUAS).slice(0, 5)].slice(0, 8).map(({ nome, sub, p, tipo }) => ({ nome, sub, p, tipo }));
+  for (const x of LUG) x.w = x.k.split(' '); for (const x of RUAS) x.w = x.k.split(' ');
+  // palavras que a pessoa digita mas que muitas vezes não estão no nome do mapa
+  const GENERICAS = new Set(['edificio', 'ed', 'predio', 'condominio', 'cond', 'residencial', 'res', 'conjunto', 'loja', 'rua', 'r', 'avenida', 'av', 'alameda', 'al', 'de', 'da', 'do', 'das', 'dos', 'e', 'o', 'a', 'em', 'no', 'na', 'bauru']);
+  const quase = (a, b) => {   // iguais com até 1 letra trocada, sobrando ou faltando
+    if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = 0, erros = 0;
+    while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++erros > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+    return erros + (a.length - i) + (b.length - j) <= 1;
+  };
+  // nota de um item pra uma lista de palavras digitadas: 0 = nome começa igual ... 9 = não serve
+  function nota(x, q, toks) {
+    if (x.k.startsWith(q)) return 0;
+    let pior = 0;
+    for (const t of toks) {
+      let n = 9;
+      for (const w of x.w) { if (w === t) { n = 0; break; } if (w.startsWith(t)) n = Math.min(n, 1); else if (t.length >= 3 && w.includes(t)) n = Math.min(n, 2); else if (t.length >= 4 && quase(w.slice(0, t.length + 1), t)) n = Math.min(n, 3); else if (t.length >= 4 && quase(w, t)) n = Math.min(n, 3); }
+      if (n === 9) return 9; pior = Math.max(pior, n);
+    }
+    return 1 + pior;
   }
+  const acha = (lista, q, toks) => lista.map(x => [nota(x, q, toks), x]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0] || a[1].nome.length - b[1].nome.length).map(([, x]) => x);
+  // coordenada colada ("-22.34, -49.05") ou link do Google Maps (…/@-22.34,-49.05,17z ou …!3d-22.34!4d-49.05)
+  function pontoColado(texto) {
+    const s = String(texto || ''), m = s.match(/!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/) || s.match(/@(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/) || s.match(/(-?\d{1,2}\.\d{3,})\s*[,;]\s*(-?\d{1,3}\.\d{3,})/);
+    if (!m) return null; const p = [+m[1], +m[2]];
+    return Number.isFinite(p[0]) && Number.isFinite(p[1]) ? { nome: 'Ponto colado', sub: p[0].toFixed(5) + ', ' + p[1].toFixed(5), p, tipo: 'ponto' } : null;
+  }
+  function buscar(texto) {
+    const colado = pontoColado(texto); if (colado) return [colado];
+    const q = sem(texto); if (q.length < 2) return [];
+    let toks = q.split(' ').filter(Boolean);
+    const limpa = r => r.map(({ nome, sub, p, tipo }) => ({ nome, sub, p, tipo }));
+    let lug = acha(LUG, q, toks), ruas = acha(RUAS, q, toks);
+    // nada? tenta sem as palavras genéricas ("edificio cravina" -> "cravina")
+    if (!lug.length && !ruas.length) { const t2 = toks.filter(t => !GENERICAS.has(t)); if (t2.length && t2.length < toks.length) { lug = acha(LUG, t2.join(' '), t2); ruas = acha(RUAS, t2.join(' '), t2); } }
+    return limpa([...lug.slice(0, 6), ...ruas.slice(0, 5)].slice(0, 9));
+  }
+  // buscarOnline(texto) -> Promise de [{nome, sub, p, tipo:'online'}] : procura na internet (Photon, grátis, sem chave, dados do OpenStreetMap)
+  // endereço com número e lugares que não estão no mapa embutido. Use quando buscar() achar pouco. Sem internet devolve [].
+  let pedidoOnline = 0;
+  async function buscarOnline(texto) {
+    const q = String(texto || '').trim(); if (q.length < 4) return [];
+    const meu = ++pedidoOnline;
+    try {
+      const u = 'https://photon.komoot.io/api/?q=' + encodeURIComponent(q + ' Bauru') + '&lat=-22.3249&lon=-49.07&limit=8&bbox=' + [lo0, la0, lo1, la1].map(v => v.toFixed(3)).join(',');
+      const r = await fetch(u); if (!r.ok || meu !== pedidoOnline) return [];
+      const j = await r.json(), vistos = new Set(), out = [];
+      for (const f of j.features || []) {
+        const c = f.geometry && f.geometry.coordinates, pr = f.properties || {}; if (!c) continue;
+        const p = [c[1], c[0]]; if (p[0] < la0 || p[0] > la1 || p[1] < lo0 || p[1] > lo1) continue;
+        const rua = [pr.street, pr.housenumber].filter(Boolean).join(', '), nome = pr.name || rua; if (!nome) continue;
+        const sub = [pr.name ? rua : '', pr.district || pr.suburb || '', pr.city || ''].filter(Boolean).join(' · ') || 'Bauru', ch = sem(nome) + '|' + p[0].toFixed(3) + p[1].toFixed(3);
+        if (vistos.has(ch)) continue; vistos.add(ch); out.push({ nome, sub, p, tipo: 'online' });
+      }
+      return out.slice(0, 6);
+    } catch { return []; }
+  }
+
+  // ---------- avisos durante a viagem (trânsito, buraco, interditado, contramão): cada um vira um registro com rua, ponto, dia e hora ----------
+  function ruaPerto(p) {
+    let m = 1e18, n = '';
+    for (const t of G.trechos) { if (!t.nome) continue; const q = t.g[t.g.length >> 1], d = (q[0] - p[0]) ** 2 + ((q[1] - p[1]) * 0.925) ** 2; if (d < m) { m = d; n = t.nome; } }
+    return n;
+  }
+  const CHR = 'pub-relatos';
+  const lerR = () => { try { const v = JSON.parse(localStorage.getItem(CHR)); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const relatos = {
+    // registrar(tipo, p, {vel, destino}) -> o registro gravado. tipo: 'transito' | 'buraco' | 'interditado' | 'contramao'
+    registrar(tipo, p, extra = {}) {
+      const d = new Date(), reg = { tipo, p: [+p[0].toFixed(5), +p[1].toFixed(5)], rua: ruaPerto(p), quando: d.toISOString(), dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d),
+        vel: extra.vel != null ? Math.round(extra.vel) : null, destino: extra.destino || '' };
+      const v = lerR(); v.unshift(reg); try { localStorage.setItem(CHR, JSON.stringify(v.slice(0, 500))); } catch {}
+      return reg;
+    },
+    listar: tipo => lerR().filter(r => !tipo || r.tipo === tipo),
+    limpar() { try { localStorage.removeItem(CHR); } catch {} },
+    // texto pra copiar/mandar: uma linha por aviso (data, hora, tipo, rua, coordenada)
+    exportar() {
+      const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+      return lerR().map(r => { const d = new Date(r.quando); return [d.toLocaleDateString('pt-BR'), DIAS[r.dia], d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), r.tipo, r.rua || 'rua sem nome', r.p.join(','), r.vel != null ? r.vel + ' km/h' : ''].join(' | '); }).join('\n');
+    },
+  };
 
   // ---------- rotas ----------
   function preparar(r) {
@@ -305,6 +390,6 @@
   }
 
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
-    buscar, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
+    buscar, buscarOnline, relatos, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
     cofre, liberar() { ruasCache = null; } };
 })();
