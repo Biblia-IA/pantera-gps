@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v7">
+<meta name="versao" content="novo-v8">
 <script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -331,7 +331,23 @@ body[data-tela="rota"] #btnIniciar::after,body[data-tela="chegou"] #btnInicio::a
 #navProg{height:100%;width:100%;background:var(--neon-forte);transform:scaleX(0);transform-origin:0 50%;transition:transform .3s linear}
 #barra .esq{display:flex;flex-direction:column;flex:none}
 #barra .min{display:flex;align-items:baseline;gap:5px}
-#navVel{margin-top:3px;color:var(--txt2);font-size:13.5px;font-weight:700;white-space:nowrap}
+#navVel{display:none!important}
+/* v7c: velocímetro (só na navegação): círculo pequeno no canto esquerdo, acima dos avisos */
+#velo{position:relative;flex:none;width:56px;height:56px;margin:-3px auto -3px 0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none}
+#velo svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#velo .trilho{fill:none;stroke:var(--linha2);stroke-width:3}
+#velo .arco{fill:none;stroke:var(--neon-forte);stroke-width:3.5;stroke-linecap:round;transition:stroke-dashoffset .4s ease,stroke .2s}
+#velo b{position:relative;font:700 21px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#velo small{position:relative;margin-top:1px;font-size:9.5px;font-weight:800;color:var(--mudo)}
+#velo.acima{background:#E8283C;border-color:#E8283C;color:#fff;animation:veloPulsa 1.4s ease-in-out infinite}
+#velo.acima small{color:rgba(255,255,255,.85)}
+#velo.acima .arco{stroke:#fff}
+#velo.acima .trilho{stroke:rgba(255,255,255,.3)}
+@keyframes veloPulsa{50%{box-shadow:0 0 0 6px rgba(232,40,60,.3)}}
+#velo~#seloPrevia,#velo~#seloGps{margin-right:auto}
+@media (max-width:420px){#btnRecentrar span{display:none}}
+#chegouMax{margin:6px 0 0;color:var(--mudo);font-size:13.5px;font-weight:700}
+#chegouMax b{color:var(--txt)}
 #navMin{font-size:42px;font-weight:700;line-height:1;color:var(--neon-txt);text-shadow:var(--brilho-txt)}
 #barra .min em{font-style:normal;font-weight:800;color:var(--neon-txt);font-size:14px}
 #barra .resto{flex:1;min-width:0;border-left:1px solid var(--linha);padding-left:14px}
@@ -526,6 +542,22 @@ body[data-tela="nav"] .eu .ponto{display:none}
 #perigo[data-n="2"]{background:#FF8A1F;color:#1A0A00}
 #perigo[data-n="3"]{background:#E8283C;color:#fff}
 #perigo[data-n="agua"]{background:#2F7BFF;color:#fff}
+/* v7c: subidas (mesmas cores da rota pintada) */
+#perigo[data-n="s1"]{background:#FFC23D;color:#1A1000}
+#perigo[data-n="s2"]{background:#FF7A1A;color:#1A0700}
+#perigo[data-n="s3"]{background:#FF2D95;color:#fff}
+#legSubidas{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:10px 2px 0;font-size:12.5px;font-weight:700;color:var(--mudo)}
+#legSubidas b{color:var(--txt2);margin-right:2px}
+#legSubidas i{display:inline-flex;align-items:center;gap:5px;font-style:normal}
+#legSubidas i::before{content:"";width:16px;height:5px;border-radius:3px;background:var(--c)}
+.batNota{margin:6px 0 0;color:var(--mudo);font-size:12px;font-weight:600;line-height:1.3}
+.mEu{flex:none;display:flex;align-items:center;gap:8px;max-width:140px;height:44px;margin-right:8px;padding:4px 12px 4px 4px;border-radius:22px;background:var(--sup);border:1px solid var(--linha2);font-weight:800;font-size:14px}
+.mEu span:last-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ava{flex:none;width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--neon);color:var(--neon-tinta);font:700 16px 'Space Grotesk',sans-serif}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+#gpsBox.chama{animation:chama 1.2s ease 2}
+@keyframes chama{50%{box-shadow:0 0 0 4px rgba(255,181,52,.55)}}
+#painelInicio.mini.semGps #iniAlca .rot{color:var(--ambar)}
 #perigo .pIc{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:rgba(0,0,0,.14);flex:none}
 #perigo .pIc .svg{width:21px;height:21px;stroke-width:2.4}
 #perigo .pTx{min-width:0;display:flex;flex-direction:column;line-height:1.15}
@@ -672,7 +704,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   <div id="painelInicio" class="vidro entra baixo">
     <button id="btnCentro" class="vidro toque" type="button" aria-label="Voltar o mapa pra onde estou"><i data-ic="alvo"></i></button>
     <button id="btnTema" class="btnTema vidro toque" type="button"></button>
-    <button id="iniAlca" type="button" aria-expanded="true" aria-controls="dobraInicio" aria-label="Recolher o painel e ver o mapa inteiro"><span class="rot"><i data-ic="raio"></i>Bora rodar?</span><span class="seta"><i data-ic="chevron"></i></span></button>
+    <button id="iniAlca" type="button" aria-expanded="true" aria-controls="dobraInicio" aria-label="Recolher o painel e ver o mapa inteiro"><span class="rot"><i data-ic="raio"></i><span id="iniAlcaTx">Bora rodar?</span></span><span class="seta"><i data-ic="chevron"></i></span></button>
     <div class="dobra" id="dobraInicio"><div>
     <div class="ola">
       <div class="selo"><i data-ic="raio"></i></div>
@@ -738,7 +770,9 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
         <div class="batTopo"><i data-ic="bateria"></i><b id="batTit">Bateria agora</b><button id="batSim" class="batBt toque" type="button" hidden>Sim</button><button id="batCarreguei" class="batBt toque" type="button">Carreguei</button></div>
         <div id="batPainel" role="group" aria-label="Leitura da bateria"></div>
         <p id="batPrev" role="status"><span id="batPrevTx"></span></p>
+        <p id="batNota" class="batNota" hidden></p>
       </div>
+      <p id="legSubidas" hidden></p>
       <div class="dobra" id="dobraExtra"><div>
         <div id="alts" role="group" aria-label="Outros caminhos"></div>
         <div id="modo" role="group" aria-label="Quem vai na scooter">
@@ -769,6 +803,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   <div id="pergunta" role="group" aria-label="Confirmar o aviso"><span id="perguntaTx"></span><div class="pBts"><button type="button" class="toque" data-r="sim">Sim</button><button type="button" class="toque" data-r="nao">Não</button><button type="button" class="toque" data-r="jaera">Já era</button></div></div>
   <div id="navBaixo" class="entra baixo">
     <div class="lado">
+      <div id="velo" class="vidro" role="status" aria-label="Velocidade" hidden><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="trilho" cx="28" cy="28" r="25"/><circle class="arco" id="veloArco" cx="28" cy="28" r="25" stroke-dasharray="157.1" stroke-dashoffset="157.1"/></svg><b id="veloN">–</b><small>km/h</small></div>
       <div id="seloPrevia" class="flut vidro" role="status" hidden><i data-ic="play"></i>Prévia</div>
       <div id="seloGps" class="flut vidro" role="status" hidden><i data-ic="alerta"></i>GPS fraco</div>
       <button id="navTempo" class="flut vidro toque" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tempoPop" hidden></button>
@@ -806,6 +841,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       <div class="dado"><span class="num" id="chegouTempo"></span><small>de viagem</small></div>
       <div class="dado"><span class="num" id="chegouMedia"></span><small>km/h em média</small></div>
     </div>
+    <p id="chegouMax" hidden></p>
     <div id="chegouBat" hidden><p id="chegouBatTit">Quantas barrinhas agora?</p><div id="chegouBatPainel"></div>
       <div id="chegouBatBts"><button id="chegouBatOk" class="btCheio toque" type="button" hidden>Anotar</button><button id="chegouBatPular" class="btVazio toque" type="button">Pular</button></div></div>
     <button id="btnInicio" class="primario toque" type="button">Voltar ao início</button>
@@ -827,7 +863,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 <!-- MENU -->
 <div id="menu" class="modal" role="dialog" aria-modal="true" aria-labelledby="menuTit" inert>
   <div class="modalCx">
-    <div class="cab"><img class="logo" src="icone.svg" alt="" width="42" height="42"><div class="tit"><h2 id="menuTit">Volt</h2><p class="lema">Vai de Volt</p></div><button class="redondo toque" type="button" data-fecha aria-label="Fechar o menu"><i data-ic="x"></i></button></div>
+    <div class="cab"><img class="logo" src="icone.svg" alt="" width="42" height="42"><div class="tit"><h2 id="menuTit">Volt</h2><p class="lema">Vai de Volt</p></div><button id="mEu" class="mEu toque" type="button" aria-label="Abrir meu perfil"><span id="mEuAva" class="ava"></span><span id="mEuNome"></span></button><button class="redondo toque" type="button" data-fecha aria-label="Fechar o menu"><i data-ic="x"></i></button></div>
     <div class="itens">
       <button id="mPerfil" class="item toque" type="button"><i data-ic="pessoa"></i><span id="mPerfilTx">Meu perfil</span><i data-ic="seta" class="fim"></i></button>
       <button id="mSalvos" class="item toque" type="button"><i data-ic="estrela"></i><span>Salvos</span><i data-ic="seta" class="fim"></i></button>
@@ -837,6 +873,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       <button id="mVoz" class="item toque" type="button" role="switch" aria-checked="false"><i id="mVozIc" class="ic"></i><span>Voz</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mVozTempo" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="relogio"></i><span>Avisos de voz pelo tempo<small>Avisa as curvas pelos segundos até elas, na sua velocidade.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mAlag" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="chuva"></i><span>Desviar de alagamentos quando chover</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mVelLim" class="item toque" type="button"><i data-ic="alerta"></i><span>Avisar acima de<small>O velocímetro fica vermelho e a voz avisa (no máximo 1 vez por minuto).</small></span><em id="mVelLimV"></em></button>
       <button id="mGravar" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste<small>Grava o caminho pra gente ajustar onde a seta adianta ou atrasa.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mEnviar" class="item toque" type="button" hidden><i data-ic="envia"></i><span>Enviar teste</span><em id="mEnviarV"></em></button>
       <button id="mPriv" class="item toque" type="button"><i data-ic="cadeado"></i><span>Privacidade</span><em id="mPrivV"></em><i data-ic="seta" class="fim"></i></button>
@@ -902,7 +939,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       <div id="pfBarrasCx"><p class="pfRot">Quantas barrinhas</p><div class="chips" id="pfBarras" role="group" aria-label="Quantas barrinhas">
         <button type="button" class="chip toque" data-v="4">4</button><button type="button" class="chip toque" data-v="5">5</button><button type="button" class="chip toque" data-v="6">6</button><button type="button" class="chip toque" data-v="8">8</button><button type="button" class="chip toque" data-v="10">10</button>
       </div></div>
-      <div id="pfStats" hidden><p class="pfRot">Seus números</p><div class="pfGrade" id="pfGrade"></div><p id="pfLugar" hidden></p></div>
+      <div id="pfStats" hidden><p class="pfRot">Seus números</p><div class="pfGrade" id="pfGrade"></div><p id="pfLugar" hidden></p><p id="pfNota" class="batNota" hidden></p></div>
       <p class="pfPriv"><i data-ic="cadeado"></i>Tudo isso fica só no seu celular. Nada é enviado.</p>
     </div>
     <button id="pfSalvar" class="btCheio toque" type="button">Salvar</button>
@@ -989,14 +1026,14 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=7"></script>
-<script src="rotas.js?v=7"></script>
-<script src="areas.js?v=7"></script>
-<script src="lugares.js?v=7"></script>
-<script src="ciclovias.js?v=7"></script>
-<script src="alagamentos.js?v=7"></script>
-<script src="perigos.js?v=7"></script>
-<script src="nucleo.js?v=7"></script>
+<script src="dados.js?v=8"></script>
+<script src="rotas.js?v=8"></script>
+<script src="areas.js?v=8"></script>
+<script src="lugares.js?v=8"></script>
+<script src="ciclovias.js?v=8"></script>
+<script src="alagamentos.js?v=8"></script>
+<script src="perigos.js?v=8"></script>
+<script src="nucleo.js?v=8"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function () {
@@ -1054,7 +1091,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     bateria: svg('<rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 10.5v3"/><path d="M6.5 10v4M9.5 10v4M12.5 10v4"/>'),
     envia: svg('<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>')
   };
-  var IC_PER = { buraco: 'buraco', cratera: 'buraco', 'lombada-ruim': 'lombada', desnivel: 'degrau', esburacada: 'buraco', terra: 'terra', paralelepipedo: 'pedras', cascalho: 'terra', alagamento: 'chuva' };
+  var IC_PER = { subida: 'subida', buraco: 'buraco', cratera: 'buraco', 'lombada-ruim': 'lombada', desnivel: 'degrau', esburacada: 'buraco', terra: 'terra', paralelepipedo: 'pedras', cascalho: 'terra', alagamento: 'chuva' };
   var SETA = {
     direita: svg('<path d="M7 20v-7a4 4 0 0 1 4-4h7"/><path d="M14 5l4 4-4 4"/>'),
     esquerda: svg('<path d="M17 20v-7a4 4 0 0 0-4-4H6"/><path d="M10 5 6 9l4 4"/>'),
@@ -1326,6 +1363,10 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     try {
       map.addLayer({ id: 'rota-borda', type: 'line', source: 'rota', layout: redondo, paint: { 'line-color': '#1F3A00', 'line-width': 10, 'line-opacity': 0 } }, 'rota-luz');
       map.addLayer({ id: 'rota-fio', type: 'line', source: 'rota', layout: redondo, paint: { 'line-color': '#F6FFD9', 'line-width': 1.6, 'line-opacity': 0.85 } }, 'nomes');
+      // v7c: subidas pintadas por cima da rota (4–6% âmbar, 6–9% laranja, 9%+ magenta)
+      map.addSource('rampas', { type: 'geojson', data: VAZIO });
+      map.addLayer({ id: 'rampa', type: 'line', source: 'rampas', layout: { 'line-join': 'round', 'line-cap': 'butt' },
+        paint: { 'line-color': ['match', ['get', 'k'], 'c', '#FF2D95', 'b', '#FF7A1A', '#FFC23D'], 'line-width': 6 } }, 'rota-fio');
       // v7: perigos da rota: tracejado fino embaixo da rota (rua ruim) e pontinhos (buraco, alagamento...)
       var corPer = ['match', ['get', 'k'], '3', '#FF3B4E', '2', '#FF8A1F', 'agua', '#2F7BFF', '#FFD23F'];
       map.addSource('perigos', { type: 'geojson', data: VAZIO });
@@ -1480,12 +1521,14 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     a.addEventListener('pointercancel', function () { y0 = null; });
     a.addEventListener('click', function () {
       if (arrastou) { arrastou = false; return; }
-      recolherInicio(!$('painelInicio').classList.contains('mini'), true);
+      var mini = $('painelInicio').classList.contains('mini');
+      recolherInicio(!mini, true);
+      if (mini && (gps.estado === 'pedir' || gps.estado === 'falha' || gps.estado === 'negado')) pedirGps();
     });
   })();
   recolherInicio(guarda('pub-painel-mini') === '1', false);
   $('btnCentro').addEventListener('click', function () {
-    if (!temPartida) { toast(gps.estado === 'procurando' ? 'Ainda procurando o GPS…' : 'Ainda não sei onde você está', 'aviso'); return; }
+    if (!temPartida) { if (!pedirGps()) toast(gps.estado === 'fora' ? 'Você está fora da área do mapa' : 'Ainda não sei onde você está', 'aviso'); return; }
     map.easeTo({ center: ll(PARTIDA.p), zoom: 15, pitch: 0, bearing: 0, duration: reduz ? 0 : 700 });
   });
 
@@ -1511,7 +1554,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function partidaP() { return ORIGEM ? ORIGEM.p : PARTIDA.p; }
   function pedirRotas(dest, op, feito) {
     cancelarCalc();
-    if (!ORIGEM && !temPartida) { toast(semPartida(), 'aviso'); feito(null); return; }
+    if (!ORIGEM && !temPartida) { if (!pedirGps()) toast(semPartida(), 'aviso'); feito(null); return; }
     toast('Calculando o caminho…', 'calc');
     var n = ++calcN; calcOn = true;
     depoisDePintar(function () {
@@ -1623,7 +1666,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function perigosGeo(r) {
     var f = [];
     ((r && r.perigos) || []).forEach(function (p) {
-      if (p.chuva && !E.chuva) return;
+      if ((p.chuva && !E.chuva) || p.tipo === 'subida') return;
       var k = p.tipo === 'alagamento' ? 'agua' : String(p.nivel || 1);
       if (p.linha && p.linha.length > 1) f.push({ type: 'Feature', properties: { k: k }, geometry: { type: 'LineString', coordinates: p.linha } });
       else if (p.p) f.push({ type: 'Feature', properties: { k: k }, geometry: { type: 'Point', coordinates: ll(p.p) } });
@@ -1633,6 +1676,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function desenhar() {
     var r = (nav && nav.rota) || rotaAtual(); if (!r) return;
     fonte('perigos', perigosGeo(r));
+    try { fonte('rampas', N.rampasGeo(r)); } catch (err) {}
     fonte('rota', r.geojson);
     fonte('alts', { type: 'FeatureCollection', features: E.rotas.map(function (x, i) {
       return i === E.i ? null : { type: 'Feature', properties: { i: i }, geometry: x.geojson.geometry };
@@ -1697,7 +1741,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     for (k in rp) if (rp[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(rp[k]) + ' por via rápida: ' + curto(k) + '. Vá com atenção.' });
     if (r.passaAlag && r.alagamentos && r.alagamentos.length) a.unshift({ c: 'alag', t: 'Passa por ponto de alagamento: ' + r.alagamentos.join('; ') + '. O desvio ficaria longo demais; a opção “Desvia da água” foge dele.' });
     else if (r.alagamentos && r.alagamentos.length && (E.chuva || r.rotulo === 'Sem desvio')) a.unshift({ c: 'alag', t: (E.chuva ? 'Chovendo: passa' : 'Passa') + ' perto de ponto de alagamento: ' + r.alagamentos.join('; ') + (E.alag ? '' : '. Dá pra desviar: menu > Desviar de alagamentos.') });
-    var pg = (r.perigos || []).filter(function (p) { return !(p.chuva); }), cont = {};
+    var pg = (r.perigos || []).filter(function (p) { return !p.chuva && p.tipo !== 'subida'; }), cont = {};
     pg.forEach(function (p) { var n = N.PERIGO_TXT && N.PERIGO_TXT[p.tipo] ? N.PERIGO_TXT[p.tipo].replace(/ à frente$| na pista$/, '').toLowerCase() : 'perigo'; cont[n] = (cont[n] || 0) + 1; });
     var partes = Object.keys(cont).map(function (n) { return (cont[n] > 1 ? cont[n] + '× ' : '') + n; });
     if (partes.length) a.push({ c: 'perigo', t: 'No caminho: ' + partes.join(', ') + '. O app avisa antes de cada um.' });
@@ -1918,11 +1962,44 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     U[id] = v;
     if (html) $(id).innerHTML = v; else $(id).textContent = v;
   }
+  // v7c: velocímetro: número grande, arco que enche até 60 km/h, vermelho e pulsando acima do limite do menu
+  var VEL_LIMS = [25, 32, 40, 50, 0];
+  function velLimite() { var v = guarda('pub-vel-limite'); if (v === null) return 32; v = +v; return VEL_LIMS.indexOf(v) >= 0 ? v : 32; }
   function pintarVel(v) {
-    var tem = v != null && v >= 0, t = tem ? Math.round(v) + ' km/h' : '';
+    var tem = v != null && v >= 2, n = tem ? Math.round(v) : null, lim = velLimite(), acima = tem && lim > 0 && n > lim;
+    var t = (tem ? n : '–') + '|' + acima;
     if (U.vel === t) return;
-    U.vel = t; $('navVel').hidden = !tem; $('navVel').textContent = t;
+    U.vel = t;
+    $('velo').hidden = !nav; $('veloN').textContent = tem ? String(n) : '–';
+    $('velo').classList.toggle('acima', acima);
+    $('velo').setAttribute('aria-label', tem ? 'Velocidade: ' + n + ' quilômetros por hora' : 'Velocidade: parado ou sem dado');
+    $('veloArco').setAttribute('stroke-dashoffset', String((157.1 * (1 - Math.min(1, tem ? n / 60 : 0))).toFixed(1)));
   }
+  // velocidade mostrada: a do GPS; sem ela, distância/tempo dos últimos ~3 s (média móvel)
+  function velDoSinal(d) {
+    var agora = Date.now(), p = d.bruto || d.p;
+    if (!nav.velHist) nav.velHist = [];
+    if (p) nav.velHist.push([agora, p, d.andado]);
+    while (nav.velHist.length > 2 && agora - nav.velHist[0][0] > 3500) nav.velHist.shift();
+    if (d.vel != null && d.vel >= 0) return d.vel;
+    var h = nav.velHist; if (h.length < 2) return null;
+    var dt = (h[h.length - 1][0] - h[0][0]) / 1000; if (dt < 0.8) return null;
+    var m = 0; for (var i = 1; i < h.length; i++) m += metros(h[i - 1][1], h[i][1]);
+    var v = m / dt * 3.6; return v > 120 ? null : v;
+  }
+  // acima do limite: voz curta, no máximo 1 vez a cada 60 s, sem atropelar manobra nem outra fala
+  function avisoVelocidade(v, man) {
+    var lim = velLimite(); if (!nav || !lim || v == null) { if (nav) nav.velAcima = 0; return; }
+    if (Math.round(v) <= lim) { nav.velAcima = 0; return; }
+    nav.velAcima = (nav.velAcima || 0) + 1;
+    if (nav.velAcima < 3 || !E.som || Date.now() - (nav.velFalaT || 0) < 60000) return;
+    var tMan = man && man.icone !== 'chegada' ? man.dist / Math.max(12 / 3.6, v / 3.6) : 99; if (tMan < 6) return;
+    try { if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return; } catch (err) {}
+    nav.velFalaT = Date.now();
+    var n = Math.round(v), fr = ['Opa, ' + n + ' por hora. Segura aí.', n + ' por hora! Maneira no acelerador.', 'Tá a ' + n + ' por hora. Vai com calma.'];
+    N.falar(fr[Math.floor(Math.random() * fr.length)], false);
+  }
+
   function seloGps(on) {
     on = !!on;
     if (U.selo === on) return;
@@ -1987,6 +2064,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
   function iniciar() {
     var r = rotaAtual(); if (!r || nav) return;
+    if (!ORIGEM && !temPartida && !simulando()) { pedirGps(); return; }
     cancelarCalc(); alvo = opAtual(); pintarModo();
     if (vozSalva === null) { vozSalva = '1'; E.som = true; grava('pub-voz', '1'); renderSom(); }   // padrão: voz ligada a partir do 1º Iniciar
     travarTela();
@@ -2041,6 +2119,9 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     nav.sRaw = d.andado; nav.tRaw = agora;
     nav.v = vms != null ? vms : 0;
     nav.velKmh = d.vel != null && d.vel >= 0 ? d.vel : null;
+    nav.velMostra = velDoSinal(d);
+    if (nav.velMostra != null && nav.velMostra < 90 && !nav.previa) nav.vMax = Math.max(nav.vMax || 0, nav.velMostra);
+    avisoVelocidade(nav.velMostra, d.manobra);
     nav.vel = nav.velKmh;
     nav.dur = nav.real ? Math.max(400, Math.min(1500, agora - nav.t0)) : TIQUE;
     nav.t0 = agora; nav.quieto = false;
@@ -2075,7 +2156,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function guia() {
     if (!nav || !nav.ult || nav.fim) return;
     var r = nav.rota, s = nav.s, m = N.manobraEm(r, s), u = nav.ult, fimS = r.acum[r.acum.length - 1];
-    pintarNav({ andado: s, falta: Math.max(0, fimS - s), min: u.min, chega: u.chega, vel: u.vel, manobra: m, chegou: false });
+    pintarNav({ andado: s, falta: Math.max(0, fimS - s), min: u.min, chega: u.chega, vel: nav.velMostra, manobra: m, chegou: false });
     var falou = anunciar({ andado: s, manobra: m, vel: nav.velKmh, porTempo: !!E.vozTempo });
     pintarPerigo(s, falou, m);
     checarPergunta(s, m);
@@ -2129,6 +2210,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       var p = lista[i]; if (p.chuva && !E.chuva) continue;
       var dist = p.s - s;
       if (dist > alcance) break;
+      if (p.tipo === 'subida' && dist > Math.max(150, (vms || 0) * 12)) continue;   // v7c: subida avisa a ~150 m ou 12 s
       if (p.comprimento && dist < 0) { if (s < p.s + p.comprimento) dentro = { p: p, dist: 0, resta: p.s + p.comprimento - s }; continue; }
       if (dist >= -5 && !frente) frente = { p: p, dist: Math.max(0, dist) };
     }
@@ -2137,14 +2219,15 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function pintarPerigo(s, falou, man) {
     var r = nav.rota, a = perigoAgora(r, s, nav.v);
     if (!a) { if (nav.perAtual) escondePerigo(); return; }
-    var p = a.p, n = p.tipo === 'alagamento' ? 'agua' : String(p.nivel || 1), dTxt = N.km(a.dist), tit, sub;
+    var p = a.p, n = p.tipo === 'alagamento' ? 'agua' : p.tipo === 'subida' ? (p.grau >= 9 ? 's3' : p.grau >= 6 ? 's2' : 's1') : String(p.nivel || 1), dTxt = N.km(a.dist), tit, sub;
     var reduza = p.nivel >= 3 ? 'reduza bem a velocidade' : (p.nivel === 2 || p.comprimento) ? 'reduza a velocidade' : 'tome cuidado';
-    if (p.tipo === 'alagamento') { tit = 'Alagamento em ' + dTxt; sub = 'Chovendo · ' + (p.rua ? p.rua : 'cuidado com a água'); }
+    if (p.tipo === 'subida') { tit = (a.dist >= 15 ? p.texto + ' em ' + dTxt : p.texto + ' agora'); sub = p.grau + '% por ' + N.km(p.rampa || 60) + (E.garupa ? ' · com garupa, vai com calma' : p.grau >= 9 ? ' · segura firme' : ' · bora!'); }
+    else if (p.tipo === 'alagamento') { tit = 'Alagamento em ' + dTxt; sub = 'Chovendo · ' + (p.rua ? p.rua : 'cuidado com a água'); }
     else if (p.comprimento) {
       if (a.resta != null) { tit = p.texto + ' por mais ' + N.km(a.resta); sub = reduza; }
       else { tit = p.texto + ' em ' + dTxt; sub = 'por ' + N.km(p.comprimento) + ' · ' + reduza; }
     } else { tit = a.dist >= 15 ? p.texto + ' em ' + dTxt : p.texto; sub = reduza + (p.voce ? ' · você marcou' : ''); }
-    if (p.data && !p.voce && p.tipo !== 'alagamento' && mesAno(p.data)) sub += ' · relatado em ' + mesAno(p.data);
+    if (p.data && !p.voce && p.tipo !== 'alagamento' && p.tipo !== 'subida' && mesAno(p.data)) sub += ' · relatado em ' + mesAno(p.data);
     vistoPerigo(p);
     var el = $('perigo');
     if (nav.perAtual !== p.id) {
@@ -2164,7 +2247,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     try { if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return; } catch (err) {}
     if (performance.now() - nav.perFalaT < 1500) return;
     nav.perDitos[p.id] = 1; nav.perFalaT = performance.now();
-    N.falar(N.falaPerigo(p, a.dist), false);
+    N.falar(N.falaPerigo(p, a.dist, { garupa: !!E.garupa }), false);
   }
 
   // ---------- v7: gravador de teste (menu > Gravar rolê de teste): cada sinal do GPS fica no aparelho, até 3 h ----------
@@ -2266,7 +2349,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       nav.primeiro = true; nav.sRaw = null; nav.ult = null; nav.perDitos = {}; escondePerigo();
       abrirViagem(r);
       gravRota(r);
-      fonte('rota', r.geojson); fonte('alts', VAZIO); fonte('perigos', perigosGeo(r));
+      fonte('rota', r.geojson); fonte('alts', VAZIO); fonte('perigos', perigosGeo(r)); try { fonte('rampas', N.rampasGeo(r)); } catch (err) {}
       narr.iniciar(E.destino.nome);
       pintarComeco(r);
       ligarGuia(r);
@@ -2315,7 +2398,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     limparMarcas();
     soltarTela();
     calar();
-    seloGps(false); pintarVel(null);
+    seloGps(false); pintarVel(null); $('velo').hidden = true;
     abrirPop(false);
     $('faixa').classList.remove('perto');
     U = {};
@@ -2329,7 +2412,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var r = nav.rota, seg = Math.round((Date.now() - nav.ini) / 1000), previa = !!nav.previa;
     var reg = fecharViagem(true), kmT = reg ? nav.kmAnt : r.m / 1000;
     var gravou = gravFechar(true);
-    var bt = nav.bat, real = !!nav.real;
+    var bt = nav.bat, real = !!nav.real, vMax = !previa ? (nav.vMax || 0) : 0;
+    if (real && vMax) { try { var rec = JSON.parse(guarda('pub-vel-max') || 'null'); if (!rec || vMax > rec.kmh) grava('pub-vel-max', JSON.stringify({ kmh: Math.round(vMax), quando: new Date().toISOString() })); } catch (err) {} }
     if (bt) batGuia();
     var infoBat = !previa && bt ? { real: real, conf: bt.conf, ini: bt.ini, unidade: bt.unidade, atual: bt.atual != null ? bt.atual : null, km: reg ? reg.kmAndado : kmT,
       ganho: (bt.ganho || 0) * Math.min(1.5, kmT / Math.max(0.1, bt.m / 1000)), garupa: E.garupa, temp: E.tempo ? E.tempo.temp : null, chuva: !!E.chuva, kmh: reg ? reg.kmh : null } : null;
@@ -2344,6 +2428,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('chegouKm').textContent = N.km(kmT * 1000);
     $('chegouTempo').textContent = tempoTxt(seg);
     $('chegouMedia').textContent = media == null ? '–' : String(Math.round(media));
+    $('chegouMax').hidden = !vMax; $('chegouMax').innerHTML = vMax ? 'Máxima: <b class="num">' + Math.round(vMax) + ' km/h</b>' : '';
     tela('chegou');
     if (E.destino) map.easeTo({ center: ll(E.destino.p), zoom: 16, pitch: 0, bearing: 0, duration: reduz ? 0 : 900 });
     if (E.som) N.falar(previa ? 'Fim da prévia.' : 'Você chegou ao seu destino.', true);
@@ -2381,7 +2466,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     ORIGEM = null;                                                // fechou a rota: o De volta pra minha localização (o padrão seguro na rua)
     pararPegar();
     pintarDePara();
-    fonte('rota', VAZIO); fonte('alts', VAZIO); fonte('perigos', VAZIO);
+    fonte('rota', VAZIO); fonte('alts', VAZIO); fonte('perigos', VAZIO); fonte('rampas', VAZIO);
     pino.remove();
     euNoLugar();
     renderFavs();
@@ -2400,8 +2485,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     else if (e === 'fora') l.textContent = 'Fora da área do mapa';
     else l.textContent = 'Localização desligada';
     if (e === 'pedir') { txt = 'Pra traçar o caminho a partir de onde você está, ative a localização.'; bG = 'Ativar localização'; bD = true; }
-    else if (e === 'negado') { txt = 'A localização está bloqueada pra este site. No iPhone: Ajustes > Privacidade e Segurança > Serviços de Localização, deixe ligado e permita pro Safari. Depois toque em "Tentar de novo".'; bG = 'Tentar de novo'; bD = true; }
-    else if (e === 'falha') { txt = 'Não consegui achar sua posição. Confira se a localização do aparelho está ligada e vá pra um lugar aberto.'; bG = 'Tentar de novo'; bD = true; }
+    else if (e === 'negado') { txt = 'A localização está bloqueada pra este site. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização (ligado) › Sites do Safari › “Ao Usar o App”. No app da tela de início vale o mesmo. Depois toque em “Tentar de novo”.'; bG = 'Tentar de novo'; bD = true; }
+    else if (e === 'falha') { txt = gps.semResposta ? 'O GPS não respondeu. Confira se a localização do celular está ligada. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização (ligado) › Sites do Safari › “Ao Usar o App”. No app da tela de início vale o mesmo. Depois toque em “Tentar de novo”.' : 'Não consegui achar sua posição. Confira se a localização do aparelho está ligada e vá pra um lugar aberto.'; bG = 'Tentar de novo'; bD = true; }
     else if (e === 'fora') { txt = 'Você está fora da área do mapa (por enquanto só Bauru).'; bD = true; }
     else if (e === 'demo') { txt = 'Ponto de demonstração: a navegação anda sozinha, sem usar o GPS.'; bG = 'Usar meu GPS'; }
     $('gpsBox').hidden = !txt;
@@ -2409,6 +2494,24 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('btnGps').hidden = !bG;
     $('btnGpsTxt').textContent = bG || 'Ativar localização';
     $('btnDemo').hidden = !bD;
+    // v7c: com o painel recolhido, a faixa fina avisa quando não há GPS
+    var semGps = e === 'pedir' || e === 'negado' || e === 'falha';
+    $('iniAlcaTx').textContent = e === 'pedir' ? 'Ativar localização' : e === 'negado' ? 'Localização bloqueada' : e === 'falha' ? 'GPS sem resposta' : e === 'procurando' ? 'Procurando o GPS…' : 'Bora rodar?';
+    $('painelInicio').classList.toggle('semGps', semGps);
+  }
+  // v7c: qualquer ação que precisa da posição: pede o GPS no próprio toque (o iPhone só mostra o pedido num gesto)
+  function pedirGps() {
+    var e = gps.estado;
+    if (e === 'pedir' || e === 'falha') { gps.primeira = true; ligarGps(); toast('Procurando o GPS…'); return true; }
+    if (e === 'negado') { ajudaGps(); return true; }
+    if (e === 'procurando') { toast('Ainda procurando o GPS…', 'aviso'); return true; }
+    return false;
+  }
+  function ajudaGps() {
+    recolherInicio(false, false);
+    pintarGps();
+    var b = $('gpsBox'); b.classList.remove('chama'); void b.offsetWidth; b.classList.add('chama');
+    try { b.scrollIntoView({ block: 'nearest', behavior: reduz ? 'auto' : 'smooth' }); } catch (err) {}
   }
   function pararLocalizar() { if (gps.watch) { try { gps.watch.parar(); } catch (err) {} gps.watch = null; } }
   function retomarLocalizar() {
@@ -2417,13 +2520,17 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   }
   function ligarGps() {
     pararLocalizar();
-    gps.estado = 'procurando'; temPartida = false;
+    gps.estado = 'procurando'; temPartida = false; gps.semResposta = false;
     pintarGps();
+    // v7c: sem resposta em 12 s (comum no iPhone com a localização do sistema desligada): vira 'falha' com a explicação
+    clearTimeout(gps.limite);
+    gps.limite = setTimeout(function () { if (gps.estado === 'procurando') { gps.semResposta = true; gps.estado = 'falha'; pintarGps(); if (E.tela === 'inicio') ajudaGps(); } }, 12000);
     var w = N.localizar(aoLocalizar, aoErroGps);
     if (gps.estado !== 'negado') gps.watch = w; else { try { w.parar(); } catch (err) {} }
   }
   function aoLocalizar(g) {
     if (nav || !g || !g.p) return;
+    clearTimeout(gps.limite); gps.semResposta = false;
     var antes = gps.estado;
     if (antes === 'demo' || antes === 'sim') return;
     grava('pub-gps', '1');
@@ -2444,7 +2551,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   }
   function aoErroGps(c) {
     if (nav || gps.estado === 'demo' || gps.estado === 'sim') return;
-    if (c === 'negado') { pararLocalizar(); gps.estado = 'negado'; temPartida = false; }
+    clearTimeout(gps.limite);
+    if (c === 'negado') { pararLocalizar(); gps.estado = 'negado'; temPartida = false; if (E.tela === 'inicio') ajudaGps(); }
     else if (gps.estado === 'ok') return;                        // já tinha posição: um tropeço do sinal não derruba a tela
     else gps.estado = 'falha';
     pintarGps();
@@ -2529,7 +2637,13 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('mAlag').setAttribute('aria-checked', String(!!E.alag));
     $('mGravar').setAttribute('aria-checked', String(!!E.gravar));
     $('mVozTempo').setAttribute('aria-checked', String(!!E.vozTempo));
+    $('mVelLimV').textContent = velLimite() ? velLimite() + ' km/h' : 'Desligado';
     var pfl = N.bateria.perfil(); $('mPerfilTx').textContent = pfl && pfl.nome ? 'Meu perfil · ' + pfl.nome : 'Meu perfil';
+    $('mEu').hidden = !(pfl && pfl.nome);
+    if (pfl && pfl.nome) {
+      $('mEuNome').textContent = pfl.nome.split(' ')[0];
+      $('mEuAva').innerHTML = pfl.foto ? '<img alt="" src="' + esc(pfl.foto) + '">' : esc(pfl.nome.trim().charAt(0).toUpperCase());
+    }
     $('mPrivV').textContent = guarda('pub-bloqueio') === 'bio' ? 'Face ID ou digital' : guarda('pub-bloqueio') === 'pin' ? 'PIN' : '';
     var tt = temTeste();
     $('mEnviar').hidden = !tt;
@@ -2550,6 +2664,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     E.alag = !E.alag; grava('pub-alag', E.alag ? '1' : '0'); pintarMenu();
     toast(E.alag ? (E.chuva ? 'Chovendo: o caminho vai desviar dos pontos de alagamento' : 'Ligado. Quando chover, o caminho desvia dos pontos de alagamento') : 'Desvio de alagamentos desligado');
     refazerPorChuva(true);
+  });
+  $('mVelLim').addEventListener('click', function () {
+    var i = VEL_LIMS.indexOf(velLimite()), nv = VEL_LIMS[(i + 1) % VEL_LIMS.length];
+    grava('pub-vel-limite', String(nv)); pintarMenu(); U.vel = null;
+    toast(nv ? 'Avisa acima de ' + nv + ' km/h' : 'Aviso de velocidade desligado');
   });
   $('mVozTempo').addEventListener('click', function () {
     E.vozTempo = !E.vozTempo; grava('pub-voz-tempo', E.vozTempo ? '1' : '0'); pintarMenu();
@@ -2640,7 +2759,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var campo = esco.campo;
     try { $('escolhaQ').blur(); } catch (err) {}
     abrirModal('escolha', false);
-    if (it.acao === 'eu') { definirOrigem(null); return; }
+    if (it.acao === 'eu') { definirOrigem(null); if (!temPartida && !temSim) pedirGps(); return; }
     if (it.acao === 'mapa') { pegarNoMapa(campo); return; }
     if (campo === 'de') definirOrigem(it); else escolher(it);
   }
@@ -3015,6 +3134,13 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function leituraFresca(l, min) { return !!l && Date.now() - Date.parse(l.quando) < (min || 30) * 6e4; }
 
   // ---------- cartão "Bateria" na prévia da rota ----------
+  // v7c: nota simples enquanto a estimativa ainda não está calibrada (confiança alta = 5 corridas com leitura na chegada)
+  function notaEstimativa() {
+    var b = B.base(); if (b.confianca === 'alta') return '';
+    var f = b.faltam === 1 ? 'falta 1 corrida' : 'faltam ' + b.faltam + ' corridas';
+    return b.fonte === 'medida' ? 'Base: sua medição de ' + b.medidoQuando + ' (~' + b.autonomia + ' km por carga) · ' + f + ' pra calibrar.'
+      : 'Estimativa · fica mais certa depois de 5 corridas com a leitura na chegada (' + f + ').';
+  }
   function renderBat() {
     var r = rotaAtual(), cx = $('bat'); if (!cx) return;
     cx.hidden = !r; if (!r) return;
@@ -3033,6 +3159,10 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       else tx = 'Chega com ' + fmtCarga(pv.chega, un, pn.n, u) + ' · volta com ' + fmtCarga(pv.sobra, un, pn.n, u);
     }
     $('batPrev').className = st; $('batPrevTx').textContent = tx;
+    var nt = notaEstimativa(); $('batNota').hidden = !nt || !l; $('batNota').textContent = nt;
+    var nsub = (r.perigos || []).filter(function (x) { return x.tipo === 'subida'; }).length;
+    $('legSubidas').hidden = !nsub;
+    $('legSubidas').innerHTML = nsub ? '<b>Subidas no caminho: ' + nsub + '</b><i style="--c:#FFC23D">4–6%</i><i style="--c:#FF7A1A">6–9%</i><i style="--c:#FF2D95">9%+</i>' : '';
   }
   $('batPainel').addEventListener('click', function (ev) {
     var l = B.leitura(), t = toquePainel(ev, l ? l.pct : null); if (!t) return;
@@ -3059,7 +3189,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var atual = b.ini - feito * porKm, chega = atual - Math.max(0, kmRota - nav.s / 1000) * porKm, sobra = chega - B.gasto(b.m / 1000, b.perda, c);
     b.atual = atual;
     var st = sobra < 2 ? 'vermelho' : sobra < 15 ? 'amarelo' : 'verde';
-    if (!b.avisou && ORDEM_ST[st] > ORDEM_ST[b.st0]) {
+    if (!b.avisou && feito >= 1 && ORDEM_ST[st] > ORDEM_ST[b.st0]) {   // só depois de 1 km: a média de velocidade já vale alguma coisa
       try { if (E.som && window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return; } catch (err) {}
       b.avisou = true;
       toast('Atenção: com essa carga, a volta fica apertada', 'aviso');
@@ -3161,8 +3291,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var d = function (v, t) { return '<div class="dado"><span class="num">' + esc(v) + '</span><small>' + esc(t) + '</small></div>'; };
     h += d(N.km(st.km * 1000), 'rodados com o app') + d(String(st.corridas), st.corridas === 1 ? 'corrida' : 'corridas');
     h += d(st.kmh != null ? Math.round(st.kmh) + ' km/h' : '–', 'velocidade média');
-    h += d('~' + b.autonomia + ' km', b.chute ? 'autonomia (chute inicial)' : 'autonomia · confiança ' + b.confianca + ' (' + b.viagens + (b.viagens === 1 ? ' viagem)' : ' viagens)'));
+    var rec = null; try { rec = JSON.parse(guarda('pub-vel-max') || 'null'); } catch (err) {}
+    h += d(rec && rec.kmh ? rec.kmh + ' km/h' : '–', 'máxima já registrada');
+    h += d('~' + b.autonomia + ' km', b.viagens ? 'autonomia · confiança ' + b.confianca + ' (' + b.viagens + (b.viagens === 1 ? ' viagem)' : ' viagens)') : b.fonte === 'medida' ? 'autonomia (sua medição de ' + b.medidoQuando + ')' : 'autonomia (chute inicial)');
     $('pfGrade').innerHTML = h;
+    var nt = notaEstimativa(); $('pfNota').hidden = !nt; $('pfNota').textContent = nt;
     $('pfLugar').hidden = !st.lugar;
     $('pfLugar').innerHTML = st.lugar ? IC.estrela + '<span>Lugar mais visitado: <b>' + esc(st.lugar) + '</b> (' + st.lugarN + (st.lugarN === 1 ? ' vez' : ' vezes') + ')</span>' : '';
   }
@@ -3212,6 +3345,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   $('pfNome').addEventListener('input', function () { $('pfErro').hidden = true; });
   function primeiroAcesso() { if (!B.perfil()) abrirPerfil(true); }
   $('mPerfil').addEventListener('click', function () { abrirModal('menu', false); abrirPerfil(false); });
+  $('mEu').addEventListener('click', function () { abrirModal('menu', false); abrirPerfil(false); });
 
   // ---------- bloqueio ao abrir: Desligado / Face ID ou digital (WebAuthn, só no aparelho) / PIN ----------
   var CHBQ = 'pub-bloqueio', CHBIO = 'pub-bio-id', CHPL = 'pub-pin-local';
@@ -3273,7 +3407,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v7';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v8';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
