@@ -58,6 +58,10 @@
 //        narrador().evento(e): o modo por TEMPO só vale com e.porTempo = true; sem isso, distâncias de antes.
 //        Nucleo.bateria: perfil, leitura da bateria, previsão de gasto (ida e volta) e aprendizado do consumo. Tudo no aparelho.
 //        r.perda = metros de descida da rota (vira a subida da volta).
+//   v7c: r.rampas = [{s0, s1, grau(%), sobe(m)}] trechos com 4% ou mais (pra pintar a rota); r.perigos também traz tipo 'subida'
+//        (rampa de 6%+ e 60 m+: aviso antes, voz animada; não aparece no resumo de perigos). Nucleo.rampasGeo(r) -> GeoJSON (k: 'a' 4–6%, 'b' 6–9%, 'c' >9%).
+//        bateria.base(): no perfil pessoal (cofre) a base é a autonomia MEDIDA pelo dono (47 km, nov/26), não chute;
+//        devolve também fonte ('medida'|'chute'), faltam (corridas com leitura até a estimativa ficar boa: 5).
 (function () {
   'use strict';
   const M = self.MAPA, G = Rotas.carregar(M);
@@ -239,7 +243,7 @@
   }
 
   // ---------- v7: perigos na rota (perigos.js, buracos que você marcou, alagamentos) ----------
-  const PER_TXT = { buraco: 'Buraco à frente', cratera: 'Cratera à frente', 'lombada-ruim': 'Lombada ruim', desnivel: 'Desnível na pista', esburacada: 'Rua esburacada',
+  const PER_TXT = { subida: 'Subida', buraco: 'Buraco à frente', cratera: 'Cratera à frente', 'lombada-ruim': 'Lombada ruim', desnivel: 'Desnível na pista', esburacada: 'Rua esburacada',
     terra: 'Rua de terra', paralelepipedo: 'Paralelepípedo', cascalho: 'Cascalho na pista', alagamento: 'Ponto de alagamento' };
   const PER_FALA = { buraco: 'buraco', cratera: 'cratera', 'lombada-ruim': 'lombada ruim', desnivel: 'desnível na pista', esburacada: 'rua esburacada',
     terra: 'rua de terra', paralelepipedo: 'trecho de paralelepípedo', cascalho: 'cascalho na pista', alagamento: 'ponto de alagamento' };
@@ -359,13 +363,57 @@
         out.push({ id: ruaId(c.k), data: ru.data || '', s: c.s0, tipo, nivel: Math.max(1, Math.min(3, +ru.nivel || 1)), texto: PER_TXT[tipo] || 'Rua ruim', rua: ru.nome || '', comprimento: Math.round(comp), p: pontoEm(r, c.s0), linha: linhaR });
       }
     }
+    // v7c: subidas (rampas de 6%+ com 60 m+) entram como aviso 'subida'
+    for (const q of rampasRota(r)) if (q.grau >= 6 && q.s1 - q.s0 >= 60 && q.forte) out.push({ id: 'subida-' + Math.round(q.s0), s: q.s0, tipo: 'subida', nivel: q.grau >= 9 ? 3 : 2, texto: q.grau >= 9 ? 'Subida forte' : 'Subida', rua: q.rua || '', comprimento: 0, rampa: Math.round(q.s1 - q.s0), grau: q.grau, p: pontoEm(r, q.s0) });
     out.sort((a, b) => a.s - b.s);
     r.perigos = out;
     return out;
   }
+  // v7c: trechos da rota com 4%+ de inclinação (subindo no sentido da rota), juntando os vizinhos da mesma faixa
+  function rampasRota(r) {
+    if (r.rampas) return r.rampas;
+    const out = [], ac = r.acum, faixa = g => g >= 9 ? 'c' : g >= 6 ? 'b' : 'a'; let k = 0, cur = null;
+    for (const p of r.partes || []) {
+      const s0 = ac[k] || 0; k += (p.g ? p.g.length - 1 : 0); const s1 = ac[Math.min(k, ac.length - 1)] || s0;
+      const t = p.ti != null ? G.trechos[p.ti] : null;
+      if (!t || !p.s || !G.alt) { cur = null; continue; }
+      const de = p.s > 0 ? t.a : t.b, ate = p.s > 0 ? t.b : t.a, d = G.alt[ate] - G.alt[de], grau = d / Math.max(t.m, 40) * 100;
+      if (!(grau >= 4)) { cur = null; continue; }
+      const fx = faixa(grau);
+      if (cur && Math.abs(cur.s1 - s0) < 1 && cur.fx === fx) { cur.s1 = s1; cur.sobe += d; cur.m += t.m; }
+      else { cur = { s0, s1, sobe: d, m: t.m, fx, rua: p.nome || '' }; out.push(cur); }
+    }
+    for (const q of out) { q.grau = Math.round(q.sobe / Math.max(q.m, 40) * 100); q.sobe = Math.round(q.sobe); }
+    // pro aviso: uma subida "forte" é o começo de uma sequência de rampas 6%+ (o aviso vai no começo)
+    let ult = -1e9; for (const q of out) { if (q.fx !== 'a' && q.s0 - ult > 30) q.forte = true; if (q.fx !== 'a') ult = q.s1; }
+    // junta a sequência no primeiro pedaço forte (comprimento e grau médio)
+    for (let i = 0; i < out.length; i++) { const q = out[i]; if (!q.forte) continue; let s1 = q.s1, sobe = q.sobe, m = q.m; for (let j = i + 1; j < out.length && out[j].fx !== 'a' && !out[j].forte && out[j].s0 - s1 < 30; j++) { s1 = out[j].s1; sobe += out[j].sobe; m += out[j].m; } q.s1Seq = s1; q.grauSeq = Math.round(sobe / Math.max(m, 40) * 100); }
+    for (const q of out) if (q.forte) { q.s1 = Math.max(q.s1, q.s1Seq); q.grau = Math.max(q.grau, q.grauSeq); }
+    r.rampas = out;
+    return out;
+  }
+  function rampasGeo(r) {
+    const f = [];
+    if (!r || !r.acum) return { type: 'FeatureCollection', features: f };
+    let k = 0; const ac = r.acum, l = r.linha;
+    for (const p of r.partes || []) {
+      const i0 = k; k += (p.g ? p.g.length - 1 : 0);
+      const t = p.ti != null ? G.trechos[p.ti] : null; if (!t || !p.s || !G.alt) continue;
+      const de = p.s > 0 ? t.a : t.b, ate = p.s > 0 ? t.b : t.a, grau = (G.alt[ate] - G.alt[de]) / Math.max(t.m, 40) * 100;
+      if (!(grau >= 4)) continue;
+      const c = l.slice(i0, Math.min(k, l.length - 1) + 1).map(q => [q[1], q[0]]); if (c.length < 2) continue;
+      f.push({ type: 'Feature', properties: { k: grau >= 9 ? 'c' : grau >= 6 ? 'b' : 'a' }, geometry: { type: 'LineString', coordinates: c } });
+    }
+    return { type: 'FeatureCollection', features: f };
+  }
+  const SOBE_FRASES = {
+    forte: ['Em {d}, subida forte! Segura firme.', 'Ladeira braba chegando em {d}. Bora!', 'Atenção, subidona em {d}. Acelera com jeito!'],
+    normal: ['Ladeira chegando em {d}, bora!', 'Subida em {d}. Prepara o motor!', 'Em {d} começa uma subida. Vamos nessa!'],
+    garupa: ['Subida em {d}. Com garupa, vai com calma.', 'Ladeira em {d}. Com garupa, segura firme e vai com calma.', 'Em {d}, subida. Com garupa, devagar e sempre.'] };
   // frase pra voz: "Atenção: rua esburacada em 200 metros. Reduza a velocidade."
-  function falaPerigo(p, dist) {
+  function falaPerigo(p, dist, op = {}) {
     if (!p) return '';
+    if (p.tipo === 'subida') { const l = op.garupa ? SOBE_FRASES.garupa : p.grau >= 9 ? SOBE_FRASES.forte : SOBE_FRASES.normal; return l[Math.floor(Math.random() * l.length)].replace('{d}', dist >= 30 ? dizDist(dist) : 'poucos metros'); }
     const nome = PER_FALA[p.tipo] || 'perigo';
     let t = 'Atenção: ' + nome + (dist >= 30 ? ' em ' + dizDist(dist) : ' logo à frente');
     if (p.comprimento >= 100) t += ', por ' + dizDist(p.comprimento);
@@ -786,7 +834,7 @@
     // perfil salvo; na versão pessoal (cofre presente) já vem o do dono
     perfil() {
       const p = lerJ(CHPF, null); if (p && p.nome) return p;
-      if (self.CADEADO) return { nome: 'Bruno', apelido: 'Pantera', modelo: 'panda-r13', painel: 'barras', barras: 5, pronto: true };
+      if (self.CADEADO) return { nome: 'Bruno', apelido: 'Pantera', modelo: 'panda-r13', painel: 'barras', barras: 5, kmMedido: 47, kmMedidoQuando: 'nov/26', pronto: true };
       return null;
     },
     salvarPerfil(p) { const v = Object.assign({}, bateria.perfil() || {}, p || {}); delete v.pronto; return gravJ(CHPF, v) ? v : null; },
@@ -805,8 +853,10 @@
     // base de consumo (% por km plano, sem garupa): chute do modelo misturado com as viagens (barrinha pesa menos)
     base(p) {
       p = p || bateria.perfil() || {};
-      const mod = bateria.modelo(p.modelo), prior = 100 / mod.km;
-      let soma = prior * 1, peso = 1, n = 0, pesoV = 0;
+      // v7c: autonomia MEDIDA pelo dono (Pantera: 45 a 50 km em nov/26 -> 47 km) vale mais que o chute do modelo
+      const medido = +p.kmMedido || (self.CADEADO && p.modelo === 'panda-r13' ? 47 : 0);
+      const mod = bateria.modelo(p.modelo), prior = 100 / (medido || mod.km), pesoPrior = medido ? 3 : 1;
+      let soma = prior * pesoPrior, peso = pesoPrior, n = 0, pesoV = 0;
       for (const a of bateria.amostras()) {
         if (!a || a.modelo !== (p.modelo || 'outro') || !(a.km >= 2) || !(a.ini > a.fim)) continue;
         const kmEq = a.km + (a.ganho || 0) * SUBIDA_KM, x = (a.ini - a.fim) / (kmEq * bateria.fator(a));
@@ -815,7 +865,9 @@
         soma += xc * w; peso += w; n++; pesoV += w;
       }
       const pctKm = soma / peso;
-      return { pctKm, autonomia: Math.round(100 / pctKm), viagens: n, confianca: pesoV < 1 ? 'chute' : pesoV < 3 ? 'baixa' : pesoV < 7 ? 'média' : 'alta', chute: pesoV < 1 };
+      const fonte = medido ? 'medida' : 'chute';
+      return { pctKm, autonomia: Math.round(100 / pctKm), viagens: n, faltam: Math.max(0, 5 - n), fonte, medidoQuando: medido ? (p.kmMedidoQuando || 'nov/26') : '',
+        confianca: n >= 5 ? 'alta' : n >= 3 ? 'média' : n >= 1 ? 'baixa' : fonte, chute: !medido && n < 1 };
     },
     gasto(km, subida, c) { return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * bateria.base().pctKm * bateria.fator(c)); },
     // previsão pra uma rota: ida (r.m, r.ganho) e volta (mesmos km; a subida é a descida da ida)
@@ -844,5 +896,5 @@
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
     buscar, buscarOnline, relatos, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
     cofre, tempo, tempoUltimo, ruaPerto, bairroPerto, endereco, liberar() { ruasCache = null; },
-    pontoEm, rumoEm, manobraEm, perigosRota, falaPerigo, PERIGO_TXT: PER_TXT, perigoAcao, bateria };
+    pontoEm, rumoEm, manobraEm, perigosRota, falaPerigo, rampasGeo, PERIGO_TXT: PER_TXT, perigoAcao, bateria };
 })();
