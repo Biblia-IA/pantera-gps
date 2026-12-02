@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v8">
+<meta name="versao" content="novo-v9">
 <script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -295,6 +295,31 @@ body[data-tela="rota"] #btnIniciar::after,body[data-tela="chegou"] #btnInicio::a
 .primario:hover{box-shadow:0 12px 40px var(--neon-sombra),inset 0 -3px 0 rgba(0,0,0,.14),var(--neon-aro)}
 
 /* ---------- NAVEGAÇÃO ---------- */
+/* v9: ilha (modo mínimo da navegação, no estilo da ilha do iPhone) */
+#btnMini{position:absolute;right:8px;bottom:6px;width:30px;height:24px;border-radius:12px;display:grid;place-items:center;color:var(--mudo)}
+#btnMini .svg{width:18px;height:18px}
+#ilha{position:absolute;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:10px;height:44px;min-width:210px;padding:0 6px 0 8px;border-radius:24px;background:#000;color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 1px rgba(198,255,58,.25);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#ilha .iLinha{display:flex;align-items:center;gap:10px;width:100%}
+#ilha .iSeta{width:30px;height:30px;border-radius:10px;background:#C6FF3A;color:#0C1400;display:grid;place-items:center;flex:none}
+#ilha .iSeta .svg,#ilha .iSeta svg{width:20px;height:20px}
+#ilha .iTx{flex:1;min-width:0;font:700 16px/1 'Space Grotesk',sans-serif;white-space:nowrap}
+#ilha .iTx em{font-style:normal;font-size:11px;color:#9AA4B5;margin-left:2px}
+#ilha .iAnel{position:relative;width:34px;height:34px;flex:none}
+#ilha .iAnel svg{width:34px;height:34px;transform:rotate(-90deg)}
+#ilha .iAnel circle{fill:none;stroke-width:3.5}
+#ilha .iAnel .tr{stroke:rgba(198,255,58,.18)}
+#ilha .iAnel .ar{stroke:#C6FF3A;stroke-linecap:round;transition:stroke-dashoffset .6s ease;filter:drop-shadow(0 0 4px rgba(198,255,58,.7))}
+#ilha .iAnel b{position:absolute;inset:0;display:grid;place-items:center;font:700 10.5px 'Space Grotesk',sans-serif;color:#C6FF3A}
+#ilha .iGrande{display:none}
+#ilha.aberta{flex-direction:column;align-items:stretch;gap:6px;width:min(340px,calc(100vw - 24px));height:auto;padding:12px;border-radius:30px;animation:ilhaAbre .3s cubic-bezier(.2,.9,.2,1)}
+#ilha.aberta .iGrande{display:block}
+#ilha .iGrande small{display:block;color:#C9D1DE;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ilha .iPrev{display:block;width:100%;height:150px;border-radius:20px;background:#0B0F14;margin-top:8px}
+#ilha .iDica{display:block;text-align:center;font-size:11px;color:#6B7486;margin-top:6px}
+@keyframes ilhaAbre{from{transform:translateX(-50%) scale(.85);opacity:.6}to{transform:translateX(-50%) scale(1);opacity:1}}
+body.miniNav #ilha{display:flex}
+body.miniNav #faixa,body.miniNav #navBaixo,body.miniNav #perigo,body.miniNav #tempoPop{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@media (prefers-reduced-motion:reduce){#ilha.aberta{animation:none}}
 #faixa{position:absolute;top:calc(var(--st) + 10px);left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);max-width:460px;margin:0 auto;border-radius:26px;padding:12px 16px 12px 12px;display:flex;align-items:center;gap:14px}
 #manIcone{position:relative;width:72px;height:72px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);display:grid;place-items:center;flex:none;box-shadow:0 0 22px var(--neon-sombra),var(--neon-aro)}
 #manIcone::after{content:"";position:absolute;inset:-5px;border-radius:26px;border:3px solid var(--neon-forte);opacity:0;pointer-events:none}
@@ -798,6 +823,12 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       <div id="manTexto"></div>
       <div id="manRua"></div>
     </div>
+    <button id="btnMini" class="toque" type="button" aria-label="Minimizar a navegação (vira a ilha)"><i data-ic="chevron"></i></button>
+  </div>
+  <div id="ilha" role="button" tabindex="0" aria-label="Navegação minimizada. Toque pra abrir, segure pra ver o resumo">
+    <div class="iLinha"><span class="iSeta" id="ilhaSeta"></span><span class="iTx" id="ilhaTx">–</span>
+      <span class="iAnel"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="tr" cx="18" cy="18" r="15"/><circle class="ar" id="ilhaArco" cx="18" cy="18" r="15" stroke-dasharray="94.25" stroke-dashoffset="94.25"/></svg><b id="ilhaMin">0</b></span></div>
+    <div class="iGrande"><small id="ilhaRua"></small><svg class="iPrev" id="ilhaPrev" viewBox="-100 -75 200 150" aria-hidden="true"></svg><span class="iDica">Toque pra voltar ao mapa · segure pra fechar o resumo</span></div>
   </div>
   <div id="perigo" role="status" aria-live="polite"><span class="pIc" id="perigoIc"></span><span class="pTx"><b id="perigoTit"></b><small id="perigoSub"></small></span></div>
   <div id="pergunta" role="group" aria-label="Confirmar o aviso"><span id="perguntaTx"></span><div class="pBts"><button type="button" class="toque" data-r="sim">Sim</button><button type="button" class="toque" data-r="nao">Não</button><button type="button" class="toque" data-r="jaera">Já era</button></div></div>
@@ -1026,14 +1057,14 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=8"></script>
-<script src="rotas.js?v=8"></script>
-<script src="areas.js?v=8"></script>
-<script src="lugares.js?v=8"></script>
-<script src="ciclovias.js?v=8"></script>
-<script src="alagamentos.js?v=8"></script>
-<script src="perigos.js?v=8"></script>
-<script src="nucleo.js?v=8"></script>
+<script src="dados.js?v=9"></script>
+<script src="rotas.js?v=9"></script>
+<script src="areas.js?v=9"></script>
+<script src="lugares.js?v=9"></script>
+<script src="ciclovias.js?v=9"></script>
+<script src="alagamentos.js?v=9"></script>
+<script src="perigos.js?v=9"></script>
+<script src="nucleo.js?v=9"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function () {
@@ -2025,7 +2056,65 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var total = nav ? nav.rota.m : 0, sx = 'scaleX(' + (total ? Math.min(1, d.andado / total) : 0).toFixed(3) + ')';
     if (U.prog !== sx) { U.prog = sx; $('navProg').style.transform = sx; }
     pintarVel(d.vel);
+    pintarIlha(d, ic, total);
   }
+  // v9: ilha. Anel verde = quanto da viagem já foi; no meio, os minutos que faltam. Segurando: rua e prévia do caminho.
+  var ILHA = { on: false, aberta: false, ic: '', tPrev: 0 };
+  function pintarIlha(d, ic, total) {
+    if (!ILHA.on) return;
+    if (ILHA.ic !== ic) { ILHA.ic = ic; $('ilhaSeta').innerHTML = SETA[ic]; }
+    var m = d.manobra, par = N.km(Math.max(0, m.dist)).split(' ');
+    poe('ilhaTx', esc(par[0]) + '<em>' + esc(par[1] || '') + '</em>', true);
+    poe('ilhaMin', String(d.min));
+    var f = total ? Math.min(1, Math.max(0, d.andado / total)) : 0;
+    $('ilhaArco').setAttribute('stroke-dashoffset', (94.25 * (1 - f)).toFixed(1));
+    if (ILHA.aberta) {
+      poe('ilhaRua', m.icone === 'chegada' ? 'Chegando em ' + (E.destino ? E.destino.nome : 'seu destino') : (m.texto + (m.rua ? ' · ' + curto(m.rua) : '')));
+      var agora = performance.now(); if (agora - ILHA.tPrev > 180) { ILHA.tPrev = agora; previaIlha(); }
+    }
+  }
+  // caminho dos próximos ~500 m girado pro seu rumo, com a sua seta no meio de baixo
+  function previaIlha() {
+    if (!nav || !nav.pos) return;
+    var r = nav.rota, s0 = nav.s, fimS = r.acum[r.acum.length - 1], c = nav.pos, rad = nav.rumo * Math.PI / 180, k = Math.cos(c[0] * Math.PI / 180), F = 0.2;
+    function xy(p) {
+      var x = (p[1] - c[1]) * 111320 * k, y = (p[0] - c[0]) * 111320;
+      var xr = x * Math.cos(rad) - y * Math.sin(rad), yr = x * Math.sin(rad) + y * Math.cos(rad);
+      return [xr * F, -yr * F + 45];
+    }
+    var feito = [], falta = [];
+    for (var a = Math.max(0, s0 - 120); a < s0; a += 10) feito.push(xy(N.pontoEm(r, a)));
+    feito.push([0, 45]); falta.push([0, 45]);
+    for (var b = s0 + 10; b <= Math.min(fimS, s0 + 560); b += 10) falta.push(xy(N.pontoEm(r, b)));
+    if (s0 + 560 >= fimS) falta.push(xy(N.pontoEm(r, fimS)));
+    function pts(l) { return l.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); }
+    var fim = s0 + 560 >= fimS ? falta[falta.length - 1] : null;
+    $('ilhaPrev').innerHTML =
+      '<polyline points="' + pts(feito) + '" fill="none" stroke="#3A4250" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<polyline points="' + pts(falta) + '" fill="none" stroke="#C6FF3A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 4px rgba(198,255,58,.6))"/>' +
+      (fim ? '<circle cx="' + fim[0].toFixed(1) + '" cy="' + fim[1].toFixed(1) + '" r="6" fill="#fff" stroke="#C6FF3A" stroke-width="3"/>' : '') +
+      '<g transform="translate(0,45)"><circle r="12" fill="#C6FF3A" opacity=".22"/><path d="M0,-9 L7,7 L0,3 L-7,7 Z" fill="#fff" stroke="#0C1400" stroke-width="1.5" stroke-linejoin="round"/></g>';
+  }
+  function miniNav(on) {
+    ILHA.on = !!on; ILHA.aberta = false; ILHA.ic = '';
+    $('ilha').classList.remove('aberta');
+    document.body.classList.toggle('miniNav', ILHA.on);
+    if (ILHA.on && nav && nav.ult) guia();
+  }
+  (function () {
+    var el = $('ilha'), t = 0, longo = false;
+    function solta() { clearTimeout(t); t = 0; }
+    el.addEventListener('pointerdown', function () { longo = false; solta(); t = setTimeout(function () {
+      longo = true; ILHA.aberta = !ILHA.aberta; el.classList.toggle('aberta', ILHA.aberta);
+      try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+      if (ILHA.aberta) { ILHA.tPrev = 0; if (nav && nav.ult) guia(); }
+    }, 450); });
+    el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta); el.addEventListener('pointerleave', solta);
+    el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    el.addEventListener('click', function () { if (longo) { longo = false; return; } miniNav(false); });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); miniNav(false); } });
+    $('btnMini').addEventListener('click', function (e) { e.stopPropagation(); miniNav(true); });
+  })();
   function pintarComeco(r) {
     var m0 = r.manobras[0], min0 = Math.max(1, r.min || 0);
     pintarNav({ falta: r.m, min: min0, chega: hora(min0), andado: 0, manobra: { dist: m0.s, icone: m0.icone, texto: m0.texto, rua: m0.rua } });
@@ -2068,6 +2157,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     cancelarCalc(); alvo = opAtual(); pintarModo();
     if (vozSalva === null) { vozSalva = '1'; E.som = true; grava('pub-voz', '1'); renderSom(); }   // padrão: voz ligada a partir do 1º Iniciar
     travarTela();
+    semDesfazer();
     var previa = !!ORIGEM, real = !previa && !simulando();       // De diferente da minha localização: é prévia (anda sozinha, não grava)
     pararPegar();
     pararLocalizar();                                            // um "watch" de GPS por vez: na navegação quem ouve é o seguir()
@@ -2101,7 +2191,16 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     }, reduz ? 60 : 960);
   }
 
-  var ATRASO = 1.0;                              // v7: o GPS do celular chega ~1 s atrasado; a bolinha é projetada à frente esse tanto
+  // v9: o iPhone mostra "Agite para desfazer" quando a página guarda texto digitado e o celular treme no guidão.
+  // Ao começar a navegar: tira o foco e regrava cada campo (zera o histórico de desfazer).
+  function semDesfazer() {
+    try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (err) {}
+    try { var sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); } catch (err) {}
+    document.querySelectorAll('input[type="search"],input[type="text"],textarea').forEach(function (el) {
+      try { var v = el.value; el.value = ''; el.value = v; } catch (err) {}
+    });
+  }
+  var ATRASO = 1.3;                              // v7: o GPS do celular chega ~1 s atrasado; a bolinha é projetada à frente esse tanto
   function proxManobraS(r, s) { var ms = r.manobras; for (var k = 0; k < ms.length; k++) if (ms[k].s > s + 0.5) return ms[k].s; return r.acum[r.acum.length - 1]; }
   function aoTique(d) {
     if (!nav || !d) return;
@@ -2127,7 +2226,12 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     nav.t0 = agora; nav.quieto = false;
     // alvo: onde a pessoa está AGORA (sinal + v × atraso, até 15 m), sem passar da próxima manobra
     nav.lim = Math.min(proxManobraS(r, d.andado), fimS);
-    var alvo = Math.min(d.andado + (nav.real ? Math.min(15, nav.v * ATRASO) : 0), nav.lim);
+    // v9: perto da esquina, se o rumo do próprio GPS já bate com a rua de saída, a seta passa da esquina sem esperar
+    if (nav.real && d.curso != null && nav.lim < fimS && nav.lim - d.andado < 30) {
+      var saida = N.rumoEm(r, nav.lim + 12);
+      if (saida != null && Math.abs(dAng(d.curso, saida)) < 35) nav.lim = Math.min(proxManobraS(r, nav.lim + 1), fimS);
+    }
+    var alvo = Math.min(d.andado + (nav.real ? Math.min(20, nav.v * ATRASO) : 0), nav.lim);
     if (alvo < d.andado) alvo = d.andado;
     if (nav.primeiro || Math.abs(alvo - nav.s) > 250) { nav.s = alvo; nav.primeiro = false; }
     nav.sT = volta ? Math.max(alvo, nav.s) : alvo; nav.tFix = agora; nav.va = volta ? 0 : nav.v;
@@ -2175,16 +2279,16 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     if (nav.ult) {
       // alvo andando: o do último sinal + v × tempo desde ele (no máximo 1,5 s de chute), sem passar da manobra
       var dtFix = Math.min(1.5, Math.max(0, (t - nav.tFix) / 1000));
-      var tau = 0.18, alvo = Math.min(nav.sT + nav.va * (dtFix + tau), nav.lim, fimS);
+      var tau = 0.14, alvo = Math.min(nav.sT + nav.va * (dtFix + tau), nav.lim, fimS);
       if (alvo < nav.s && nav.s - alvo < 10) alvo = nav.s;               // voltou < 10 m: segura (não treme)
       var ds = (alvo - nav.s) * (1 - Math.exp(-dt / (tau * 1000)));
       nav.s += ds;
       if (t - nav.tUi > 200) { nav.tUi = t; guia(); }
-      var rm = N.rumoEm(r, nav.s); if (rm != null) nav.alvo = rm;
+      var rm = N.rumoEm(r, Math.min(nav.s + Math.min(12, 3 + nav.va * 0.9), fimS)); if (rm != null) nav.alvo = rm;   // v9: começa a girar antes da esquina
       var giro = dAng(nav.rumo, nav.alvo);
       if (Math.abs(ds) < 0.02 && Math.abs(giro) < 0.2) { if (nav.quieto) return; nav.quieto = true; } else nav.quieto = false;
       nav.pos = N.pontoEm(r, nav.s) || nav.pos;
-      nav.rumo = (nav.rumo + giro * (1 - Math.exp(-dt / 130)) + 360) % 360;
+      nav.rumo = (nav.rumo + giro * (1 - Math.exp(-dt / 90)) + 360) % 360;
     } else {
       var giro0 = dAng(nav.rumo, nav.alvo);
       if (Math.abs(giro0) < 0.2) { if (nav.quieto) return; nav.quieto = true; }
@@ -2392,6 +2496,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     escondePerigo(); escondePergunta(); $('btnVersao').hidden = true;
     cancelAnimationFrame(raf); raf = 0;
     nav = null;
+    miniNav(false);
     $('btnRecentrar').hidden = true;
     $('seloPrevia').hidden = true; $('alertas').hidden = false;
     armarSair(false);
@@ -3407,7 +3512,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v8';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v9';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere

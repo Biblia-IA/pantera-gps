@@ -603,9 +603,9 @@
       const falta = rota.acum.at(-1) - andado, min = Math.max(1, Math.round(falta / 1000 / 25 * 60)), chegou = falta < 25;
       cb({ p: [a[0] + (b[0] - a[0]) * pr.t, a[1] + (b[1] - a[1]) * pr.t], bruto: p, real: true, rumo, andado, falta, min,
         chega: new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        manobra: manobraEm(rota, andado), chegou, precisao: acc, vel: v >= 0 && v != null ? v * 3.6 : null });
+        manobra: manobraEm(rota, andado), chegou, precisao: acc, curso: v > 1.5 && h != null && !Number.isNaN(h) ? h : null, vel: v >= 0 && v != null ? v * 3.6 : null });
       if (chegou) { fim = true; navigator.geolocation.clearWatch(id); }
-    }, e => { if (op.erro) op.erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
+    }, e => { if (op.erro) op.erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });   // v9: sem posição guardada (era até 1 s velha)
     return { parar() { fim = true; try { navigator.geolocation.clearWatch(id); } catch {} } };
   }
   // localizar(cb, erro) -> {parar()} : posição atual pra tela inicial. cb({p, precisao, dentro}) ; dentro = está na área com mapa
