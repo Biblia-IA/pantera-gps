@@ -39,6 +39,25 @@
 //   Nucleo.linha(rota)             -> GeoJSON da rota;  Nucleo.km(m) -> "1,2 km";  Nucleo.falar(txt, urgente)
 //   Nucleo.narrador()              -> { iniciar(nomeDestino), evento(e) }: devolve {texto, urgente} pra passar ao falar(), ou null.
 //                                    Avisa cada curva de longe (~400 m), perto (~100 m) e na hora, mais "siga em frente por X" e a chegada.
+//   v7 (01/12): narrador por TEMPO quando e.vel existe (mín. 12 km/h no cálculo): de longe ~20–30 s, perto ~8–12 s, "Agora" ~4,3 s
+//                (3,5 s + 0,8 s de latência da fala). Sem e.vel volta pras distâncias. Curvas a < 40 m: "Vire à direita e logo depois à esquerda".
+//   v7: o "manobra" do cb (simular/seguir) também traz s (metros da manobra na rota) e, se a seguinte vem a < 40 m, logo:'esquerda'|'direita'.
+//       simular() agora informa vel (km/h da simulação).
+//   v7: Nucleo.pontoEm(rota, s) -> [lat,lon] a s metros da rota;  Nucleo.rumoEm(rota, s) -> rumo da linha ali;  Nucleo.manobraEm(rota, s)
+//   v7 perigos: toda rota traz r.perigos = [{id, s, tipo, nivel:1|2|3, texto, rua, comprimento?, chuva?, voce?, p:[lat,lon], linha?:[[lon,lat]...]}]
+//        tipo: 'buraco'|'cratera'|'lombada-ruim'|'desnivel' (pontos de perigos.js, e os buracos que VOCÊ marcou nos últimos 30 dias)
+//              'esburacada'|'terra'|'paralelepipedo'|'cascalho' (rua ruim de perigos.js que coincide com a rota por >= 40 m: s = início, comprimento)
+//              'alagamento' (alagamentos.js; chuva:true = só avise quando estiver chovendo)
+//        Nucleo.perigosRota(rota) recalcula (ex.: depois de um relato novo). Nucleo.falaPerigo(perigo, dist) -> frase pra voz.
+//        Roteador: rua ruim nível 3 ou terra ×1,6; nível 2 ×1,25; nível 1 e pontos não mudam a rota.
+//   v7b: itens do perigos.js com `ate` vencido somem; `data` vira p.data (pra "relatado em nov/26").
+//        Nucleo.perigoAcao(perigo, 'confirmado'|'consertado', p) grava o relato (com o id do perigo) e:
+//          confirmado = renova a validade NESTE aparelho por 3 meses; consertado = esconde o perigo neste aparelho.
+//        Alagamento no roteador: ×6 (era ×30); se o desvio passar de 1,6× a rota normal, a normal vira a 1ª
+//          (r.passaAlag = true, r.rotulo 'Recomendado') e a desviada fica como alternativa ('Desvia da água').
+//        narrador().evento(e): o modo por TEMPO só vale com e.porTempo = true; sem isso, distâncias de antes.
+//        Nucleo.bateria: perfil, leitura da bateria, previsão de gasto (ida e volta) e aprendizado do consumo. Tudo no aparelho.
+//        r.perda = metros de descida da rota (vira a subida da volta).
 (function () {
   'use strict';
   const M = self.MAPA, G = Rotas.carregar(M);
@@ -156,6 +175,7 @@
     registrar(tipo, p, extra = {}) {
       const d = new Date(), reg = { tipo, p: [+p[0].toFixed(5), +p[1].toFixed(5)], rua: ruaPerto(p), quando: d.toISOString(), dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d),
         vel: extra.vel != null ? Math.round(extra.vel) : null, destino: extra.destino || '' };
+      if (extra.perigo) reg.perigo = String(extra.perigo);   // v7b: confirmado / consertado de um perigo (id)
       const v = lerR(); v.unshift(reg); try { localStorage.setItem(CHR, JSON.stringify(v.slice(0, 500))); } catch {}
       return reg;
     },
@@ -187,7 +207,173 @@
     }
     manobras.push({ s: acum.at(-1), icone: 'chegada', texto: 'Chegada', rua: '' });
     r.acum = acum; r.manobras = manobras; r.geojson = linha(r);
+    try { perigosRota(r); } catch { r.perigos = []; }
+    try { const a0 = altEm(l[0]), a1 = altEm(l.at(-1)); r.perda = a0 != null && a1 != null ? Math.max(0, Math.round((r.ganho || 0) - (a1 - a0))) : Math.round(r.ganho || 0); } catch { r.perda = Math.round(r.ganho || 0); }
     return r;
+  }
+  // altitude do nó do mapa mais perto do ponto (null se o mapa não tiver altitude)
+  function altEm(p) {
+    if (!G.alt || !G.pos) return null; let m = 1e18, a = null;
+    for (let i = 0; i < G.pos.length; i++) { const q = G.pos[i], d = (q[0] - p[0]) ** 2 + ((q[1] - p[1]) * 0.925) ** 2; if (d < m) { m = d; a = G.alt[i]; } }
+    return a == null || Number.isNaN(+a) ? null : +a;
+  }
+  // ---------- v7: posição, rumo e manobra a s metros da rota ----------
+  function pontoEm(r, s) {
+    const l = r.linha, ac = r.acum; if (!l || !ac || l.length < 2) return l && l[0] ? [l[0][0], l[0][1]] : null;
+    s = Math.max(0, Math.min(ac.at(-1), s));
+    let lo = 1, hi = ac.length - 1;
+    while (lo < hi) { const md = (lo + hi) >> 1; if (ac[md] < s) lo = md + 1; else hi = md; }
+    const a = l[lo - 1], b = l[lo], f = (s - ac[lo - 1]) / ((ac[lo] - ac[lo - 1]) || 1);
+    return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+  }
+  function rumoEm(r, s) {
+    const a = pontoEm(r, s - 6), b = pontoEm(r, s + 6);
+    return a && b && (a[0] !== b[0] || a[1] !== b[1]) ? azim(a, b) : null;
+  }
+  // próxima manobra depois de s (como o cb do simular/seguir): {dist, icone, texto, rua, s, logo?, logoS?}
+  function manobraEm(r, s) {
+    const ms = r.manobras; let i = ms.findIndex(m => m.s > s + 5); if (i < 0) i = ms.length - 1;
+    const m = ms[i], n = ms[i + 1], o = { dist: m.s - s, icone: m.icone, texto: m.texto, rua: m.rua, s: m.s };
+    if (n && m.icone !== 'chegada' && n.icone !== 'chegada' && n.lado && n.s - m.s < 40) { o.logo = n.lado; o.logoS = n.s; }
+    return o;
+  }
+
+  // ---------- v7: perigos na rota (perigos.js, buracos que você marcou, alagamentos) ----------
+  const PER_TXT = { buraco: 'Buraco à frente', cratera: 'Cratera à frente', 'lombada-ruim': 'Lombada ruim', desnivel: 'Desnível na pista', esburacada: 'Rua esburacada',
+    terra: 'Rua de terra', paralelepipedo: 'Paralelepípedo', cascalho: 'Cascalho na pista', alagamento: 'Ponto de alagamento' };
+  const PER_FALA = { buraco: 'buraco', cratera: 'cratera', 'lombada-ruim': 'lombada ruim', desnivel: 'desnível na pista', esburacada: 'rua esburacada',
+    terra: 'rua de terra', paralelepipedo: 'trecho de paralelepípedo', cascalho: 'cascalho na pista', alagamento: 'ponto de alagamento' };
+  // ruas ruins do perigos.js em segmentos (com grade pra achar rápido); refaz se o arquivo trocar
+  let PSEG = null, PSEG_DE = null;
+  function segsPerigo() {
+    const P = self.PERIGOS;
+    if (PSEG && PSEG_DE === P) return PSEG;
+    PSEG_DE = P; const segs = [];
+    ((P && P.ruas) || []).forEach((r, k) => { for (const tr of r.trechos || []) for (let j = 1; j < (tr || []).length; j++) segs.push([tr[j - 1], tr[j], k]); });
+    PSEG = { segs, gr: segs.length ? grade(segs) : null };
+    return PSEG;
+  }
+  // rua ruim (índice em PERIGOS.ruas) que corre junto do pedaço a-b (meio a < 12 m e mesma direção), ou -1
+  function ruaRuimEm(a, b) {
+    const S = segsPerigo(); if (!S.gr) return -1;
+    const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], az = azim(a, b);
+    let melhor = -1, dm = 12;
+    for (const i of S.gr.perto(m, 20)) {
+      const [c, d, k] = S.segs[i], dd = dSeg(m, c, d); if (dd > dm) continue;
+      const dif = Math.abs(((azim(c, d) - az + 540) % 360) - 180); if (dif < 35 || dif > 145) { dm = dd; melhor = k; }
+    }
+    return melhor;
+  }
+  // roteador: Map trecho -> multiplicador (nível 3 ou terra ×1,6; nível 2 ×1,25)
+  let TPER = null, TPER_DE = null;
+  function trechosPerigo() {
+    if (TPER && TPER_DE === self.PERIGOS) return TPER;
+    TPER = new Map(); TPER_DE = self.PERIGOS;
+    const ruas = (self.PERIGOS && self.PERIGOS.ruas) || []; if (!ruas.length || !segsPerigo().gr) return TPER;
+    const fator = r => r ? ((+r.nivel >= 3 || r.motivo === 'terra') ? 1.6 : +r.nivel === 2 ? 1.25 : 1) : 1;
+    G.trechos.forEach((t, i) => {
+      let ok = 0, n = 0, f = 1;
+      for (let j = 1; j < t.g.length; j++) { n++; const k = ruaRuimEm(t.g[j - 1], t.g[j]); if (k >= 0) { ok++; f = Math.max(f, fator(ruas[k])); } }
+      if (n && ok / n >= 0.6 && f > 1) TPER.set(i, f);
+    });
+    return TPER;
+  }
+  // ponto p na linha da rota: {d (m até a linha), s} do trecho mais perto, só se d <= raio
+  function naRota(r, p, raio) {
+    const l = r.linha, ac = r.acum, k = Math.cos(p[0] * Math.PI / 180), gLa = raio / 111320 + 1e-5, gLo = gLa / k; let best = null;
+    for (let i = 1; i < l.length; i++) {
+      const a = l[i - 1], b = l[i];
+      if (p[0] < Math.min(a[0], b[0]) - gLa || p[0] > Math.max(a[0], b[0]) + gLa || p[1] < Math.min(a[1], b[1]) - gLo || p[1] > Math.max(a[1], b[1]) + gLo) continue;
+      const ax = (a[1] - p[1]) * k, ay = a[0] - p[0], dx = (b[1] - a[1]) * k, dy = b[0] - a[0], L = dx * dx + dy * dy;
+      const t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0, d = Math.hypot(ax + t * dx, ay + t * dy) * 111320;
+      if (d <= raio && (!best || d < best.d - 0.5)) best = { d, s: ac[i - 1] + t * (ac[i] - ac[i - 1]) };
+    }
+    return best;
+  }
+  // v7b: validade (campo `ate` do arquivo, renovada aqui por "confirmado") e perigos escondidos neste aparelho ("consertado")
+  const CHP = 'pub-perigos-local', TRES_MESES = 92 * 864e5;
+  const lerPL = () => { try { const v = JSON.parse(localStorage.getItem(CHP)); return v && typeof v === 'object' ? { ocultos: v.ocultos || {}, renovado: v.renovado || {} } : { ocultos: {}, renovado: {} }; } catch { return { ocultos: {}, renovado: {} }; } };
+  // escondido aqui, a não ser que o arquivo traga um relato MAIS NOVO que o "não tem mais" (o buraco voltou)
+  function ocultoLocal(id, data) { const o = lerPL().ocultos[id]; if (!o) return false; const d = Date.parse(data || ''); return !(d > Date.parse(o)); }
+  function perigoValido(id, x) {
+    if (ocultoLocal(id, x && x.data)) return false;
+    const ate = Date.parse((x && x.ate) || ''); if (!ate) return true;
+    const ren = Date.parse(lerPL().renovado[id] || ''); const fim = Math.max(ate, ren ? ren + TRES_MESES : 0);
+    return Date.now() <= fim + 864e5;   // vale até o fim do dia do `ate`
+  }
+  const ruaId = k => { const ru = ((self.PERIGOS && self.PERIGOS.ruas) || [])[k]; return 'rua-' + ((ru && (ru.id || ru.nome)) || k); };
+  const ruaValida = k => { const ru = ((self.PERIGOS && self.PERIGOS.ruas) || [])[k]; return !!ru && perigoValido(ruaId(k), ru); };
+  // perigoAcao(perigo, 'confirmado'|'consertado', p) -> o relato gravado
+  function perigoAcao(pg, acao, p) {
+    if (!pg || !pg.id) return null;
+    const v = lerPL(), agora = new Date().toISOString();
+    if (acao === 'consertado') v.ocultos[pg.id] = agora; else { v.renovado[pg.id] = agora; delete v.ocultos[pg.id]; }
+    try { localStorage.setItem(CHP, JSON.stringify(v)); } catch {}
+    return relatos.registrar(acao === 'consertado' ? 'consertado' : 'confirmado', p || pg.p, { perigo: pg.id });
+  }
+  // perigosRota(r): calcula r.perigos (ordenados por s) e devolve a lista
+  function perigosRota(r) {
+    const out = [], l = r.linha; if (!l || l.length < 2 || !r.acum) { r.perigos = out; return out; }
+    let la0 = 1e9, la1 = -1e9, lo0 = 1e9, lo1 = -1e9;
+    for (const p of l) { if (p[0] < la0) la0 = p[0]; if (p[0] > la1) la1 = p[0]; if (p[1] < lo0) lo0 = p[1]; if (p[1] > lo1) lo1 = p[1]; }
+    const fora = (p, m) => !p || p[0] < la0 - m / 111320 || p[0] > la1 + m / 111320 || p[1] < lo0 - m / KX || p[1] > lo1 + m / KX;
+    const P = self.PERIGOS || {}, pontos = [];
+    for (const x of P.pontos || []) if (x && Array.isArray(x.p)) { const id = x.id || ('p' + x.p.join(',')); if (!perigoValido(id, x)) continue; pontos.push({ id, tipo: x.tipo || 'buraco', nivel: Math.max(1, Math.min(3, +x.nivel || 1)), rua: x.rua || '', p: x.p, data: x.data || '' }); }
+    // os buracos que a própria pessoa marcou nos últimos 30 dias (nível 2)
+    const lim = Date.now() - 30 * 864e5;
+    for (const x of lerR()) if (x && x.tipo === 'buraco' && Array.isArray(x.p) && Date.parse(x.quando) >= lim && !ocultoLocal('voce' + x.p.join(','), x.quando)) pontos.push({ id: 'voce' + x.p.join(','), tipo: 'buraco', nivel: 2, rua: x.rua || '', p: x.p, voce: true, data: x.quando });
+    for (const x of pontos) {
+      if (fora(x.p, 25)) continue;
+      const pr = naRota(r, x.p, 20); if (!pr) continue;
+      // repetido (o mesmo buraco no arquivo e marcado por você): fica um só, com o nível maior
+      const ig = out.find(o => !o.comprimento && Math.abs(o.s - pr.s) < 15 && Rotas.metros(o.p, x.p) < 15);
+      if (ig) { ig.nivel = Math.max(ig.nivel, x.nivel); if (x.voce) ig.voce = true; continue; }
+      out.push({ id: x.id, s: pr.s, tipo: x.tipo, nivel: x.nivel, texto: PER_TXT[x.tipo] || 'Perigo à frente', rua: x.rua || '', p: x.p, voce: !!x.voce, data: x.data || '' });
+    }
+    // alagamento: o ponto (ou a linha de pontos) a até 40 m da rota; ou o mais perto, se a rota já passa pelas quadras dele (r.alagamentos)
+    for (const a of self.ALAGAMENTOS || []) {
+      const ps = (a && a.pts) || []; if (!ps.length || ps.every(p => fora(p, 200))) continue;
+      let best = null; for (const p of ps) { const pr = naRota(r, p, (r.alagamentos || []).includes(a.nome) ? Math.max(40, a.r || 0) : 40); if (pr && (!best || pr.d < best.d)) best = { ...pr, p }; }
+      if (best) out.push({ id: 'alag-' + (a.id || a.nome), s: best.s, tipo: 'alagamento', nivel: 2, texto: PER_TXT.alagamento, rua: a.nome || '', p: best.p, chuva: true });
+    }
+    // ruas ruins: pedaços de até 15 m da rota que correm junto de uma rua do perigos.js; trechos de >= 40 m viram um aviso
+    const ruas = P.ruas || [];
+    if (ruas.length && segsPerigo().gr) {
+      const ac = r.acum, runs = []; let cur = null;
+      for (let i = 1; i < l.length; i++) {
+        const a = l[i - 1], b = l[i], L = ac[i] - ac[i - 1]; if (L <= 0) continue;
+        const n = Math.max(1, Math.ceil(L / 15));
+        for (let j = 0; j < n; j++) {
+          const f0 = j / n, f1 = (j + 1) / n, pa = [a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0], pb = [a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1];
+          let k = fora(pa, 30) ? -1 : ruaRuimEm(pa, pb); if (k >= 0 && !ruaValida(k)) k = -1;
+          const s0 = ac[i - 1] + L * f0, s1 = ac[i - 1] + L * f1;
+          if (k < 0) continue;
+          if (cur && cur.k === k && s0 - cur.s1 <= 25) cur.s1 = s1; else { cur = { k, s0, s1 }; runs.push(cur); }
+        }
+      }
+      for (const c of runs) {
+        const comp = c.s1 - c.s0; if (comp < 40) continue;
+        const ru = ruas[c.k], tipo = ru.motivo || 'esburacada', linhaR = [];
+        for (let s = c.s0; s < c.s1; s += 8) { const q = pontoEm(r, s); linhaR.push([q[1], q[0]]); }
+        const qf = pontoEm(r, c.s1); linhaR.push([qf[1], qf[0]]);
+        out.push({ id: ruaId(c.k), data: ru.data || '', s: c.s0, tipo, nivel: Math.max(1, Math.min(3, +ru.nivel || 1)), texto: PER_TXT[tipo] || 'Rua ruim', rua: ru.nome || '', comprimento: Math.round(comp), p: pontoEm(r, c.s0), linha: linhaR });
+      }
+    }
+    out.sort((a, b) => a.s - b.s);
+    r.perigos = out;
+    return out;
+  }
+  // frase pra voz: "Atenção: rua esburacada em 200 metros. Reduza a velocidade."
+  function falaPerigo(p, dist) {
+    if (!p) return '';
+    const nome = PER_FALA[p.tipo] || 'perigo';
+    let t = 'Atenção: ' + nome + (dist >= 30 ? ' em ' + dizDist(dist) : ' logo à frente');
+    if (p.comprimento >= 100) t += ', por ' + dizDist(p.comprimento);
+    t += '.';
+    if (p.tipo === 'alagamento') t += ' Cuidado com a água.';
+    else if (p.nivel >= 2 || p.comprimento) t += ' Reduza a velocidade.';
+    else t += ' Tome cuidado.';
+    return t;
   }
   function rotas(de, para, op = {}) {
     // lugares do cofre (versão pessoal): chegada pela rua certa e rotas combinadas com o dono
@@ -213,7 +399,15 @@
     // desviando de alagamento: se o desvio ficou bem mais longo, o caminho de sempre entra como última opção ("Sem desvio"), com o aviso
     if (op.alagamento) {
       const normal = Rotas.rota(G, de, para, { ...o, extra: extraBase(false) });
-      if (normal) { marcarRota(normal); if (normal.alagamentos.length && lista[0].m > normal.m * 1.3) { normal.rotulo = 'Sem desvio'; lista.push(normal); } }
+      if (normal) {
+        marcarRota(normal);
+        if (normal.alagamentos.length && lista[0].m > normal.m * 1.6) {
+          // v7b: desvio longo demais: a de sempre vira a 1ª (com o aviso) e a que desvia fica como opção
+          normal.rotulo = 'Recomendado'; normal.passaAlag = true; normal.desviaAlag = false;
+          if (!lista[0].rotulo) lista[0].rotulo = 'Desvia da água';
+          lista = [normal, ...lista].slice(0, 4);
+        } else if (normal.alagamentos.length && lista[0].m > normal.m * 1.3) { normal.rotulo = 'Sem desvio'; lista.push(normal); }
+      }
     }
     return lista.map(preparar);
   }
@@ -228,10 +422,10 @@
       let i = ac.findIndex(a => a >= s); if (i < 1) i = 1;
       const a = l[i - 1], b = l[i], f = (s - ac[i - 1]) / ((ac[i] - ac[i - 1]) || 1);
       const p = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], falta = ac.at(-1) - s;
-      const m = rota.manobras.find(m => m.s > s + 5) || rota.manobras.at(-1), min = Math.max(1, Math.round(falta / 1000 / 25 * 60));
+      const min = Math.max(1, Math.round(falta / 1000 / 25 * 60));
       const chegou = falta < 12;
       cb({ p, rumo: azim(a, b), andado: s, falta, min, chega: new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        manobra: { dist: m.s - s, icone: m.icone, texto: m.texto, rua: m.rua }, chegou });
+        manobra: manobraEm(rota, s), chegou, vel: passo / ms * 3600 });   // v7: vel = km/h da simulação
       if (chegou) clearInterval(id);
     };
     const id = setInterval(tique, ms); tique();
@@ -303,13 +497,33 @@
     async abrir(pin) {
       const C = self.CADEADO, b = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
       const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(pin)), 'PBKDF2', false, ['deriveKey']);
-      const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(C.sal), iterations: C.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      const k = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b(C.sal), iterations: C.n, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
       const l = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(C.iv) }, k, b(C.dados))));
-      PRIV = normPriv(l); try { localStorage.setItem('pub-cofre', JSON.stringify({ iv: C.iv, lugares: l })); } catch {}
+      // v7b: guarda também a chave (no mesmo lugar dos lugares já abertos): versão nova do cadeado.js com o mesmo PIN não pede de novo
+      let kb = ''; try { kb = btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('raw', k)))); } catch {}
+      PRIV = normPriv(l); try { localStorage.setItem('pub-cofre', JSON.stringify({ iv: C.iv, sal: C.sal, n: C.n, k: kb, lugares: l })); } catch {}
       return cofre.lugares();
     },
     // lembrar() -> true se este aparelho já abriu o cofre antes (não pede o PIN de novo)
-    lembrar() { try { const g = JSON.parse(localStorage.getItem('pub-cofre')); if (g && self.CADEADO && g.iv === self.CADEADO.iv) { PRIV = normPriv(g.lugares); return PRIV.length > 0; } } catch {} return false; },
+    // v7b: antes só valia se o cadeado.js fosse idêntico (mesmo iv): toda versão nova pedia o PIN de novo.
+    // Agora: com a chave guardada, abre o cadeado novo sozinho; sem dar, segue com os lugares que já tinha.
+    lembrar() {
+      try {
+        const g = JSON.parse(localStorage.getItem('pub-cofre')), C = self.CADEADO;
+        if (!g || !C || !Array.isArray(g.lugares)) return false;
+        PRIV = normPriv(g.lugares);
+        if (g.iv !== C.iv && g.k && g.sal === C.sal && g.n === C.n) (async () => {
+          try {
+            const b = t => Uint8Array.from(atob(t), c => c.charCodeAt(0)), k = await crypto.subtle.importKey('raw', b(g.k), 'AES-GCM', false, ['decrypt']);
+            const l = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(C.iv) }, k, b(C.dados))));
+            PRIV = normPriv(l); localStorage.setItem('pub-cofre', JSON.stringify({ ...g, iv: C.iv, lugares: l }));
+          } catch {}
+        })();
+        return PRIV.length > 0;
+      } catch {} return false;
+    },
+    // confere um PIN sem mexer em nada (bloqueio ao abrir): Promise<boolean>
+    async confere(pin) { try { await cofre.abrir(pin); return true; } catch { return false; } },
     trancar() { PRIV = []; try { localStorage.removeItem('pub-cofre'); } catch {} },
   };
 
@@ -338,10 +552,10 @@
       fora = 0; andado = pr.s;
       const l = rota.linha, a = l[pr.i - 1], b = l[pr.i], v = g.coords.speed, h = g.coords.heading;
       const rumo = v > 1.5 && h != null && !Number.isNaN(h) ? h : azim(a, b);
-      const falta = rota.acum.at(-1) - andado, m = rota.manobras.find(m => m.s > andado + 5) || rota.manobras.at(-1), min = Math.max(1, Math.round(falta / 1000 / 25 * 60)), chegou = falta < 25;
+      const falta = rota.acum.at(-1) - andado, min = Math.max(1, Math.round(falta / 1000 / 25 * 60)), chegou = falta < 25;
       cb({ p: [a[0] + (b[0] - a[0]) * pr.t, a[1] + (b[1] - a[1]) * pr.t], bruto: p, real: true, rumo, andado, falta, min,
         chega: new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        manobra: { dist: m.s - andado, icone: m.icone, texto: m.texto, rua: m.rua }, chegou, precisao: acc, vel: v >= 0 && v != null ? v * 3.6 : null });
+        manobra: manobraEm(rota, andado), chegou, precisao: acc, vel: v >= 0 && v != null ? v * 3.6 : null });
       if (chegou) { fim = true; navigator.geolocation.clearWatch(id); }
     }, e => { if (op.erro) op.erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });
     return { parar() { fim = true; try { navigator.geolocation.clearWatch(id); } catch {} } };
@@ -391,7 +605,7 @@
   // As duas listas viram "op.extra" do Rotas: um multiplicador por quadra (índice do trecho).
   //   ciclovia/ciclofaixa mapeada (ciclovias.js + highway=cycleway do grafo): × 0,85 (preferência leve)
   //   alagamento (alagamentos.js), só com a opção ligada E chovendo: × 30 nas quadras a menos de r metros do ponto
-  const CICLO_F = 0.85, ALAG_F = 30;
+  const CICLO_F = 0.85, ALAG_F = 6;   // v7b: alagamento ×6 (×30 mandava atravessar a cidade)
   // distância (m) de p até o segmento a-b, tudo [lat,lon]
   const dSeg = (p, a, b) => Rotas.distSeg(p, a, b);
   // grade de ~110 m pra achar rápido os segmentos perto de um ponto
@@ -444,6 +658,7 @@
     const ex = new Map();
     for (const i of trechosCiclo()) ex.set(i, CICLO_F);
     if (alag) for (const i of trechosAlag().keys()) ex.set(i, (ex.get(i) || 1) * ALAG_F);
+    try { for (const [i, f] of trechosPerigo()) ex.set(i, (ex.get(i) || 1) * f); } catch {}   // v7: rua ruim (perigos.js) fica mais "cara"
     return ex;
   }
   // o que a rota tem de ciclovia (m) e por quais pontos de alagamento ela passa (nomes)
@@ -522,28 +737,112 @@
   // narrador(): devolve { iniciar(nomeDestino), evento(e) } ; evento recebe o mesmo "e" do simular (ou do GPS) e devolve
   // { texto, urgente } quando tem algo a dizer, ou null. Cada curva é avisada em até 3 momentos: de longe, perto e na hora.
   function narrador() {
-    let dito = new Map(), ultima = null, chegou = false;
+    let dito = new Map(), chegou = false;
+    const LAT = 0.8;   // v7: segundos que a fala leva pra começar
     return {
-      iniciar(nome) { dito = new Map(); ultima = null; chegou = false; return { texto: 'Vamos lá' + (nome ? ' até ' + nome : '') + '.', urgente: true }; },
+      iniciar(nome) { dito = new Map(); chegou = false; return { texto: 'Vamos lá' + (nome ? ' até ' + nome : '') + '.', urgente: true }; },
       evento(e) {
         if (!e || !e.manobra) return null;
         if (e.chegou) { if (chegou) return null; chegou = true; return { texto: 'Você chegou ao seu destino.', urgente: true }; }
-        const m = e.manobra, id = Math.round((e.andado + m.dist) / 5), d = m.dist, fim = m.icone === 'chegada';
-        const tx = m.texto || 'Siga', novo = !dito.has(id), oque = fim ? 'seu destino' : tx.toLowerCase() + naRua(m.rua);
-        if (novo) dito.set(id, d <= 70 ? 2 : 0);   // curva que já surge colada: pula o "em X metros" e fala só o "agora"
+        const m = e.manobra, id = Math.round((m.s != null ? m.s : e.andado + m.dist) / 5), d = m.dist, fim = m.icone === 'chegada';
+        // v7: com velocidade, as fases são por tempo até a manobra (mínimo 12 km/h no cálculo); sem velocidade, pelas distâncias de antes
+        const temV = !!e.porTempo && e.vel != null && e.vel >= 0, v = temV ? Math.max(12, e.vel) / 3.6 : 0, t = temV ? d / v : null;
+        const dFala = temV ? Math.max(0, d - v * LAT) : d;
+        const logo = !fim && m.logo ? ' e logo depois à ' + m.logo : '';
+        const tx = m.texto || 'Siga', novo = !dito.has(id), oque = fim ? 'seu destino' : tx.toLowerCase() + naRua(m.rua) + logo;
+        if (novo) dito.set(id, (temV ? t <= 7 : d <= 70) ? 2 : 0);   // curva que já surge colada: pula o "em X metros" e fala só o "agora"
         let fase = 0, texto = '';
-        if (d <= 35) { fase = 3; texto = fim ? 'Seu destino está logo à frente.' : 'Agora, ' + tx.toLowerCase() + naRua(m.rua) + '.'; }
-        else if (d <= 130) { fase = 2; texto = fim ? 'Em ' + dizDist(d) + ', você chega ao seu destino.' : 'Em ' + dizDist(d) + ', ' + oque + '.'; }
-        else if (d <= 450 && d > 220) { fase = 1; texto = fim ? 'Seu destino fica a ' + dizDist(d) + '.' : 'Em ' + dizDist(d) + ', ' + oque + '.'; }
-        else if (novo && d >= 700) { ultima = id; return { texto: 'Siga em frente por ' + dizDist(d) + '.', urgente: false }; }
+        const f3 = temV ? t <= 3.5 + LAT : d <= 35, f2 = temV ? t <= 12 : d <= 130, f1 = temV ? t <= 30 && t > 18 && d >= 120 : d <= 450 && d > 220;
+        if (f3) { fase = 3; texto = fim ? 'Seu destino está logo à frente.' : 'Agora, ' + tx.toLowerCase() + naRua(m.rua) + logo + '.'; }
+        else if (f2) { fase = 2; texto = fim ? 'Em ' + dizDist(dFala) + ', você chega ao seu destino.' : 'Em ' + dizDist(dFala) + ', ' + oque + '.'; }
+        else if (f1) { fase = 1; texto = fim ? 'Seu destino fica a ' + dizDist(dFala) + '.' : 'Em ' + dizDist(dFala) + ', ' + oque + '.'; }
+        else if (novo && d >= 700 && (!temV || t > 35)) return { texto: 'Siga em frente por ' + dizDist(d) + '.', urgente: false };
         if (!fase || fase <= (dito.get(id) || 0)) return null;
-        ultima = id; dito.set(id, fase);
+        dito.set(id, fase);
+        // curva logo em seguida já foi dita junto ("... e logo depois à esquerda"): não repete por cima da fala
+        if (logo && fase >= 2 && m.logoS != null) { const id2 = Math.round(m.logoS / 5); dito.set(id2, Math.max(dito.get(id2) || 0, fase)); }
         return { texto, urgente: fase >= 2 };
       },
     };
   }
 
+  // ---------- v7b: bateria inteligente (fase 1, tudo neste aparelho) ----------
+  // gasto (%) = (km + subida_m × 0,02) × base%/km × garupa 1,25 × frio (<15 °C) 1,1 × chuva 1,05 × velocidade (>30 km/h) 1,1
+  // A base sai do modelo (CHUTE conservador: autonomia de fábrica não conferida) e vai sendo trocada pela média das viagens da pessoa.
+  const MODELOS = [
+    { id: 'panda-r13', nome: 'Panda R13 1000W', km: 35 },          // CHUTE: 100% a cada 35 km (conservador; calibra com as viagens)
+    { id: 'e500', nome: 'Scooter elétrica 500W', km: 25 },         // CHUTE
+    { id: 'e800', nome: 'Scooter elétrica 800W', km: 30 },         // CHUTE
+    { id: 'e1000', nome: 'Scooter elétrica 1000W', km: 35 },       // CHUTE
+    { id: 'e2000', nome: 'Scooter elétrica 2000W', km: 45 },       // CHUTE
+    { id: 'bike', nome: 'Bicicleta elétrica', km: 40 },            // CHUTE
+    { id: 'outro', nome: 'Outro (digitar)', km: 30 } ];            // CHUTE
+  const SUBIDA_KM = 0.02, GARUPA = 1.25, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
+  const CHPF = 'pub-perfil', CHBL = 'pub-bat-leitura', CHBA = 'pub-bat-amostras';
+  const lerJ = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch { return def; } };
+  const gravJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const bateria = {
+    MODELOS,
+    // perfil salvo; na versão pessoal (cofre presente) já vem o do dono
+    perfil() {
+      const p = lerJ(CHPF, null); if (p && p.nome) return p;
+      if (self.CADEADO) return { nome: 'Bruno', apelido: 'Pantera', modelo: 'panda-r13', painel: 'barras', barras: 5, pronto: true };
+      return null;
+    },
+    salvarPerfil(p) { const v = Object.assign({}, bateria.perfil() || {}, p || {}); delete v.pronto; return gravJ(CHPF, v) ? v : null; },
+    modelo(id) { return MODELOS.find(m => m.id === id) || MODELOS.find(m => m.id === 'outro'); },
+    nomeModelo(p) { p = p || bateria.perfil() || {}; return p.modelo === 'outro' ? (p.modeloOutro || 'Outro') : bateria.modelo(p.modelo).nome; },
+    // painel: {tipo:'barras'|'pct'|'ambos', n}. 'ambos' usa a %, que é mais precisa
+    painel() { const p = bateria.perfil() || {}; const tipo = p.painel === 'pct' || p.painel === 'ambos' ? p.painel : 'barras'; return { tipo, n: [4, 5, 6, 8, 10].includes(+p.barras) ? +p.barras : 5, usaPct: tipo !== 'barras' }; },
+    // k barrinhas acesas de n: o meio da faixa ((k-0,5)/n); cheia = 100 só no "Carreguei"
+    pctDeBarras: (k, n) => Math.max(0, Math.min(100, k >= n ? 100 - 50 / n : (k - 0.5) / n * 100)),
+    barrasDePct: (pct, n) => Math.max(0, Math.min(n, Math.ceil(Math.round(pct) / 100 * n - 1e-9))),
+    leitura() { const l = lerJ(CHBL, null); return l && Number.isFinite(+l.pct) ? l : null; },
+    salvarLeitura(pct, info = {}) { const l = { pct: Math.max(0, Math.min(100, +pct)), quando: new Date().toISOString(), unidade: info.unidade || 'pct', n: info.n || null, cheia: !!info.cheia }; gravJ(CHBL, l); return l; },
+    // fator das condições: {garupa, temp, chuva, kmh}
+    fator(c = {}) { return (c.garupa ? GARUPA : 1) * (c.temp != null && c.temp < 15 ? FRIO : 1) * (c.chuva ? CHUVA : 1) * (c.kmh != null && c.kmh > 30 ? RAPIDO : 1); },
+    amostras: () => { const v = lerJ(CHBA, []); return Array.isArray(v) ? v : []; },
+    // base de consumo (% por km plano, sem garupa): chute do modelo misturado com as viagens (barrinha pesa menos)
+    base(p) {
+      p = p || bateria.perfil() || {};
+      const mod = bateria.modelo(p.modelo), prior = 100 / mod.km;
+      let soma = prior * 1, peso = 1, n = 0, pesoV = 0;
+      for (const a of bateria.amostras()) {
+        if (!a || a.modelo !== (p.modelo || 'outro') || !(a.km >= 2) || !(a.ini > a.fim)) continue;
+        const kmEq = a.km + (a.ganho || 0) * SUBIDA_KM, x = (a.ini - a.fim) / (kmEq * bateria.fator(a));
+        if (!(x > 0)) continue;
+        const w = a.unidade === 'barras' ? 0.35 : 1, xc = Math.max(prior / 4, Math.min(prior * 4, x));
+        soma += xc * w; peso += w; n++; pesoV += w;
+      }
+      const pctKm = soma / peso;
+      return { pctKm, autonomia: Math.round(100 / pctKm), viagens: n, confianca: pesoV < 1 ? 'chute' : pesoV < 3 ? 'baixa' : pesoV < 7 ? 'média' : 'alta', chute: pesoV < 1 };
+    },
+    gasto(km, subida, c) { return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * bateria.base().pctKm * bateria.fator(c)); },
+    // previsão pra uma rota: ida (r.m, r.ganho) e volta (mesmos km; a subida é a descida da ida)
+    previsao(r, pct, c = {}) {
+      if (!r || pct == null) return null;
+      const km = (r.m || 0) / 1000, ida = bateria.gasto(km, r.ganho || 0, c), volta = bateria.gasto(km, r.perda != null ? r.perda : (r.ganho || 0), c);
+      const chega = pct - ida, sobra = chega - volta;
+      return { ida, volta, chega, sobra, status: sobra < 2 ? 'vermelho' : sobra < 15 ? 'amarelo' : 'verde' };
+    },
+    // amostra de uma viagem real com leitura no começo e no fim: {km, ganho, garupa, temp, chuva, kmh, ini, fim, unidade, n}
+    registrarAmostra(a) {
+      if (!a || !(a.km >= 2) || !(a.ini > a.fim)) return false;
+      const p = bateria.perfil() || {}, v = bateria.amostras();
+      v.unshift(Object.assign({ quando: new Date().toISOString(), modelo: p.modelo || 'outro', nomeModelo: bateria.nomeModelo(p) }, a));
+      return gravJ(CHBA, v.slice(0, 300));
+    },
+    // estatísticas do perfil (histórico real, nunca o simulado)
+    estatisticas() {
+      const h = lerH().filter(x => x && !x.simulada), km = h.reduce((t, x) => t + (+x.kmAndado || 0), 0), seg = h.reduce((t, x) => t + (+x.segundos || 0), 0);
+      const cont = {}; for (const x of h) if (x.destino) cont[x.destino] = (cont[x.destino] || 0) + 1;
+      const top = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0] || '';
+      return { km, corridas: h.length, kmh: seg > 60 && km > 0 ? km / (seg / 3600) : null, lugar: top, lugarN: top ? cont[top] : 0, base: bateria.base() };
+    },
+  };
+
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
     buscar, buscarOnline, relatos, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
-    cofre, tempo, tempoUltimo, ruaPerto, bairroPerto, endereco, liberar() { ruasCache = null; } };
+    cofre, tempo, tempoUltimo, ruaPerto, bairroPerto, endereco, liberar() { ruasCache = null; },
+    pontoEm, rumoEm, manobraEm, perigosRota, falaPerigo, PERIGO_TXT: PER_TXT, perigoAcao, bateria };
 })();
