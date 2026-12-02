@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v9">
+<meta name="versao" content="novo-v10">
 <script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -296,9 +296,9 @@ body[data-tela="rota"] #btnIniciar::after,body[data-tela="chegou"] #btnInicio::a
 
 /* ---------- NAVEGAÇÃO ---------- */
 /* v9: ilha (modo mínimo da navegação, no estilo da ilha do iPhone) */
-#btnMini{position:absolute;right:8px;bottom:6px;width:30px;height:24px;border-radius:12px;display:grid;place-items:center;color:var(--mudo)}
+#btnMini{position:absolute;right:2px;bottom:0;width:44px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--mudo)}
 #btnMini .svg{width:18px;height:18px}
-#ilha{position:absolute;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:10px;height:44px;min-width:210px;padding:0 6px 0 8px;border-radius:24px;background:#000;color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 1px rgba(198,255,58,.25);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#ilha{pointer-events:auto;position:absolute;top:calc(var(--st) + 8px);left:50%;transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:10px;height:44px;min-width:210px;padding:0 6px 0 8px;border-radius:24px;background:#000;color:#fff;box-shadow:0 8px 26px rgba(0,0,0,.45),0 0 0 1px rgba(198,255,58,.25);touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
 #ilha .iLinha{display:flex;align-items:center;gap:10px;width:100%}
 #ilha .iSeta{width:30px;height:30px;border-radius:10px;background:#C6FF3A;color:#0C1400;display:grid;place-items:center;flex:none}
 #ilha .iSeta .svg,#ilha .iSeta svg{width:20px;height:20px}
@@ -1057,14 +1057,14 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=9"></script>
-<script src="rotas.js?v=9"></script>
-<script src="areas.js?v=9"></script>
-<script src="lugares.js?v=9"></script>
-<script src="ciclovias.js?v=9"></script>
-<script src="alagamentos.js?v=9"></script>
-<script src="perigos.js?v=9"></script>
-<script src="nucleo.js?v=9"></script>
+<script src="dados.js?v=10"></script>
+<script src="rotas.js?v=10"></script>
+<script src="areas.js?v=10"></script>
+<script src="lugares.js?v=10"></script>
+<script src="ciclovias.js?v=10"></script>
+<script src="alagamentos.js?v=10"></script>
+<script src="perigos.js?v=10"></script>
+<script src="nucleo.js?v=10"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function () {
@@ -2097,6 +2097,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   }
   function miniNav(on) {
     ILHA.on = !!on; ILHA.aberta = false; ILHA.ic = '';
+    if (ILHA.on && nav && nav.livre) { nav.livre = false; $('btnRecentrar').hidden = true; if (nav.pos) map.jumpTo(camera(nav.pos, nav.rumo)); }   // v10: na ilha o mapa sempre te segue
     $('ilha').classList.remove('aberta');
     document.body.classList.toggle('miniNav', ILHA.on);
     if (ILHA.on && nav && nav.ult) guia();
@@ -3512,7 +3513,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v9';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v10';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
