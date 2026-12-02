@@ -29,6 +29,12 @@
 //        Toda rota também traz r.cicloM (metros em ciclovia/ciclofaixa, preferidas de leve ×0,85) e r.alagamentos (nomes dos pontos por onde passa).
 //   Nucleo.tempo(p, forcar) -> Promise {temp, desc, icone, chovendo, intens, mmh, prob, resumo, horas:[{hora,temp,prob,mm,icone}]} (Open-Meteo, cache 10 min; null sem internet)
 //   Nucleo.tempoUltimo()    -> o último tempo lido (ou null)
+//   v6 (01/12): tempo().horas traz as 12 próximas horas (antes 5), cada uma com {hora, temp, prob, mm, icone, desc}
+//   Nucleo.ruaPerto(p)      -> nome da rua mais perto do ponto ('' se nenhuma)
+//   Nucleo.bairroPerto(p)   -> bairro mais perto (pelos pontos 'Bairro' do lugares.js, até 3 km; '' se nenhum)
+//   Nucleo.endereco(p)      -> {rua, bairro} (os dois acima, com cache)
+//   buscarOnline() também devolve rua, num e bairro crus do Photon; buscar() ignora apóstrofo e espaço ("mc donalds" = "McDonald's")
+//   Ciclovias (camadas 'ciclo'/'ciclo-luz'): ciano neon #3DE8FF por padrão (paleta.ciclo muda)
 //   Nucleo.estilo também tem a fonte 'ciclo' e as camadas 'ciclo-luz' e 'ciclo' (paleta: ciclo, cicloLuz)
 //   Nucleo.linha(rota)             -> GeoJSON da rota;  Nucleo.km(m) -> "1,2 km";  Nucleo.falar(txt, urgente)
 //   Nucleo.narrador()              -> { iniciar(nomeDestino), evento(e) }: devolve {texto, urgente} pra passar ao falar(), ou null.
@@ -36,7 +42,8 @@
 (function () {
   'use strict';
   const M = self.MAPA, G = Rotas.carregar(M);
-  const sem = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  // 01/12 (v6): apóstrofo some ("McDonald's" = "mcdonalds")
+  const sem = s => String(s == null ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/['’`´]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
   const LAT0 = -22.33, KY = 111320, KX = KY * Math.cos(LAT0 * Math.PI / 180);
   const azim = (a, b) => (Math.atan2((b[1] - a[1]) * KX, (b[0] - a[0]) * KY) * 180 / Math.PI + 360) % 360;
   const km = m => { m = Math.round((+m || 0) / 10) * 10; return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, m) + ' m'; };
@@ -52,7 +59,7 @@
   const porRua = new Map();
   for (const t of G.trechos) { if (!t.nome) continue; let r = porRua.get(t.nome); if (!r) porRua.set(t.nome, r = []); r.push(t.g[t.g.length >> 1]); }
   const RUAS = [...porRua].map(([nome, pts]) => ({ nome, sub: 'Rua em Bauru', p: pts[pts.length >> 1], k: sem(nome), tipo: 'rua' }));
-  for (const x of LUG) x.w = x.k.split(' '); for (const x of RUAS) x.w = x.k.split(' ');
+  for (const x of LUG) { x.w = x.k.split(' '); x.c = x.k.replace(/[^a-z0-9]/g, ''); } for (const x of RUAS) { x.w = x.k.split(' '); x.c = x.k.replace(/[^a-z0-9]/g, ''); }
   // palavras que a pessoa digita mas que muitas vezes não estão no nome do mapa
   const GENERICAS = new Set(['edificio', 'ed', 'predio', 'condominio', 'cond', 'residencial', 'res', 'conjunto', 'loja', 'rua', 'r', 'avenida', 'av', 'alameda', 'al', 'de', 'da', 'do', 'das', 'dos', 'e', 'o', 'a', 'em', 'no', 'na', 'bauru']);
   const quase = (a, b) => {   // iguais com até 1 letra trocada, sobrando ou faltando
@@ -63,6 +70,10 @@
   // nota de um item pra uma lista de palavras digitadas: 0 = nome começa igual ... 9 = não serve
   function nota(x, q, toks) {
     if (x.k.startsWith(q)) return 0;
+    // junto ou separado dá no mesmo ("mc donalds" acha "McDonald's")
+    const qc = q.replace(/[^a-z0-9]/g, '');
+    if (qc.length >= 4 && x.c.startsWith(qc)) return 1;
+    if (qc.length >= 5 && x.c.includes(qc)) return 2;
     let pior = 0;
     for (const t of toks) {
       let n = 9;
@@ -103,17 +114,40 @@
         const p = [c[1], c[0]]; if (p[0] < la0 || p[0] > la1 || p[1] < lo0 || p[1] > lo1) continue;
         const rua = [pr.street, pr.housenumber].filter(Boolean).join(', '), nome = pr.name || rua; if (!nome) continue;
         const sub = [pr.name ? rua : '', pr.district || pr.suburb || '', pr.city || ''].filter(Boolean).join(' · ') || 'Bauru', ch = sem(nome) + '|' + p[0].toFixed(3) + p[1].toFixed(3);
-        if (vistos.has(ch)) continue; vistos.add(ch); out.push({ nome, sub, p, tipo: 'online' });
+        // rua/num/bairro crus (v6): a tela monta "R. Tal, 123 · Bairro · 2,4 km"
+        if (vistos.has(ch)) continue; vistos.add(ch); out.push({ nome, sub, p, tipo: 'online', rua: pr.street || '', num: pr.housenumber || '', bairro: pr.district || pr.suburb || pr.locality || '' });
       }
       return out.slice(0, 6);
     } catch { return []; }
   }
 
   // ---------- avisos durante a viagem (trânsito, buraco, interditado, contramão): cada um vira um registro com rua, ponto, dia e hora ----------
+  // ruaPerto(p): rua com nome mais perto do ponto. v6: mede até o traçado da quadra (segmento a segmento), não só até o meio dela
   function ruaPerto(p) {
     let m = 1e18, n = '';
-    for (const t of G.trechos) { if (!t.nome) continue; const q = t.g[t.g.length >> 1], d = (q[0] - p[0]) ** 2 + ((q[1] - p[1]) * 0.925) ** 2; if (d < m) { m = d; n = t.nome; } }
+    const segD = (a, b) => { const ax = (a[1] - p[1]) * 0.925, ay = a[0] - p[0], dx = (b[1] - a[1]) * 0.925, dy = b[0] - a[0], L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / L)) : 0; return (ax + t * dx) ** 2 + (ay + t * dy) ** 2; };
+    for (const t of G.trechos) {
+      if (!t.nome) continue; const q = t.g[t.g.length >> 1];
+      if ((q[0] - p[0]) ** 2 + ((q[1] - p[1]) * 0.925) ** 2 > 1.8e-4) continue;   // meio da quadra a mais de ~1,5 km: nem olha
+      for (let j = 1; j < t.g.length; j++) { const d = segD(t.g[j - 1], t.g[j]); if (d < m) { m = d; n = t.nome; } }
+    }
+    if (!n) for (const t of G.trechos) { if (!t.nome) continue; const q = t.g[t.g.length >> 1], d = (q[0] - p[0]) ** 2 + ((q[1] - p[1]) * 0.925) ** 2; if (d < m) { m = d; n = t.nome; } }
     return n;
+  }
+  // bairro mais perto (v6): o ponto de bairro do lugares.js mais próximo, até 3 km ("Bauru" é a cidade, não conta)
+  const BAIRROS = (self.LUGARES_EXTRA || []).filter(x => x[3] === 'Bairro' && sem(x[0]) !== 'bauru').map(([n, la, lo]) => ({ n, p: [la / 1e5, lo / 1e5] }));
+  function bairroPerto(p) {
+    let m = 1e18, n = '';
+    for (const b of BAIRROS) { const d = (b.p[0] - p[0]) ** 2 + ((b.p[1] - p[1]) * 0.925) ** 2; if (d < m) { m = d; n = b.n; } }
+    return Math.sqrt(m) * 111320 <= 3000 ? n : '';
+  }
+  // endereco(p) -> {rua, bairro} da rua e do bairro mais perto (com cache por ponto, ~1 m)
+  const endCache = new Map();
+  function endereco(p) {
+    if (!p) return { rua: '', bairro: '' };
+    const ch = p[0].toFixed(5) + ',' + p[1].toFixed(5); let v = endCache.get(ch);
+    if (!v) { v = { rua: ruaPerto(p), bairro: bairroPerto(p) }; if (endCache.size > 400) endCache.clear(); endCache.set(ch, v); }
+    return v;
   }
   const CHR = 'pub-relatos';
   const lerR = () => { try { const v = JSON.parse(localStorage.getItem(CHR)); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -245,9 +279,9 @@
     camadas.push(
       { id: 'corpo', type: 'line', source: 'ruas', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] }, paint: { 'line-color': cor, 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar || P.rotulo, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
-      // 01/12: ciclovias e ciclofaixas mapeadas, em verde neon (a cor do risco do Volt), por baixo das rotas
-      { id: 'ciclo-luz', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || P.rota, 'line-width': larg(4, 14), 'line-blur': larg(3, 8), 'line-opacity': P.cicloLuz != null ? P.cicloLuz : 0.35 } },
-      { id: 'ciclo', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || P.rota, 'line-width': larg(1.6, 4.5), 'line-opacity': 0.95 } },
+      // ciclovias e ciclofaixas mapeadas, por baixo das rotas. v6 (01/12): ciano neon #3DE8FF (o verde-limão fica só pra rota)
+      { id: 'ciclo-luz', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || '#3DE8FF', 'line-width': larg(4, 14), 'line-blur': larg(3, 8), 'line-opacity': P.cicloLuz != null ? P.cicloLuz : 0.35 } },
+      { id: 'ciclo', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || '#3DE8FF', 'line-width': larg(1.6, 4.5), 'line-opacity': 0.95 } },
       { id: 'alts', type: 'line', source: 'alts', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.alt || P.rotulo, 'line-width': 5, 'line-opacity': 0.7 } },
       { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rotaLuz || P.rota, 'line-width': 16, 'line-blur': 12, 'line-opacity': 0.55 } },
       { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rota, 'line-width': 6 } },
@@ -432,7 +466,7 @@
     if (tempoPend && tempoPend.ch === ch) return tempoPend.pr;
     const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + p[0].toFixed(2) + '&longitude=' + p[1].toFixed(2) +
       '&current=temperature_2m,precipitation,weather_code,is_day&minutely_15=precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day' +
-      '&forecast_hours=7&forecast_minutely_15=16&timezone=America%2FSao_Paulo';
+      '&forecast_hours=13&forecast_minutely_15=16&timezone=America%2FSao_Paulo';   // v6: a hora atual + as 12 próximas
     const pr = (async () => {
       try {
         const r = await fetch(u); if (!r.ok) return tempoCache ? tempoCache.v : null;
@@ -440,7 +474,7 @@
         const agoraMm = Math.max(+c.precipitation || 0, (mq.precipitation || [])[0] || 0);   // mm nos 15 min de agora
         const mmh = agoraMm * 4, codigo = +c.weather_code || 0, [desc, ic] = WMO(codigo);
         const chovendo = mmh >= 0.2 || (codigo >= 51 && codigo <= 67) || codigo >= 80;
-        const horas = (h.time || []).slice(1, 6).map((t, i) => { const k = i + 1, cod = h.weather_code[k]; return { hora: t.slice(11, 13) + 'h', temp: Math.round(h.temperature_2m[k]), prob: h.precipitation_probability[k], mm: h.precipitation[k], icone: WMO(cod)[1] === 'sol' && !h.is_day[k] ? 'lua' : WMO(cod)[1], desc: WMO(cod)[0] }; });
+        const horas = (h.time || []).slice(1, 13).map((t, i) => { const k = i + 1, cod = h.weather_code[k]; return { hora: t.slice(11, 13) + 'h', temp: Math.round(h.temperature_2m[k]), prob: h.precipitation_probability[k], mm: h.precipitation[k], icone: WMO(cod)[1] === 'sol' && !h.is_day[k] ? 'lua' : WMO(cod)[1], desc: WMO(cod)[0] }; });
         // resumo de chuva: está chovendo? começa em quanto tempo? senão a maior chance das próximas 3 h
         let resumo = '';
         const mm15 = mq.precipitation || [], t15 = mq.time || [];
@@ -511,5 +545,5 @@
 
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
     buscar, buscarOnline, relatos, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
-    cofre, tempo, tempoUltimo, liberar() { ruasCache = null; } };
+    cofre, tempo, tempoUltimo, ruaPerto, bairroPerto, endereco, liberar() { ruasCache = null; } };
 })();
