@@ -12,13 +12,20 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v12">
+<meta name="versao" content="meu-v13">
 <meta name="robots" content="noindex">
-<script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
+<script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
+<script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
+(function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
+/* APK: o WebView não fala sozinho; a voz vai pro TextToSpeech do Android pela ponte */
+if(window.Nativo&&typeof Nativo.falar==='function'){var fala={pending:false,paused:false,speak:function(u){try{Nativo.falar(String(u&&u.text||''))}catch(e){}},cancel:function(){try{Nativo.calar()}catch(e){}},pause:function(){},resume:function(){},getVoices:function(){return[]},addEventListener:function(){},removeEventListener:function(){}};
+Object.defineProperty(fala,'speaking',{get:function(){try{return typeof Nativo.falando==='function'&&!!Nativo.falando()}catch(e){return false}}});
+try{Object.defineProperty(window,'speechSynthesis',{value:fala,configurable:true})}catch(e){window.speechSynthesis=fala}
+window.SpeechSynthesisUtterance=function(t){this.text=t;this.lang='pt-BR'};}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" integrity="sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V" crossorigin="anonymous">
 <style>
 :root{
   --fundo:#080B12; --vidro:rgba(12,16,25,.9); --vidro-solido:rgba(12,16,25,.97); --sup:#141A28; --sup2:#1B2334; --linha:rgba(255,255,255,.08); --linha2:rgba(255,255,255,.22);
@@ -704,6 +711,256 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
   .entra.cima,.entra.baixo,.entra.cresce{transform:none}
 }
+
+/* ---------- modo leve (v13): Android de entrada e APK. Sem vidro, sem enfeite que custa quadro ---------- */
+html.leve #mapa::after{display:none}
+html.leve .vidro{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--vidro-solido);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+html.leve .primario::after,html.leve .eu .onda{display:none;animation:none}
+html.leve .entra{transition-duration:.18s,.22s,0s}
+</style>
+<style id="liquid-glass">
+/* =====================================================================
+   Volt em "Liquid Glass" (iOS 26) · v13 · 02/12/2026 (aprovado pelo Bruno no protótipo)
+   Só liga quando o liquid-glass (JS) marca os vidros com .lg; no Android (.leve) nada disso entra.
+   Camadas de cada vidro (de baixo pra cima):
+     1. backdrop: lente SVG nas bordas (Chromium) + blur leve + saturação
+     2. tinta fina (bem menos opaca que o app de produção)
+     3. brilho do toque (radial no ponto do dedo, "acende")
+     4. ::before = borda de luz (specular) em gradiente, mais forte em cima/esquerda
+   ===================================================================== */
+
+@property --lg-luz { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+:root{
+  --lg-blur: 7px;
+  --lg-sat: 190%;
+  --lg-tinta: rgba(18,22,32,.30);
+  --lg-tinta-forte: rgba(14,18,27,.48);     /* superfícies grandes leem mais grossas */
+  --lg-reflexo: rgba(255,255,255,.10);      /* véu de cima pra baixo */
+  --lg-aro-a: rgba(255,255,255,.62);        /* luz da borda, lado iluminado */
+  --lg-aro-b: rgba(255,255,255,.08);        /* meio da borda */
+  --lg-aro-c: rgba(255,255,255,.34);        /* rebote do canto oposto */
+  --lg-sombra: 0 10px 34px rgba(0,0,0,.30), 0 1px 3px rgba(0,0,0,.18);
+  --lg-luz-cor: 255,255,255;
+  --lg-mola: cubic-bezier(.3,1.5,.5,1);       /* "gelatina" leve no aperto */
+}
+:root[data-tema="dia"]{
+  --lg-tinta: rgba(255,255,255,.34);
+  --lg-tinta-forte: rgba(255,255,255,.56);
+  --lg-reflexo: rgba(255,255,255,.30);
+  --lg-aro-a: rgba(255,255,255,.95);
+  --lg-aro-b: rgba(255,255,255,.25);
+  --lg-aro-c: rgba(255,255,255,.70);
+  --lg-sombra: 0 10px 30px rgba(20,30,50,.16), 0 1px 3px rgba(20,30,50,.10);
+}
+
+/* --- adaptação ao que está atrás (o JS mede o mapa embaixo de cada vidro) ---
+   Igual ao iOS: em cima de mapa claro o vidro vira "claro", em cima de escuro vira "escuro",
+   independente do tema. Redefine as variáveis de texto só dentro daquele vidro. */
+.lg[data-lg="claro"]{
+  --lg-sat: 150%;
+  --lg-tinta: rgba(255,255,255,.36); --lg-tinta-forte: rgba(255,255,255,.58); --lg-reflexo: rgba(255,255,255,.30);
+  --lg-aro-a: rgba(255,255,255,.95); --lg-aro-b: rgba(255,255,255,.25); --lg-aro-c: rgba(255,255,255,.7);
+  --txt:#0B1220; --txt2:#273247; --mudo:#48546A; --linha:rgba(13,24,45,.14); --linha2:rgba(13,24,45,.32);
+  --sup2:rgba(255,255,255,.55); --neon-txt:#345A00; --neon-forte:#6FA800; --neon-suave:rgba(150,210,0,.22);
+  --ciano:#006F8A; --ambar:#874C00; --rosa:#C2183D; --lilas:#5B34C7;
+  color:var(--txt);
+}
+.lg[data-lg="escuro"]{
+  --lg-tinta: rgba(18,22,32,.32); --lg-tinta-forte: rgba(14,18,27,.50); --lg-reflexo: rgba(255,255,255,.08);
+  --lg-aro-a: rgba(255,255,255,.55); --lg-aro-b: rgba(255,255,255,.06); --lg-aro-c: rgba(255,255,255,.28);
+  --txt:#F3F6FB; --txt2:#D7DEEA; --mudo:#A6B1C5; --linha:rgba(255,255,255,.10); --linha2:rgba(255,255,255,.24);
+  --sup2:rgba(255,255,255,.10); --neon-txt:#C6FF3A; --neon-forte:#C6FF3A; --neon-suave:rgba(198,255,58,.14);
+  --ciano:#3DE8FF; --ambar:#FFB534; --rosa:#FF5C7A; --lilas:#B79CFF;
+  color:var(--txt);
+}
+
+/* ---------------- o material ---------------- */
+html body .lg,
+html body[data-tela="nav"] .lg{
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(var(--lg-luz-cor), calc(.30 * var(--lg-luz))) 0, rgba(var(--lg-luz-cor), calc(.10 * var(--lg-luz))) 38%, transparent 70%),
+    linear-gradient(180deg, var(--lg-reflexo), transparent 48%),
+    var(--lg-tinta);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.04);
+  backdrop-filter: var(--lg-lente, ) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.04);
+  border-color: transparent;
+  box-shadow: var(--lg-sombra), 0 0 calc(22px * var(--lg-luz)) rgba(var(--lg-luz-cor), calc(.22 * var(--lg-luz)));
+  transition: --lg-luz .5s ease-out, transform .45s var(--lg-mola), box-shadow .3s ease, opacity .26s ease, visibility 0s linear .44s;
+  isolation: isolate;
+}
+/* superfícies grandes: mais grossas (mais tinta, mais blur), como o iOS faz com folhas */
+html body .lg.lg-grande,
+html body[data-tela="nav"] .lg.lg-grande{
+  --lg-blur: 16px;
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(var(--lg-luz-cor), calc(.16 * var(--lg-luz))) 0, transparent 60%),
+    linear-gradient(180deg, var(--lg-reflexo), transparent 30%),
+    var(--lg-tinta-forte);
+}
+
+/* borda de luz (specular): anel de 1.2px com gradiente, luz vindo de cima/esquerda */
+.lg::before{
+  content:""; position:absolute; inset:0; border-radius:inherit; padding:1.2px; pointer-events:none; z-index:3;
+  background:
+    linear-gradient(140deg, var(--lg-aro-a) 0%, var(--lg-aro-b) 26%, var(--lg-aro-b) 70%, var(--lg-aro-c) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity:.95;
+}
+/* luz interna fina (dá o volume de "gota") */
+.lg::after{ }
+.lg:not(.primario):not(#toast){
+  box-shadow: var(--lg-sombra), inset 0 1px 1px rgba(255,255,255,.18), inset 0 -10px 18px -14px rgba(255,255,255,.22),
+              0 0 calc(22px * var(--lg-luz)) rgba(var(--lg-luz-cor), calc(.22 * var(--lg-luz)));
+}
+
+/* toque: acende no ponto do dedo e "incha" de leve (iOS 26 cresce, não encolhe) */
+.lg.lg-aceso{ --lg-luz: 1; transition: --lg-luz .08s ease-out, transform .45s var(--lg-mola), box-shadow .15s ease; }
+html body .toque.lg:active,
+html body .lg.toque.lg-aceso{ transform: scale(1.07); }
+html body #btnTemaRota.lg.lg-aceso{ transform: scale(1.07); }
+
+/* ---------------- formas: cápsulas e cantos grandes ---------------- */
+#buscaBox.lg{ border-radius:30px; }
+#rotaDP.lg{ border-radius:28px; }
+.flut.lg, #btnCentro.lg, .btnTema.lg{ border-radius:999px; }
+.alerta.lg{ border-radius:22px; }
+#barra.lg{ border-radius:32px; }
+#faixa.lg{ border-radius:30px; }
+
+/* folhas flutuando (iOS 26: a folha descola da borda e vira um cartão de vidro) */
+@media (max-width:759px){
+  #painelInicio.lg, #folha.lg{
+    left:calc(var(--sl) + 8px); right:calc(var(--sr) + 8px); bottom:calc(var(--sb) + 8px);
+    border-radius:36px; border-bottom:1px solid transparent;
+  }
+  #folha.lg{ max-height:calc(100% - var(--st) - 124px); }
+  #viagensCx.lg, .modalCx.lg{ margin:0 8px calc(var(--sb) + 8px); width:calc(100% - 16px); border-radius:36px; border-bottom:1px solid transparent; }
+}
+#viagensCx.lg, .modalCx.lg{ border-radius:36px; }
+/* menu e janelas: vidro mais grosso (o iOS usa material mais denso em folhas modais) */
+html body .modalCx.lg.lg-grande, html body #viagensCx.lg.lg-grande{ --lg-tinta-forte: rgba(14,18,27,.74); --lg-blur: 24px; }
+html body .modalCx.lg.lg-grande[data-lg="claro"], html body #viagensCx.lg.lg-grande[data-lg="claro"],
+:root[data-tema="dia"] body .modalCx.lg.lg-grande:not([data-lg="escuro"]){ --lg-tinta-forte: rgba(255,255,255,.80); }
+
+/* véu dos modais mais leve, pro vidro do menu ter o que refratar */
+html[data-liquid-glass] body #viagens, html[data-liquid-glass] body .modal{ background: rgba(5,7,12,.28); }
+:root[data-tema="dia"][data-liquid-glass] body #viagens, :root[data-tema="dia"][data-liquid-glass] body .modal{ background: rgba(230,234,240,.30); }
+
+/* ilha: vidro escuro "fumê" (o iOS real mantém a ilha preta; aqui ela vira cápsula de vidro) */
+html body #ilha.lg{
+  --lg-tinta: rgba(0,0,0,.40); --lg-tinta-forte: rgba(0,0,0,.5); --lg-reflexo: rgba(255,255,255,.06);
+  --lg-aro-a: rgba(198,255,58,.55); --lg-aro-b: rgba(255,255,255,.05); --lg-aro-c: rgba(198,255,58,.30);
+  --lg-blur: 12px;
+  color:#fff;
+}
+#ilha.lg.lg-aceso{ transform: translateX(-50%) scale(1.05); }
+
+/* botão principal (Iniciar / Ir): vidro tingido de verde-Volt, como o "prominent glass" do iOS */
+html body .primario.lg{
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255, calc(.45 * var(--lg-luz))) 0, transparent 62%),
+    linear-gradient(180deg, rgba(255,255,255,.38), rgba(255,255,255,0) 52%),
+    rgba(198,255,58,.86);
+  --lg-aro-a: rgba(255,255,255,.9); --lg-aro-b: rgba(255,255,255,.15); --lg-aro-c: rgba(255,255,255,.55);
+  box-shadow: 0 10px 30px rgba(140,200,20,.35), inset 0 -6px 14px -6px rgba(60,100,0,.35), 0 0 calc(26px * var(--lg-luz)) rgba(198,255,58, calc(.6 * var(--lg-luz)));
+  color:#0C1400;
+}
+html body #toast.lg{
+  background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(255,255,255,0) 55%), rgba(198,255,58,.84);
+  --lg-aro-a: rgba(255,255,255,.9); --lg-aro-b: rgba(255,255,255,.15); --lg-aro-c: rgba(255,255,255,.5);
+}
+/* alerta confirmado: continua verde, agora vidro verde */
+html body .alerta.ok.lg{ background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 55%), rgba(198,255,58,.85); color:#0C1400; }
+html body #seloPrevia.lg{ background: linear-gradient(180deg, rgba(255,255,255,.35), transparent 55%), rgba(255,181,52,.85); }
+html body #velo.lg.acima{ background: rgba(232,40,60,.85); }
+
+/* itens de lista dentro do vidro: realce também translúcido */
+.lg .res:hover, .lg .res:active, .lg .dpBt:hover, .lg .dpLinha:hover{ background: rgba(255,255,255,.14); }
+.lg[data-lg="claro"] .res:hover, .lg[data-lg="claro"] .res:active{ background: rgba(255,255,255,.5); }
+
+/* texto sobre vidro: um tico mais pesado e com sombra fina pra ler em qualquer fundo (vibrancy) */
+.lg[data-lg="escuro"] b, .lg[data-lg="escuro"] .num, .lg[data-lg="escuro"] #busca{ text-shadow: 0 1px 2px rgba(0,0,0,.35); }
+
+
+/* ---------- bolha de vidro (apertar e SEGURAR), claro e escuro ----------
+   iOS 26: o botão "descola", cresce, fica quase transparente (a gente vê o mapa através),
+   a borda de luz fica mais forte e a lente da borda dobra. Solta = volta na mola. */
+html body .lg.lg-bolha,
+html body[data-tela="nav"] .lg.lg-bolha{
+  --lg-blur: 0px; --lg-sat: 210%;
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.22) 0, rgba(255,255,255,.06) 45%, transparent 75%),
+    linear-gradient(180deg, rgba(255,255,255,.16), transparent 45%),
+    rgba(255,255,255,.04);
+  -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.12) contrast(1.05);
+  backdrop-filter: var(--lg-lente, ) blur(var(--lg-blur)) saturate(var(--lg-sat)) brightness(1.12) contrast(1.05);
+  box-shadow: 0 18px 44px rgba(0,0,0,.34), 0 2px 6px rgba(0,0,0,.18),
+              inset 0 1.5px 1px rgba(255,255,255,.55), inset 0 -14px 22px -16px rgba(255,255,255,.45), inset 0 0 0 .5px rgba(255,255,255,.35);
+  transform: translate(var(--lg-dx,0), var(--lg-dy,0)) scale(1.16) !important;
+  transition: transform .5s var(--lg-mola), box-shadow .25s ease, background .2s ease;
+  z-index: 50;
+}
+:root[data-tema="dia"] body .lg.lg-bolha, html body .lg.lg-bolha[data-lg="claro"]{
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.16) 0, rgba(255,255,255,.04) 45%, transparent 75%),
+    linear-gradient(180deg, rgba(255,255,255,.22), transparent 40%),
+    rgba(255,255,255,.02);
+  box-shadow: 0 18px 40px rgba(20,30,50,.22), 0 2px 6px rgba(20,30,50,.12),
+              inset 0 1.5px 1px rgba(255,255,255,.95), inset 0 -14px 22px -16px rgba(255,255,255,.8), inset 0 0 0 .5px rgba(13,24,45,.12);
+}
+.lg.lg-bolha::before{ --lg-aro-a: rgba(255,255,255,1); --lg-aro-c: rgba(255,255,255,.75); padding:1.6px; }
+/* o verde do "Iniciar" continua verde, só fica mais vivo e translúcido */
+html body .primario.lg.lg-bolha{ background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.5) 0, transparent 60%), linear-gradient(180deg, rgba(255,255,255,.4), transparent 50%), rgba(198,255,58,.62); transform: scale(1.05) !important; }
+html body #buscaBox.lg.lg-bolha{ transform: scale(1.03) !important; }
+html body #ilha.lg.lg-bolha{ transform: translateX(-50%) scale(1.1) !important; background: rgba(0,0,0,.22); }
+@media (prefers-reduced-motion: reduce){
+  html body .lg.lg-bolha, html body .primario.lg.lg-bolha, html body #buscaBox.lg.lg-bolha{ transform:none !important; }
+  html body #ilha.lg.lg-bolha{ transform: translateX(-50%) !important; }
+}
+@media (prefers-reduced-transparency: reduce){
+  html body .lg.lg-bolha{ background:var(--vidro-solido); -webkit-backdrop-filter:none; backdrop-filter:none; }
+}
+
+/* ---------------- acessibilidade ---------------- */
+@media (prefers-reduced-transparency: reduce){
+  html body .lg, html body[data-tela="nav"] .lg, html body .lg.lg-grande{
+    -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--vidro-solido);
+  }
+  .lg::before{ opacity:.4; }
+}
+@media (prefers-contrast: more){
+  html body .lg{ background:var(--vidro-solido); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  .lg::before{ background: var(--linha2); opacity:1; }
+}
+@media (prefers-reduced-motion: reduce){
+  html body .lg{ transition: opacity .2s ease; }
+  html body .toque.lg:active, html body .lg.toque.lg-aceso, #ilha.lg.lg-aceso{ transform:none; }
+  #ilha.lg.lg-aceso{ transform: translateX(-50%); }
+}
+
+/* ---------- v13: economia de energia (OLED). Preto puro em tudo que dá; sem vidro, sem brilho, sem sombra ---------- */
+:root[data-eco]{
+  --fundo:#000; --vidro:#000; --vidro-solido:#000; --sup:#0B0B0D; --sup2:#141518; --linha:rgba(255,255,255,.12); --linha2:rgba(255,255,255,.22);
+  --txt:#E8ECF2; --txt2:#C4CAD4; --mudo:#8A93A3; --sombra:none; --vinheta:transparent; --veu:rgba(0,0,0,.75); --brilho-txt:none;
+  --neon-sombra:transparent; --ambar-suave:rgba(255,181,52,.08);
+}
+html[data-eco] #mapa::after{display:none}
+html[data-eco] body .vidro:not(.ok):not(#seloPrevia):not(.acima), html[data-eco] body .lg:not(#toast):not(.ok):not(#seloPrevia):not(.acima),
+html[data-eco] body .lg.lg-grande, html[data-eco] body .lg.lg-bolha:not(#toast):not(.ok):not(#seloPrevia):not(.acima),
+html[data-eco] body[data-tela="nav"] .lg:not(.ok):not(#seloPrevia):not(.acima), html[data-eco] body .modalCx, html[data-eco] body #viagensCx{
+  background:#000 !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important; box-shadow:none !important;
+  border:1px solid rgba(255,255,255,.14);
+}
+html[data-eco] body .lg::before{ background:rgba(255,255,255,.14); opacity:1; padding:1px; }
+html[data-eco] body .lg.lg-bolha{ transform:none !important; }
+html[data-eco] body #ilha, html[data-eco] body #ilha.lg{ background:#000 !important; box-shadow:0 0 0 1px rgba(198,255,58,.3) !important; }
+html[data-eco] body .primario, html[data-eco] body .primario.lg{ box-shadow:none !important; background:var(--neon) !important; }
+html[data-eco] body .primario::after{ display:none; }
+html[data-eco] body .eu .onda{ display:none; animation:none; }
+html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,.8); }
 </style>
 </head>
 <body data-tela="inicio">
@@ -904,9 +1161,10 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       <button id="mTema" class="item toque" type="button"><i id="mTemaIc" class="ic"></i><span>Tema</span><em id="mTemaV"></em></button>
       <button id="mVoz" class="item toque" type="button" role="switch" aria-checked="false"><i id="mVozIc" class="ic"></i><span>Voz</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mVozTempo" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="relogio"></i><span>Avisos de voz pelo tempo<small>Avisa as curvas pelos segundos até elas, na sua velocidade.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mEco" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="eco"></i><span>Economia de energia<small>Tela preta de verdade (no iPhone o preto apaga os pontos da tela). Fica só o mapa, as ruas e o trajeto.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mAlag" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="chuva"></i><span>Desviar de alagamentos quando chover</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mVelLim" class="item toque" type="button"><i data-ic="alerta"></i><span>Avisar acima de<small>O velocímetro fica vermelho e a voz avisa (no máximo 1 vez por minuto).</small></span><em id="mVelLimV"></em></button>
-      <button id="mGravar" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste<small>Grava o caminho pra gente ajustar onde a seta adianta ou atrasa.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mGravar" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste<small>Grava o caminho pra ajustar onde a seta adianta ou atrasa. Na versão pessoal, com o cofre aberto, envia pro servidor do Volt (São Paulo) sem os 150 m das pontas e sem embaralhar.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mEnviar" class="item toque" type="button" hidden><i data-ic="envia"></i><span>Enviar teste</span><em id="mEnviarV"></em></button>
       <button id="mPriv" class="item toque" type="button"><i data-ic="cadeado"></i><span>Privacidade</span><em id="mPrivV"></em><i data-ic="seta" class="fim"></i></button>
       <button id="mSobre" class="item toque" type="button"><i data-ic="info"></i><span>Sobre</span><i data-ic="seta" class="fim"></i></button>
@@ -1058,16 +1316,18 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=12"></script>
-<script src="rotas.js?v=12"></script>
-<script src="areas.js?v=12"></script>
-<script src="lugares.js?v=12"></script>
-<script src="ciclovias.js?v=12"></script>
-<script src="alagamentos.js?v=12"></script>
-<script src="perigos.js?v=12"></script>
-<script src="cadeado.js?v=12"></script>
-<script src="nucleo.js?v=12"></script>
-<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="dados.js?v=13"></script>
+<script src="rotas.js?v=13"></script>
+<script src="areas.js?v=13"></script>
+<script src="lugares.js?v=13"></script>
+<script src="ciclovias.js?v=13"></script>
+<script src="alagamentos.js?v=13"></script>
+<script src="perigos.js?v=13"></script>
+<script src="cadeado.js?v=13"></script>
+<script src="nucleo.js?v=13"></script>
+<script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
+<script src="sync.js?v=13"></script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
   'use strict';
@@ -1130,7 +1390,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     esquerda: svg('<path d="M17 20v-7a4 4 0 0 0-4-4H6"/><path d="M10 5 6 9l4 4"/>'),
     retorno: svg('<path d="M7 20V10a4.5 4.5 0 0 1 9 0v6"/><path d="M12.5 12.5 16 16l3.5-3.5"/>'),
     chegada: svg('<path d="M6 21V4"/><path d="M6 5h11l-2.2 3.5L17 12H6"/>'),
-    frente: svg('<path d="M12 20V5M6 11l6-6 6 6"/>')
+    frente: svg('<path d="M12 20V5M6 11l6-6 6 6"/>'),
+    eco: svg('<rect x="2.5" y="7" width="17" height="10" rx="2.5"/><path d="M21.5 10.5v3M10.5 9l-2 3h4l-2 3"/>')   // v13: economia de energia
   };
   document.querySelectorAll('[data-ic]').forEach(function (e) { e.innerHTML = IC[e.getAttribute('data-ic')] || ''; });
 
@@ -1162,8 +1423,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
   try { localStorage.removeItem('pub-transito'); } catch (err) {}   // a opção "Muito trânsito" saiu (01/12): ninguém fica preso nela
   var alagSalvo = guarda('pub-alag') === '1';                   // 01/12: "Desviar de alagamentos quando chover" (começa desligado)
-  var SUPA_URL = 'https://xbfhcxgrellpstuiwidh.supabase.co', SUPA_KEY = 'sb_publishable_sTnDpPPJF7xcbC7ZBKFp0A_hoRJ4YJR', TEM_BANCO = SUPA_URL.indexOf('https://') === 0 && SUPA_KEY.length > 20;   // v12: só a versão pessoal recebe isso do publicador
-  var E = { vozTempo: guarda('pub-voz-tempo') === '1', gravar: guarda('pub-gravar') === '1' || (TEM_BANCO && guarda('pub-gravar') === null), alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
+  var SUPA_URL = 'https://wdtphnyxayumsycwxbxc.supabase.co', SUPA_KEY = 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8', TEM_BANCO = SUPA_URL.indexOf('https://') === 0 && SUPA_KEY.length > 20;   // v12: só a versão pessoal recebe isso do publicador
+  var E = { eco: guarda('pub-eco') === '1', vozTempo: guarda('pub-voz-tempo') === '1', gravar: guarda('pub-gravar') === '1' || (TEM_BANCO && guarda('pub-gravar') === null), alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
   var VERSAO = '1.0';
   // De: null = "Minha localização" (GPS; no ?sim é o ponto de demonstração). Com um lugar aqui, a rota sai dele e a navegação vira prévia.
   var ORIGEM = null;
@@ -1321,10 +1582,18 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       rua: ['#FFFFFF', '#FFFFFF', '#FFF1BF', '#FFE08A', '#FFCF66', '#F4F6F9', '#F4F6F9'],
       borda: '#A7B1C1', evitar: '#C2456B', rotulo: '#1F2A3C', halo: '#FFFFFF',
       rota: '#B9F51E', rotaLuz: '#B9F51E', alt: '#66799F', verde: '#C6E6BF', agua: '#A3D0F5', ciclo: '#00A3C4', cicloLuz: 0.22
+    },
+    // v13: economia de energia (OLED). Tudo que dá é preto (#000 = ponto apagado); ficam ruas, nomes e o trajeto.
+    eco: {
+      fundo: '#000000',
+      rua: ['#1E232D', '#252B37', '#2F3746', '#3A4456', '#465267', '#15181F', '#15181F'],
+      borda: '#000000', evitar: '#8A3A58', rotulo: '#9AA4B5', halo: '#000000',
+      rota: '#C6FF3A', rotaLuz: '#A8FF00', alt: '#4E5D80', verde: '#000000', agua: '#000000', ciclo: '#1F8FA0', cicloLuz: 0
     }
   };
+  var paleta = function () { return E.eco ? 'eco' : tema; };   // a paleta que vale agora
   var corRuas = function (P) { var e = ['match', ['get', 'c']]; P.rua.forEach(function (v, i) { e.push(i, v); }); e.push(P.rua[1]); return e; };
-  var luzBase = function () { return tema === 'dia' ? 0 : 0.55; };
+  var luzBase = function () { return E.eco ? 0.25 : tema === 'dia' ? 0 : 0.55; };
   function falhouMapa() {
     if (pronto) return;
     $('carregando').classList.add('some');
@@ -1333,10 +1602,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   var L = N.LIMITES, map;
   try {
     map = new maplibregl.Map({
-      container: 'mapa', style: N.estilo(PALETAS[tema]), center: ll(N.CENTRO), zoom: 13, minZoom: 10.5, maxZoom: 19, maxPitch: 60,
-      attributionControl: false, fadeDuration: 0, pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+      container: 'mapa', style: N.estilo(PALETAS[paleta()]), center: ll(N.CENTRO), zoom: 13, minZoom: 10.5, maxZoom: 19, maxPitch: 60,
+      attributionControl: false, fadeDuration: 0, pixelRatio: document.documentElement.classList.contains('leve') ? 1 : Math.min(window.devicePixelRatio || 1, 1.5),   // leve (Android): 1x, metade dos pixels
       maxBounds: [[L[0][0] - 0.15, L[0][1] - 0.15], [L[1][0] + 0.15, L[1][1] + 0.15]]
     });
+    window.__voltMapa = map;   // o Liquid Glass mede a luz do mapa atrás de cada vidro
   } catch (err) { falhouMapa(); return; }
 
   var elEu = document.createElement('div');
@@ -1359,7 +1629,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   // troca as cores do mapa no lugar (sem recarregar o estilo), então a rota e as alternativas desenhadas ficam
   function pintarMapa() {
     if (!pronto) return;
-    var P = PALETAS[tema], dia = tema === 'dia';
+    var P = PALETAS[paleta()], dia = tema === 'dia' && !E.eco;
     var s = function (cam, prop, v) { try { if (map.getLayer(cam)) map.setPaintProperty(cam, prop, v); } catch (err) {} };
     var ca = N.coresAreas(P);
     s('fundo', 'background-color', P.fundo);
@@ -1498,6 +1768,12 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     marcarBuscando();
   }
   function fecharBusca() { estadoBusca('para').ajuda = ''; busca.value = ''; busca.blur(); renderBusca(); }
+  // v13: botão voltar do Android (APK). Fecha o que estiver aberto; devolve 0 quando não tem nada (o app vai pro fundo).
+  window.__voltVoltar = function () {
+    if (document.querySelector('.modal.on, #viagens.on')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return 1; }
+    if (document.body.classList.contains('buscando')) { fecharBusca(); return 1; }
+    return 0;
+  };
   busca.addEventListener('input', renderBusca);
   busca.addEventListener('focus', marcarBuscando);
   busca.addEventListener('blur', function () {
@@ -2452,9 +2728,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function gravPost(j) {
     var body = JSON.stringify({ app: 'Volt', versao: j.versao, inicio: j.inicio, destino: j.destino, simulada: !!j.simulada, chegou: !!j.chegou, dados: j });
     var tam = 0; try { tam = new Blob([body]).size; } catch (err) { tam = body.length * 2; }
-    return fetch(SUPA_URL + '/rest/v1/gravacoes', { method: 'POST', keepalive: tam < 60000,
-      headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: body })
-      .then(function (r) { if (r.ok) return true; var e = new Error('http ' + r.status); e.descarta = r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429; throw e; });
+    if (!window.VoltSync) return Promise.reject(new Error('sem conta'));
+    return window.VoltSync.token().then(function (tk) {
+      return fetch(SUPA_URL + '/rest/v1/gravacoes', { method: 'POST', keepalive: tam < 60000,
+        headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: body });
+    }).then(function (r) { if (r.ok) return true; var e = new Error('http ' + r.status); e.descarta = r.status >= 400 && r.status < 500 && r.status !== 401 && r.status !== 408 && r.status !== 429; throw e; });
   }
   function filaLer() { try { return JSON.parse(guarda(FILA_CH) || '[]'); } catch (err) { return []; } }
   function filaGravar(l) {
@@ -2462,7 +2740,10 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     while (l.length > 1 && JSON.stringify(l).length > 1500000) l.shift();              // cabe no celular: tira o mais velho
     try { localStorage.setItem(FILA_CH, JSON.stringify(l)); return true; } catch (err) { return false; }
   }
+  // v13: só manda com o cofre aberto (é o Bruno) e com a sincronização ligada; visitante do /meu/ sem PIN não envia nada
+  var podeMandar = function () { return TEM_BANCO && cofreAberto() && guarda('pub-sync-off') !== '1'; };
   function gravEnviar(g) {
+    if (!podeMandar()) return;
     if (!g || g.simulada || !g.fix || g.fix.length < 30) return;
     var j = gravAparar(g);
     gravPost(j).then(function () {
@@ -2477,7 +2758,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   }
   var filaOcupada = false;
   function filaMandar() {
-    if (filaOcupada || !TEM_BANCO) return;
+    if (filaOcupada || !podeMandar()) return;
     var l = filaLer(); if (!l.length) return;
     filaOcupada = true;
     var j = l[0], tira = function () { var r = filaLer().filter(function (x) { return x.inicio !== j.inicio; }); filaGravar(r); return r; };
@@ -2842,6 +3123,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     $('mAlag').setAttribute('aria-checked', String(!!E.alag));
     $('mGravar').setAttribute('aria-checked', String(!!E.gravar));
     $('mVozTempo').setAttribute('aria-checked', String(!!E.vozTempo));
+    $('mEco').setAttribute('aria-checked', String(!!E.eco));
     $('mVelLimV').textContent = velLimite() ? velLimite() + ' km/h' : 'Desligado';
     var pfl = N.bateria.perfil(); $('mPerfilTx').textContent = pfl && pfl.nome ? 'Meu perfil · ' + pfl.nome : 'Meu perfil';
     $('mEu').hidden = !(pfl && pfl.nome);
@@ -2874,6 +3156,12 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var i = VEL_LIMS.indexOf(velLimite()), nv = VEL_LIMS[(i + 1) % VEL_LIMS.length];
     grava('pub-vel-limite', String(nv)); pintarMenu(); U.vel = null;
     toast(nv ? 'Avisa acima de ' + nv + ' km/h' : 'Aviso de velocidade desligado');
+  });
+  $('mEco').addEventListener('click', function () {
+    E.eco = !E.eco; grava('pub-eco', E.eco ? '1' : '0');
+    if (pulsoRaf) pararPulso();
+    pintarTema();
+    toast(E.eco ? 'Economia de energia: tela preta, só ruas e trajeto' : 'Economia de energia desligada');
   });
   $('mVozTempo').addEventListener('click', function () {
     E.vozTempo = !E.vozTempo; grava('pub-voz-tempo', E.vozTempo ? '1' : '0'); pintarMenu();
@@ -3182,10 +3470,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
   // ---------- modo dia / noite ----------
   function pintarTema() {
-    var dia = tema === 'dia';
+    var dia = tema === 'dia' && !E.eco;
     if (dia) document.documentElement.setAttribute('data-tema', 'dia'); else document.documentElement.removeAttribute('data-tema');
+    if (E.eco) document.documentElement.setAttribute('data-eco', ''); else document.documentElement.removeAttribute('data-eco');
     var mt = document.querySelector('meta[name="theme-color"]');
-    if (mt) mt.setAttribute('content', dia ? '#E6EAF0' : '#080B12');
+    if (mt) mt.setAttribute('content', E.eco ? '#000000' : dia ? '#E6EAF0' : '#080B12');
     document.querySelectorAll('.btnTema').forEach(function (b) {
       b.innerHTML = '<i class="ic">' + (dia ? IC.lua : IC.sol) + '</i>';
       b.setAttribute('aria-label', dia ? 'Mudar pro modo noite' : 'Mudar pro modo dia, pra sol forte');
@@ -3194,6 +3483,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     pintarMenu();
   }
   function trocarTema() {
+    if (E.eco) { E.eco = false; grava('pub-eco', '0'); tema = 'dia'; grava('pub-tema', tema); if (pulsoRaf) pararPulso(); pintarTema(); toast('Economia de energia desligada · modo dia'); return; }   // sol com economia ligada = quer luz
     tema = tema === 'dia' ? 'noite' : 'dia';
     grava('pub-tema', tema);
     if (pulsoRaf) pararPulso();
@@ -3612,7 +3902,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v12';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v13';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -3670,6 +3960,214 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   renderFavs();
   renderSom();
   pintarTema();
+})();
+</script>
+<script>
+/* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
+   1) marca os vidros (.lg) e garante posição pra borda de luz;
+   2) lente: um filtro SVG por vidro, com mapa de deslocamento só nas bordas (refração tipo iOS) — só Chromium;
+   3) toque que acende no ponto do dedo;
+   4) mede a luz do mapa embaixo de cada vidro e troca entre vidro claro/escuro (com histerese). */
+(function () {
+  'use strict';
+  if (document.documentElement.classList.contains('leve')) return;   // Android/APK: sem vidro (v13)
+  var ALVOS = '.vidro, .modalCx, #viagensCx, #ilha, .primario, #toast';
+  var GRANDES = '#painelInicio, #folha, .modalCx, #viagensCx, #cartaoChegou, #buscaBox, #rotaDP, #faixa, #barra';
+  var ua = navigator.userAgent;
+  var safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua);
+  var temLente = !safari && window.CSS && CSS.supports('backdrop-filter', 'url(#a) blur(2px)');
+  var poucoMov = matchMedia('(prefers-reduced-motion: reduce)');
+  var poucaTransp = matchMedia('(prefers-reduced-transparency: reduce)');
+
+  var NS = 'http://www.w3.org/2000/svg';
+  var defs;
+  function prepararSvg() {
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('width', '0'); svg.setAttribute('height', '0');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+    defs = document.createElementNS(NS, 'defs');
+    svg.appendChild(defs);
+    document.body.appendChild(svg);
+  }
+
+  /* mapa de deslocamento de um retângulo arredondado: neutro (128) no miolo, puxando pra dentro perto da borda */
+  var cacheMapa = {};
+  function mapaDeslocamento(w, h, r, bezel) {
+    var chave = w + 'x' + h + 'r' + r + 'b' + bezel;
+    if (cacheMapa[chave]) return cacheMapa[chave];
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var cx = c.getContext('2d'), img = cx.createImageData(w, h), d = img.data;
+    var hw = w / 2, hh = h / 2, i = 0;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++, i += 4) {
+        var px = x + 0.5 - hw, py = y + 0.5 - hh;
+        var qx = Math.abs(px) - (hw - r), qy = Math.abs(py) - (hh - r);
+        var mx = Math.max(qx, 0), my = Math.max(qy, 0);
+        var sd = Math.sqrt(mx * mx + my * my) + Math.min(Math.max(qx, qy), 0) - r;
+        var dist = -sd, nx = 0, ny = 0;
+        if (qx > 0 && qy > 0) { var l = Math.sqrt(qx * qx + qy * qy) || 1; nx = qx / l; ny = qy / l; }
+        else if (qx > qy) nx = 1; else ny = 1;
+        if (px < 0) nx = -nx; if (py < 0) ny = -ny;
+        var t = Math.min(Math.max(dist / bezel, 0), 1);
+        var m = dist < 0 ? 0 : Math.pow(1 - t, 2.4);       // curva de "gota": forte na quina, some rápido
+        d[i] = 127.5 * (1 - m * nx);                       // amostra puxada pra dentro (lente convexa)
+        d[i + 1] = 127.5 * (1 - m * ny);
+        d[i + 2] = 128; d[i + 3] = 255;
+      }
+    }
+    cx.putImageData(img, 0, 0);
+    return (cacheMapa[chave] = c.toDataURL());
+  }
+
+  var seq = 0;
+  function montarLente(el) {
+    if (!temLente || poucaTransp.matches) return;
+    var w = Math.round(el.offsetWidth), h = Math.round(el.offsetHeight);
+    if (w < 8 || h < 8) return;
+    var cs = getComputedStyle(el);
+    var r = Math.min(parseFloat(cs.borderTopLeftRadius) || 0, w / 2, h / 2);
+    var bezel = Math.max(8, Math.min(24, Math.min(w, h) * 0.32));
+    var escala = Math.round(Math.min(56, bezel * 2.2));
+    var tam = w + 'x' + h + ':' + Math.round(r);
+    if (el._lgTam === tam) return;
+    el._lgTam = tam;
+    var id = el._lgId || (el._lgId = 'lg-lente-' + (++seq));
+    var f = document.getElementById(id);
+    if (!f) {
+      f = document.createElementNS(NS, 'filter'); f.id = id;
+      f.setAttribute('filterUnits', 'userSpaceOnUse');
+      f.setAttribute('primitiveUnits', 'userSpaceOnUse');
+      f.setAttribute('color-interpolation-filters', 'sRGB');
+      f.innerHTML = '<feImage result="m" preserveAspectRatio="none"/><feDisplacementMap in="SourceGraphic" in2="m" xChannelSelector="R" yChannelSelector="G"/>';
+      defs.appendChild(f);
+    }
+    f.setAttribute('x', 0); f.setAttribute('y', 0); f.setAttribute('width', w); f.setAttribute('height', h);
+    var im = f.firstChild, dm = f.lastChild;
+    im.setAttribute('x', 0); im.setAttribute('y', 0); im.setAttribute('width', w); im.setAttribute('height', h);
+    im.setAttribute('href', mapaDeslocamento(w, h, Math.round(r), Math.round(bezel)));
+    dm.setAttribute('scale', escala);
+    el.style.setProperty('--lg-lente', 'url(#' + id + ')');
+  }
+
+  var vidros = [];
+  function marcar() {
+    document.querySelectorAll(ALVOS).forEach(function (el) {
+      if (el.classList.contains('lg')) return;
+      el.classList.add('lg');
+      if (el.matches(GRANDES)) el.classList.add('lg-grande');
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      vidros.push(el);
+      if (ro) ro.observe(el);
+      montarLente(el);
+    });
+  }
+  var ro = window.ResizeObserver ? new ResizeObserver(function (lista) {
+    lista.forEach(function (e) { montarLente(e.target); });
+  }) : null;
+
+  /* ---- toque que acende ---- */
+  function acender(ev) {
+    var el = ev.target.closest && ev.target.closest('.lg');
+    if (!el) return;
+    var b = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (ev.clientX - b.left) + 'px');
+    el.style.setProperty('--my', (ev.clientY - b.top) + 'px');
+    el.classList.add('lg-aceso');
+    var bolha = null;
+    if (el.matches(BOLHA)) bolha = setTimeout(function () { inflar(el, true); }, 230);   // segurou = vira bolha
+    var apagar = function () {
+      clearTimeout(bolha);
+      inflar(el, false);
+      el.classList.remove('lg-aceso');
+      window.removeEventListener('pointerup', apagar, true);
+      window.removeEventListener('pointercancel', apagar, true);
+    };
+    window.addEventListener('pointerup', apagar, true);
+    window.addEventListener('pointercancel', apagar, true);
+  }
+  /* bolha (iOS 26, tipo segurar uma mensagem no WhatsApp): o controle cresce, fica quase transparente,
+     a lente da borda dobra e a gota puxa um pouco na direção do dedo */
+  var BOLHA = '.toque:not(.alerta), .flut, #btnCentro, .btnTema, .primario, #buscaBox';   // alertas e ilha ficam fora: não podem perder leitura
+  function inflar(el, sim) {
+    if (sim === el.classList.contains('lg-bolha')) return;
+    el.classList.toggle('lg-bolha', sim);
+    var f = el._lgId && document.getElementById(el._lgId);
+    if (f) { var dm = f.lastChild, base = +dm.getAttribute('data-base') || +dm.getAttribute('scale'); dm.setAttribute('data-base', base); dm.setAttribute('scale', sim ? Math.round(base * 1.9) : base); }
+    if (!sim) { el.style.removeProperty('--lg-dx'); el.style.removeProperty('--lg-dy'); }
+  }
+  function mover(ev) {
+    var el = ev.target.closest && ev.target.closest('.lg.lg-aceso');
+    if (!el) return;
+    var b = el.getBoundingClientRect();
+    if (el.classList.contains('lg-bolha') && !poucoMov.matches) {
+      var dx = Math.max(-1, Math.min(1, (ev.clientX - b.left - b.width / 2) / (b.width / 2)));
+      var dy = Math.max(-1, Math.min(1, (ev.clientY - b.top - b.height / 2) / (b.height / 2)));
+      el.style.setProperty('--lg-dx', (dx * 6).toFixed(1) + 'px');
+      el.style.setProperty('--lg-dy', (dy * 4).toFixed(1) + 'px');
+    }
+    el.style.setProperty('--mx', (ev.clientX - b.left) + 'px');
+    el.style.setProperty('--my', (ev.clientY - b.top) + 'px');
+  }
+
+  /* ---- vidro claro/escuro conforme o mapa atrás ---- */
+  var px = new Uint8Array(4), ultimo = 0;
+  function medir(map) {
+    if (document.documentElement.hasAttribute('data-eco')) return;   // economia: vidro sempre preto, não mede
+    var agora = performance.now();
+    if (agora - ultimo < 350) return;
+    ultimo = agora;
+    var cv = map.getCanvas();
+    var gl = cv.getContext('webgl2') || cv.getContext('webgl');
+    if (!gl) return;
+    var k = cv.width / (cv.clientWidth || 1), H = cv.height;
+    vidros.forEach(function (el) {
+      if (!el.offsetWidth) return;
+      var cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.opacity === '0') return;
+      var b = el.getBoundingClientRect(), soma = 0, n = 0;
+      for (var a = 0; a < 3; a++) for (var c = 0; c < 3; c++) {
+        var x = b.left + b.width * (0.2 + 0.3 * c), y = b.top + b.height * (0.2 + 0.3 * a);
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
+        gl.readPixels(Math.floor(x * k), Math.floor(H - y * k - 1), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        soma += (0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2]) / 255; n++;
+      }
+      if (!n) return;
+      var lum = soma / n, atual = el.getAttribute('data-lg');
+      var novo = atual;
+      if (lum > 0.6) novo = 'claro'; else if (lum < 0.42) novo = 'escuro';
+      else if (!atual) novo = lum > 0.5 ? 'claro' : 'escuro';
+      if (el.id === 'ilha' || el.matches('.primario, #toast') || document.documentElement.hasAttribute('data-eco')) novo = null;   // cor própria; na economia é sempre preto
+      if (novo !== atual) { if (novo) el.setAttribute('data-lg', novo); else el.removeAttribute('data-lg'); }
+    });
+  }
+  function ligarMapa() {
+    var map = window.__voltMapa;
+    if (!map) return setTimeout(ligarMapa, 300);
+    map.on('render', function () { medir(map); });
+    map.once('idle', function () { ultimo = 0; medir(map); });
+    map.on('moveend', function () { ultimo = 0; if (!document.documentElement.hasAttribute('data-eco')) map.triggerRepaint(); });
+    new MutationObserver(function () { ultimo = 0; if (!document.documentElement.hasAttribute('data-eco')) map.triggerRepaint(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema', 'data-eco'] });
+    map.triggerRepaint();
+  }
+
+  function iniciar() {
+    prepararSvg();
+    marcar();
+    document.addEventListener('pointerdown', acender, true);
+    document.addEventListener('pointermove', mover, true);
+    ligarMapa();
+    // vidros que nascem depois (modais, toast, etc.)
+    var pendente = false;
+    new MutationObserver(function () {
+      if (pendente) return; pendente = true;
+      setTimeout(function () { pendente = false; marcar(); }, 250);
+    }).observe(document.body, { childList: true, subtree: true });
+    poucaTransp.addEventListener && poucaTransp.addEventListener('change', function () { vidros.forEach(function (el) { el._lgTam = null; montarLente(el); }); });
+    document.documentElement.setAttribute('data-liquid-glass', temLente ? 'lente' : 'sem-lente');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
 </body>
