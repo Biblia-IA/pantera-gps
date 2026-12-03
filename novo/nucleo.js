@@ -590,20 +590,26 @@
   // Também pode chamar cb({fora:true, p}) quando a pessoa saiu da rota (quem chama recalcula) e cb({semSinal:true}) com GPS ruim.
   function seguir(rota, cb, op = {}) {
     if (!navigator.geolocation) { if (op.erro) op.erro('sem-gps'); return { parar() {} }; }
-    let andado = 0, fora = 0, fim = false;
+    let andado = 0, fora = 0, fim = false, naLinha = false;
     const id = navigator.geolocation.watchPosition(g => {
       if (fim) return;
       const p = [g.coords.latitude, g.coords.longitude], acc = g.coords.accuracy || 0;
       if (acc > 80) { cb({ semSinal: true, precisao: acc }); return; }
-      const pr = projetar(rota, p, andado);
-      if (pr.d > Math.max(45, acc * 1.5)) { if (++fora >= 3) { fora = 0; cb({ fora: true, p, precisao: acc }); } return; }
-      fora = 0; andado = pr.s;
-      const l = rota.linha, a = l[pr.i - 1], b = l[pr.i], v = g.coords.speed, h = g.coords.heading;
+      const pr = projetar(rota, p, andado), v = g.coords.speed, h = g.coords.heading;
+      const curso = v > 1.5 && h != null && !Number.isNaN(h) ? h : null, velKmh = v >= 0 && v != null ? v * 3.6 : null;
+      // v11: GPS bom (3 m) = decide rápido. Saiu = mais de max(25 m, 2,5 × precisão) por 2 sinais seguidos (antes: 45 m e 3 sinais)
+      const andando = velKmh != null && velKmh >= 8 && naLinha;   // v11: rota nova só fica 'rápida' depois do 1º sinal em cima dela   // parado/devagar (garagem, começo, semáforo) o GPS passeia: aí vale a regra antiga
+      const limite = andando ? Math.max(25, acc * 2.5) : !naLinha ? Math.max(75, acc * 2) : Math.max(45, acc * 1.5);   // rota nova: tolera a partida encaixada a uns metros
+      if (pr.d > limite) { if (++fora >= (andando ? 2 : 3)) { fora = 0; cb({ fora: true, p, precisao: acc, curso, vel: velKmh }); } else cb({ solto: true, p, precisao: acc, curso, vel: velKmh }); return; }
+      // entre 15 m e o limite: ainda na rota, mas a seta mostra onde você está de verdade
+      if (pr.d > Math.max(15, acc * 2)) { fora = 0; cb({ solto: true, p, precisao: acc, curso, vel: velKmh }); return; }
+      fora = 0; andado = pr.s; naLinha = true;
+      const l = rota.linha, a = l[pr.i - 1], b = l[pr.i];
       const rumo = v > 1.5 && h != null && !Number.isNaN(h) ? h : azim(a, b);
       const falta = rota.acum.at(-1) - andado, min = Math.max(1, Math.round(falta / 1000 / 25 * 60)), chegou = falta < 25;
       cb({ p: [a[0] + (b[0] - a[0]) * pr.t, a[1] + (b[1] - a[1]) * pr.t], bruto: p, real: true, rumo, andado, falta, min,
         chega: new Date(Date.now() + min * 6e4).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        manobra: manobraEm(rota, andado), chegou, precisao: acc, curso: v > 1.5 && h != null && !Number.isNaN(h) ? h : null, vel: v >= 0 && v != null ? v * 3.6 : null });
+        manobra: manobraEm(rota, andado), chegou, precisao: acc, curso, vel: v >= 0 && v != null ? v * 3.6 : null });
       if (chegou) { fim = true; navigator.geolocation.clearWatch(id); }
     }, e => { if (op.erro) op.erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });   // v9: sem posição guardada (era até 1 s velha)
     return { parar() { fim = true; try { navigator.geolocation.clearWatch(id); } catch {} } };
