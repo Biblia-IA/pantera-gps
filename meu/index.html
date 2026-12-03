@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v13">
+<meta name="versao" content="meu-v14">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -745,8 +745,8 @@ html.leve .entra{transition-duration:.18s,.22s,0s}
   --lg-mola: cubic-bezier(.3,1.5,.5,1);       /* "gelatina" leve no aperto */
 }
 :root[data-tema="dia"]{
-  --lg-tinta: rgba(255,255,255,.34);
-  --lg-tinta-forte: rgba(255,255,255,.56);
+  --lg-tinta: rgba(255,255,255,.16);         /* v14 (Bruno): claro = vidro transparente, não branco */
+  --lg-tinta-forte: rgba(255,255,255,.26);
   --lg-reflexo: rgba(255,255,255,.30);
   --lg-aro-a: rgba(255,255,255,.95);
   --lg-aro-b: rgba(255,255,255,.25);
@@ -759,7 +759,7 @@ html.leve .entra{transition-duration:.18s,.22s,0s}
    independente do tema. Redefine as variáveis de texto só dentro daquele vidro. */
 .lg[data-lg="claro"]{
   --lg-sat: 150%;
-  --lg-tinta: rgba(255,255,255,.36); --lg-tinta-forte: rgba(255,255,255,.58); --lg-reflexo: rgba(255,255,255,.30);
+  --lg-tinta: rgba(255,255,255,.16); --lg-tinta-forte: rgba(255,255,255,.26); --lg-reflexo: rgba(255,255,255,.30);
   --lg-aro-a: rgba(255,255,255,.95); --lg-aro-b: rgba(255,255,255,.25); --lg-aro-c: rgba(255,255,255,.7);
   --txt:#0B1220; --txt2:#273247; --mudo:#48546A; --linha:rgba(13,24,45,.14); --linha2:rgba(13,24,45,.32);
   --sup2:rgba(255,255,255,.55); --neon-txt:#345A00; --neon-forte:#6FA800; --neon-suave:rgba(150,210,0,.22);
@@ -843,11 +843,20 @@ html body #btnTemaRota.lg.lg-aceso{ transform: scale(1.07); }
 /* menu e janelas: vidro mais grosso (o iOS usa material mais denso em folhas modais) */
 html body .modalCx.lg.lg-grande, html body #viagensCx.lg.lg-grande{ --lg-tinta-forte: rgba(14,18,27,.74); --lg-blur: 24px; }
 html body .modalCx.lg.lg-grande[data-lg="claro"], html body #viagensCx.lg.lg-grande[data-lg="claro"],
-:root[data-tema="dia"] body .modalCx.lg.lg-grande:not([data-lg="escuro"]){ --lg-tinta-forte: rgba(255,255,255,.80); }
+html body #viagensCx.lg.lg-grande{   /* v14: "Minhas viagens" vira vidro também (a regra por ID deixava sólido) */
+  background:
+    radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(var(--lg-luz-cor), calc(.16 * var(--lg-luz))) 0, transparent 60%),
+    linear-gradient(180deg, var(--lg-reflexo), transparent 30%),
+    var(--lg-tinta-forte);
+}
+:root[data-tema="dia"] body #viagensCx.lg.lg-grande:not([data-lg="escuro"]),
+:root[data-tema="dia"] body .modalCx.lg.lg-grande:not([data-lg="escuro"]){ --lg-tinta-forte: rgba(255,255,255,.34); --lg-blur: 28px; --lg-sat: 170%; }
 
 /* véu dos modais mais leve, pro vidro do menu ter o que refratar */
 html[data-liquid-glass] body #viagens, html[data-liquid-glass] body .modal{ background: rgba(5,7,12,.28); }
-:root[data-tema="dia"][data-liquid-glass] body #viagens, :root[data-tema="dia"][data-liquid-glass] body .modal{ background: rgba(230,234,240,.30); }
+:root[data-tema="dia"][data-liquid-glass] body #viagens, :root[data-tema="dia"][data-liquid-glass] body .modal{ background: rgba(230,234,240,.10); }
+/* troca de tema instantânea: sem transição no frame da troca (o vidro não "anima" a cor de 30 elementos) */
+html.trocando *, html.trocando *::before, html.trocando *::after{ transition:none !important; animation-duration:0s !important; }
 
 /* ilha: vidro escuro "fumê" (o iOS real mantém a ilha preta; aqui ela vira cápsula de vidro) */
 html body #ilha.lg{
@@ -925,15 +934,25 @@ html body #ilha.lg.lg-bolha{ transform: translateX(-50%) scale(1.1) !important; 
 }
 
 /* ---------------- acessibilidade ---------------- */
+/* v14 (compliance): !important pra valer também na navegação e nas superfícies grandes (antes perdia pra seletores mais fortes).
+   Fica de fora o que tem cor própria (Iniciar, toast, alerta confirmado, selo, velocidade acima). */
 @media (prefers-reduced-transparency: reduce){
-  html body .lg, html body[data-tela="nav"] .lg, html body .lg.lg-grande{
-    -webkit-backdrop-filter:none; backdrop-filter:none; background:var(--vidro-solido);
+  html body .lg:not(.primario):not(#toast):not(.ok):not(#seloPrevia):not(.acima):not(#ilha){
+    -webkit-backdrop-filter:none !important; backdrop-filter:none !important; background:var(--vidro-solido) !important;
   }
   .lg::before{ opacity:.4; }
 }
 @media (prefers-contrast: more){
-  html body .lg{ background:var(--vidro-solido); -webkit-backdrop-filter:none; backdrop-filter:none; }
+  html body .lg:not(.primario):not(#toast):not(.ok):not(#seloPrevia):not(.acima):not(#ilha){
+    background:var(--vidro-solido) !important; -webkit-backdrop-filter:none !important; backdrop-filter:none !important;
+  }
   .lg::before{ background: var(--linha2); opacity:1; }
+}
+/* v14 (trânsito/sol): navegando no modo claro, faixa de manobra, velocidade e alertas quase sólidos; o vidro fica nos botões */
+:root[data-tema="dia"] body[data-tela="nav"] #faixa.lg,
+:root[data-tema="dia"] body[data-tela="nav"] #velo.lg:not(.acima),
+:root[data-tema="dia"] body[data-tela="nav"] .alerta.lg:not(.ok){
+  --lg-tinta: rgba(255,255,255,.78); --lg-tinta-forte: rgba(255,255,255,.78);
 }
 @media (prefers-reduced-motion: reduce){
   html body .lg{ transition: opacity .2s ease; }
@@ -1316,17 +1335,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=13"></script>
-<script src="rotas.js?v=13"></script>
-<script src="areas.js?v=13"></script>
-<script src="lugares.js?v=13"></script>
-<script src="ciclovias.js?v=13"></script>
-<script src="alagamentos.js?v=13"></script>
-<script src="perigos.js?v=13"></script>
-<script src="cadeado.js?v=13"></script>
-<script src="nucleo.js?v=13"></script>
+<script src="dados.js?v=14"></script>
+<script src="rotas.js?v=14"></script>
+<script src="areas.js?v=14"></script>
+<script src="lugares.js?v=14"></script>
+<script src="ciclovias.js?v=14"></script>
+<script src="alagamentos.js?v=14"></script>
+<script src="perigos.js?v=14"></script>
+<script src="cadeado.js?v=14"></script>
+<script src="nucleo.js?v=14"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
-<script src="sync.js?v=13"></script>
+<script src="sync.js?v=14"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3470,7 +3489,9 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
   // ---------- modo dia / noite ----------
   function pintarTema() {
-    var dia = tema === 'dia' && !E.eco;
+    var dia = tema === 'dia' && !E.eco, raiz = document.documentElement;
+    raiz.classList.add('trocando');   // v14: troca num frame só, sem 30 transições de vidro ao mesmo tempo
+    requestAnimationFrame(function () { requestAnimationFrame(function () { raiz.classList.remove('trocando'); }); });
     if (dia) document.documentElement.setAttribute('data-tema', 'dia'); else document.documentElement.removeAttribute('data-tema');
     if (E.eco) document.documentElement.setAttribute('data-eco', ''); else document.documentElement.removeAttribute('data-eco');
     var mt = document.querySelector('meta[name="theme-color"]');
@@ -3902,7 +3923,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v13';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v14';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4111,9 +4132,11 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   }
 
   /* ---- vidro claro/escuro conforme o mapa atrás ---- */
-  var px = new Uint8Array(4), ultimo = 0;
+  var px = new Uint8Array(4), ultimo = 0, esperaTema = false, soltaVelho = null, trocaEm = -1e9;
+  var acessivel = ['(prefers-reduced-transparency: reduce)', '(prefers-contrast: more)'].map(function (q) { return window.matchMedia ? matchMedia(q) : { matches: false }; });
+  var FIXOS = '.primario, #toast, .modalCx, #viagensCx';   // v14: menu e janelas seguem o tema (não medem o mapa: abriam brancos no modo noite)
   function medir(map) {
-    if (document.documentElement.hasAttribute('data-eco')) return;   // economia: vidro sempre preto, não mede
+    if (document.documentElement.hasAttribute('data-eco') || esperaTema) return;   // economia: vidro sempre preto; troca de tema: espera o mapa pintar
     var agora = performance.now();
     if (agora - ultimo < 350) return;
     ultimo = agora;
@@ -4130,6 +4153,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         var x = b.left + b.width * (0.2 + 0.3 * c), y = b.top + b.height * (0.2 + 0.3 * a);
         if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue;
         gl.readPixels(Math.floor(x * k), Math.floor(H - y * k - 1), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        if (!px[3]) continue;   // pixel vazio (buffer já limpo): não conta
         soma += (0.2126 * px[0] + 0.7152 * px[1] + 0.0722 * px[2]) / 255; n++;
       }
       if (!n) return;
@@ -4137,7 +4161,10 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       var novo = atual;
       if (lum > 0.6) novo = 'claro'; else if (lum < 0.42) novo = 'escuro';
       else if (!atual) novo = lum > 0.5 ? 'claro' : 'escuro';
-      if (el.id === 'ilha' || el.matches('.primario, #toast') || document.documentElement.hasAttribute('data-eco')) novo = null;   // cor própria; na economia é sempre preto
+      if (el.id === 'ilha' || el.matches(FIXOS) || document.documentElement.hasAttribute('data-eco')) novo = null;   // cor própria / segue o tema; na economia é sempre preto
+      // logo depois da troca de tema o mapa pode ainda estar na cor velha (estilo lento): leitura contra o tema é descartada
+      else if (acessivel.some(function (q) { return q.matches; })) novo = document.documentElement.getAttribute('data-tema') === 'dia' ? 'claro' : 'escuro';   // fundo sólido do tema: texto do tema
+      else if (agora - trocaEm < 2500 &&novo !== (document.documentElement.getAttribute('data-tema') === 'dia' ? 'claro' : 'escuro')) novo = atual;
       if (novo !== atual) { if (novo) el.setAttribute('data-lg', novo); else el.removeAttribute('data-lg'); }
     });
   }
@@ -4145,9 +4172,27 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     var map = window.__voltMapa;
     if (!map) return setTimeout(ligarMapa, 300);
     map.on('render', function () { medir(map); });
-    map.once('idle', function () { ultimo = 0; medir(map); });
+    map.once('idle', function () { ultimo = 0; map.triggerRepaint(); });   // mede no próximo quadro (no 'idle' o buffer já foi limpo)
     map.on('moveend', function () { ultimo = 0; if (!document.documentElement.hasAttribute('data-eco')) map.triggerRepaint(); });
-    new MutationObserver(function () { ultimo = 0; if (!document.documentElement.hasAttribute('data-eco')) map.triggerRepaint(); })
+    new MutationObserver(function () {
+      // v14: na troca de tema todo vidro já assume o tema na hora (inclusive o menu fechado, que não dá pra medir);
+      // depois a medição do mapa só refina os que estão visíveis
+      var r = document.documentElement, eco = r.hasAttribute('data-eco'), padrao = r.getAttribute('data-tema') === 'dia' ? 'claro' : 'escuro';
+      vidros.forEach(function (el) {
+        if (eco || el.id === 'ilha' || el.matches(FIXOS)) el.removeAttribute('data-lg'); else el.setAttribute('data-lg', padrao);
+      });
+      ultimo = 0;
+      // a medição desta hora ainda vê o mapa com a cor velha: mede de novo quando o mapa terminar de pintar a cor nova
+      if (!eco) {
+        esperaTema = true;
+        // só mede dentro de um quadro do mapa (fora dele o WebGL devolve tudo preto e o vidro virava "escuro")
+        if (soltaVelho) map.off('idle', soltaVelho);   // troca seguida não acumula ouvinte
+        var solta = soltaVelho = function () { if (!esperaTema) return; esperaTema = false; ultimo = 0; map.triggerRepaint(); };
+        trocaEm = performance.now();
+        map.once('idle', solta); setTimeout(solta, 600);   // se o mapa não ficar ocioso, solta mesmo assim (medir ainda desconfia por 2,5 s)
+        map.triggerRepaint();
+      }
+    })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema', 'data-eco'] });
     map.triggerRepaint();
   }
