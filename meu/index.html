@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v11">
+<meta name="versao" content="meu-v12">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1058,15 +1058,15 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=11"></script>
-<script src="rotas.js?v=11"></script>
-<script src="areas.js?v=11"></script>
-<script src="lugares.js?v=11"></script>
-<script src="ciclovias.js?v=11"></script>
-<script src="alagamentos.js?v=11"></script>
-<script src="perigos.js?v=11"></script>
-<script src="cadeado.js?v=11"></script>
-<script src="nucleo.js?v=11"></script>
+<script src="dados.js?v=12"></script>
+<script src="rotas.js?v=12"></script>
+<script src="areas.js?v=12"></script>
+<script src="lugares.js?v=12"></script>
+<script src="ciclovias.js?v=12"></script>
+<script src="alagamentos.js?v=12"></script>
+<script src="perigos.js?v=12"></script>
+<script src="cadeado.js?v=12"></script>
+<script src="nucleo.js?v=12"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function () {
@@ -1162,7 +1162,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
   try { localStorage.removeItem('pub-transito'); } catch (err) {}   // a opção "Muito trânsito" saiu (01/12): ninguém fica preso nela
   var alagSalvo = guarda('pub-alag') === '1';                   // 01/12: "Desviar de alagamentos quando chover" (começa desligado)
-  var E = { vozTempo: guarda('pub-voz-tempo') === '1', gravar: guarda('pub-gravar') === '1', alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
+  var SUPA_URL = 'https://xbfhcxgrellpstuiwidh.supabase.co', SUPA_KEY = 'sb_publishable_sTnDpPPJF7xcbC7ZBKFp0A_hoRJ4YJR', TEM_BANCO = SUPA_URL.indexOf('https://') === 0 && SUPA_KEY.length > 20;   // v12: só a versão pessoal recebe isso do publicador
+  var E = { vozTempo: guarda('pub-voz-tempo') === '1', gravar: guarda('pub-gravar') === '1' || (TEM_BANCO && guarda('pub-gravar') === null), alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
   var VERSAO = '1.0';
   // De: null = "Minha localização" (GPS; no ?sim é o ponto de demonstração). Com um lugar aqui, a rota sai dele e a navegação vira prévia.
   var ORIGEM = null;
@@ -2391,7 +2392,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function gravIniciar(r) {
     grav = null;
     if (!E.gravar || !nav || nav.previa || !(nav.real || /[?&]gravarsim(?=[&=#]|$)/.test(location.search))) return;
-    grav = { app: 'Volt', versao: VERSAO + '-v7', inicio: new Date().toISOString(), destino: E.destino ? E.destino.nome : '', simulada: !nav.real, fim: null, chegou: false,
+    grav = { app: 'Volt', versao: (typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : VERSAO), inicio: new Date().toISOString(), destino: E.destino ? E.destino.nome : '', simulada: !nav.real, fim: null, chegou: false,
       campos: ['ms desde o início', 'lat GPS', 'lon GPS', 'precisão m', 'vel km/h', 'lat mostrada', 'lon mostrada', 'm na rota (GPS)', 'm na rota (mostrado)', 'próxima manobra', 'dist manobra m', 'evento'],
       rotas: [], fix: [] };
     gravT = Date.now();
@@ -2423,9 +2424,70 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   function gravFechar(chegou) {
     if (!grav) return false;
     grav.fim = new Date().toISOString(); grav.chegou = !!chegou;
+    var feito = grav;
     gravSalvar(); grav = null;
+    if (TEM_BANCO) { try { gravEnviar(feito); } catch (err) {} }
     return true;
   }
+  // v12: no fim do rolê a gravação vai sozinha pro banco (Supabase). O app só consegue GRAVAR, nunca ler.
+  // Antes de sair do celular, corta tudo a menos de 150 m do começo e do fim (a porta de casa não sai daqui).
+  var FILA_CH = 'pub-grav-fila';
+  function gravAparar(g) {
+    var j = JSON.parse(JSON.stringify(g)), pts = j.fix.filter(function (f) { return f[1] != null; }), pontas = [];
+    if (pts.length) { pontas.push([pts[0][1], pts[0][2]]); pontas.push([pts[pts.length - 1][1], pts[pts.length - 1][2]]); }
+    (j.rotas || []).forEach(function (r) { if (r.linha && r.linha.length) { pontas.push(r.linha[0]); pontas.push(r.linha[r.linha.length - 1]); } });   // v12: origem e destino de cada rota também (ex.: saiu antes de chegar em casa)
+    var perto = function (lat, lon) { var k = Math.cos(lat * Math.PI / 180); return pontas.some(function (q) { return Math.hypot((lat - q[0]) * 111320, (lon - q[1]) * 111320 * k) < 150; }); };
+    j.fix = j.fix.filter(function (f) { return !(f[1] != null && perto(f[1], f[2])) && !(f[5] != null && perto(f[5], f[6])); })
+      .map(function (f) { f[9] = ''; return f; });                                    // texto da manobra não vai (pode citar rua de casa)
+    (j.rotas || []).forEach(function (r) {
+      var total = r.m || 0;
+      r.linha = r.linha.filter(function (p) { return !perto(p[0], p[1]); });
+      r.manobras = (r.manobras || []).filter(function (m) { return m[0] > 250 && m[0] < total - 250; }).map(function (m) { return [m[0], m[1], '']; });   // sem nome de rua
+    });
+    var salvos = [].concat(E.favs || [], E.salvos || []).map(function (x) { return x && (x.nome || x.n); }).filter(Boolean);
+    if (!j.destino || /casa|trabalho|serviço/i.test(j.destino) || salvos.indexOf(j.destino) >= 0) j.destino = 'lugar salvo';
+    j.aparado = 150;
+    return j;
+  }
+  function gravPost(j) {
+    var body = JSON.stringify({ app: 'Volt', versao: j.versao, inicio: j.inicio, destino: j.destino, simulada: !!j.simulada, chegou: !!j.chegou, dados: j });
+    var tam = 0; try { tam = new Blob([body]).size; } catch (err) { tam = body.length * 2; }
+    return fetch(SUPA_URL + '/rest/v1/gravacoes', { method: 'POST', keepalive: tam < 60000,
+      headers: { apikey: SUPA_KEY, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: body })
+      .then(function (r) { if (r.ok) return true; var e = new Error('http ' + r.status); e.descarta = r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429; throw e; });
+  }
+  function filaLer() { try { return JSON.parse(guarda(FILA_CH) || '[]'); } catch (err) { return []; } }
+  function filaGravar(l) {
+    l = l.slice(-4);
+    while (l.length > 1 && JSON.stringify(l).length > 1500000) l.shift();              // cabe no celular: tira o mais velho
+    try { localStorage.setItem(FILA_CH, JSON.stringify(l)); return true; } catch (err) { return false; }
+  }
+  function gravEnviar(g) {
+    if (!g || g.simulada || !g.fix || g.fix.length < 30) return;
+    var j = gravAparar(g);
+    gravPost(j).then(function () {
+      try { localStorage.removeItem(GRAV_CH); } catch (err) {}
+      toast('Rolê enviado pro Jarvis analisar');
+      setTimeout(filaMandar, 1500);
+    }).catch(function (e) {
+      if (e && e.descarta) return;
+      var l = filaLer(); l.push(j);
+      toast(filaGravar(l) ? 'Sem internet: o rolê vai pro Jarvis quando voltar' : 'Não deu pra guardar o rolê pra enviar depois', 'aviso');
+    });
+  }
+  var filaOcupada = false;
+  function filaMandar() {
+    if (filaOcupada || !TEM_BANCO) return;
+    var l = filaLer(); if (!l.length) return;
+    filaOcupada = true;
+    var j = l[0], tira = function () { var r = filaLer().filter(function (x) { return x.inicio !== j.inicio; }); filaGravar(r); return r; };
+    gravPost(j).then(function () {
+      var r = tira(); filaOcupada = false;
+      try { var t = temTeste(); if (t && t.inicio === j.inicio) localStorage.removeItem(GRAV_CH); } catch (err) {}
+      if (r.length) setTimeout(filaMandar, 1500);
+    }).catch(function (e) { if (e && e.descarta) tira(); filaOcupada = false; });
+  }
+  if (TEM_BANCO) setTimeout(filaMandar, 8000);   // o que ficou sem internet vai na próxima vez que abrir
   function temTeste() { var t = guarda(GRAV_CH); if (!t) return null; try { var j = JSON.parse(t); return j && j.inicio ? j : null; } catch (err) { return null; } }
   function enviarTeste() {
     var txt = guarda(GRAV_CH), j = temTeste();
@@ -2530,7 +2592,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     var era = !!nav;
     if (nav) { clearTimeout(nav.espera); if (nav.sim) nav.sim.parar(); fecharViagem(false); }
     var gravou = gravFechar(false);
-    if (gravou && era) setTimeout(function () { toast('Teste gravado. Envie pelo menu: Enviar teste'); }, 600);
+    if (gravou && era && !TEM_BANCO) setTimeout(function () { toast('Teste gravado. Envie pelo menu: Enviar teste'); }, 600);
     escondePerigo(); escondePergunta(); $('btnVersao').hidden = true;
     cancelAnimationFrame(raf); raf = 0;
     nav = null;
@@ -2563,7 +2625,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     if (!previa && !bt) infoBat = { real: real, conf: false, ini: null, km: kmT, atual: null };
     limparNav();
     perguntarBateria(infoBat);
-    $('btnEnviarTeste').hidden = !gravou;
+    $('btnEnviarTeste').hidden = !gravou || TEM_BANCO;
     if (!temPartida && euNoMapa) { eu.remove(); euNoMapa = false; }
     $('chegouTitulo').textContent = previa ? 'Fim da prévia' : 'Você chegou!';
     var media = seg > 20 && kmT > 0 ? kmT / (seg / 3600) : null;
@@ -3550,7 +3612,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v11';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v12';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
