@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v14">
+<meta name="versao" content="novo-v15">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -1334,16 +1334,16 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=14"></script>
-<script src="rotas.js?v=14"></script>
-<script src="areas.js?v=14"></script>
-<script src="lugares.js?v=14"></script>
-<script src="ciclovias.js?v=14"></script>
-<script src="alagamentos.js?v=14"></script>
-<script src="perigos.js?v=14"></script>
-<script src="nucleo.js?v=14"></script>
+<script src="dados.js?v=15"></script>
+<script src="rotas.js?v=15"></script>
+<script src="areas.js?v=15"></script>
+<script src="lugares.js?v=15"></script>
+<script src="ciclovias.js?v=15"></script>
+<script src="alagamentos.js?v=15"></script>
+<script src="perigos.js?v=15"></script>
+<script src="nucleo.js?v=15"></script>
 <script>window.VOLT_BANCO = { u: '__SUPA_URL__', k: '__SUPA_KEY__' };</script>
-<script src="sync.js?v=14"></script>
+<script src="sync.js?v=15"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3921,7 +3921,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v14';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v15';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere

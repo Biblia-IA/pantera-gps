@@ -79,6 +79,19 @@
     const p = [la / 1e5, lo / 1e5], k = sem(n);
     if (!LUG.some(x => x.k === k && Rotas.metros(x.p, p) < 150)) LUG.push({ nome: n, sub: t || 'Bauru', p, k, tipo: t === 'Bairro' ? 'bairro' : 'lugar' });
   }
+  // v15 (03/12, Bruno): PONTOS DE REFERÊNCIA que o OpenStreetMap não tem (ou tem com outro nome) + apelidos do jeito que a gente fala.
+  // Quem digita um apelido (ou o começo dele) vê o ponto em PRIMEIRO. Endereço de fonte pública; coordenada aproximada (não conferida no local).
+  const REFERENCIAS = [
+    { nome: 'Panda Scooter Elétrica', sub: 'R. General Marcondes Salgado, 9-60 · local aproximado', p: [-22.31705, -49.06754],   // em frente à Agrosolo (Social Bauru, 2026)
+      al: ['panda', 'panda scooter', 'panda scooters', 'panda scooter eletrica'] },   // compliance: só apelido com a marca (busca genérica não favorece uma loja)
+    { nome: 'Assaí Atacadista', sub: 'Av. Nações Unidas', p: [-22.31625, -49.06807],                             // perto do Boulevard (OpenStreetMap)
+      al: ['assai', 'acai', 'acai mercado', 'assai mercado', 'acai atacadista', 'assai atacadista'] },
+  ].map(r => ({ nome: r.nome, sub: r.sub, p: r.p, k: sem(r.nome), tipo: 'lugar', al: r.al.map(sem), ref: true }));
+  for (const r of REFERENCIAS) {   // o ponto curado substitui o igual do mapa (ex.: "Assaí" do OSM a 10 m)
+    for (let i = LUG.length - 1; i >= 0; i--) if (Rotas.metros(LUG[i].p, r.p) < 120 && (r.al.includes(LUG[i].k) || LUG[i].k === r.k)) LUG.splice(i, 1);
+    LUG.push(r);
+  }
+  const refDe = q => REFERENCIAS.filter(r => q.length >= 3 && r.al.some(a => a.startsWith(q) || (q.startsWith(a) && a.length >= 4)));
   const porRua = new Map();
   for (const t of G.trechos) { if (!t.nome) continue; let r = porRua.get(t.nome); if (!r) porRua.set(t.nome, r = []); r.push(t.g[t.g.length >> 1]); }
   const RUAS = [...porRua].map(([nome, pts]) => ({ nome, sub: 'Rua em Bauru', p: pts[pts.length >> 1], k: sem(nome), tipo: 'rua' }));
@@ -120,6 +133,7 @@
     let lug = acha(LUG, q, toks), ruas = acha(RUAS, q, toks);
     // nada? tenta sem as palavras genéricas ("edificio cravina" -> "cravina")
     if (!lug.length && !ruas.length) { const t2 = toks.filter(t => !GENERICAS.has(t)); if (t2.length && t2.length < toks.length) { lug = acha(LUG, t2.join(' '), t2); ruas = acha(RUAS, t2.join(' '), t2); } }
+    const refs = refDe(q); lug = [...refs, ...lug.filter(x => !refs.includes(x))];   // ponto de referência pelo apelido vem primeiro
     return limpa([...lug.slice(0, 6), ...ruas.slice(0, 5)].slice(0, 9));
   }
   // buscarOnline(texto) -> Promise de [{nome, sub, p, tipo:'online'}] : procura na internet (Photon, grátis, sem chave, dados do OpenStreetMap)
@@ -135,6 +149,7 @@
       for (const f of j.features || []) {
         const c = f.geometry && f.geometry.coordinates, pr = f.properties || {}; if (!c) continue;
         const p = [c[1], c[0]]; if (p[0] < la0 || p[0] > la1 || p[1] < lo0 || p[1] > lo1) continue;
+        if (REFERENCIAS.some(r => Rotas.metros(r.p, p) < 150 && r.al.includes(sem(pr.name || '')))) continue;   // v15: o ponto curado já aparece (sem "Assaí" repetido)
         const rua = [pr.street, pr.housenumber].filter(Boolean).join(', '), nome = pr.name || rua; if (!nome) continue;
         const sub = [pr.name ? rua : '', pr.district || pr.suburb || '', pr.city || ''].filter(Boolean).join(' · ') || 'Bauru', ch = sem(nome) + '|' + p[0].toFixed(3) + p[1].toFixed(3);
         // rua/num/bairro crus (v6): a tela monta "R. Tal, 123 · Bairro · 2,4 km"
