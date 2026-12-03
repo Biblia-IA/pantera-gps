@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v10">
+<meta name="versao" content="meu-v11">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1058,15 +1058,15 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=10"></script>
-<script src="rotas.js?v=10"></script>
-<script src="areas.js?v=10"></script>
-<script src="lugares.js?v=10"></script>
-<script src="ciclovias.js?v=10"></script>
-<script src="alagamentos.js?v=10"></script>
-<script src="perigos.js?v=10"></script>
-<script src="cadeado.js?v=10"></script>
-<script src="nucleo.js?v=10"></script>
+<script src="dados.js?v=11"></script>
+<script src="rotas.js?v=11"></script>
+<script src="areas.js?v=11"></script>
+<script src="lugares.js?v=11"></script>
+<script src="ciclovias.js?v=11"></script>
+<script src="alagamentos.js?v=11"></script>
+<script src="perigos.js?v=11"></script>
+<script src="cadeado.js?v=11"></script>
+<script src="nucleo.js?v=11"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
 (function () {
@@ -2203,13 +2203,40 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
       try { var v = el.value; el.value = ''; el.value = v; } catch (err) {}
     });
   }
+  // v11: ponto à frente de onde você está (velocidade × ~2,5 s, entre 10 e 40 m), pra rota nova não nascer atrás de você
+  function aFrente(d) {
+    if (!d || !d.p) return d && d.p;
+    var v = d.vel != null ? d.vel / 3.6 : (nav && nav.v) || 0, c = d.curso;
+    if (c == null || v < 1.5) return d.p;
+    var m = Math.max(10, Math.min(40, v * 2.5)), rad = c * Math.PI / 180, k = Math.cos(d.p[0] * Math.PI / 180);
+    return [d.p[0] + m * Math.cos(rad) / 111320, d.p[1] + m * Math.sin(rad) / (111320 * k)];
+  }
+  // v11: mostra a seta na posição real do GPS (sai da linha) e a câmera vai junto
+  function soltarSeta(d) {
+    if (!nav || !d.p) return;
+    nav.solto = true; nav.ult = null;
+    var rm = d.curso != null ? d.curso : (nav.pos ? N.azim(nav.pos, d.p) : nav.rumo);
+    if (nav.pos && Math.hypot((d.p[0] - nav.pos[0]) * 111320, (d.p[1] - nav.pos[1]) * 111320 * 0.92) < 1.5) rm = nav.rumo;
+    nav.pos = d.p; nav.alvo = rm; nav.rumo = rm; nav.para = d.p;
+    if (d.vel != null) { nav.velMostra = d.vel; pintarVel(d.vel); }
+    PARTIDA = { nome: 'sua localização', p: d.p };
+    eu.setLngLat(ll(d.p)).setRotation(rm);
+    if (!nav.livre) map.easeTo(Object.assign(camera(d.p, rm), { duration: reduz ? 0 : 900, easing: function (t) { return t; } }));
+  }
   var ATRASO = 1.3;                              // v7: o GPS do celular chega ~1 s atrasado; a bolinha é projetada à frente esse tanto
   function proxManobraS(r, s) { var ms = r.manobras; for (var k = 0; k < ms.length; k++) if (ms[k].s > s + 0.5) return ms[k].s; return r.acum[r.acum.length - 1]; }
   function aoTique(d) {
     if (!nav || !d) return;
     gravFix(d);
     if (d.semSinal) { seloGps(true); return; }
-    if (d.fora) { recalcular(d.p); return; }
+    if (d.solto || d.fora) {
+      // v11: fora da linha, a seta segue o GPS de verdade (não fica grudada na rota)
+      seloGps(false);
+      soltarSeta(d);
+      if (d.fora) recalcular(aFrente(d));
+      return;
+    }
+    if (nav.solto) { nav.solto = false; nav.primeiro = true; }
     if (!d.p || !d.manobra) return;
     seloGps(false);
     var agora = performance.now(), r = nav.rota, fimS = r.acum[r.acum.length - 1];
@@ -2279,6 +2306,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     nav.tq = t;
     if (dt > 250) dt = 250;
     var r = nav.rota, fimS = r.acum[r.acum.length - 1];
+    if (nav.solto) return;
     if (nav.ult) {
       // alvo andando: o do último sinal + v × tempo desde ele (no máximo 1,5 s de chute), sem passar da manobra
       var dtFix = Math.min(1.5, Math.max(0, (t - nav.tFix) / 1000));
@@ -2379,10 +2407,10 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     if (!grav || grav.cheio || !nav) return;
     var ms = Date.now() - Date.parse(grav.inicio);
     if (ms > 3 * 3600e3) { grav.cheio = true; gravSalvar(); return; }
-    var cru = d.bruto || (d.fora || !nav.real ? d.p : null), m = d.manobra || {}, pm = nav.pos;
+    var cru = d.bruto || (d.fora || d.solto || !nav.real ? d.p : null), m = d.manobra || {}, pm = nav.pos;
     grav.fix.push([ms, cru ? r6(cru[0]) : null, cru ? r6(cru[1]) : null, d.precisao != null ? Math.round(d.precisao) : null, d.vel != null ? r1(d.vel) : null,
       pm ? r6(pm[0]) : null, pm ? r6(pm[1]) : null, d.andado != null ? r1(d.andado) : null, r1(nav.s), m.texto || '', m.dist != null ? Math.round(m.dist) : null,
-      d.semSinal ? 'sem sinal' : d.fora ? 'fora da rota' : d.chegou ? 'chegou' : '']);
+      d.semSinal ? 'sem sinal' : d.fora ? 'fora da rota' : d.solto ? 'solto' : d.chegou ? 'chegou' : '']);
     if (Date.now() - gravT > 10000) gravSalvar();
   }
   function gravSalvar() {
@@ -2431,10 +2459,11 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
     if (!nav || nav.fim || nav.recalculando || !E.destino || !p) return;
     if (Date.now() < nav.recalcAte) return;
     nav.recalculando = true;
+    nav.cursoRecalc = nav.solto ? nav.rumo : null;
     if (nav.sim) { nav.sim.parar(); nav.sim = null; }
     PARTIDA = { nome: 'sua localização', p: p };
     toast('Recalculando…', 'calc');
-    if (E.som) N.falar('Recalculando', true);
+    if (E.som && Date.now() - (nav.faladoRecalc || 0) > 20000) { nav.faladoRecalc = Date.now(); N.falar('Recalculando', true); }   // v11: fala no máximo 1 vez a cada 20 s
     depoisDePintar(function () {
       if (!nav || !nav.recalculando) return;
       var rs = [], motivo = '';
@@ -2450,10 +2479,16 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
         return;
       }
       fecharViagem(false);                                       // o trecho feito na rota antiga fecha aqui; a rota nova abre outro
-      var r = rs[0];
+      // v11: entre as opções, prefere a que sai pra frente (sem meia-volta logo de cara) quando sabemos o seu rumo
+      var cur = nav.cursoRecalc, ord = rs.slice();
+      if (cur != null) {
+        var vira = function (rr) { var b = N.rumoEm(rr, Math.min(25, rr.acum[rr.acum.length - 1] / 2)); return b == null ? 0 : Math.abs(dAng(cur, b)); };
+        ord.sort(function (a, b) { var pa = vira(a) > 110 ? 1 : 0, pb = vira(b) > 110 ? 1 : 0; return pa - pb; });
+      }
+      var r = ord[0]; rs = ord;
       E.rotas = rs; E.i = 0;
-      nav.rota = r; nav.recalcAte = Date.now() + 8000;
-      nav.primeiro = true; nav.sRaw = null; nav.ult = null; nav.perDitos = {}; escondePerigo();
+      nav.rota = r; nav.recalcAte = Date.now() + 4000;            // v11: 8 s → 4 s
+      nav.primeiro = true; nav.sRaw = null; nav.ult = null; nav.solto = false; nav.perDitos = {}; escondePerigo();
       abrirViagem(r);
       gravRota(r);
       fonte('rota', r.geojson); fonte('alts', VAZIO); fonte('perigos', perigosGeo(r)); try { fonte('rampas', N.rampasGeo(r)); } catch (err) {}
@@ -3515,7 +3550,7 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v10';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v11';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
