@@ -155,7 +155,49 @@
         // rua/num/bairro crus (v6): a tela monta "R. Tal, 123 · Bairro · 2,4 km"
         if (vistos.has(ch)) continue; vistos.add(ch); out.push({ nome, sub, p, tipo: 'online', rua: pr.street || '', num: pr.housenumber || '', bairro: pr.district || pr.suburb || pr.locality || '' });
       }
+      // v16: o Photon achou pouco (loja, prédio, mercado que o OpenStreetMap não tem) -> pergunta pro Google Places
+      if (GOOGLE_LIGADO && out.length < 3 && meu === pedidoOnline) {
+        for (const g of await buscarGoogle(q)) {
+          if (meu !== pedidoOnline) break;
+          if (out.some(x => sem(x.nome) === sem(g.nome) && Rotas.metros(x.p, g.p) < 150)) continue;
+          if (REFERENCIAS.some(r => Rotas.metros(r.p, g.p) < 150 && (r.al.includes(sem(g.nome)) || r.k === sem(g.nome)))) continue;
+          out.push(g);
+        }
+      }
       return out.slice(0, 6);
+    } catch { return []; }
+  }
+  // buscarGoogle(texto) -> Promise [{nome, sub, p, tipo:'online'}] (v16). Google Places "Text Search" (New), só nome + endereço + ponto
+  // (faixa Pro: 5.000 grátis/mês; o projeto tem teto de 100/dia no Google Cloud). A chave é restrita aos 2 sites do Volt e só à Places API.
+  // Aqui ainda: no máximo 25 por aparelho por dia, mesma busca não repete (cache) e sem chave (PC/artefato) não faz nada.
+  // DESLIGADO (03/12, compliance): termos do Google proíbem resultado do Places em mapa que não é Google (Service Terms 15.2). Só liga com decisão do Bruno.
+  const GOOGLE_LIGADO = true;   // 03/12 ~21h: Bruno no chat: "Liga Google, assumo risco"
+  const cacheG = new Map(), TETO_G = 25;
+  async function buscarGoogle(q) {
+    const chave = String(self.VOLT_GKEY || ''); if (!/^AIza/.test(chave)) return [];
+    const k = sem(q).replace(/[^a-z0-9]/g, ''); if (k.length < 4) return [];
+    if (cacheG.has(k)) return cacheG.get(k);
+    const hoje = new Date().toLocaleDateString('sv-SE');   // dia local (em UTC virava às 21h) let c = { d: hoje, n: 0 };
+    try { const s = JSON.parse(localStorage.getItem('volt-google-dia') || 'null'); if (s && s.d === hoje) c = s; } catch {}
+    if (c.n >= TETO_G) return [];
+    c.n++; try { localStorage.setItem('volt-google-dia', JSON.stringify(c)); } catch {}
+    try {
+      const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
+        method: 'POST', referrerPolicy: 'strict-origin-when-cross-origin',
+        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': chave, 'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.location' },
+        body: JSON.stringify({ textQuery: q + ', Bauru - SP', languageCode: 'pt-BR', regionCode: 'BR', pageSize: 6,
+          locationRestriction: { rectangle: { low: { latitude: la0, longitude: lo0 }, high: { latitude: la1, longitude: lo1 } } } })
+      });
+      if (!r.ok) { cacheG.set(k, []); return []; }   // recusou: não tenta de novo o mesmo texto nesta sessão
+      const j = await r.json(), out = [];
+      for (const pl of j.places || []) {
+        const L = pl.location, nome = pl.displayName && pl.displayName.text; if (!L || !nome) continue;
+        const p = [L.latitude, L.longitude]; if (p[0] < la0 || p[0] > la1 || p[1] < lo0 || p[1] > lo1) continue;
+        const end = String(pl.formattedAddress || '').replace(/, Bauru - SP.*$/, '').replace(/, \d{5}-\d{3}.*$/, '');
+        const m = end.match(/^([^,]+),\s*([\d-]+[A-Za-z]?)\s*(?:-\s*([^,]+))?/);
+        out.push({ nome, sub: end || 'Bauru', p, tipo: 'online', fonte: 'google', rua: m ? m[1] : '', num: m ? m[2] : '', bairro: m && m[3] ? m[3].trim() : '' });
+      }
+      cacheG.set(k, out); return out;
     } catch { return []; }
   }
 
