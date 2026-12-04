@@ -75,9 +75,9 @@
   // ---------- busca: lugares públicos + ruas (01/12: mais lugares, tolera erro de digitação, aceita coordenada e link do Maps) ----------
   const LUG = (M.lugares || []).map(([n, la, lo, rua]) => ({ nome: n, sub: rua || 'Bauru', p: [la / 1e5, lo / 1e5], k: sem(n), tipo: 'lugar' }));
   // lugares.js (opcional): todo lugar com nome do OpenStreetMap em Bauru (prédios, lojas, praças, bairros...)
-  for (const [n, la, lo, t] of (self.LUGARES_EXTRA || [])) {
+  for (const [n, la, lo, t, end] of (self.LUGARES_EXTRA || [])) {
     const p = [la / 1e5, lo / 1e5], k = sem(n);
-    if (!LUG.some(x => x.k === k && Rotas.metros(x.p, p) < 150)) LUG.push({ nome: n, sub: t || 'Bauru', p, k, tipo: t === 'Bairro' ? 'bairro' : 'lugar' });
+    if (!LUG.some(x => x.k === k && Rotas.metros(x.p, p) < 150)) LUG.push({ nome: n, sub: [end, t].filter(Boolean).join(' · ') || 'Bauru', p, k, tipo: t === 'Bairro' ? 'bairro' : 'lugar' });   // v18: endereço do OSM quando tem
   }
   // v15 (03/12, Bruno): PONTOS DE REFERÊNCIA que o OpenStreetMap não tem (ou tem com outro nome) + apelidos do jeito que a gente fala.
   // Quem digita um apelido (ou o começo dele) vê o ponto em PRIMEIRO. Endereço de fonte pública; coordenada aproximada (não conferida no local).
@@ -156,13 +156,20 @@
         if (vistos.has(ch)) continue; vistos.add(ch); out.push({ nome, sub, p, tipo: 'online', rua: pr.street || '', num: pr.housenumber || '', bairro: pr.district || pr.suburb || pr.locality || '' });
       }
       // v16: o Photon achou pouco (loja, prédio, mercado que o OpenStreetMap não tem) -> pergunta pro Google Places
-      if (GOOGLE_LIGADO && out.length < 3 && meu === pedidoOnline) {
+      // v18: também quando nada do Photon tem todas as palavras (ex.: "edificio cravino" voltava 6 prédios errados)
+      const toks = sem(q).split(/\s+/).filter(t => t.length >= 3 && !GENERICAS.has(t));
+      const exato = toks.length && out.some(x => { const n = sem(x.nome + ' ' + x.sub); return toks.every(t => n.includes(t)); });
+      const ultima = sem(q).split(/\s+/).pop() || '';   // v18 (ciber): palavra ainda sendo digitada ("crav") não gasta a cota do Google
+      if (GOOGLE_LIGADO && ultima.length >= 4 && (out.length < 3 || (toks.length && !exato)) && meu === pedidoOnline) {
+        const doG = [];
         for (const g of await buscarGoogle(q)) {
           if (meu !== pedidoOnline) break;
           if (out.some(x => sem(x.nome) === sem(g.nome) && Rotas.metros(x.p, g.p) < 150)) continue;
           if (REFERENCIAS.some(r => Rotas.metros(r.p, g.p) < 150 && (r.al.includes(sem(g.nome)) || r.k === sem(g.nome)))) continue;
-          out.push(g);
+          doG.push(g);
         }
+        // v18 (QA): se o Photon só trouxe "parecidos", o Google vem na frente (senão o corte em 6 jogava ele fora)
+        if (!exato) out.unshift(...doG); else out.push(...doG);
       }
       return out.slice(0, 6);
     } catch { return []; }
