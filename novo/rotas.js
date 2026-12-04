@@ -55,7 +55,8 @@
   const FATOR = [0.9, 1, 1.25, 2.2, 4, 1.4, 3.5];
   function custo(G, t, sentido, op) {
     let f = FATOR[t.c];
-    if (t.evitar) f = 9;
+    // v22 (03/12, Bruno): a recomendada SEMPRE foge das ruas movimentadas; a que passa por elas vira só opção (op.semEvitar)
+    if (t.evitar) f = op.semEvitar ? 2.2 : 30;
     if (t.duvida) f = Math.max(f, 8);
     if (t.penal) f *= t.penal;
     if (t.vel > 40) f = Math.max(f, t.vel >= 60 ? 6 : 3);
@@ -178,6 +179,16 @@
       const s = new Set(ids(r));
       const parecida = lista.some(o => { const a = ids(o); return a.filter(x => s.has(x)).length / Math.max(a.length, s.size, 1) > 0.75; });
       if (!parecida && r.m <= base.m * 1.45) lista.push(r);
+    }
+    // v22: opção "direta" que aceita a rua movimentada (Nações etc.), só se for diferente e mais curta que a recomendada
+    if (!op.semEvitar && Object.keys(base.evitadas || {}).length === 0) {
+      const d = rota(G, de, para, { ...op, extra: new Map(op.extra || []), semEvitar: true });
+      if (d && d.m < base.m * 0.97) {
+        const s = new Set(ids(d));
+        if (!lista.some(o => { const a = ids(o); return a.filter(x => s.has(x)).length / Math.max(a.length, s.size, 1) > 0.75; })) {
+          d.direta = true; if (lista.length >= n) lista.pop(); lista.push(d);
+        }
+      }
     }
     return lista.slice(1);
   }
