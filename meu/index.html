@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v18">
+<meta name="versao" content="meu-v19">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -1266,6 +1266,19 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       <button class="item toque" type="button" role="radio" data-b="pin" aria-checked="false"><i data-ic="cadeado"></i><span>PIN<small>Pede um PIN de 4 números ao abrir.</small></span><i data-ic="check" class="fim"></i></button>
     </div>
     <p class="modalSub">No iPhone, use o Volt pelo ícone da tela de início (Compartilhar › Adicionar à Tela de Início): aberto solto no Safari, o iPhone pode apagar os dados depois de dias sem uso.</p>
+    <p class="pfRot">Seus dados</p>
+    <div class="itens">
+      <button id="privExportar" class="item toque" type="button"><i data-ic="seta"></i><span>Exportar meus dados<small>Baixa um arquivo com o que o Volt guardou neste aparelho (salvos, viagens, avisos, ajustes).</small></span></button>
+    </div>
+    <details id="privTermos" class="modalSub">
+      <summary class="toque" style="cursor:pointer;font-weight:600;color:inherit">Termos e política de privacidade</summary>
+      <p><b>O que o Volt guarda.</b> Seus lugares salvos, viagens, avisos, perfil e ajustes ficam <b>neste aparelho</b>. O Volt não tem cadastro com e-mail, telefone ou CPF.</p>
+      <p><b>Localização.</b> Usada só enquanto o app está aberto, pra mostrar você no mapa e navegar. Ela não é enviada pra nenhum servidor do Volt, a não ser que você ligue a gravação de rolês (cortada a 150 m de casa).</p>
+      <p><b>Serviços de terceiros.</b> A busca de endereço manda o texto que você digita (Photon/OpenStreetMap e, quando ligada, Google Places). O tempo vem do Open-Meteo, com a coordenada arredondada a cerca de 1 km. O mapa vem do OpenStreetMap.</p>
+      <p><b>Sincronização (opcional).</b> Se ligada, seus dados vão <b>embaralhados no seu aparelho</b> pra um servidor em São Paulo (Supabase), numa conta anônima. Só o código de recuperação abre; nem o Volt consegue ler. Você pode apagar tudo do servidor em Menu › Sincronização.</p>
+      <p><b>Seus direitos (LGPD).</b> Você pode exportar seus dados (botão acima), apagá-los do servidor e apagar o histórico e os avisos no próprio app. O Volt não vende nem compartilha dados.</p>
+      <p><b>Uso.</b> O Volt é um apoio de navegação, não substitui sua atenção ao trânsito. Respeite a sinalização e as leis; não mexa no celular em movimento. As rotas podem errar: confira o caminho. Desenvolvido por Balestra Corporation.</p>
+    </details>
   </div>
 </div>
 
@@ -1335,18 +1348,18 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=18"></script>
-<script src="rotas.js?v=18"></script>
-<script src="areas.js?v=18"></script>
-<script src="lugares.js?v=18"></script>
-<script src="ciclovias.js?v=18"></script>
-<script src="alagamentos.js?v=18"></script>
-<script src="perigos.js?v=18"></script>
-<script src="cadeado.js?v=18"></script>
-<script src="nucleo.js?v=18"></script>
+<script src="dados.js?v=19"></script>
+<script src="rotas.js?v=19"></script>
+<script src="areas.js?v=19"></script>
+<script src="lugares.js?v=19"></script>
+<script src="ciclovias.js?v=19"></script>
+<script src="alagamentos.js?v=19"></script>
+<script src="perigos.js?v=19"></script>
+<script src="cadeado.js?v=19"></script>
+<script src="nucleo.js?v=19"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <script>self.VOLT_GKEY = 'AIzaSyBR0mZQ7zN0SO9y1Po-Q_DvRHr6Zo3UcTw';</script>   <!-- v16: chave do Google Places (restrita aos sites do Volt); o publicador põe -->
-<script src="sync.js?v=18"></script>
+<script src="sync.js?v=19"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3940,6 +3953,27 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   }
   function abrirPriv() { pintarPriv(); abrirModal('priv', true); }
   $('mPriv').addEventListener('click', function () { abrirModal('menu', false); abrirPriv(); });
+  // v19: exportar os dados do aparelho (LGPD). Fica de fora a sessão e as chaves da sincronização.
+  $('privExportar').addEventListener('click', function () {
+    var o = { app: 'Volt', exportado: new Date().toISOString(), dados: {} };
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('pub-') === 0 && k.indexOf('pub-sync-') !== 0 && k.indexOf('pub-cofre') !== 0 && k.indexOf('pub-pin') !== 0 && k.indexOf('pub-bio') !== 0 && k.indexOf('pub-bloqueio') !== 0) {
+          var v = localStorage.getItem(k); try { v = JSON.parse(v); } catch (e) {}
+          o.dados[k] = v;
+        }
+      }
+    } catch (e) {}
+    var txt = JSON.stringify(o, null, 1), nome = 'volt-meus-dados-' + new Date().toISOString().slice(0, 10) + '.json';
+    try {
+      var f = new File([txt], nome, { type: 'application/json' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f], title: 'Meus dados do Volt' }).catch(function () {}); return; }
+    } catch (e) {}
+    var u = URL.createObjectURL(new Blob([txt], { type: 'application/json' })), a = document.createElement('a');
+    a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000);
+    toast('Arquivo de dados baixado');
+  });
   var pendente = '';
   $('privOps').addEventListener('click', function (ev) {
     var x = ev.target.closest('[data-b]'); if (!x) return;
@@ -3957,7 +3991,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v18';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v19';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
