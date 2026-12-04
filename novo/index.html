@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v19">
+<meta name="versao" content="novo-v20">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -167,6 +167,17 @@ body.buscando[data-tela="inicio"] #telaInicio #painelInicio{opacity:0;visibility
 
 /* ---------- ROTA ---------- */
 #folha{position:absolute;left:0;right:0;bottom:0;border-radius:30px 30px 0 0;border-bottom:0;max-height:calc(100% - var(--st) - 116px);display:flex;flex-direction:column}
+/* v20 (03/12, Bruno): ver a rota no mapa livre, igual ao Maps, antes de navegar */
+#btnVerMapa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;margin:12px 0 2px;border-radius:23px;border:1px solid var(--linha2);background:rgba(127,127,127,.12);color:inherit;font:inherit;font-weight:700;font-size:15px}
+#btnVerMapa .svg{width:18px;height:18px}
+body.mapaLivre #folha,body.mapaLivre #rotaDP,body.mapaLivre #btnTemaRota{display:none}
+#barraMapa{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:6;pointer-events:auto;display:flex;align-items:center;gap:8px;padding:10px 10px 10px 18px;border-radius:26px}
+#barraMapa[hidden],body:not([data-tela="rota"]) #barraMapa{display:none}
+#barraMapa .bmInfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+#barraMapa .bmInfo b{font-size:20px}
+#barraMapa .bmInfo span{font-size:13px;color:var(--txt2)}
+#barraMapa button{height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--linha2);background:rgba(127,127,127,.14);color:inherit;font:inherit;font-weight:700;font-size:15px}
+#barraMapa #bmIr{background:var(--neon);border-color:var(--neon);color:#0B1000}
 #alca{position:relative;width:100%;height:30px;display:grid;place-items:center;flex:none;touch-action:none;cursor:grab}
 #alca::before{content:"";width:44px;height:5px;border-radius:3px;background:var(--linha2);transition:transform .2s,background-color .2s}
 #alca::after{content:"";position:absolute;left:0;right:0;top:-14px;height:44px}
@@ -1050,6 +1061,11 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     <button id="btnInverterRota" class="dpBt toque" type="button" aria-label="Inverter De e Para"><i data-ic="troca"></i></button>
   </div>
   <button id="btnTemaRota" class="btnTema vidro toque entra cima" type="button"></button>
+  <div id="barraMapa" class="vidro" role="group" aria-label="Rota no mapa" hidden>
+    <div class="bmInfo"><b><span id="bmMin">0</span> min</b><span id="bmKm"></span></div>
+    <button id="bmDetalhes" class="toque" type="button">Detalhes</button>
+    <button id="bmIr" class="toque" type="button">Iniciar</button>
+  </div>
   <div id="folha" class="vidro entra baixo">
     <button id="alca" type="button" aria-label="Mostrar mais ou menos detalhes" aria-expanded="true"></button>
     <div class="folhaCorpo">
@@ -1066,6 +1082,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <div class="dado"><span class="num" id="rotaKm">0</span><small>de caminho</small></div>
         <div class="dado"><span class="num"><span id="rotaSobe">0</span> m</span><small>de subida</small></div>
       </div>
+      <button id="btnVerMapa" class="toque" type="button" aria-label="Ver a rota inteira no mapa, arrastando livre"><i data-ic="alvo"></i>Ver rota no mapa</button>
       <p id="rotaTempo" role="status" hidden></p>
       <div id="bat" hidden>
         <div class="batTopo"><i data-ic="bateria"></i><b id="batTit">Bateria agora</b><button id="batSim" class="batBt toque" type="button" hidden>Sim</button><button id="batCarreguei" class="batBt toque" type="button">Carreguei</button></div>
@@ -1347,17 +1364,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=19"></script>
-<script src="rotas.js?v=19"></script>
-<script src="areas.js?v=19"></script>
-<script src="lugares.js?v=19"></script>
-<script src="ciclovias.js?v=19"></script>
-<script src="alagamentos.js?v=19"></script>
-<script src="perigos.js?v=19"></script>
-<script src="nucleo.js?v=19"></script>
+<script src="dados.js?v=20"></script>
+<script src="rotas.js?v=20"></script>
+<script src="areas.js?v=20"></script>
+<script src="lugares.js?v=20"></script>
+<script src="ciclovias.js?v=20"></script>
+<script src="alagamentos.js?v=20"></script>
+<script src="perigos.js?v=20"></script>
+<script src="nucleo.js?v=20"></script>
 <script>window.VOLT_BANCO = { u: '__SUPA_URL__', k: '__SUPA_KEY__' };</script>
 <script>self.VOLT_GKEY = 'AIzaSyBR0mZQ7zN0SO9y1Po-Q_DvRHr6Zo3UcTw';</script>   <!-- v16: chave do Google Places (restrita aos sites do Volt); o publicador põe -->
-<script src="sync.js?v=19"></script>
+<script src="sync.js?v=20"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1760,7 +1777,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   function tela(nome) {
     E.tela = nome;
     document.body.setAttribute('data-tela', nome);
-    if (nome !== 'rota') pararPulso();
+    if (nome !== 'rota') { pararPulso(); document.body.classList.remove('mapaLivre'); var bm = document.getElementById('barraMapa'); if (bm) bm.hidden = true; }
   }
 
   // tipo: 'ok' (padrão), 'aviso' ou 'calc' (fica até alguém esconder)
@@ -2256,6 +2273,23 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       dobrarFolha(!$('dobraExtra').classList.contains('fechada'));
     });
   })();
+
+  // v20: modo "ver rota no mapa": some o painel, o mapa fica livre (arrastar, pinçar, girar) e a rota inteira enquadrada
+  function mapaLivre(on) {
+    on = !!on && E.tela === 'rota';
+    document.body.classList.toggle('mapaLivre', on);
+    $('barraMapa').hidden = !on;
+    if (!on) { if (E.tela === 'rota') setTimeout(enquadrar, 50); return; }
+    $('bmMin').textContent = $('rotaMin').textContent;
+    $('bmKm').textContent = $('rotaKm').textContent + ' de caminho' + ($('rotaChega').textContent ? ' · ' + $('rotaChega').textContent : '');
+    if (!E.rotas.length) return;
+    var lo0 = 1e9, la0 = 1e9, lo1 = -1e9, la1 = -1e9, r = E.rotas[E.i] || E.rotas[0];
+    for (var k = 0; k < r.linha.length; k++) { var q = r.linha[k]; if (q[0] < la0) la0 = q[0]; if (q[0] > la1) la1 = q[0]; if (q[1] < lo0) lo0 = q[1]; if (q[1] > lo1) lo1 = q[1]; }
+    try { map.fitBounds([[lo0, la0], [lo1, la1]], { padding: { top: 60, bottom: 110, left: 36, right: 36 }, pitch: 0, bearing: 0, maxZoom: 17, duration: reduz ? 0 : 650 }); } catch (err) {}
+  }
+  $('btnVerMapa').addEventListener('click', function () { mapaLivre(true); });
+  $('bmDetalhes').addEventListener('click', function () { mapaLivre(false); });
+  $('bmIr').addEventListener('click', function () { mapaLivre(false); iniciar(); });
 
   $('btnVoltar').addEventListener('click', voltarInicio);
   $('btnIniciar').addEventListener('click', iniciar);
@@ -3989,7 +4023,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v19';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v20';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
