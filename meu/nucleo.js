@@ -82,8 +82,10 @@
   // v15 (03/12, Bruno): PONTOS DE REFERÊNCIA que o OpenStreetMap não tem (ou tem com outro nome) + apelidos do jeito que a gente fala.
   // Quem digita um apelido (ou o começo dele) vê o ponto em PRIMEIRO. Endereço de fonte pública; coordenada aproximada (não conferida no local).
   const REFERENCIAS = [
-    { nome: 'Panda Scooter Elétrica', sub: 'R. General Marcondes Salgado, 9-60 · local aproximado', p: [-22.31705, -49.06754],   // em frente à Agrosolo (Social Bauru, 2026)
+    { nome: 'Panda Scooter Elétrica', sub: 'R. Marcondes Salgado, 9-60 · Vila Antarctica', p: [-22.31738, -49.06722],   // v20 (03/12, Bruno: "pega a rua paralela"): pin conferido no Google Maps
       al: ['panda', 'panda scooter', 'panda scooters', 'panda scooter eletrica'] },   // compliance: só apelido com a marca (busca genérica não favorece uma loja)
+    { nome: 'Seo Espeto Bar', sub: 'R. Dionísio de Aguiar, 5-6 · Jardim Auri Verde (Contorno)', p: [-22.33380, -49.04517],   // v20 (03/12, Bruno não achava): pin conferido no Google Maps
+      al: ['seo espeto', 'seu espeto', 'seo espeto bar', 'espeto contorno', 'espetinho contorno'] },
     { nome: 'Assaí Atacadista', sub: 'Av. Nações Unidas', p: [-22.31625, -49.06807],                             // perto do Boulevard (OpenStreetMap)
       al: ['assai', 'acai', 'acai mercado', 'assai mercado', 'acai atacadista', 'assai atacadista'] },
   ].map(r => ({ nome: r.nome, sub: r.sub, p: r.p, k: sem(r.nome), tipo: 'lugar', al: r.al.map(sem), ref: true }));
