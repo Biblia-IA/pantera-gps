@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v16">
+<meta name="versao" content="meu-v18">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -1198,7 +1198,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     <div class="cab"><h2 id="salvosTit">Salvos</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
     <p id="salvosSub" class="modalSub">Toque num lugar pra ir até ele. “Sair daqui” usa o lugar como ponto de partida.</p>
     <div id="salvosTranca" hidden><i data-ic="cadeado"></i><span>Seus lugares estão trancados.</span><button id="salvosAbrir" class="btCheio toque" type="button">Abrir com PIN</button></div>
-    <p id="salvosVazio" class="vazioCx" hidden><b>Nada salvo ainda</b>Escolha um destino e toque na estrela: ele passa a aparecer aqui e no início. Fica só neste aparelho.</p>
+    <p id="salvosVazio" class="vazioCx" hidden><b>Nada salvo ainda</b>Escolha um destino e toque na estrela: ele passa a aparecer aqui e no início. Fica neste aparelho (e, se a sincronização estiver ligada, vai embaralhado pro seu cofre).</p>
     <ul id="salvosLista"></ul>
   </div>
 </div>
@@ -1335,18 +1335,18 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=16"></script>
-<script src="rotas.js?v=16"></script>
-<script src="areas.js?v=16"></script>
-<script src="lugares.js?v=16"></script>
-<script src="ciclovias.js?v=16"></script>
-<script src="alagamentos.js?v=16"></script>
-<script src="perigos.js?v=16"></script>
-<script src="cadeado.js?v=16"></script>
-<script src="nucleo.js?v=16"></script>
+<script src="dados.js?v=18"></script>
+<script src="rotas.js?v=18"></script>
+<script src="areas.js?v=18"></script>
+<script src="lugares.js?v=18"></script>
+<script src="ciclovias.js?v=18"></script>
+<script src="alagamentos.js?v=18"></script>
+<script src="perigos.js?v=18"></script>
+<script src="cadeado.js?v=18"></script>
+<script src="nucleo.js?v=18"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <script>self.VOLT_GKEY = 'AIzaSyBR0mZQ7zN0SO9y1Po-Q_DvRHr6Zo3UcTw';</script>   <!-- v16: chave do Google Places (restrita aos sites do Volt); o publicador põe -->
-<script src="sync.js?v=16"></script>
+<script src="sync.js?v=18"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1528,7 +1528,8 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       clearTimeout(S.t); S.q = q; S.online = []; S.estado = '';
       if (q.length >= 2) S.ajuda = '';
       var colado = local.length === 1 && local[0].tipo === 'ponto';
-      if (!colado && !ehLink(q) && local.length < 4 && sem(q).replace(/[^a-z0-9]/g, '').length >= 4) {
+      var meuNome = local.some(function (r) { return r.tipo === 'salvo' || r.tipo === 'cofre'; });   // v18 (ciber): nome de lugar seu não sai pra internet
+      if (!colado && !meuNome && !ehLink(q) && (local.length < 4 || !temExato({ local: local, online: [] }, q)) && sem(q).replace(/[^a-z0-9]/g, '').length >= 4) {
         S.estado = 'procurando';
         S.t = setTimeout(function () {
           var pr;
@@ -2253,6 +2254,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   var cliqueT = 0, cliqueQuando = 0;
   map.on('click', function (ev) {
     if (E.pegando || E.tela === 'inicio') {
+      if (Date.now() - segurouEm < 1500) return;                 // v18: o "clique" que sobra depois de segurar o dedo não vira destino
       var agora = Date.now(), duplo = agora - cliqueQuando < 300;
       cliqueQuando = agora;
       clearTimeout(cliqueT); cliqueT = 0;
@@ -2269,11 +2271,41 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         if (campo === 'de') definirOrigem(pt); else escolher(pt);
       }, 300);
     } else if (E.tela === 'rota' && pronto) {
+      if (Date.now() - segurouEm < 800) return;
       var x = ev.point.x, y = ev.point.y, f = [];
       try { f = map.queryRenderedFeatures([[x - 14, y - 14], [x + 14, y + 14]], { layers: ['alts'] }); } catch (err) {}
       if (f.length && f[0].properties) trocar(+f[0].properties.i);
     }
   });
+
+  // v18 (Bruno, 03/12): SEGURAR O DEDO no mapa (ou botão direito no PC) na tela inicial = "Salvar este lugar" com o nome que quiser.
+  // Vira favorito e aparece na busca ("Oficina do Zé", "Casa da Ana"). O toque normal continua escolhendo destino.
+  var segurouEm = 0, segT = 0, segIni = null;
+  function salvarAqui(la, lo) {
+    if (E.tela !== 'inicio' || E.pegando) return;
+    if (lo < L[0][0] || lo > L[1][0] || la < L[0][1] || la > L[1][1]) { toast('Esse ponto fica fora do mapa de Bauru', 'aviso'); return; }
+    clearTimeout(cliqueT); cliqueT = 0; segurouEm = Date.now();
+    if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
+    var rua = ''; try { rua = N.ruaPerto([la, lo]) || ''; } catch (err) {}
+    pedirNome({ titulo: 'Salvar este lugar', sub: 'Dê o nome que você usa (“Oficina do Zé”, “Casa da Ana”). Depois é só buscar por ele. Fica salvo só pra você.',
+      valor: rua ? 'Perto da ' + curto(rua) : '',
+      feito: function (nome) {
+        N.favoritos.salvar(nome, [+la.toFixed(6), +lo.toFixed(6)], 'Seu lugar salvo');
+        if (!(N.favoritos.listar() || []).some(function (f) { return f.nome === nome; })) { toast('Não consegui salvar neste modo de navegação', 'aviso'); return; }
+        toast('Salvo como “' + nome + '”'); renderFavs();
+      } });
+  }
+  map.on('contextmenu', function (ev) { clearTimeout(segT); segT = 0; if (Date.now() - segurouEm < 800) return; salvarAqui(ev.lngLat.lat, ev.lngLat.lng); });   // Android: o contextmenu do toque longo cancela o timer (não abre 2 vezes)
+  map.on('touchstart', function (ev) {
+    clearTimeout(segT); segT = 0;
+    if (!ev.originalEvent || ev.originalEvent.touches.length !== 1 || E.tela !== 'inicio' || E.pegando) return;
+    segIni = ev.point; var ll0 = ev.lngLat;
+    segT = setTimeout(function () { segT = 0; if (Date.now() - segurouEm < 800) return; salvarAqui(ll0.lat, ll0.lng); }, 600);
+  });
+  map.on('touchmove', function (ev) { if (segT && segIni && (Math.abs(ev.point.x - segIni.x) > 10 || Math.abs(ev.point.y - segIni.y) > 10)) { clearTimeout(segT); segT = 0; } });
+  map.on('touchend', function () { clearTimeout(segT); segT = 0; });
+  map.on('touchcancel', function () { clearTimeout(segT); segT = 0; });
+  map.on('movestart', function () { clearTimeout(segT); segT = 0; });
 
   // ---------- 3. NAVEGAÇÃO: GPS de verdade; com ?sim (ou no ponto de demonstração) anda sozinha ----------
   var PITCH_NAV = 42;
@@ -3925,7 +3957,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v16';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v18';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere

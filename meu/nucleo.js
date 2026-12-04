@@ -75,9 +75,9 @@
   // ---------- busca: lugares públicos + ruas (01/12: mais lugares, tolera erro de digitação, aceita coordenada e link do Maps) ----------
   const LUG = (M.lugares || []).map(([n, la, lo, rua]) => ({ nome: n, sub: rua || 'Bauru', p: [la / 1e5, lo / 1e5], k: sem(n), tipo: 'lugar' }));
   // lugares.js (opcional): todo lugar com nome do OpenStreetMap em Bauru (prédios, lojas, praças, bairros...)
-  for (const [n, la, lo, t] of (self.LUGARES_EXTRA || [])) {
+  for (const [n, la, lo, t, end] of (self.LUGARES_EXTRA || [])) {
     const p = [la / 1e5, lo / 1e5], k = sem(n);
-    if (!LUG.some(x => x.k === k && Rotas.metros(x.p, p) < 150)) LUG.push({ nome: n, sub: t || 'Bauru', p, k, tipo: t === 'Bairro' ? 'bairro' : 'lugar' });
+    if (!LUG.some(x => x.k === k && Rotas.metros(x.p, p) < 150)) LUG.push({ nome: n, sub: [end, t].filter(Boolean).join(' · ') || 'Bauru', p, k, tipo: t === 'Bairro' ? 'bairro' : 'lugar' });   // v18: endereço do OSM quando tem
   }
   // v15 (03/12, Bruno): PONTOS DE REFERÊNCIA que o OpenStreetMap não tem (ou tem com outro nome) + apelidos do jeito que a gente fala.
   // Quem digita um apelido (ou o começo dele) vê o ponto em PRIMEIRO. Endereço de fonte pública; coordenada aproximada (não conferida no local).
@@ -156,13 +156,20 @@
         if (vistos.has(ch)) continue; vistos.add(ch); out.push({ nome, sub, p, tipo: 'online', rua: pr.street || '', num: pr.housenumber || '', bairro: pr.district || pr.suburb || pr.locality || '' });
       }
       // v16: o Photon achou pouco (loja, prédio, mercado que o OpenStreetMap não tem) -> pergunta pro Google Places
-      if (GOOGLE_LIGADO && out.length < 3 && meu === pedidoOnline) {
+      // v18: também quando nada do Photon tem todas as palavras (ex.: "edificio cravino" voltava 6 prédios errados)
+      const toks = sem(q).split(/\s+/).filter(t => t.length >= 3 && !GENERICAS.has(t));
+      const exato = toks.length && out.some(x => { const n = sem(x.nome + ' ' + x.sub); return toks.every(t => n.includes(t)); });
+      const ultima = sem(q).split(/\s+/).pop() || '';   // v18 (ciber): palavra ainda sendo digitada ("crav") não gasta a cota do Google
+      if (GOOGLE_LIGADO && ultima.length >= 4 && (out.length < 3 || (toks.length && !exato)) && meu === pedidoOnline) {
+        const doG = [];
         for (const g of await buscarGoogle(q)) {
           if (meu !== pedidoOnline) break;
           if (out.some(x => sem(x.nome) === sem(g.nome) && Rotas.metros(x.p, g.p) < 150)) continue;
           if (REFERENCIAS.some(r => Rotas.metros(r.p, g.p) < 150 && (r.al.includes(sem(g.nome)) || r.k === sem(g.nome)))) continue;
-          out.push(g);
+          doG.push(g);
         }
+        // v18 (QA): se o Photon só trouxe "parecidos", o Google vem na frente (senão o corte em 6 jogava ele fora)
+        if (!exato) out.unshift(...doG); else out.push(...doG);
       }
       return out.slice(0, 6);
     } catch { return []; }
@@ -170,14 +177,15 @@
   // buscarGoogle(texto) -> Promise [{nome, sub, p, tipo:'online'}] (v16). Google Places "Text Search" (New), só nome + endereço + ponto
   // (faixa Pro: 5.000 grátis/mês; o projeto tem teto de 100/dia no Google Cloud). A chave é restrita aos 2 sites do Volt e só à Places API.
   // Aqui ainda: no máximo 25 por aparelho por dia, mesma busca não repete (cache) e sem chave (PC/artefato) não faz nada.
-  // DESLIGADO (03/12, compliance): termos do Google proíbem resultado do Places em mapa que não é Google (Service Terms 15.2). Só liga com decisão do Bruno.
+  // Atenção (03/12, compliance): os termos do Google proíbem resultado do Places em mapa que não é Google (Service Terms 15.2). O Bruno decidiu ligar assumindo o risco.
   const GOOGLE_LIGADO = true;   // 03/12 ~21h: Bruno no chat: "Liga Google, assumo risco"
   const cacheG = new Map(), TETO_G = 25;
   async function buscarGoogle(q) {
     const chave = String(self.VOLT_GKEY || ''); if (!/^AIza/.test(chave)) return [];
     const k = sem(q).replace(/[^a-z0-9]/g, ''); if (k.length < 4) return [];
     if (cacheG.has(k)) return cacheG.get(k);
-    const hoje = new Date().toLocaleDateString('sv-SE');   // dia local (em UTC virava às 21h) let c = { d: hoje, n: 0 };
+    const hoje = new Date().toLocaleDateString('sv-SE');   // dia local (em UTC virava às 21h)
+    let c = { d: hoje, n: 0 };
     try { const s = JSON.parse(localStorage.getItem('volt-google-dia') || 'null'); if (s && s.d === hoje) c = s; } catch {}
     if (c.n >= TETO_G) return [];
     c.n++; try { localStorage.setItem('volt-google-dia', JSON.stringify(c)); } catch {}
