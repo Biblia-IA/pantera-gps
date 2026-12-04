@@ -170,14 +170,15 @@
   // buscarGoogle(texto) -> Promise [{nome, sub, p, tipo:'online'}] (v16). Google Places "Text Search" (New), só nome + endereço + ponto
   // (faixa Pro: 5.000 grátis/mês; o projeto tem teto de 100/dia no Google Cloud). A chave é restrita aos 2 sites do Volt e só à Places API.
   // Aqui ainda: no máximo 25 por aparelho por dia, mesma busca não repete (cache) e sem chave (PC/artefato) não faz nada.
-  // DESLIGADO (03/12, compliance): termos do Google proíbem resultado do Places em mapa que não é Google (Service Terms 15.2). Só liga com decisão do Bruno.
+  // Atenção (03/12, compliance): os termos do Google proíbem resultado do Places em mapa que não é Google (Service Terms 15.2). O Bruno decidiu ligar assumindo o risco.
   const GOOGLE_LIGADO = true;   // 03/12 ~21h: Bruno no chat: "Liga Google, assumo risco"
   const cacheG = new Map(), TETO_G = 25;
   async function buscarGoogle(q) {
     const chave = String(self.VOLT_GKEY || ''); if (!/^AIza/.test(chave)) return [];
     const k = sem(q).replace(/[^a-z0-9]/g, ''); if (k.length < 4) return [];
     if (cacheG.has(k)) return cacheG.get(k);
-    const hoje = new Date().toLocaleDateString('sv-SE');   // dia local (em UTC virava às 21h) let c = { d: hoje, n: 0 };
+    const hoje = new Date().toLocaleDateString('sv-SE');   // dia local (em UTC virava às 21h)
+    let c = { d: hoje, n: 0 };
     try { const s = JSON.parse(localStorage.getItem('volt-google-dia') || 'null'); if (s && s.d === hoje) c = s; } catch {}
     if (c.n >= TETO_G) return [];
     c.n++; try { localStorage.setItem('volt-google-dia', JSON.stringify(c)); } catch {}
