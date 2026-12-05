@@ -393,6 +393,16 @@
     // os buracos que a própria pessoa marcou nos últimos 30 dias (nível 2)
     const lim = Date.now() - 30 * 864e5;
     for (const x of lerR()) if (x && x.tipo === 'buraco' && Array.isArray(x.p) && Date.parse(x.quando) >= lim && !ocultoLocal('voce' + x.p.join(','), x.quando)) pontos.push({ id: 'voce' + x.p.join(','), tipo: 'buraco', nivel: 2, rua: x.rua || '', p: x.p, voce: true, data: x.quando });
+    // v24: buracos marcados por QUALQUER pessoa (servidor, 30 dias). 2+ marcações a menos de 15 m = nível 2. "consertado" mais novo por perto tira.
+    const viv = (self.AVISOS_VIVOS || []).filter(x => x && Array.isArray(x.p));
+    const cons = viv.filter(x => x.tipo === 'consertado');
+    for (const x of viv) {
+      if (x.tipo !== 'buraco' || Date.parse(x.quando) < lim) continue;
+      if (cons.some(c => Date.parse(c.quando) > Date.parse(x.quando) && Rotas.metros(c.p, x.p) < 15)) continue;
+      if (pontos.some(o => Rotas.metros(o.p, x.p) < 15)) continue;
+      const n = viv.filter(y => y.tipo === 'buraco' && Rotas.metros(y.p, x.p) < 15).length;
+      pontos.push({ id: x.id, tipo: 'buraco', nivel: n >= 2 ? 2 : 1, rua: x.rua || '', p: x.p, publico: true });
+    }
     for (const x of pontos) {
       if (fora(x.p, 25)) continue;
       const pr = naRota(r, x.p, 20); if (!pr) continue;

@@ -50,6 +50,49 @@
   function novaAnonima() { return auth('signup', {}).then(function (j) { return guardarSessao(j); }); }
   window.VoltSync = { token: function () { return dono() ? token().then(function (s) { return s.a; }) : Promise.reject(new Error('cofre fechado')); } };
 
+  // ---------- v24 (04/12, Bruno: "quando eu marcar ou outra pessoa, isso tem que subir no servidor") ----------
+  // AVISOS PÚBLICOS: buraco, trânsito, interditado, contramão, confirmado e consertado sobem SEM cifra pra tabela `avisos`
+  // (só tipo, ponto, rua, velocidade e versão; o servidor não devolve quem marcou). Sem internet: fila no aparelho, sobe quando voltar.
+  // E o app baixa os avisos de todo mundo (30 dias) e mostra no mapa e na voz (self.AVISOS_VIVOS + evento 'volt-avisos').
+  var FILA = 'pub-avisos-fila';
+  function enviarAvisos() {
+    var f = lerJ(FILA) || []; if (!f.length || navigator.onLine === false) return Promise.resolve(0);
+    return token().then(function (s) {
+      return fetch(U + '/rest/v1/avisos', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + s.a, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(f) })
+        .then(function (r) {
+          if (r.ok || r.status === 400) { var g = lerJ(FILA) || []; por(FILA, g.length > f.length ? JSON.stringify(g.slice(f.length)) : null); }   // 400 = aviso inválido: descarta pra não travar a fila
+          return r.ok ? f.length : 0;
+        });
+    }).catch(function () { return 0; });
+  }
+  function baixarAvisos() {
+    if (navigator.onLine === false) return Promise.resolve();
+    var desde = new Date(Date.now() - 30 * 864e5).toISOString();
+    return token().then(function (s) {
+      return fetch(U + '/rest/v1/avisos?select=id,criado,tipo,lat,lon,rua,perigo&criado=gte.' + encodeURIComponent(desde) + '&order=criado.desc&limit=3000', { headers: { apikey: K, Authorization: 'Bearer ' + s.a } })
+        .then(function (r) { return r.ok ? r.json() : null; });
+    }).then(function (v) {
+      if (!Array.isArray(v)) return;
+      self.AVISOS_VIVOS = v.map(function (x) { return { id: 'pub' + x.id, tipo: x.tipo, p: [x.lat, x.lon], rua: x.rua || '', quando: x.criado, perigo: x.perigo || '' }; });
+      try { window.dispatchEvent(new Event('volt-avisos')); } catch (e) {}
+    }).catch(function () {});
+  }
+  window.VoltAvisos = {
+    enviar: function (reg) {
+      if (!reg || !reg.p) return Promise.resolve(0);
+      var f = lerJ(FILA) || [];
+      f.push({ tipo: reg.tipo, lat: reg.p[0], lon: reg.p[1], rua: String(reg.rua || '').slice(0, 120) || null, vel: reg.vel != null ? Math.max(0, Math.min(120, Math.round(reg.vel))) : null,
+        versao: (/\/meu\//.test(location.pathname) ? 'meu' : 'novo'), perigo: reg.perigo ? String(reg.perigo).slice(0, 80) : null });
+      por(FILA, JSON.stringify(f.slice(-200)));
+      return enviarAvisos().then(function (n) { if (n) baixarAvisos(); return n; });
+    },
+    pendentes: function () { return (lerJ(FILA) || []).length; },
+    baixar: baixarAvisos
+  };
+  window.addEventListener('online', function () { enviarAvisos().then(baixarAvisos); });
+  setTimeout(function () { enviarAvisos().then(baixarAvisos); }, 4000);
+  setInterval(function () { if (!document.hidden) enviarAvisos().then(baixarAvisos); }, 10 * 60000);
+
   function api(caminho, opc) {
     opc = opc || {};
     return token().then(function (s) {
