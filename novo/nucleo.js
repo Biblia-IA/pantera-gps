@@ -519,6 +519,8 @@
       r.combinada = true; r.rotulo = c.nome || 'Combinada';
       if (c.padrao === false) lista.splice(1, 0, r); else lista.unshift(r);   // "Sem Nações" entra como opção; a combinada vira a principal
     }
+    // v25 (04/12, Bruno): combinada com "so: true" = só as rotas combinadas aparecem (ex.: Igreja: Pelo Boulevard principal + Combinada)
+    if (dest && orig && dest !== orig && dest.combos.some(c => c && c.de === orig.nome && c.so) && lista.some(r => r.combinada)) lista = lista.filter(r => r.combinada);
     lista = lista.filter((r, i) => lista.findIndex(x => Math.abs(x.m - r.m) < 60) === i).slice(0, 4);
     lista.forEach(r => { marcarRota(r); r.desviaAlag = !!op.alagamento; });
     // desviando de alagamento: se o desvio ficou bem mais longo, o caminho de sempre entra como última opção ("Sem desvio"), com o aviso
