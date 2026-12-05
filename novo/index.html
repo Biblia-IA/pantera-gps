@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v23">
+<meta name="versao" content="novo-v24">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -1364,17 +1364,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=23"></script>
-<script src="rotas.js?v=23"></script>
-<script src="areas.js?v=23"></script>
-<script src="lugares.js?v=23"></script>
-<script src="ciclovias.js?v=23"></script>
-<script src="alagamentos.js?v=23"></script>
-<script src="perigos.js?v=23"></script>
-<script src="nucleo.js?v=23"></script>
-<script>window.VOLT_BANCO = { u: '__SUPA_URL__', k: '__SUPA_KEY__' };</script>
+<script src="dados.js?v=24"></script>
+<script src="rotas.js?v=24"></script>
+<script src="areas.js?v=24"></script>
+<script src="lugares.js?v=24"></script>
+<script src="ciclovias.js?v=24"></script>
+<script src="alagamentos.js?v=24"></script>
+<script src="perigos.js?v=24"></script>
+<script src="nucleo.js?v=24"></script>
+<script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <script>self.VOLT_GKEY = 'AIzaSyBR0mZQ7zN0SO9y1Po-Q_DvRHr6Zo3UcTw';</script>   <!-- v16: chave do Google Places (restrita aos sites do Volt); o publicador põe -->
-<script src="sync.js?v=23"></script>
+<script src="sync.js?v=24"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1471,7 +1471,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
   try { localStorage.removeItem('pub-transito'); } catch (err) {}   // a opção "Muito trânsito" saiu (01/12): ninguém fica preso nela
   var alagSalvo = guarda('pub-alag') === '1';                   // 01/12: "Desviar de alagamentos quando chover" (começa desligado)
-  var SUPA_URL = '__SUPA_URL__', SUPA_KEY = '__SUPA_KEY__', TEM_BANCO = SUPA_URL.indexOf('https://') === 0 && SUPA_KEY.length > 20;   // v12: só a versão pessoal recebe isso do publicador
+  var SUPA_URL = 'https://wdtphnyxayumsycwxbxc.supabase.co', SUPA_KEY = 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8', TEM_BANCO = SUPA_URL.indexOf('https://') === 0 && SUPA_KEY.length > 20;   // v12: só a versão pessoal recebe isso do publicador
   var E = { eco: guarda('pub-eco') === '1', vozTempo: guarda('pub-voz-tempo') === '1', gravar: guarda('pub-gravar') === '1' || (TEM_BANCO && guarda('pub-gravar') === null), alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
   var VERSAO = '1.0';
   // De: null = "Minha localização" (GPS; no ?sim é o ponto de demonstração). Com um lugar aqui, a rota sai dele e a navegação vira prévia.
@@ -2290,6 +2290,11 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   $('btnVerMapa').addEventListener('click', function () { mapaLivre(true); });
   $('bmDetalhes').addEventListener('click', function () { mapaLivre(false); });
   $('bmIr').addEventListener('click', function () { mapaLivre(false); iniciar(); });
+
+  // v24: chegaram avisos de outras pessoas: refaz os perigos da rota aberta (navegação ou tela de rota)
+  window.addEventListener('volt-avisos', function () {
+    try { if (nav && nav.rota) { N.perigosRota(nav.rota); fonte('perigos', perigosGeo(nav.rota)); } else if (E.tela === 'rota' && E.rotas && E.rotas[E.i]) { N.perigosRota(E.rotas[E.i]); fonte('perigos', perigosGeo(E.rotas[E.i])); } } catch (err) {}
+  });
 
   $('btnVoltar').addEventListener('click', voltarInicio);
   $('btnIniciar').addEventListener('click', iniciar);
@@ -3512,6 +3517,8 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     var tipo = b.getAttribute('data-tipo'), p = [nav.pos[0], nav.pos[1]], reg = null;
     try { reg = N.relatos.registrar(tipo, p, { vel: nav.vel != null ? nav.vel : undefined, destino: E.destino ? E.destino.nome : '' }); } catch (err) {}
     if (!reg) { toast('Não consegui gravar esse aviso', 'aviso'); return; }
+    // v24: sobe pro servidor (avisos públicos) quando é rolê de verdade
+    try { if (nav.real && window.VoltAvisos) VoltAvisos.enviar(reg).then(function (n) { if (!n && navigator.onLine === false) toast('Sem internet: o aviso sobe quando voltar o sinal'); }); } catch (err) {}
     // v23: o aviso também entra no registro do rolê (dá pra conferir depois se a marcação funcionou)
     try { if (grav && !grav.cheio) grav.fix.push([Date.now() - Date.parse(grav.inicio), r6(p[0]), r6(p[1]), null, nav.vel != null ? r1(nav.vel) : null, null, null, null, r1(nav.s), '', null, 'aviso:' + tipo]); } catch (err) {}
     marcar(tipo, p);
@@ -3875,9 +3882,9 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     var p = nav.pergAtual, resp = b.getAttribute('data-r'), pos = nav.pos ? [nav.pos[0], nav.pos[1]] : p.p;
     escondePergunta();
     try {
-      if (resp === 'sim') { N.perigoAcao(p, 'confirmado', pos); toast('Valeu! O aviso fica valendo'); }
+      if (resp === 'sim') { var rc = N.perigoAcao(p, 'confirmado', pos); try { if (nav && nav.real && rc && window.VoltAvisos) VoltAvisos.enviar(rc); } catch (err) {} toast('Valeu! O aviso fica valendo'); }
       else {
-        N.perigoAcao(p, 'consertado', pos); toast('Valeu! Tirei esse aviso');
+        var rk = N.perigoAcao(p, 'consertado', pos); try { if (nav && nav.real && rk && window.VoltAvisos) VoltAvisos.enviar(rk); } catch (err) {} toast('Valeu! Tirei esse aviso');
         N.perigosRota(nav.rota); fonte('perigos', perigosGeo(nav.rota));
       }
     } catch (err) {}
@@ -4040,7 +4047,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v23';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v24';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
