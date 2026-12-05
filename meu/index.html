@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v22">
+<meta name="versao" content="meu-v23">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -1365,18 +1365,18 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=22"></script>
-<script src="rotas.js?v=22"></script>
-<script src="areas.js?v=22"></script>
-<script src="lugares.js?v=22"></script>
-<script src="ciclovias.js?v=22"></script>
-<script src="alagamentos.js?v=22"></script>
-<script src="perigos.js?v=22"></script>
-<script src="cadeado.js?v=22"></script>
-<script src="nucleo.js?v=22"></script>
+<script src="dados.js?v=23"></script>
+<script src="rotas.js?v=23"></script>
+<script src="areas.js?v=23"></script>
+<script src="lugares.js?v=23"></script>
+<script src="ciclovias.js?v=23"></script>
+<script src="alagamentos.js?v=23"></script>
+<script src="perigos.js?v=23"></script>
+<script src="cadeado.js?v=23"></script>
+<script src="nucleo.js?v=23"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <script>self.VOLT_GKEY = 'AIzaSyBR0mZQ7zN0SO9y1Po-Q_DvRHr6Zo3UcTw';</script>   <!-- v16: chave do Google Places (restrita aos sites do Volt); o publicador põe -->
-<script src="sync.js?v=22"></script>
+<script src="sync.js?v=23"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2573,13 +2573,28 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
   // v9: o iPhone mostra "Agite para desfazer" quando a página guarda texto digitado e o celular treme no guidão.
   // Ao começar a navegar: tira o foco e regrava cada campo (zera o histórico de desfazer).
+  // v23 (04/12, Bruno: "TODA HORA fica essa merda"): regravar o valor (v9) NÃO esvazia o histórico de desfazer do iPhone.
+  // Agora esvazia de verdade: guarda o texto de cada campo, roda "desfazer" até não sobrar nada (com os eventos de digitação
+  // travados pra não disparar busca) e devolve o texto. Sem nada pra desfazer, o iPhone não mostra o aviso ao tremer.
   function semDesfazer() {
+    var campos = Array.prototype.slice.call(document.querySelectorAll('input[type="search"],input[type="text"],textarea'));
+    var vals = campos.map(function (el) { return el.value; });
+    var trava = function (e) { e.stopImmediatePropagation(); };
+    document.addEventListener('input', trava, true); document.addEventListener('beforeinput', trava, true);
+    try {
+      for (var i = 0; i < 80; i++) {
+        var pode = true; try { pode = document.queryCommandEnabled('undo'); } catch (err) {}
+        if (!pode) break;
+        if (!document.execCommand('undo')) break;
+      }
+    } catch (err) {}
+    campos.forEach(function (el, k) { try { if (el.value !== vals[k]) el.value = vals[k]; } catch (err) {} });
+    document.removeEventListener('input', trava, true); document.removeEventListener('beforeinput', trava, true);
     try { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); } catch (err) {}
     try { var sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); } catch (err) {}
-    document.querySelectorAll('input[type="search"],input[type="text"],textarea').forEach(function (el) {
-      try { var v = el.value; el.value = ''; el.value = v; } catch (err) {}
-    });
   }
+  // v23: limpa de novo quando o app volta pra frente durante a navegação (o aviso pode ter vindo de algo digitado antes)
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && nav && !nav.fim) semDesfazer(); });
   // v11: ponto à frente de onde você está (velocidade × ~2,5 s, entre 10 e 40 m), pra rota nova não nascer atrás de você
   function aFrente(d) {
     if (!d || !d.p) return d && d.p;
@@ -3499,6 +3514,8 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     var tipo = b.getAttribute('data-tipo'), p = [nav.pos[0], nav.pos[1]], reg = null;
     try { reg = N.relatos.registrar(tipo, p, { vel: nav.vel != null ? nav.vel : undefined, destino: E.destino ? E.destino.nome : '' }); } catch (err) {}
     if (!reg) { toast('Não consegui gravar esse aviso', 'aviso'); return; }
+    // v23: o aviso também entra no registro do rolê (dá pra conferir depois se a marcação funcionou)
+    try { if (grav && !grav.cheio) grav.fix.push([Date.now() - Date.parse(grav.inicio), r6(p[0]), r6(p[1]), null, nav.vel != null ? r1(nav.vel) : null, null, null, null, r1(nav.s), '', null, 'aviso:' + tipo]); } catch (err) {}
     marcar(tipo, p);
     if (tipo === 'buraco' && nav.rota) {
       try { N.perigosRota(nav.rota); (nav.rota.perigos || []).forEach(function (x) { if (x.voce && Math.abs(x.s - nav.s) < 30) nav.perDitos[x.id] = 1; }); fonte('perigos', perigosGeo(nav.rota)); } catch (err) {}
@@ -4025,7 +4042,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v22';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v23';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
