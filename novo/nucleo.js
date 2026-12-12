@@ -398,16 +398,17 @@
     const cons = viv.filter(x => x.tipo === 'consertado');
     for (const x of viv) {
       if (x.tipo !== 'buraco' || Date.parse(x.quando) < lim) continue;
-      if (cons.some(c => Date.parse(c.quando) > Date.parse(x.quando) && Rotas.metros(c.p, x.p) < 15)) continue;
-      if (pontos.some(o => Rotas.metros(o.p, x.p) < 15)) continue;
-      const n = viv.filter(y => y.tipo === 'buraco' && Rotas.metros(y.p, x.p) < 15).length;
+      // v26: o servidor guarda só o dia (consertado do mesmo dia ganha) e o ponto na grade de ~45 m (até ~30 m do lugar real)
+      if (cons.some(c => (c.perigo && c.perigo === x.id) || (Date.parse(c.quando) >= Date.parse(x.quando) && Rotas.metros(c.p, x.p) < 15))) continue;
+      if (pontos.some(o => Rotas.metros(o.p, x.p) < 32)) continue;
+      const n = viv.filter(y => y.tipo === 'buraco' && Rotas.metros(y.p, x.p) < 46).length;   // vizinho de célula conta como o mesmo buraco
       pontos.push({ id: x.id, tipo: 'buraco', nivel: n >= 2 ? 2 : 1, rua: x.rua || '', p: x.p, publico: true });
     }
     for (const x of pontos) {
-      if (fora(x.p, 25)) continue;
-      const pr = naRota(r, x.p, 20); if (!pr) continue;
+      if (fora(x.p, 40)) continue;
+      const pr = naRota(r, x.p, x.publico ? 32 : 20); if (!pr) continue;
       // repetido (o mesmo buraco no arquivo e marcado por você): fica um só, com o nível maior
-      const ig = out.find(o => !o.comprimento && Math.abs(o.s - pr.s) < 15 && Rotas.metros(o.p, x.p) < 15);
+      const ig = out.find(o => !o.comprimento && Math.abs(o.s - pr.s) < (x.publico ? 32 : 15) && Rotas.metros(o.p, x.p) < (x.publico ? 32 : 15));
       if (ig) { ig.nivel = Math.max(ig.nivel, x.nivel); if (x.voce) ig.voce = true; continue; }
       out.push({ id: x.id, s: pr.s, tipo: x.tipo, nivel: x.nivel, texto: PER_TXT[x.tipo] || 'Perigo à frente', rua: x.rua || '', p: x.p, voce: !!x.voce, data: x.data || '' });
     }
