@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v31">
+<meta name="versao" content="novo-v32">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -1404,17 +1404,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=31"></script>
-<script src="rotas.js?v=31"></script>
-<script src="areas.js?v=31"></script>
-<script src="lugares.js?v=31"></script>
-<script src="ciclovias.js?v=31"></script>
-<script src="alagamentos.js?v=31"></script>
-<script src="perigos.js?v=31"></script>
-<script src="nucleo.js?v=31"></script>
+<script src="dados.js?v=32"></script>
+<script src="rotas.js?v=32"></script>
+<script src="areas.js?v=32"></script>
+<script src="lugares.js?v=32"></script>
+<script src="ciclovias.js?v=32"></script>
+<script src="alagamentos.js?v=32"></script>
+<script src="perigos.js?v=32"></script>
+<script src="nucleo.js?v=32"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=31"></script>
+<script src="sync.js?v=32"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1514,6 +1514,8 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   var SUPA_URL = 'https://wdtphnyxayumsycwxbxc.supabase.co', SUPA_KEY = 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8', TEM_BANCO = SUPA_URL.indexOf('https://') === 0 && SUPA_KEY.length > 20;   // v12: só a versão pessoal recebe isso do publicador
   var E = { eco: guarda('pub-eco') === '1', vozTempo: guarda('pub-voz-tempo') === '1', gravar: guarda('pub-gravar') === '1' || (TEM_BANCO && guarda('pub-gravar') === null), alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
   var VERSAO = '1.0';
+  // 12/12 (Bruno): no Sobre aparece 1.0.31 (versão de publicação); ao chegar na v100 vira 1.1.0, v200 = 1.2.0
+  function versaoBonita() { var m = /v(\d+)$/.exec(String(typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : '')); if (!m) return VERSAO; var n = +m[1]; return '1.' + Math.floor(n / 100) + '.' + (n % 100); }
   // De: null = "Minha localização" (GPS; no ?sim é o ponto de demonstração). Com um lugar aqui, a rota sai dele e a navegação vira prévia.
   var ORIGEM = null;
   var NOME_EU = 'Minha localização';
@@ -3343,7 +3345,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
   $('mEnviar').addEventListener('click', function () { enviarTeste(); });
   $('btnEnviarTeste').addEventListener('click', function () { enviarTeste(); });
-  $('mSobre').addEventListener('click', function () { abrirModal('menu', false); $('sobreVersao').textContent = VERSAO; abrirModal('sobre', true); });
+  $('mSobre').addEventListener('click', function () { abrirModal('menu', false); $('sobreVersao').textContent = versaoBonita(); abrirModal('sobre', true); });
   $('mCofre').addEventListener('click', function () {
     abrirModal('menu', false);
     if (!cofreAberto()) { abrirPin(true); return; }
@@ -4157,7 +4159,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v31';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v32';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4449,7 +4451,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=31">
-<script src="neon.js?v=31"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=32">
+<script src="neon.js?v=32"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
