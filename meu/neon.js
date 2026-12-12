@@ -40,11 +40,29 @@
 
   // logo da Volt com as cores do pôr do sol (mesmo desenho, só a cor muda)
   var logoNormal = null;
-  function logo() {
-    var imgs = document.querySelectorAll('img.logo'), fav = document.querySelector('link[rel="icon"][type="image/svg+xml"]');
-    imgs.forEach(function (im) { if (!im.dataset.normal) im.dataset.normal = im.getAttribute('src'); im.setAttribute('src', ligado ? 'icone-neon.svg' : im.dataset.normal); });
-    if (fav) { if (!logoNormal) logoNormal = fav.getAttribute('href'); fav.setAttribute('href', ligado ? 'icone-neon.svg' : logoNormal); }
+  // v30 (Bruno: "opção de trocar o ícone; no modo neon o ícone fica no tema também"): pub-icone = auto (segue o Neon) | normal | neon.
+  // O iPhone só lê o ícone na hora de "Adicionar à Tela de Início": trocar aqui muda a aba e o próximo atalho, não o que já está na tela.
+  var ICONES = { auto: 'Igual ao tema', normal: 'Normal', neon: 'Neon' };
+  function prefIcone() { var p = localStorage.getItem('pub-icone'); return ICONES[p] ? p : 'auto'; }
+  function iconeNeon() { var p = prefIcone(); return p === 'neon' || (p === 'auto' && ligado); }
+  function trocaLink(sel, neon) {
+    var el = document.querySelector(sel); if (!el) return;
+    if (!el.dataset.normal) el.dataset.normal = el.getAttribute('href');
+    el.setAttribute('href', neon || el.dataset.normal);
   }
+  function logo() {
+    var imgs = document.querySelectorAll('img.logo'), n = iconeNeon();
+    imgs.forEach(function (im) { if (!im.dataset.normal) im.dataset.normal = im.getAttribute('src'); im.setAttribute('src', ligado ? 'icone-neon.svg' : im.dataset.normal); });
+    trocaLink('link[rel="icon"][type="image/svg+xml"]', n && 'icone-neon.svg');
+    trocaLink('link[rel="icon"][type="image/png"]', n && 'icone-neon-192.png');
+    trocaLink('link[rel="apple-touch-icon"]', n && 'icone-neon-180.png');
+    var v = $('mIconeV'); if (v) v.textContent = ICONES[prefIcone()];
+  }
+  var btIc = $('mIcone');
+  if (btIc) btIc.onclick = function () {
+    var ordem = ['auto', 'normal', 'neon'], p = ordem[(ordem.indexOf(prefIcone()) + 1) % 3];
+    localStorage.setItem('pub-icone', p); logo();
+  };
   function aplicar() {
     if (ligado) R.setAttribute('data-neon', ''); else R.removeAttribute('data-neon');
     if (bt) bt.setAttribute('aria-checked', String(ligado));
