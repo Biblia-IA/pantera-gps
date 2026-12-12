@@ -1,0 +1,80 @@
+/* Volt · Modo Neon (protótipo, 11/12/2026). Vibe de minimapa de jogo de mundo aberto, sem copiar logo, ícone ou fonte de ninguém. */
+/* v3 (Bruno): paleta do pôr do sol do GTA VI. Roxo profundo, rosa choque, pêssego/laranja e ciano. Nada de amarelo. */
+:root[data-neon]{
+  --g6-roxo:#3B1A6B; --g6-violeta:#7A3BD1; --g6-rosa:#FF3E9A; --g6-pessego:#FF9E6B; --g6-ciano:#38E1E8;
+  --g6-degrade:linear-gradient(135deg,#5B2BB5 0%,#C43BC7 38%,#FF3E9A 62%,#FF9E6B 100%);
+  --fundo:#1A0F2E; --vidro:rgba(30,14,52,.86); --vidro-solido:rgba(30,14,52,.95); --sup:#24123F; --sup2:#2E1850;
+  --linha:rgba(255,180,230,.14); --linha2:rgba(255,180,230,.32);
+  --txt:#FFF6FB; --txt2:#F2DDEC; --mudo:#C2A6CF;
+  --neon:#FF3E9A; --neon-tinta:#FFFFFF; --neon-suave:rgba(255,62,154,.18); --neon-txt:#FF7DBB; --neon-forte:#FF3E9A;
+  --neon-borda:rgba(255,62,154,.6); --neon-sombra:rgba(255,62,154,.45); --brilho-txt:0 0 18px rgba(255,62,154,.5);
+  --ciano:#38E1E8; --ambar:#FF9E6B; --rosa:#FF3E9A; --lilas:#A97BFF;
+  --lg-tinta:rgba(30,14,52,.72); --lg-tinta-forte:rgba(30,14,52,.86); --lg-reflexo:transparent; --lg-aro-a:rgba(255,160,220,.25); --lg-aro-b:transparent; --lg-aro-c:transparent;
+}
+/* botões principais e ícone da manobra com o degradê do pôr do sol, letra branca */
+:root[data-neon] .primario,:root[data-neon] .btCheio,:root[data-neon] #barraMapa #bmIr,:root[data-neon] #manIcone,:root[data-neon] .ola .selo,:root[data-neon] #semMapa button,:root[data-neon] .alerta.ok{background:var(--g6-degrade)!important;color:#fff!important;box-shadow:0 6px 22px rgba(255,62,154,.35)!important}
+:root[data-neon] #manIcone *{color:#fff;fill:currentColor}
+:root[data-neon] #navProg{background:var(--g6-degrade)!important}
+:root[data-neon] #telaInicio,:root[data-neon] .folha,:root[data-neon] #folha{--neon-txt:#FF7DBB}
+/* painéis com um véu de pôr do sol bem leve no topo */
+:root[data-neon] .vidro{background:linear-gradient(180deg,rgba(255,62,154,.10),rgba(30,14,52,0) 60%),var(--vidro)!important;border:1px solid rgba(255,160,220,.16)}
+/* caixas pretas, cantos quase retos, letra condensada em caixa alta nos títulos */
+:root[data-neon] .vidro{border-radius:5px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--vidro)!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}
+:root[data-neon] body{font-family:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}
+:root[data-neon] h1,:root[data-neon] h2,:root[data-neon] .rotulo{text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+
+/* moldura do radar: cantos escurecidos e uma borda fina, como a tela de um minimapa */
+#neonMoldura{position:fixed;inset:0;z-index:2;pointer-events:none;display:none;
+  box-shadow:inset 0 0 18px 6px rgba(26,15,46,.95),inset 0 0 70px 26px rgba(26,15,46,.55),inset 0 0 140px 40px rgba(255,62,154,.10)}
+:root[data-neon] #neonMoldura{display:block}
+#neonNorte{position:fixed;z-index:3;left:50%;top:50%;width:0;height:0;pointer-events:none;display:none}
+:root[data-neon] body[data-tela="nav"] #neonNorte{display:block}
+#neonNorte b{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#0B0C0E;border:2px solid #C9CCD1;color:#fff;
+  font:800 12px/18px "Roboto Condensed","Arial Narrow",Arial,sans-serif;text-align:center}
+
+/* faixa da manobra = caixa de ajuda preta no canto de cima */
+:root[data-neon] #faixa{border-radius:3px!important;background:rgba(0,0,0,.82)!important;border-left:4px solid #FF3E9A}
+:root[data-neon] #manDist{color:#FF3E9A;font-weight:900;font-style:italic}
+:root[data-neon] #manTexto{text-transform:uppercase;font-weight:800;letter-spacing:.03em}
+:root[data-neon] #manRua{color:#FFFFFF}
+
+/* barrinhas de "vida" e "colete" em cima da barra de baixo: progresso do rolê (verde) e velocidade (azul) */
+#neonBarras{display:none;gap:4px;margin:0 2px 6px;height:8px}
+:root[data-neon] body[data-tela="nav"] #neonBarras{display:flex}
+#neonBarras i{flex:1;background:rgba(0,0,0,.7);border:1px solid rgba(0,0,0,.9);position:relative;overflow:hidden}
+#neonBarras i::after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--v,0));transition:transform .4s linear}
+#neonBarras .vida::after{background:#5FB548}
+#neonBarras .colete::after{background:#4C9BE8}
+#neonBarras .vida{flex:2}
+
+/* legenda de missão (embaixo, no meio): "Vá até a Panda." com o destino em amarelo */
+#neonLegenda{position:fixed;left:8%;right:8%;bottom:calc(var(--sb) + 300px);z-index:6;text-align:center;pointer-events:none;display:none;
+  font:700 19px/1.25 "Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 2px 2px #000,0 0 1px #000;opacity:0;transition:opacity .4s}
+#neonLegenda.vis{opacity:1}
+:root[data-neon] #neonLegenda{display:block}
+#neonLegenda em{font-style:normal;color:#FF7DBB}
+#neonLegenda u{text-decoration:none;color:#38E1E8}
+
+/* seta do jogador branca, destino amarelo */
+:root[data-neon] .eu .seta{background:#0E0F12;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:7px;box-sizing:border-box}
+:root[data-neon] .eu .seta path{fill:#FFFFFF;stroke:#FFFFFF;stroke-width:1}
+:root[data-neon] .eu .ponto{opacity:0}
+:root[data-neon] .eu .onda{display:none}
+:root[data-neon] .pino .gota{background:#FF4FA8!important;border-radius:50%!important;box-shadow:0 0 0 3px #1A1A1A,0 0 16px rgba(255,79,168,.7)!important}
+:root[data-neon] .pino .miolo{display:none}
+
+/* chegada: faixa escura no meio da tela e título grande dourado inclinado */
+#neonFim{position:fixed;left:0;right:0;top:30%;z-index:40;pointer-events:none;text-align:center;padding:26px 0 22px;
+  background:linear-gradient(90deg,transparent,rgba(30,14,52,.85) 18%,rgba(30,14,52,.85) 82%,transparent);opacity:0;transform:scale(1.25);transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+#neonFim.vis{opacity:1;transform:none}
+#neonFim b{display:block;font:italic 900 46px/1 Impact,"Arial Black","Roboto Condensed",sans-serif;color:#FF7DBB;background:linear-gradient(90deg,#FF9E6B,#FF3E9A 45%,#A97BFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.02em;
+  -webkit-text-stroke:1.5px #2A0A3A;filter:drop-shadow(0 3px 0 #1A0F2E) drop-shadow(0 0 18px rgba(255,62,154,.5))}
+#neonFim small{display:block;margin-top:10px;font:700 17px "Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.06em;text-transform:uppercase}
+
+
+/* distância até o destino no canto de cima, como no minimapa */
+#neonDist{position:fixed;left:18px;z-index:6;pointer-events:none;display:none;top:calc(var(--st) + 150px);font:800 26px/1 "Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 2px 3px #000}
+:root[data-neon] body[data-tela="nav"] #neonDist{display:block}
+
+/* marca "Volt" com o degradê do pôr do sol */
+:root[data-neon] .marca,:root[data-neon] #menuTit{background:var(--g6-degrade);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
