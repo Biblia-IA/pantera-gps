@@ -35,13 +35,15 @@
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) { var e2 = new Error((j && (j.msg || j.error_description || j.message)) || ('erro ' + r.status)); e2.status = r.status; throw e2; } return j; }); });
   }
   var pegando = null;
-  function token() {
+  // v26: token(true) = só usa/renova a conta que JÁ existe; nunca cria conta nova (ler avisos, apagar avisos)
+  function token(semCriar) {
     var s = sessao();
     if (s && s.a && s.x > Date.now() / 1000 + 60) return Promise.resolve(s);
+    if (semCriar && !(s && s.r)) return Promise.reject(new Error('sem conta'));
     if (pegando) return pegando;
     pegando = (s && s.r ? auth('token?grant_type=refresh_token', { refresh_token: s.r }).then(function (j) { return guardarSessao(j); })
       .catch(function (e) {
-        if (e.status && e.status < 500) return novaAnonima();     // sessão anônima perdida: abre outra (os dados estão aqui no aparelho)
+        if (!semCriar && e.status && e.status < 500) return novaAnonima();     // sessão anônima perdida: abre outra (os dados estão aqui no aparelho)
         throw e;
       }) : novaAnonima())
       .then(function (x) { pegando = null; return x; }, function (e) { pegando = null; throw e; });
@@ -51,46 +53,114 @@
   window.VoltSync = { token: function () { return dono() ? token().then(function (s) { return s.a; }) : Promise.reject(new Error('cofre fechado')); } };
 
   // ---------- v24 (04/12, Bruno: "quando eu marcar ou outra pessoa, isso tem que subir no servidor") ----------
-  // AVISOS PÚBLICOS: buraco, trânsito, interditado, contramão, confirmado e consertado sobem SEM cifra pra tabela `avisos`
-  // (só tipo, ponto, rua, velocidade e versão; o servidor não devolve quem marcou). Sem internet: fila no aparelho, sobe quando voltar.
+  // AVISOS PÚBLICOS: buraco, trânsito, interditado, contramão, confirmado e consertado sobem SEM cifra pra tabela `avisos`.
   // E o app baixa os avisos de todo mundo (30 dias) e mostra no mapa e na voz (self.AVISOS_VIVOS + evento 'volt-avisos').
-  var FILA = 'pub-avisos-fila';
-  function enviarAvisos() {
-    var f = lerJ(FILA) || []; if (!f.length || navigator.onLine === false) return Promise.resolve(0);
+  // v26 (11/12, checagem de compliance): o que sobe é só tipo, PONTO APROXIMADO (grade de ~45 m), DIA (sem hora), rua e versão.
+  //   Sem velocidade, sem destino, sem hora exata, sem id de aviso pessoal. Só sobe com o "Compartilhar avisos com outros" ligado
+  //   (a 1ª marcação pergunta: evento 'volt-avisos-perguntar'). A conta anônima só nasce quando a pessoa compartilha de fato.
+  //   Ler os avisos não cria conta: usa a view pública `avisos_publicos` (seguranca/avisos.sql); sem ela, só lê quem já tem conta.
+  var FILA = 'pub-avisos-fila', CHC = 'pub-avisos-compartilhar';   // CHC: null = ainda não perguntou, '1' = compartilha, '0' = não
+  var GRADE = 0.0004;                                                   // ~44 m de latitude e ~41 m de longitude em Bauru
+  var grade = function (x) { return +(Math.round(x / GRADE) * GRADE).toFixed(4); };
+  function diaDeHoje() {                                                 // meio-dia do dia de hoje (horário do aparelho), sem hora real
+    var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0).toISOString();
+  }
+  var compartilha = function () { return ler(CHC) === '1'; };
+  var temConta = function () { var s = sessao(); return !!(s && (s.r || s.a)); };
+  function postarAvisos(f, comData) {
     return token().then(function (s) {
-      return fetch(U + '/rest/v1/avisos', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + s.a, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(f) })
-        .then(function (r) {
-          if (r.ok || r.status === 400) { var g = lerJ(FILA) || []; por(FILA, g.length > f.length ? JSON.stringify(g.slice(f.length)) : null); }   // 400 = aviso inválido: descarta pra não travar a fila
-          return r.ok ? f.length : 0;
-        });
-    }).catch(function () { return 0; });
+      var corpo = comData ? f : f.map(function (x) { var y = {}; for (var k in x) if (k !== 'criado') y[k] = x[k]; return y; });
+      return fetch(U + '/rest/v1/avisos', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + s.a, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(corpo) });
+    });
+  }
+  // limpa cada item na hora de mandar (a fila da v24/v25 pode ter ponto exato, vel e id pessoal)
+  function limpo(x) {
+    var pg = x && x.perigo ? String(x.perigo) : '';
+    return { tipo: x.tipo, lat: grade(+x.lat), lon: grade(+x.lon), rua: x.rua ? String(x.rua).slice(0, 120) : null, criado: x.criado || diaDeHoje(),
+      versao: x.versao === 'meu' ? 'meu' : 'novo', perigo: pg && !/^voce/.test(pg) ? pg.slice(0, 80) : null };
+  }
+  function enviarAvisos() {
+    var f = (lerJ(FILA) || []).map(limpo);
+    if (!f.length || !compartilha() || navigator.onLine === false) return Promise.resolve(0);
+    return postarAvisos(f, true)
+      .then(function (r) { return (r.status === 401 || r.status === 403) ? postarAvisos(f, false) : r; })   // banco sem permissão na coluna `criado`: o servidor põe a data (e o avisos.sql arredonda)
+      .then(function (r) {
+        if (r.ok || r.status === 400) { var g = lerJ(FILA) || []; por(FILA, g.length > f.length ? JSON.stringify(g.slice(f.length)) : null); }   // 400 = aviso inválido: descarta pra não travar a fila
+        if (r.ok) por('pub-avisos-enviou', '1');                           // sabe que tem aviso seu no servidor (pra conferir o "apagar")
+        return r.ok ? f.length : 0;
+      }).catch(function () { return 0; });
+  }
+  function mapear(v) {
+    self.AVISOS_VIVOS = v.map(function (x) { return { id: 'pub' + x.id, tipo: x.tipo, p: [x.lat, x.lon], rua: x.rua || '', quando: x.criado, perigo: x.perigo || '', publico: true }; });
+    try { window.dispatchEvent(new Event('volt-avisos')); } catch (e) {}
   }
   function baixarAvisos() {
     if (navigator.onLine === false) return Promise.resolve();
     var desde = new Date(Date.now() - 30 * 864e5).toISOString();
-    return token().then(function (s) {
-      return fetch(U + '/rest/v1/avisos?select=id,criado,tipo,lat,lon,rua,perigo&criado=gte.' + encodeURIComponent(desde) + '&order=criado.desc&limit=3000', { headers: { apikey: K, Authorization: 'Bearer ' + s.a } })
-        .then(function (r) { return r.ok ? r.json() : null; });
-    }).then(function (v) {
-      if (!Array.isArray(v)) return;
-      self.AVISOS_VIVOS = v.map(function (x) { return { id: 'pub' + x.id, tipo: x.tipo, p: [x.lat, x.lon], rua: x.rua || '', quando: x.criado, perigo: x.perigo || '' }; });
-      try { window.dispatchEvent(new Event('volt-avisos')); } catch (e) {}
-    }).catch(function () {});
+    var q = '?select=id,criado,tipo,lat,lon,rua,perigo&criado=gte.' + encodeURIComponent(desde) + '&order=criado.desc&limit=3000';
+    // 1º: view pública, só com a chave publishable (sem conta, sem user_id)
+    return fetch(U + '/rest/v1/avisos_publicos' + q, { headers: { apikey: K } })
+      .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
+      .then(function (v) {
+        if (Array.isArray(v)) return v;
+        if (!temConta()) return null;                                    // sem a view e sem conta: não lê (não cria conta só pra ler)
+        return token(true).then(function (s) {
+          return fetch(U + '/rest/v1/avisos' + q, { headers: { apikey: K, Authorization: 'Bearer ' + s.a } }).then(function (r) { return r.ok ? r.json() : null; });
+        });
+      })
+      .then(function (v) { if (Array.isArray(v)) mapear(v); })
+      .catch(function () {});
+  }
+  // apaga do servidor os avisos que ESTA conta mandou (rpc do avisos.sql; sem ela, DELETE direto pela regra "apaga os seus")
+  function apagarAvisos() {
+    por(FILA, null);
+    if (!temConta()) return Promise.resolve('nada');
+    return token(true).then(function (s) {
+      var h = { apikey: K, Authorization: 'Bearer ' + s.a, 'Content-Type': 'application/json' };
+      return fetch(U + '/rest/v1/rpc/apagar_meus_avisos', { method: 'POST', headers: h, body: '{}' }).then(function (r) {
+        if (r.ok) return 'ok';
+        if (r.status !== 404) throw new Error('banco ' + r.status);
+        // sem a rpc (avisos.sql não rodou): DELETE direto contando as linhas; 0 apagadas com aviso enviado = não confirmou, avisa como falha
+        var h2 = {}; for (var k in h) h2[k] = h[k]; h2.Prefer = 'count=exact,return=minimal';
+        return fetch(U + '/rest/v1/avisos?user_id=eq.' + encodeURIComponent(s.u), { method: 'DELETE', headers: h2 })
+          .then(function (r2) {
+            if (!r2.ok) throw new Error('banco ' + r2.status);
+            var n = +(String(r2.headers.get('content-range') || '').split('/')[1]);
+            if (!(n > 0) && ler('pub-avisos-enviou') === '1') throw new Error('nada apagado');
+            return 'ok';
+          });
+      });
+    }).then(function (x) { if (x === 'ok') por('pub-avisos-enviou', null); baixarAvisos(); return x; });
   }
   window.VoltAvisos = {
+    // devolve: n > 0 enviados; 0 = na fila (sem internet ou esperando a resposta da pergunta); -1 = compartilhar desligado (nada sai)
     enviar: function (reg) {
       if (!reg || !reg.p) return Promise.resolve(0);
+      var c = ler(CHC); if (c === '0') return Promise.resolve(-1);
+      var perigo = reg.perigo ? String(reg.perigo) : '';
+      if (/^voce/.test(perigo)) perigo = '';                              // id de aviso pessoal tem o ponto exato: não sobe
       var f = lerJ(FILA) || [];
-      f.push({ tipo: reg.tipo, lat: reg.p[0], lon: reg.p[1], rua: String(reg.rua || '').slice(0, 120) || null, vel: reg.vel != null ? Math.max(0, Math.min(120, Math.round(reg.vel))) : null,
-        versao: (/\/meu\//.test(location.pathname) ? 'meu' : 'novo'), perigo: reg.perigo ? String(reg.perigo).slice(0, 80) : null });
+      f.push({ tipo: reg.tipo, lat: grade(reg.p[0]), lon: grade(reg.p[1]), rua: String(reg.rua || '').slice(0, 120) || null, criado: diaDeHoje(),
+        versao: (/\/meu\//.test(location.pathname) ? 'meu' : 'novo'), perigo: perigo ? perigo.slice(0, 80) : null });
       por(FILA, JSON.stringify(f.slice(-200)));
+      if (c !== '1') { try { window.dispatchEvent(new Event('volt-avisos-perguntar')); } catch (e) {} return Promise.resolve(0); }
       return enviarAvisos().then(function (n) { if (n) baixarAvisos(); return n; });
     },
+    // resposta da pergunta ou da chave do menu: true liga e manda a fila; false desliga e joga a fila fora
+    compartilhar: function (on) {
+      por(CHC, on ? '1' : '0');
+      if (!on) { por(FILA, null); return Promise.resolve(0); }
+      return enviarAvisos().then(function (n) { if (n) baixarAvisos(); return n; });
+    },
+    estado: function () { return ler(CHC); },
+    temConta: temConta,
+    apagar: apagarAvisos,
     pendentes: function () { return (lerJ(FILA) || []).length; },
     baixar: baixarAvisos
   };
   window.addEventListener('online', function () { enviarAvisos().then(baixarAvisos); });
-  setTimeout(function () { enviarAvisos().then(baixarAvisos); }, 4000);
+  setTimeout(baixarAvisos, 4000);                                         // v26: só lê (sem criar conta); manda a fila só se compartilhar estiver ligado
+  setTimeout(enviarAvisos, 6000);
   setInterval(function () { if (!document.hidden) enviarAvisos().then(baixarAvisos); }, 10 * 60000);
 
   function api(caminho, opc) {
@@ -237,7 +307,7 @@
     var cab = el('div', { 'class': 'cab' }); cab.appendChild(el('h2', { id: 'sincTit' }, 'Sincronização'));
     var fx = el('button', { 'class': 'redondo toque', type: 'button', 'aria-label': 'Fechar', 'data-sfecha': '' }, '✕'); cab.appendChild(fx); cx.appendChild(cab);
     cx.appendChild(el('p', { id: 'sincEstado', 'class': 'modalSub' }));
-    cx.appendChild(el('p', { 'class': 'modalSub' }, 'Este aparelho tem uma conta anônima no servidor do Volt (Supabase, em São Paulo), criada sozinha. Vão embaralhados (só você abre): perfil (nome e foto), salvos, viagens, avisos de perigo, bateria e recorde de velocidade. Vão legíveis: preferências (voz, tema, alertas, economia e outros ajustes do app) e, se "Gravar rolê" estiver ligado, o caminho do rolê sem os 150 m das pontas, que o Bruno e o Jarvis leem pra melhorar a seta.'));
+    cx.appendChild(el('p', { 'class': 'modalSub' }, 'Este aparelho tem uma conta anônima no servidor do Volt (Supabase, em São Paulo), criada sozinha. Vão embaralhados (só você abre): perfil (nome e foto), salvos, viagens, avisos de perigo, bateria e recorde de velocidade. Vão legíveis: preferências (voz, tema, alertas, economia e outros ajustes do app) e, se "Gravar rolê" estiver ligado, o caminho do rolê sem os 150 m das pontas, que o Bruno e o Jarvis leem pra melhorar a seta. Se "Compartilhar avisos com outros" estiver ligado, os avisos que você marca (buraco, trânsito etc.) ficam públicos por até 30 dias, com ponto aproximado (~45 m), só o dia e sem seu nome.'));
 
     // conta
     cx.appendChild(el('p', { 'class': 'pfRot' }, 'Usar meus dados de outro aparelho'));
@@ -290,9 +360,9 @@
       pintar();
     });
     $('sincApagar').addEventListener('click', function () {
-      if (!confirm('Apagar do servidor suas preferências, dados embaralhados e rolês gravados? Neste aparelho tudo continua. A sincronização e o envio de rolês ficam desligados. Fica no servidor só o número da conta anônima, sem dados.')) return;
-      por(CH.off, '1');                                                  // para de mandar antes de apagar
-      token().then(function (s) { var f = '?user_id=eq.' + encodeURIComponent(s.u); return Promise.all([api('cofre' + f, { metodo: 'DELETE' }), api('prefs' + f, { metodo: 'DELETE' }), api('gravacoes' + f, { metodo: 'DELETE' })]); })
+      if (!confirm('Apagar do servidor suas preferências, dados embaralhados, rolês gravados e os avisos públicos que você mandou? Neste aparelho tudo continua. A sincronização, o envio de rolês e o compartilhamento de avisos ficam desligados. Fica no servidor só o número da conta anônima, sem dados.')) return;
+      por(CH.off, '1'); por(CHC, '0');                                   // para de mandar antes de apagar
+      (!temConta() ? Promise.resolve() : token(true).then(function (s) { var f = '?user_id=eq.' + encodeURIComponent(s.u); return Promise.all([api('cofre' + f, { metodo: 'DELETE' }), api('prefs' + f, { metodo: 'DELETE' }), api('gravacoes' + f, { metodo: 'DELETE' }), apagarAvisos()]); }))
         .then(function () { por(CH.hash, null); marcar('Dados apagados do servidor', false); avisar('Apagado do servidor'); },
           function () { marcar('Não deu pra apagar tudo. Tente de novo com internet.', false); avisar('Não deu pra apagar tudo, tente de novo'); });
     });

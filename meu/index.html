@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v25">
+<meta name="versao" content="meu-v26">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -647,6 +647,17 @@ body[data-tela="nav"].comPerigo #toast{top:calc(var(--st) + 176px)}
 #pergunta .pBts{display:flex;gap:6px;flex:none}
 #pergunta .pBts button{height:44px;min-width:50px;padding:0 10px;border-radius:22px;background:var(--sup2);border:1px solid var(--linha2);font-weight:800;font-size:13px}
 #pergunta .pBts button[data-r="sim"]{background:var(--neon-suave);border-color:var(--neon-borda);color:var(--neon-txt)}
+/* v26: 1ª marcação de aviso: "fica público?" (uma vez só; some sozinho e pergunta de novo na próxima, sem mandar nada) */
+#avisoPub{position:absolute;z-index:7;left:0;right:0;top:calc(var(--st) + 236px);width:max-content;max-width:min(460px,calc(100% - var(--sl) - var(--sr) - 28px));margin:0 auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:22px;
+  background:var(--vidro-solido);border:1px solid var(--linha2);box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .18s ease,transform .24s var(--mola),visibility 0s linear .24s}
+#avisoPub.on{opacity:1;visibility:visible;pointer-events:auto;transform:none;transition-delay:0s}
+#avisoPubTx{font-size:13px;font-weight:800;color:var(--txt2);line-height:1.2;min-width:0}
+#avisoPub .pBts{display:flex;gap:6px;flex:none}
+#avisoPub .pBts button{height:44px;min-width:50px;padding:0 10px;border-radius:22px;background:var(--sup2);border:1px solid var(--linha2);font-weight:800;font-size:13px}
+/* v26: com a política aberta (texto maior), a caixa da Privacidade rola inteira e os botões não somem (antes os .itens encolhiam a 0) */
+#priv .modalCx{overflow-y:auto;overscroll-behavior:contain}
+#priv .itens{flex:none;overflow:visible}
+#avisoPub .pBts button[data-r="sim"]{background:var(--neon-suave);border-color:var(--neon-borda);color:var(--neon-txt)}
 #btnVersao{color:var(--neon-txt);font-size:13px}
 /* v7b: perfil e privacidade */
 .pfCorpo{overflow-y:auto;overscroll-behavior:contain;margin-top:4px;padding-bottom:4px}
@@ -1126,6 +1137,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   </div>
   <div id="perigo" role="status" aria-live="polite"><span class="pIc" id="perigoIc"></span><span class="pTx"><b id="perigoTit"></b><small id="perigoSub"></small></span></div>
   <div id="pergunta" role="group" aria-label="Confirmar o aviso"><span id="perguntaTx"></span><div class="pBts"><button type="button" class="toque" data-r="sim">Sim</button><button type="button" class="toque" data-r="nao">Não</button><button type="button" class="toque" data-r="jaera">Já era</button></div></div>
+  <div id="avisoPub" role="group" aria-label="Compartilhar o aviso"><span id="avisoPubTx">Esse aviso fica público (ponto aproximado, sem seu nome), por até 30 dias</span><div class="pBts"><button type="button" class="toque" data-r="sim">Ok</button><button type="button" class="toque" data-r="nao">Não enviar</button></div></div>
   <div id="navBaixo" class="entra baixo">
     <div class="lado">
       <div id="velo" class="vidro" role="status" aria-label="Velocidade" hidden><svg viewBox="0 0 56 56" aria-hidden="true"><circle class="trilho" cx="28" cy="28" r="25"/><circle class="arco" id="veloArco" cx="28" cy="28" r="25" stroke-dasharray="157.1" stroke-dashoffset="157.1"/></svg><b id="veloN">–</b><small>km/h</small></div>
@@ -1201,6 +1213,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       <button id="mAlag" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="chuva"></i><span>Desviar de alagamentos quando chover</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mVelLim" class="item toque" type="button"><i data-ic="alerta"></i><span>Avisar acima de<small>O velocímetro fica vermelho e a voz avisa (no máximo 1 vez por minuto).</small></span><em id="mVelLimV"></em></button>
       <button id="mGravar" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste<small>Grava o caminho pra ajustar onde a seta adianta ou atrasa. Na versão pessoal, com o cofre aberto, envia pro servidor do Volt (São Paulo) sem os 150 m das pontas e sem embaralhar.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mAvisosPub" class="item toque" type="button" role="switch" aria-checked="false" hidden><i data-ic="transito"></i><span>Compartilhar avisos com outros<small>Buraco, trânsito e afins que você marca ficam públicos por até 30 dias: ponto aproximado (~45 m), só o dia, sem seu nome. Desligado, nada sai do aparelho.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mEnviar" class="item toque" type="button" hidden><i data-ic="envia"></i><span>Enviar teste</span><em id="mEnviarV"></em></button>
       <button id="mPriv" class="item toque" type="button"><i data-ic="cadeado"></i><span>Privacidade</span><em id="mPrivV"></em><i data-ic="seta" class="fim"></i></button>
       <button id="mSobre" class="item toque" type="button"><i data-ic="info"></i><span>Sobre</span><i data-ic="seta" class="fim"></i></button>
@@ -1286,14 +1299,18 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     <p class="pfRot">Seus dados</p>
     <div class="itens">
       <button id="privExportar" class="item toque" type="button"><i data-ic="seta"></i><span>Exportar meus dados<small>Baixa um arquivo com o que o Volt guardou neste aparelho (salvos, viagens, avisos, ajustes).</small></span></button>
+      <button id="privApagarAvisos" class="item toque" type="button" hidden><i data-ic="x"></i><span>Apagar meus avisos do servidor<small>Tira do servidor os avisos públicos que este aparelho mandou e desliga o compartilhamento. Os avisos continuam neste aparelho.</small></span></button>
     </div>
     <details id="privTermos" class="modalSub">
       <summary class="toque" style="cursor:pointer;font-weight:600;color:inherit">Termos e política de privacidade</summary>
       <p><b>O que o Volt guarda.</b> Seus lugares salvos, viagens, avisos, perfil e ajustes ficam <b>neste aparelho</b>. O Volt não tem cadastro com e-mail, telefone ou CPF.</p>
-      <p><b>Localização.</b> Usada só enquanto o app está aberto, pra mostrar você no mapa e navegar. Ela não é enviada pra nenhum servidor do Volt, a não ser que você ligue a gravação de rolês (cortada a 150 m de casa).</p>
+      <p><b>Localização.</b> Usada só enquanto o app está aberto, pra mostrar você no mapa e navegar. Ela só vai pro servidor do Volt (Supabase, em São Paulo) em dois casos, os dois opcionais:</p>
+      <p><b>1. Avisos compartilhados</b> (Menu › Compartilhar avisos com outros; a 1ª marcação pergunta antes). Quando você marca buraco, trânsito, interditado, contramão, ou responde se um buraco ainda está lá, vão: o tipo, o <b>ponto aproximado</b> (arredondado a ~45 m), o nome da rua e <b>só o dia</b> (sem a hora). Não vão seu nome, sua velocidade, seu destino nem a hora. O aviso fica visível pra quem usa o Volt e é apagado do servidor depois de <b>30 dias</b>. Pra mandar, o app cria uma conta anônima no servidor (sem e-mail nem telefone; o servidor registra data e IP da criação). Desligado, nada sai e nenhuma conta é criada.</p>
+      <p><b>2. Rolês gravados e sincronização</b> (só na versão pessoal, se ligados). Perfil, salvos e viagens vão embaralhados; os ajustes do app e o caminho do rolê gravado (sem os 150 m das pontas) vão legíveis.</p>
+      <p>Pra ver os avisos dos outros, o app só baixa a lista pública; isso não cria conta nem manda sua localização.</p>
       <p><b>Serviços de terceiros.</b> A busca de endereço manda o texto que você digita (Photon/OpenStreetMap e, quando ligada, Google Places). O tempo vem do Open-Meteo, com a coordenada arredondada a cerca de 1 km. O mapa vem do OpenStreetMap.</p>
-      <p><b>Sincronização (opcional).</b> Se ligada, seus dados vão <b>embaralhados no seu aparelho</b> pra um servidor em São Paulo (Supabase), numa conta anônima. Só o código de recuperação abre; nem o Volt consegue ler. Você pode apagar tudo do servidor em Menu › Sincronização.</p>
-      <p><b>Seus direitos (LGPD).</b> Você pode exportar seus dados (botão acima), apagá-los do servidor e apagar o histórico e os avisos no próprio app. O Volt não vende nem compartilha dados.</p>
+      <p><b>Sincronização (opcional).</b> Se ligada, seus dados vão <b>embaralhados no seu aparelho</b> pra um servidor em São Paulo (Supabase), numa conta anônima. Só o código de recuperação abre; nem o Volt consegue ler. Você pode apagar tudo do servidor em Menu › Sincronização; o "Apagar meus dados do servidor" de lá também apaga os seus avisos compartilhados.</p>
+      <p><b>Seus direitos (LGPD).</b> Você pode exportar seus dados (botão acima), apagar do servidor os avisos que mandou (botão "Apagar meus avisos do servidor", acima) e apagar o histórico e os avisos no próprio app. O Volt não vende seus dados; o único dado seu que fica visível pra outras pessoas é o aviso que você escolheu compartilhar, sem seu nome.</p>
       <p><b>Uso.</b> O Volt é um apoio de navegação, não substitui sua atenção ao trânsito. Respeite a sinalização e as leis; não mexa no celular em movimento. As rotas podem errar: confira o caminho. Desenvolvido por Balestra Corporation.</p>
     </details>
   </div>
@@ -1365,18 +1382,18 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=25"></script>
-<script src="rotas.js?v=25"></script>
-<script src="areas.js?v=25"></script>
-<script src="lugares.js?v=25"></script>
-<script src="ciclovias.js?v=25"></script>
-<script src="alagamentos.js?v=25"></script>
-<script src="perigos.js?v=25"></script>
-<script src="cadeado.js?v=25"></script>
-<script src="nucleo.js?v=25"></script>
+<script src="dados.js?v=26"></script>
+<script src="rotas.js?v=26"></script>
+<script src="areas.js?v=26"></script>
+<script src="lugares.js?v=26"></script>
+<script src="ciclovias.js?v=26"></script>
+<script src="alagamentos.js?v=26"></script>
+<script src="perigos.js?v=26"></script>
+<script src="cadeado.js?v=26"></script>
+<script src="nucleo.js?v=26"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <script>self.VOLT_GKEY = 'AIzaSyBR0mZQ7zN0SO9y1Po-Q_DvRHr6Zo3UcTw';</script>   <!-- v16: chave do Google Places (restrita aos sites do Volt); o publicador põe -->
-<script src="sync.js?v=25"></script>
+<script src="sync.js?v=26"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3244,6 +3261,8 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     $('mGravar').setAttribute('aria-checked', String(!!E.gravar));
     $('mVozTempo').setAttribute('aria-checked', String(!!E.vozTempo));
     $('mEco').setAttribute('aria-checked', String(!!E.eco));
+    $('mAvisosPub').hidden = !window.VoltAvisos;                       // v26: só aparece onde há servidor
+    if (window.VoltAvisos) $('mAvisosPub').setAttribute('aria-checked', String(VoltAvisos.estado() === '1'));
     $('mVelLimV').textContent = velLimite() ? velLimite() + ' km/h' : 'Desligado';
     var pfl = N.bateria.perfil(); $('mPerfilTx').textContent = pfl && pfl.nome ? 'Meu perfil · ' + pfl.nome : 'Meu perfil';
     $('mEu').hidden = !(pfl && pfl.nome);
@@ -3290,6 +3309,16 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   $('mGravar').addEventListener('click', function () {
     E.gravar = !E.gravar; grava('pub-gravar', E.gravar ? '1' : '0'); pintarMenu();
     toast(E.gravar ? 'Gravação ligada: o próximo rolê com GPS fica gravado' : 'Gravação de teste desligada');
+  });
+  // v26: chave "Compartilhar avisos com outros" (a mesma escolha da pergunta da 1ª marcação)
+  $('mAvisosPub').addEventListener('click', function () {
+    if (!window.VoltAvisos) return;
+    var on = VoltAvisos.estado() !== '1';
+    VoltAvisos.compartilhar(on); pintarMenu();
+    if (on) { toast('Seus avisos vão ser compartilhados (ponto aproximado, sem seu nome)'); return; }
+    if (VoltAvisos.temConta() && confirm('Compartilhamento desligado. Apagar também do servidor os avisos que você já mandou?')) {
+      VoltAvisos.apagar().then(function () { toast('Seus avisos foram apagados do servidor'); }, function () { toast('Não deu pra apagar agora. Tente de novo com internet', 'aviso'); });
+    } else toast('Compartilhamento de avisos desligado: nada sai do aparelho');
   });
   $('mEnviar').addEventListener('click', function () { enviarTeste(); });
   $('btnEnviarTeste').addEventListener('click', function () { enviarTeste(); });
@@ -3520,7 +3549,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     try { reg = N.relatos.registrar(tipo, p, { vel: nav.vel != null ? nav.vel : undefined, destino: E.destino ? E.destino.nome : '' }); } catch (err) {}
     if (!reg) { toast('Não consegui gravar esse aviso', 'aviso'); return; }
     // v24: sobe pro servidor (avisos públicos) quando é rolê de verdade
-    try { if (nav.real && window.VoltAvisos) VoltAvisos.enviar(reg).then(function (n) { if (!n && navigator.onLine === false) toast('Sem internet: o aviso sobe quando voltar o sinal'); }); } catch (err) {}
+    try { if (nav.real && window.VoltAvisos) VoltAvisos.enviar(reg).then(function (n) { if (!n && navigator.onLine === false && VoltAvisos.estado() === '1') toast('Sem internet: o aviso sobe quando voltar o sinal'); }); } catch (err) {}
     // v23: o aviso também entra no registro do rolê (dá pra conferir depois se a marcação funcionou)
     try { if (grav && !grav.cheio) grav.fix.push([Date.now() - Date.parse(grav.inicio), r6(p[0]), r6(p[1]), null, nav.vel != null ? r1(nav.vel) : null, null, null, null, r1(nav.s), '', null, 'aviso:' + tipo]); } catch (err) {}
     marcar(tipo, p);
@@ -3892,6 +3921,24 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     } catch (err) {}
   });
 
+  // v26: 1ª vez que marca um aviso: pergunta se pode ficar público. Até responder, nada sai (fica na fila do aparelho).
+  // Some sozinho em 15 s sem mandar nada; pergunta de novo na próxima marcação. A escolha fica no menu (Compartilhar avisos com outros).
+  var avisoPubT = 0;
+  function escondeAvisoPub() { clearTimeout(avisoPubT); $('avisoPub').classList.remove('on'); }
+  window.addEventListener('volt-avisos-perguntar', function () {
+    if (!window.VoltAvisos || VoltAvisos.estado() != null) return;
+    $('avisoPub').classList.add('on');
+    clearTimeout(avisoPubT); avisoPubT = setTimeout(escondeAvisoPub, 15000);
+  });
+  $('avisoPub').addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-r]'); if (!b || !window.VoltAvisos) return;
+    var sim = b.getAttribute('data-r') === 'sim';
+    escondeAvisoPub();
+    VoltAvisos.compartilhar(sim);
+    toast(sim ? 'Valeu! O aviso fica público, sem seu nome' : 'Ok, seus avisos ficam só neste aparelho');
+    try { pintarMenu(); } catch (err) {}
+  });
+
   // ---------- perfil (primeiro acesso e "Meu perfil") ----------
   var pf = { foto: '', painel: 'barras', barras: 5, primeiro: false };
   function opcoesModelo() { $('pfModelo').innerHTML = B.MODELOS.map(function (m) { return '<option value="' + m.id + '">' + esc(m.nome) + '</option>'; }).join(''); }
@@ -4009,7 +4056,15 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     var bio = document.querySelector('#privOps [data-b="bio"]'); if (bio) bio.hidden = !bioPode && b !== 'bio';
     $('mPrivV').textContent = b === 'bio' ? 'Face ID ou digital' : b === 'pin' ? 'PIN' : '';
   }
-  function abrirPriv() { pintarPriv(); abrirModal('priv', true); }
+  function abrirPriv() { pintarPriv(); $('privApagarAvisos').hidden = !(window.VoltAvisos && (VoltAvisos.temConta() || VoltAvisos.pendentes())); abrirModal('priv', true); }
+  // v26: apagar do servidor os avisos públicos deste aparelho (e desligar o compartilhamento)
+  $('privApagarAvisos').addEventListener('click', function () {
+    if (!window.VoltAvisos) return;
+    if (!confirm('Apagar do servidor os avisos públicos que você mandou? O compartilhamento de avisos fica desligado. Neste aparelho eles continuam.')) return;
+    VoltAvisos.compartilhar(false);
+    VoltAvisos.apagar().then(function () { toast('Seus avisos foram apagados do servidor'); try { pintarMenu(); } catch (err) {} },
+      function () { toast('Não deu pra apagar agora. Tente de novo com internet', 'aviso'); });
+  });
   $('mPriv').addEventListener('click', function () { abrirModal('menu', false); abrirPriv(); });
   // v19: exportar os dados do aparelho (LGPD). Fica de fora a sessão e as chaves da sincronização.
   $('privExportar').addEventListener('click', function () {
@@ -4049,7 +4104,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v25';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v26';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
