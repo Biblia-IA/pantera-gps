@@ -182,8 +182,10 @@
   // Atenção (03/12, compliance): os termos do Google proíbem resultado do Places em mapa que não é Google (Service Terms 15.2). O Bruno decidiu ligar assumindo o risco.
   const GOOGLE_LIGADO = true;   // 03/12 ~21h: Bruno no chat: "Liga Google, assumo risco"
   const cacheG = new Map(), TETO_G = 25;
+  // v27 (11/12): sem chave no site. Quem fala com o Google é o Worker volt-busca (Cloudflare), que guarda a chave como segredo.
+  const BUSCA_PROXY = 'https://volt-busca.balestracorporation.workers.dev/busca';
   async function buscarGoogle(q) {
-    const chave = String(self.VOLT_GKEY || ''); if (!/^AIza/.test(chave)) return [];
+    if (!/^https?:$/.test(location.protocol)) return [];   // arquivo local/artefato: não chama
     const k = sem(q).replace(/[^a-z0-9]/g, ''); if (k.length < 4) return [];
     if (cacheG.has(k)) return cacheG.get(k);
     const hoje = new Date().toLocaleDateString('sv-SE');   // dia local (em UTC virava às 21h)
@@ -192,18 +194,13 @@
     if (c.n >= TETO_G) return [];
     c.n++; try { localStorage.setItem('volt-google-dia', JSON.stringify(c)); } catch {}
     try {
-      const r = await fetch('https://places.googleapis.com/v1/places:searchText', {
-        method: 'POST', referrerPolicy: 'strict-origin-when-cross-origin',
-        headers: { 'Content-Type': 'application/json', 'X-Goog-Api-Key': chave, 'X-Goog-FieldMask': 'places.displayName,places.formattedAddress,places.location' },
-        body: JSON.stringify({ textQuery: q + ', Bauru - SP', languageCode: 'pt-BR', regionCode: 'BR', pageSize: 6,
-          locationRestriction: { rectangle: { low: { latitude: la0, longitude: lo0 }, high: { latitude: la1, longitude: lo1 } } } })
-      });
+      const r = await fetch(BUSCA_PROXY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q }) });
       if (!r.ok) { cacheG.set(k, []); return []; }   // recusou: não tenta de novo o mesmo texto nesta sessão
       const j = await r.json(), out = [];
-      for (const pl of j.places || []) {
-        const L = pl.location, nome = pl.displayName && pl.displayName.text; if (!L || !nome) continue;
-        const p = [L.latitude, L.longitude]; if (p[0] < la0 || p[0] > la1 || p[1] < lo0 || p[1] > lo1) continue;
-        const end = String(pl.formattedAddress || '').replace(/, Bauru - SP.*$/, '').replace(/, \d{5}-\d{3}.*$/, '');
+      for (const pl of j.r || []) {
+        const nome = pl.nome; if (!nome || !Number.isFinite(pl.lat) || !Number.isFinite(pl.lng)) continue;
+        const p = [pl.lat, pl.lng]; if (p[0] < la0 || p[0] > la1 || p[1] < lo0 || p[1] > lo1) continue;
+        const end = String(pl.end || '').replace(/, Bauru - SP.*$/, '').replace(/, \d{5}-\d{3}.*$/, '');
         const m = end.match(/^([^,]+),\s*([\d-]+[A-Za-z]?)\s*(?:-\s*([^,]+))?/);
         out.push({ nome, sub: end || 'Bauru', p, tipo: 'online', fonte: 'google', rua: m ? m[1] : '', num: m ? m[2] : '', bairro: m && m[3] ? m[3].trim() : '' });
       }
@@ -912,7 +909,7 @@
     { id: 'bike', nome: 'Bicicleta elétrica', km: 40 },            // CHUTE
     { id: 'outro', nome: 'Outro (digitar)', km: 30 } ];            // CHUTE
   const SUBIDA_KM = 0.02, GARUPA = 1.25, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
-  const CHPF = 'pub-perfil', CHBL = 'pub-bat-leitura', CHBA = 'pub-bat-amostras';
+  const CHPF = 'pub-perfil', CHBL = 'pub-bat-leitura', CHBA = 'pub-bat-amostras', CHCG = 'pub-bat-cargas';
   const lerJ = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch { return def; } };
   const gravJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const bateria = {
@@ -936,6 +933,25 @@
     // fator das condições: {garupa, temp, chuva, kmh}
     fator(c = {}) { return (c.garupa ? GARUPA : 1) * (c.temp != null && c.temp < 15 ? FRIO : 1) * (c.chuva ? CHUVA : 1) * (c.kmh != null && c.kmh > 30 ? RAPIDO : 1); },
     amostras: () => { const v = lerJ(CHBA, []); return Array.isArray(v) ? v : []; },
+    // v27 (bateria por carga, 11/12): a cada "Carreguei" o dono anota o ODO do painel e quanto tinha antes de pôr pra carregar.
+    // Entre duas cargas seguidas: km rodados (ODO) e % gasta (cheia -> o que sobrou). Pega TODO rolê, com ou sem o app.
+    cargas: () => { const v = lerJ(CHCG, []); return Array.isArray(v) ? v.filter(x => x && x.quando) : []; },
+    ultimaCarga: () => bateria.cargas()[0] || null,
+    registrarCarga(c = {}) {
+      const odo = Number.isFinite(+c.odo) && +c.odo > 0 ? Math.round(+c.odo * 10) / 10 : null;
+      const antes = c.antes != null && Number.isFinite(+c.antes) ? Math.max(0, Math.min(100, +c.antes)) : null;
+      const v = bateria.cargas(); v.unshift({ quando: new Date().toISOString(), odo, antes, unidade: c.unidade || 'barras', n: c.n || null });
+      return gravJ(CHCG, v.slice(0, 200));
+    },
+    ciclos() {
+      const c = bateria.cargas().slice().reverse(), out = [];   // do mais velho pro mais novo
+      for (let i = 1; i < c.length; i++) {
+        const a = c[i - 1], b = c[i]; if (a.odo == null || b.odo == null || b.antes == null) continue;
+        const km = b.odo - a.odo, gasto = 100 - b.antes;
+        if (km >= 3 && km <= 250 && gasto >= 15) out.push({ km, gasto, unidade: b.unidade, quando: b.quando });
+      }
+      return out;
+    },
     // base de consumo (% por km plano, sem garupa): chute do modelo misturado com as viagens (barrinha pesa menos)
     base(p) {
       p = p || bateria.perfil() || {};
@@ -943,17 +959,22 @@
       const medido = +p.kmMedido || (self.CADEADO && p.modelo === 'panda-r13' ? 47 : 0);
       const mod = bateria.modelo(p.modelo), prior = 100 / (medido || mod.km), pesoPrior = medido ? 3 : 1;
       let soma = prior * pesoPrior, peso = pesoPrior, n = 0, pesoV = 0;
+      // v27: cada carga medida pelo ODO vale bem mais que uma viagem (soma vários rolês; a barrinha erra pouco perto de 60-100% gasto)
+      const cic = bateria.ciclos();
+      for (const c of cic) { const x = c.gasto / c.km, w = c.unidade === 'barras' ? 2.5 : 3.5; soma += Math.max(prior / 3, Math.min(prior * 3, x)) * w; peso += w; }
+      const pesoViagem = cic.length >= 2 ? 0.25 : 1;   // com cargas medidas, a leitura na chegada (bateria "cansada") quase não pesa
       for (const a of bateria.amostras()) {
         if (!a || a.modelo !== (p.modelo || 'outro') || !(a.km >= 2) || !(a.ini > a.fim)) continue;
         const kmEq = a.km + (a.ganho || 0) * SUBIDA_KM, x = (a.ini - a.fim) / (kmEq * bateria.fator(a));
         if (!(x > 0)) continue;
-        const w = a.unidade === 'barras' ? 0.35 : 1, xc = Math.max(prior / 4, Math.min(prior * 4, x));
+        const w = (a.unidade === 'barras' ? 0.35 : 1) * pesoViagem, xc = Math.max(prior / 4, Math.min(prior * 4, x));
         soma += xc * w; peso += w; n++; pesoV += w;
       }
       const pctKm = soma / peso;
       const fonte = medido ? 'medida' : 'chute';
-      return { pctKm, autonomia: Math.round(100 / pctKm), viagens: n, faltam: Math.max(0, 5 - n), fonte, medidoQuando: medido ? (p.kmMedidoQuando || 'nov/26') : '',
-        confianca: n >= 5 ? 'alta' : n >= 3 ? 'média' : n >= 1 ? 'baixa' : fonte, chute: !medido && n < 1 };
+      const pontos = n + cic.length * 2;   // 1 carga medida vale 2 viagens
+      return { pctKm, autonomia: Math.round(100 / pctKm), viagens: n, cargas: cic.length, faltam: Math.max(0, 5 - pontos), fonte, medidoQuando: medido ? (p.kmMedidoQuando || 'nov/26') : '',
+        confianca: pontos >= 5 ? 'alta' : pontos >= 3 ? 'média' : pontos >= 1 ? 'baixa' : fonte, chute: !medido && pontos < 1 };
     },
     gasto(km, subida, c) { return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * bateria.base().pctKm * bateria.fator(c)); },
     // previsão pra uma rota: ida (r.m, r.ganho) e volta (mesmos km; a subida é a descida da ida)
