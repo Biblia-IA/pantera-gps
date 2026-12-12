@@ -77,6 +77,19 @@
     return r;
   }
 
+  // v31 (12/12, Bruno: 'da Havan pra qualquer lugar não calcula'): o nó mais perto pode ser um trechinho sem saída
+  // (estacionamento de mão única: dá pra chegar, não dá pra sair). Lista os k nós mais perto (até 400 m) pra tentar o próximo.
+  function nosPerto(G, p, k) {
+    const lista = [];
+    for (let i = 0; i < G.pos.length; i++) {
+      if (!G.viz[i].length) continue;
+      const d = (G.pos[i][0] - p[0]) ** 2 + ((G.pos[i][1] - p[1]) * 0.925) ** 2;
+      if (lista.length < k || d < lista[lista.length - 1][0]) { lista.push([d, i]); lista.sort((a, b) => a[0] - b[0]); if (lista.length > k) lista.pop(); }
+    }
+    const lim = (400 / 111000) ** 2;
+    return lista.filter((x, j) => j === 0 || x[0] < lim).map(x => x[1]);
+  }
+
   function caminho(G, ini, fim, o) {
     const g = new Float64Array(G.pos.length).fill(Infinity), veio = new Array(G.pos.length), fechado = new Uint8Array(G.pos.length);
     const heap = [];
@@ -107,7 +120,11 @@
   // op.rua: termina no meio da quadra, na rua certa, entrando pela mão permitida
   function rota(G, de, para, op = {}) {
     const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra, livre: [de, para] };
-    const ini = noMaisPerto(G, de);
+    const inis = nosPerto(G, de, 8);
+    for (const ini of inis) { const r = rotaDe(G, ini, para, op, o); if (r) return r; }
+    return null;
+  }
+  function rotaDe(G, ini, para, op, o) {
     if (op.rua) {
       let melhor = null;
       G.trechos.forEach((t, i) => {
@@ -139,8 +156,8 @@
         }
       }
     }
-    const c = caminho(G, ini, noMaisPerto(G, para), o);
-    return c ? resumo(G, c.passos) : null;
+    for (const fim of nosPerto(G, para, 4)) { const c = caminho(G, ini, fim, o); if (c) return resumo(G, c.passos); }
+    return null;
   }
 
   function resumo(G, passos) {
