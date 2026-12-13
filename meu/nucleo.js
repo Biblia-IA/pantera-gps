@@ -909,7 +909,7 @@
     { id: 'bike', nome: 'Bicicleta elétrica', km: 40 },            // CHUTE
     { id: 'outro', nome: 'Outro (digitar)', km: 30 } ];            // CHUTE
   const SUBIDA_KM = 0.02, GARUPA = 40 / 35, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
-  const CHPF = 'pub-perfil', CHBL = 'pub-bat-leitura', CHBA = 'pub-bat-amostras', CHCG = 'pub-bat-cargas';
+  const CHPF = 'pub-perfil', CHBL = 'pub-bat-leitura', CHBA = 'pub-bat-amostras', CHCG = 'pub-bat-cargas', CHRG = 'pub-bat-reg';
   const lerJ = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch { return def; } };
   const gravJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
   const bateria = {
@@ -943,7 +943,49 @@
       const v = bateria.cargas(); v.unshift({ quando: new Date().toISOString(), odo, antes, unidade: c.unidade || 'barras', n: c.n || null });
       return gravJ(CHCG, v.slice(0, 200));
     },
-    ciclos() {
+    // v35 (Bruno 12/12): "Registrar bateria" a qualquer hora, sem GPS: {quando, odo, carregou:'nao'|'cheia'|'parcial'|'inicio', antes (% antes de carregar, opcional), pct (nível agora)}.
+    // Uma carga medida = de um registro de carga até o último nível conhecido antes da carga seguinte. O ODO conta tudo o que rodou, com ou sem o app.
+    registros() {
+      let v = lerJ(CHRG, null);
+      if (!Array.isArray(v)) {   // migra as cargas antigas (cada uma = "carreguei até encher")
+        v = bateria.cargas().map(c => ({ quando: c.quando, odo: c.odo, carregou: 'cheia', antes: c.antes, pct: 100, unidade: c.unidade, n: c.n, ignorar: !!c.ignorar }));
+        gravJ(CHRG, v);
+      }
+      return v.filter(x => x && x.quando);
+    },
+    ultimoOdo() { const r = bateria.registros().find(x => x.odo != null); return r ? r.odo : null; },
+    registrar(r = {}) {
+      const odo = Number.isFinite(+r.odo) && +r.odo > 0 ? Math.round(+r.odo * 10) / 10 : null;
+      const lim = x => x == null || !Number.isFinite(+x) ? null : Math.max(0, Math.min(100, +x));
+      const carregou = ['cheia', 'parcial'].includes(r.carregou) ? r.carregou : 'nao';
+      const pct = carregou === 'cheia' ? 100 : lim(r.pct);
+      const v = bateria.registros(); v.unshift({ quando: new Date().toISOString(), odo, carregou, antes: carregou === 'nao' ? null : lim(r.antes), pct, unidade: r.unidade || 'barras', n: r.n || null });
+      if (pct != null) bateria.salvarLeitura(pct, { unidade: r.unidade || 'barras', n: r.n, cheia: carregou === 'cheia' });
+      return gravJ(CHRG, v.slice(0, 400));
+    },
+    // cargas medidas (fechadas) + a que está em andamento
+    medicao() {
+      const v = bateria.registros().slice().reverse(), out = [];   // do mais velho pro mais novo
+      let ini = null, fim = null;
+      const fecha = (prox) => {
+        if (ini && fim && ini.odo != null && fim.odo != null && ini.pct != null && fim.pct != null) {
+          const km = fim.odo - ini.odo, gasto = ini.pct - fim.pct;
+          if (km >= 3 && km <= 400 && gasto >= 15 && !(prox && prox.ignorar)) out.push({ km, gasto, de: ini.quando, quando: prox ? prox.quando : fim.quando, autonomia: Math.round(km / gasto * 100) });
+        }
+      };
+      for (const r of v) {
+        if (r.carregou === 'cheia' || r.carregou === 'parcial' || r.carregou === 'inicio') {
+          if (ini && r.antes != null && r.odo != null) fim = { odo: r.odo, pct: r.antes, quando: r.quando };
+          if (ini) fecha(r);
+          ini = r; fim = null;
+        } else if (!ini) ini = r;
+        else fim = r;
+      }
+      let atual = null;
+      if (ini && fim && ini.odo != null && fim.odo != null && ini.pct != null && fim.pct != null) atual = { km: fim.odo - ini.odo, gasto: ini.pct - fim.pct, de: ini.quando };
+      return { ciclos: out, atual };
+    },
+    ciclosAntigos() {
       const c = bateria.cargas().slice().reverse(), out = [];   // do mais velho pro mais novo
       for (let i = 1; i < c.length; i++) {
         const a = c[i - 1], b = c[i]; if (b.ignorar || a.odo == null || b.odo == null || b.antes == null) continue;
@@ -953,20 +995,20 @@
       return out;
     },
     // v33b: tirar uma carga errada da conta / recomeçar a medição (fica só a última carga, que vira o ponto de partida)
-    ignorarCiclo(quando) { const v = bateria.cargas(), c = v.find(x => x.quando === quando); if (!c) return false; c.ignorar = true; return gravJ(CHCG, v); },
-    recomecar() { const u = bateria.ultimaCarga(); gravJ(CHCG, u ? [Object.assign({}, u, { antes: null, ignorar: false })] : []); gravJ(CHBA, []); return true; },
+    ignorarCiclo(quando) { const v = bateria.registros(), c = v.find(x => x.quando === quando); if (!c) return false; c.ignorar = true; return gravJ(CHRG, v); },
+    recomecar() { const u = bateria.registros()[0]; gravJ(CHRG, u ? [Object.assign({}, u, { carregou: 'inicio', antes: null, ignorar: false })] : []); gravJ(CHBA, []); return true; },
     // v33b (12/12, Bruno: "o app tem que estar calibrado, a pessoa tem que confiar"): régua única = ODO entre duas cargas.
     // 0 cargas medidas: estimativa inicial do modelo (40 km). 1 carga: metade estimativa, metade medição. 2+: só a medição (últimas 5).
     // Enquanto a confiança < 75% (menos de 3 cargas), conta 10% a menos por segurança. As viagens não ensinam mais (viés de km e de barrinha).
     base(p) {
       p = p || bateria.perfil() || {};
-      const inicial = bateria.modelo(p.modelo).km, cic = bateria.ciclos().slice(-5);
+      const inicial = bateria.modelo(p.modelo).km, md = bateria.medicao(), cic = md.ciclos.slice(-10);   // v35: últimas 10 cargas (Bruno)
       const med = cic.length ? cic.reduce((t, c) => t + c.km, 0) / cic.reduce((t, c) => t + c.gasto, 0) * 100 : null;
       const auto = !cic.length ? inicial : cic.length === 1 ? (inicial + med) / 2 : med;
-      const conf = [0, 30, 55, 75, 90, 100][Math.min(5, cic.length)], margem = conf < 75 ? 0.9 : 1;
+      const conf = Math.min(100, cic.length * 10), margem = conf < 70 ? 0.9 : 1;
       return { pctKm: 100 / (auto * margem), autonomia: Math.round(auto), segura: Math.round(auto * margem), inicial, medida: med ? Math.round(med) : null,
-        cargas: cic.length, ciclos: cic, conf, margem: margem < 1, faltam: Math.max(0, 3 - cic.length), viagens: 0,
-        fonte: cic.length >= 2 ? 'medida' : cic.length ? 'misturada' : 'inicial', confianca: conf >= 75 ? 'alta' : conf >= 30 ? 'média' : 'baixa', chute: !cic.length };
+        cargas: cic.length, ciclos: cic, atual: md.atual, conf, margem: margem < 1, faltam: Math.max(0, 10 - cic.length), viagens: 0,
+        fonte: cic.length >= 2 ? 'medida' : cic.length ? 'misturada' : 'inicial', confianca: conf >= 70 ? 'alta' : conf >= 30 ? 'média' : 'baixa', chute: !cic.length };
     },
     baseAntiga(p) {
       p = p || bateria.perfil() || {};
@@ -975,7 +1017,7 @@
       const mod = bateria.modelo(p.modelo), prior = 100 / (medido || mod.km), pesoPrior = medido ? 3 : 1;
       let soma = prior * pesoPrior, peso = pesoPrior, n = 0, pesoV = 0;
       // v27: cada carga medida pelo ODO vale bem mais que uma viagem (soma vários rolês; a barrinha erra pouco perto de 60-100% gasto)
-      const cic = bateria.ciclos();
+      const cic = bateria.ciclosAntigos();
       for (const c of cic) { const x = c.gasto / c.km, w = c.unidade === 'barras' ? 2.5 : 3.5; soma += Math.max(prior / 3, Math.min(prior * 3, x)) * w; peso += w; }
       const pesoViagem = cic.length >= 2 ? 0.25 : 1;   // com cargas medidas, a leitura na chegada (bateria "cansada") quase não pesa
       for (const a of bateria.amostras()) {
