@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v36">
+<meta name="versao" content="novo-v37">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -1439,17 +1439,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=36"></script>
-<script src="rotas.js?v=36"></script>
-<script src="areas.js?v=36"></script>
-<script src="lugares.js?v=36"></script>
-<script src="ciclovias.js?v=36"></script>
-<script src="alagamentos.js?v=36"></script>
-<script src="perigos.js?v=36"></script>
-<script src="nucleo.js?v=36"></script>
+<script src="dados.js?v=37"></script>
+<script src="rotas.js?v=37"></script>
+<script src="areas.js?v=37"></script>
+<script src="lugares.js?v=37"></script>
+<script src="ciclovias.js?v=37"></script>
+<script src="alagamentos.js?v=37"></script>
+<script src="perigos.js?v=37"></script>
+<script src="nucleo.js?v=37"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=36"></script>
+<script src="sync.js?v=37"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3925,6 +3925,22 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   var cargaAntes = null;
   function marcarCheia() { var pn = B.painel(); B.salvarLeitura(100, { unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n, cheia: true }); renderBat(); }
   // v35: Registrar bateria (Bruno 12/12): carregou? (não / cheia / parcial) + barrinhas agora + ODO. Sem GPS, a qualquer hora.
+  // v37 (Bruno 12/12: "tudo que fica registrado vai pro banco, pra análise"): cada registro de bateria sobe em texto legível pra tabela `bateria`
+  // (só a própria conta; sem nome nem lugar). Manda TODOS os registros de novo e o banco ignora os repetidos (unique user_id+quando): serve de fila e de reenvio.
+  function batEnviar() {
+    try {
+      if (!podeMandar() || !window.VoltSync) return;
+      var lin = B.registros().filter(function (r) { return r && r.quando && r.carregou; }).map(function (r) {
+        return { quando: r.quando, odo: r.odo, carregou: r.carregou, antes: r.antes, pct: r.pct, unidade: r.unidade, n: r.n, versao: String(typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : '').slice(0, 30) };
+      });
+      if (!lin.length) return;
+      window.VoltSync.token().then(function (tk) {
+        return fetch(SUPA_URL + '/rest/v1/bateria?on_conflict=user_id,quando', { method: 'POST', keepalive: true,
+          headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(lin) });
+      }).catch(function () {});
+    } catch (err) {}
+  }
+  setTimeout(batEnviar, 6000);   // a cada abertura, reenvia o que faltar (sem internet na hora, sobe depois)
   var cargaModo = 'nao', cargaAgora = null;
   function painelHtml(v) { var pn = B.painel(); return pn.usaPct ? htmlPct(v == null ? 50 : r5(v), v == null) : htmlBarras(pn.n, v == null ? 0 : B.barrasDePct(v, pn.n)); }
   function modoCarga(m) {
@@ -3964,6 +3980,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     if (er) { $('cargaErro').textContent = er; $('cargaErro').hidden = false; return; }
     var pn = B.painel();
     B.registrar({ odo: odo, carregou: cargaModo, antes: cargaAntes, pct: cargaAgora, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n });
+    batEnviar();
     try { $('cargaOdo').blur(); } catch (err) {}
     abrirModal('carga', false); renderBat();
     var b = B.base();
@@ -4257,7 +4274,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v36';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v37';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4549,7 +4566,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=36">
-<script src="neon.js?v=36"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=37">
+<script src="neon.js?v=37"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
