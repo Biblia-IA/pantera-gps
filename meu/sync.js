@@ -9,7 +9,7 @@
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(U) || K.indexOf('sb_' + 'publishable_') !== 0 || !window.crypto || !crypto.subtle) return;
 
   var PREFS = ['pub-voz', 'pub-voz-tempo', 'pub-tema', 'pub-alag', 'pub-vel-limite', 'pub-painel-mini', 'pub-transito', 'pub-gravar', 'pub-perigo-perg', 'pub-eco'];   // pub-vel-max (recorde com data) vai cifrado
-  var COFRE = ['pub-perfil', 'pub-favoritos', 'pub-historico', 'pub-relatos', 'pub-perigos-local', 'pub-bat-leitura', 'pub-bat-amostras', 'pub-vel-max'];
+  var COFRE = ['pub-perfil', 'pub-favoritos', 'pub-historico', 'pub-relatos', 'pub-perigos-local', 'pub-bat-leitura', 'pub-bat-amostras', 'pub-bat-reg', 'pub-bat-cargas', 'pub-vel-max'];   // v36: registros de bateria (ODO, cheia/parcial) também vão pro cofre
   var CH = { ses: 'pub-sync-sessao', k: 'pub-sync-chave', rec: 'pub-sync-rec', emb: 'pub-sync-emb', em: 'pub-sync-em', hash: 'pub-sync-hash', off: 'pub-sync-off', viu: 'pub-sync-viu-codigo', falta: 'pub-sync-falta-codigo', forcar: 'pub-sync-forcar', motivo: 'pub-sync-motivo' };
   var ler = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var por = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
