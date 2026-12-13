@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v32">
+<meta name="versao" content="novo-v33">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -1165,7 +1165,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <div id="navKm" class="num"></div>
         <small>Chega às <b id="navChega" class="num"></b></small>
       </div>
-      <button id="btnSair" class="toque" type="button"><i data-ic="x"></i>Sair</button>
+      <button id="btnSair" class="toque" type="button" aria-label="Encerrar a corrida e ver o resumo"><i data-ic="x"></i>Encerrar</button>
     </div>
   </div>
 </section>
@@ -1404,17 +1404,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=32"></script>
-<script src="rotas.js?v=32"></script>
-<script src="areas.js?v=32"></script>
-<script src="lugares.js?v=32"></script>
-<script src="ciclovias.js?v=32"></script>
-<script src="alagamentos.js?v=32"></script>
-<script src="perigos.js?v=32"></script>
-<script src="nucleo.js?v=32"></script>
+<script src="dados.js?v=33"></script>
+<script src="rotas.js?v=33"></script>
+<script src="areas.js?v=33"></script>
+<script src="lugares.js?v=33"></script>
+<script src="ciclovias.js?v=33"></script>
+<script src="alagamentos.js?v=33"></script>
+<script src="perigos.js?v=33"></script>
+<script src="nucleo.js?v=33"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=32"></script>
+<script src="sync.js?v=33"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3053,10 +3053,20 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     if (era) retomarLocalizar();
   }
 
-  function chegar() {
+  // v33 (12/12, Bruno): "Encerrar corrida" no meio do caminho (mudou de ideia, parou pra lanchar): fecha onde está,
+  // com o mesmo resumo da chegada (km rodados de verdade, tempo, média, bateria). Os pedaços dos recálculos somam juntos (nav.kmAnt).
+  function ondeParou(p) {
+    var perto = null, dm = 200;
+    try { (N.favoritos.listar() || []).forEach(function (f) { if (f && f.p) { var d = metros(p, f.p); if (d < dm) { dm = d; perto = f.nome; } } }); } catch (err) {}
+    return perto;
+  }
+  function encerrarCorrida() { chegar(true); }
+  function chegar(encerrou) {
     if (!nav) return;
     var r = nav.rota, seg = Math.round((Date.now() - nav.ini) / 1000), previa = !!nav.previa;
-    var reg = fecharViagem(true), kmT = reg ? nav.kmAnt : r.m / 1000;
+    var aqui = nav.pos || (temPartida ? PARTIDA.p : null);
+    var kmAteAqui = (nav.kmAnt || 0) + (nav.s || 0) / 1000;
+    var reg = fecharViagem(!encerrou), kmT = reg ? nav.kmAnt : (encerrou ? kmAteAqui : r.m / 1000);
     var gravou = gravFechar(true);
     var bt = nav.bat, real = !!nav.real, vMax = !previa ? (nav.vMax || 0) : 0;
     if (real && vMax) { try { var rec = JSON.parse(guarda('pub-vel-max') || 'null'); if (!rec || vMax > rec.kmh) grava('pub-vel-max', JSON.stringify({ kmh: Math.round(vMax), quando: new Date().toISOString() })); } catch (err) {} }
@@ -3068,16 +3078,18 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     perguntarBateria(infoBat);
     $('btnEnviarTeste').hidden = !gravou || TEM_BANCO;
     if (!temPartida && euNoMapa) { eu.remove(); euNoMapa = false; }
-    $('chegouTitulo').textContent = previa ? 'Fim da prévia' : 'Você chegou!';
+    $('chegouTitulo').textContent = previa ? 'Fim da prévia' : encerrou ? 'Corrida encerrada' : 'Você chegou!';
     var media = seg > 20 && kmT > 0 ? kmT / (seg / 3600) : null;
-    $('chegouNome').textContent = E.destino ? E.destino.nome : '';
+    var parou = encerrou && aqui ? ondeParou(aqui) : null;
+    $('chegouNome').textContent = encerrou ? (parou ? 'Parou em ' + parou : (E.destino ? 'Ia pra ' + E.destino.nome : '')) : (E.destino ? E.destino.nome : '');
     $('chegouKm').textContent = N.km(kmT * 1000);
     $('chegouTempo').textContent = tempoTxt(seg);
     $('chegouMedia').textContent = media == null ? '–' : String(Math.round(media));
     $('chegouMax').hidden = !vMax; $('chegouMax').innerHTML = vMax ? 'Máxima: <b class="num">' + Math.round(vMax) + ' km/h</b>' : '';
     tela('chegou');
-    if (E.destino) map.easeTo({ center: ll(E.destino.p), zoom: 16, pitch: 0, bearing: 0, duration: reduz ? 0 : 900 });
-    if (E.som) N.falar(previa ? 'Fim da prévia.' : 'Você chegou ao seu destino.', true);
+    var centro = encerrou && aqui ? aqui : E.destino ? E.destino.p : null;
+    if (centro) map.easeTo({ center: ll(centro), zoom: 16, pitch: 0, bearing: 0, duration: reduz ? 0 : 900 });
+    if (E.som) N.falar(previa ? 'Fim da prévia.' : encerrou ? 'Corrida encerrada.' : 'Você chegou ao seu destino.', true);
   }
 
   // depois de uma navegação (ou prévia) o marcador volta pra onde a pessoa está; sem posição conhecida, some
@@ -3541,11 +3553,11 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     clearTimeout(sairT); sairT = 0;
     var b = $('btnSair');
     b.classList.toggle('certeza', !!on);
-    b.innerHTML = on ? 'Sair mesmo?' : '<i class="ic">' + IC.x + '</i>Sair';
+    b.innerHTML = on ? 'Encerrar?' : '<i class="ic">' + IC.x + '</i>Encerrar';
     if (on) sairT = setTimeout(function () { armarSair(false); }, 3000);
   }
   $('btnSair').addEventListener('click', function () {
-    if ($('btnSair').classList.contains('certeza')) { armarSair(false); voltarRota(); }
+    if ($('btnSair').classList.contains('certeza')) { armarSair(false); encerrarCorrida(); }
     else armarSair(true);
   });
   $('btnInicio').addEventListener('click', function () { voltarInicio(); if (versaoNova) recarregarVersao(); });
@@ -4159,7 +4171,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v32';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v33';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4451,7 +4463,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=32">
-<script src="neon.js?v=32"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=33">
+<script src="neon.js?v=33"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
