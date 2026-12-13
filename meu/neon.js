@@ -42,9 +42,9 @@
   var logoNormal = null;
   // v30 (Bruno: "opção de trocar o ícone; no modo neon o ícone fica no tema também"): pub-icone = auto (segue o Neon) | normal | neon.
   // O iPhone só lê o ícone na hora de "Adicionar à Tela de Início": trocar aqui muda a aba e o próximo atalho, não o que já está na tela.
-  var ICONES = { auto: 'Igual ao tema', normal: 'Normal', neon: 'Neon' };
-  function prefIcone() { var p = localStorage.getItem('pub-icone'); return ICONES[p] ? p : 'auto'; }
-  function iconeNeon() { var p = prefIcone(); return p === 'neon' || (p === 'auto' && ligado); }
+  var ICONES = { normal: 'Padrão', neon: 'Neon' };   // v33b (Bruno): só Padrão ou Neon
+  function prefIcone() { var p = localStorage.getItem('pub-icone'); return ICONES[p] ? p : (ligado ? 'neon' : 'normal'); }
+  function iconeNeon() { return prefIcone() === 'neon'; }
   function trocaLink(sel, neon) {
     var el = document.querySelector(sel); if (!el) return;
     if (!el.dataset.normal) el.dataset.normal = el.getAttribute('href');
@@ -60,7 +60,7 @@
   }
   var btIc = $('mIcone');
   if (btIc) btIc.onclick = function () {
-    var ordem = ['auto', 'normal', 'neon'], p = ordem[(ordem.indexOf(prefIcone()) + 1) % 3];
+    var p = prefIcone() === 'neon' ? 'normal' : 'neon';
     localStorage.setItem('pub-icone', p); logo();
   };
   function aplicar() {
