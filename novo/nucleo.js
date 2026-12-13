@@ -901,14 +901,14 @@
   // gasto (%) = (km + subida_m × 0,02) × base%/km × garupa 1,25 × frio (<15 °C) 1,1 × chuva 1,05 × velocidade (>30 km/h) 1,1
   // A base sai do modelo (CHUTE conservador: autonomia de fábrica não conferida) e vai sendo trocada pela média das viagens da pessoa.
   const MODELOS = [
-    { id: 'panda-r13', nome: 'Panda R13 1000W', km: 35 },          // CHUTE: 100% a cada 35 km (conservador; calibra com as viagens)
+    { id: 'panda-r13', nome: 'Panda R13 1000W', km: 40 },          // v33b: estimativa inicial 40 km (média das scooters, Bruno 12/12); a medição pelo ODO substitui
     { id: 'e500', nome: 'Scooter elétrica 500W', km: 25 },         // CHUTE
     { id: 'e800', nome: 'Scooter elétrica 800W', km: 30 },         // CHUTE
-    { id: 'e1000', nome: 'Scooter elétrica 1000W', km: 35 },       // CHUTE
+    { id: 'e1000', nome: 'Scooter elétrica 1000W', km: 40 },       // CHUTE
     { id: 'e2000', nome: 'Scooter elétrica 2000W', km: 45 },       // CHUTE
     { id: 'bike', nome: 'Bicicleta elétrica', km: 40 },            // CHUTE
     { id: 'outro', nome: 'Outro (digitar)', km: 30 } ];            // CHUTE
-  const SUBIDA_KM = 0.02, GARUPA = 1.25, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
+  const SUBIDA_KM = 0.02, GARUPA = 40 / 35, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
   const CHPF = 'pub-perfil', CHBL = 'pub-bat-leitura', CHBA = 'pub-bat-amostras', CHCG = 'pub-bat-cargas';
   const lerJ = (k, def) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch { return def; } };
   const gravJ = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -946,14 +946,29 @@
     ciclos() {
       const c = bateria.cargas().slice().reverse(), out = [];   // do mais velho pro mais novo
       for (let i = 1; i < c.length; i++) {
-        const a = c[i - 1], b = c[i]; if (a.odo == null || b.odo == null || b.antes == null) continue;
+        const a = c[i - 1], b = c[i]; if (b.ignorar || a.odo == null || b.odo == null || b.antes == null) continue;
         const km = b.odo - a.odo, gasto = 100 - b.antes;
-        if (km >= 3 && km <= 250 && gasto >= 15) out.push({ km, gasto, unidade: b.unidade, quando: b.quando });
+        if (km >= 3 && km <= 250 && gasto >= 15) out.push({ km, gasto, unidade: b.unidade, quando: b.quando, de: a.quando, autonomia: Math.round(km / gasto * 100) });
       }
       return out;
     },
-    // base de consumo (% por km plano, sem garupa): chute do modelo misturado com as viagens (barrinha pesa menos)
+    // v33b: tirar uma carga errada da conta / recomeçar a medição (fica só a última carga, que vira o ponto de partida)
+    ignorarCiclo(quando) { const v = bateria.cargas(), c = v.find(x => x.quando === quando); if (!c) return false; c.ignorar = true; return gravJ(CHCG, v); },
+    recomecar() { const u = bateria.ultimaCarga(); gravJ(CHCG, u ? [Object.assign({}, u, { antes: null, ignorar: false })] : []); gravJ(CHBA, []); return true; },
+    // v33b (12/12, Bruno: "o app tem que estar calibrado, a pessoa tem que confiar"): régua única = ODO entre duas cargas.
+    // 0 cargas medidas: estimativa inicial do modelo (40 km). 1 carga: metade estimativa, metade medição. 2+: só a medição (últimas 5).
+    // Enquanto a confiança < 75% (menos de 3 cargas), conta 10% a menos por segurança. As viagens não ensinam mais (viés de km e de barrinha).
     base(p) {
+      p = p || bateria.perfil() || {};
+      const inicial = bateria.modelo(p.modelo).km, cic = bateria.ciclos().slice(-5);
+      const med = cic.length ? cic.reduce((t, c) => t + c.km, 0) / cic.reduce((t, c) => t + c.gasto, 0) * 100 : null;
+      const auto = !cic.length ? inicial : cic.length === 1 ? (inicial + med) / 2 : med;
+      const conf = [0, 30, 55, 75, 90, 100][Math.min(5, cic.length)], margem = conf < 75 ? 0.9 : 1;
+      return { pctKm: 100 / (auto * margem), autonomia: Math.round(auto), segura: Math.round(auto * margem), inicial, medida: med ? Math.round(med) : null,
+        cargas: cic.length, ciclos: cic, conf, margem: margem < 1, faltam: Math.max(0, 3 - cic.length), viagens: 0,
+        fonte: cic.length >= 2 ? 'medida' : cic.length ? 'misturada' : 'inicial', confianca: conf >= 75 ? 'alta' : conf >= 30 ? 'média' : 'baixa', chute: !cic.length };
+    },
+    baseAntiga(p) {
       p = p || bateria.perfil() || {};
       // v7c: autonomia MEDIDA pelo dono (Pantera: 45 a 50 km em nov/26 -> 47 km) vale mais que o chute do modelo
       const medido = +p.kmMedido || (self.CADEADO && p.modelo === 'panda-r13' ? 47 : 0);
