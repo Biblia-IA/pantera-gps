@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v34">
+<meta name="versao" content="novo-v35">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -533,6 +533,9 @@ body[data-tela="nav"] .eu .ponto{display:none}
 #nomeBts,#cargaBts{display:flex;gap:8px;margin-top:12px}
 #cargaBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
 #cargaBarras{margin-top:10px}
+#cargaModo{display:flex;gap:6px}#cargaModo button{flex:1;height:44px;border-radius:22px;font-weight:800;font-size:13.5px;background:var(--sup2);border:1px solid var(--linha2);color:var(--txt)}
+#cargaModo button[aria-checked="true"]{background:var(--neon);color:var(--neon-tinta);border-color:transparent}
+#iniBat{margin-top:8px;height:34px;padding:0 14px;border-radius:17px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px}
 #cargaOdo{font-size:22px}
 .cargaRot{margin:14px 2px 6px;font-size:13px;font-weight:700;color:var(--txt2)}
 #nomeBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
@@ -1039,6 +1042,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <span class="marca">Volt</span>
         <h1>Bora rodar?</h1>
         <p id="ondeLinha" role="status"></p>
+        <button id="iniBat" class="btVazio toque" type="button"><i data-ic="raio"></i>Registrar bateria</button>
       </div>
     </div>
     <div id="tempoBox" role="status" aria-live="polite" hidden>
@@ -1354,7 +1358,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   <div class="modalCx">
     <div class="cab"><h2 id="autTit">Autonomia da bateria</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
     <div id="autCorpo"></div>
-    <button id="autCarga" class="primario toque" type="button">Carreguei: anotar ODO</button>
+    <button id="autCarga" class="primario toque" type="button">Registrar bateria</button>
     <button id="autZerar" class="secundario toque" type="button">Recomeçar a medição</button>
   </div>
 </div>
@@ -1385,16 +1389,22 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 <!-- v27: CARREGUEI (bateria por carga: ODO do painel + quanto tinha antes de carregar) -->
 <div id="carga" class="modal" role="dialog" aria-modal="true" aria-labelledby="cargaTit" inert>
   <div class="modalCx">
-    <div class="cab"><h2 id="cargaTit">Vai carregar?</h2><button class="redondo toque" type="button" data-fecha aria-label="Cancelar"><i data-ic="x"></i></button></div>
-    <p class="modalSub">Anotando a cada carga, o app aprende a autonomia de verdade, até dos rolês sem o app.</p>
-    <p class="cargaRot" id="cargaRotBat">Quantas barrinhas tinha antes de pôr pra carregar?</p>
-    <div id="cargaBarras"></div>
+    <div class="cab"><h2 id="cargaTit">Registrar bateria</h2><button class="redondo toque" type="button" data-fecha aria-label="Cancelar"><i data-ic="x"></i></button></div>
+    <p class="modalSub">Pode rodar sem o app: o ODO conta tudo. O mínimo é registrar antes de pôr pra carregar.</p>
+    <p class="cargaRot">Carregou desde o último registro?</p>
+    <div id="cargaModo" role="radiogroup" aria-label="Carregou desde o último registro?">
+      <button type="button" class="toque" data-m="nao" role="radio">Não</button>
+      <button type="button" class="toque" data-m="cheia" role="radio">Sim, cheia</button>
+      <button type="button" class="toque" data-m="parcial" role="radio">Sim, parcial</button>
+    </div>
+    <div id="cargaAntesCx" hidden><p class="cargaRot" id="cargaRotAntes">Antes de carregar tinha (se lembrar)</p><div id="cargaAntes"></div></div>
+    <div id="cargaAgoraCx"><p class="cargaRot" id="cargaRotBat">Quantas barrinhas agora?</p><div id="cargaBarras"></div></div>
     <p class="cargaRot">ODO do painel (km total)</p>
     <label class="campo cx"><i data-ic="relogio"></i><input id="cargaOdo" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="8" placeholder="Ex.: 1234" aria-label="ODO do painel, em km"></label>
     <p id="cargaErro" role="alert" hidden></p>
     <div id="cargaBts">
-      <button id="cargaPular" class="btVazio toque" type="button">Só marcar cheia</button>
-      <button id="cargaSalvar" class="btCheio toque" type="button">Anotar</button>
+      <button id="cargaPular" class="btVazio toque" type="button">Cancelar</button>
+      <button id="cargaSalvar" class="btCheio toque" type="button">Registrar</button>
     </div>
   </div>
 </div>
@@ -1429,17 +1439,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=34"></script>
-<script src="rotas.js?v=34"></script>
-<script src="areas.js?v=34"></script>
-<script src="lugares.js?v=34"></script>
-<script src="ciclovias.js?v=34"></script>
-<script src="alagamentos.js?v=34"></script>
-<script src="perigos.js?v=34"></script>
-<script src="nucleo.js?v=34"></script>
+<script src="dados.js?v=35"></script>
+<script src="rotas.js?v=35"></script>
+<script src="areas.js?v=35"></script>
+<script src="lugares.js?v=35"></script>
+<script src="ciclovias.js?v=35"></script>
+<script src="alagamentos.js?v=35"></script>
+<script src="perigos.js?v=35"></script>
+<script src="nucleo.js?v=35"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=34"></script>
+<script src="sync.js?v=35"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3389,11 +3399,12 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     h += '<p class="autNum">~' + b.autonomia + ' km<small>com a bateria cheia</small></p>';
     h += '<p class="autSub">Com garupa: ~' + Math.round(b.autonomia * 35 / 40) + ' km' + (pn.usaPct ? '' : ' · cada barrinha ≈ ' + Math.round(b.autonomia / pn.n) + ' km') + '</p>';
     h += '<div class="autXp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + b.conf + '" aria-label="Confiança da medição"><div style="width:' + Math.max(3, b.conf) + '%"></div></div>';
-    h += '<p class="autXpTx"><span>Medição <b>' + b.conf + '% confiável</b></span><span>' + (b.conf >= 100 ? 'calibrada' : b.cargas >= 3 ? 'mais ' + (5 - b.cargas) + ' pra 100%' : 'faltam ' + b.faltam + (b.faltam === 1 ? ' carga' : ' cargas')) + '</span></p>';
+    h += '<p class="autXpTx"><span>Medição <b>' + b.conf + '% confiável</b></span><span>' + (b.conf >= 100 ? 'calibrada' : 'faltam ' + b.faltam + (b.faltam === 1 ? ' carga' : ' cargas') + ' pra 100%') + '</span></p>';
     h += '<div class="autComo"><b>Como eu calculo</b><ol>' +
-      '<li>Toda vez que carregar, toque em <b>Carreguei</b> e anote o ODO do painel e quantas barrinhas tinha.</li>' +
-      '<li>Entre uma carga e a outra eu vejo quantos km você andou e quanto da bateria gastou. Vale até sem o app aberto.</li>' +
-      '<li>Faço a média das últimas 5 cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + (b.margem ? ' Enquanto não passa de 75%, conto 10% a menos, por segurança.' : '') + '</li></ol></div>';
+      '<li>Antes de pôr pra carregar, toque em <b>Registrar bateria</b>: barrinhas e ODO. Depois de carregar, registre de novo.</li>' +
+      '<li>O ODO conta tudo o que a scooter rodou, até os rolês sem o app. Eu vejo os km e quanto a bateria caiu entre uma carga e outra.</li>' +
+      '<li>Faço a média das últimas 10 cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + (b.margem ? ' Enquanto não passa de 70%, conto 10% a menos, por segurança.' : '') + '</li></ol></div>';
+    if (b.atual && b.atual.km > 0) h += '<p class="autSub">Carga atual: <b>' + String(Math.round(b.atual.km * 10) / 10).replace('.', ',') + ' km</b> rodados, bateria caiu ' + Math.max(0, Math.round(b.atual.gasto)) + '%.</p>';
     if (b.ciclos.length) {
       h += '<ul class="autLista">' + b.ciclos.slice().reverse().map(function (c) {
         return '<li><span>' + dataCurta(c.de) + ' → ' + dataCurta(c.quando) + ': <b>' + String(Math.round(c.km * 10) / 10).replace('.', ',') + ' km</b>, gastou ' + Math.round(c.gasto) + '% → <b>~' + c.autonomia + ' km</b></span>' +
@@ -3913,36 +3924,53 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   // v27: "Carreguei" pergunta o ODO e quanto tinha antes (dá pra pular e só marcar cheia, como antes)
   var cargaAntes = null;
   function marcarCheia() { var pn = B.painel(); B.salvarLeitura(100, { unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n, cheia: true }); renderBat(); }
-  function abrirCarga() {
-    var pn = B.painel(), l = B.leitura(), u = B.ultimaCarga();
-    cargaAntes = null;
-    $('cargaRotBat').textContent = pn.usaPct ? 'Quanto tinha antes de pôr pra carregar?' : 'Quantas barrinhas tinha antes de pôr pra carregar?';
-    $('cargaBarras').innerHTML = pn.usaPct ? htmlPct(l ? r5(l.pct) : 30, !l) : htmlBarras(pn.n, 0);
-    if (pn.usaPct && l) cargaAntes = r5(l.pct);
-    $('cargaOdo').value = ''; $('cargaOdo').placeholder = u && u.odo ? 'Última: ' + String(u.odo).replace('.', ',') : 'Ex.: 1234';
+  // v35: Registrar bateria (Bruno 12/12): carregou? (não / cheia / parcial) + barrinhas agora + ODO. Sem GPS, a qualquer hora.
+  var cargaModo = 'nao', cargaAgora = null;
+  function painelHtml(v) { var pn = B.painel(); return pn.usaPct ? htmlPct(v == null ? 50 : r5(v), v == null) : htmlBarras(pn.n, v == null ? 0 : B.barrasDePct(v, pn.n)); }
+  function modoCarga(m) {
+    cargaModo = m;
+    [].forEach.call($('cargaModo').querySelectorAll('[data-m]'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-m') === m)); });
+    $('cargaAntesCx').hidden = m === 'nao';
+    $('cargaAgoraCx').hidden = m === 'cheia';
+    var pn = B.painel();
+    $('cargaRotBat').textContent = m === 'parcial' ? (pn.usaPct ? 'Ficou com quanto?' : 'Ficou com quantas barrinhas?') : (pn.usaPct ? 'Quanto tem agora?' : 'Quantas barrinhas agora?');
     $('cargaErro').hidden = true;
+  }
+  function abrirCarga() {
+    var l = B.leitura(), uo = B.ultimoOdo();
+    cargaAntes = null; cargaAgora = null;
+    $('cargaAntes').innerHTML = painelHtml(null);
+    $('cargaBarras').innerHTML = painelHtml(null);
+    modoCarga('nao');
+    $('cargaOdo').value = ''; $('cargaOdo').placeholder = uo ? 'Último: ' + String(uo).replace('.', ',') : 'Ex.: 1234';
     abrirModal('carga', true);
   }
-  $('cargaBarras').addEventListener('click', function (ev) {
+  $('cargaModo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-m]'); if (b) modoCarga(b.getAttribute('data-m')); });
+  $('cargaAntes').addEventListener('click', function (ev) {
     var t = toquePainel(ev, cargaAntes); if (!t) return;
-    var pn = B.painel(); cargaAntes = t.pct;
-    $('cargaBarras').innerHTML = t.unidade === 'barras' ? htmlBarras(pn.n, +ev.target.closest('[data-b]').getAttribute('data-b')) : htmlPct(t.pct, false);
+    cargaAntes = t.pct; $('cargaAntes').innerHTML = painelHtml(t.pct);
+  });
+  $('iniBat').addEventListener('click', function () { abrirCarga(); });
+  $('cargaBarras').addEventListener('click', function (ev) {
+    var t = toquePainel(ev, cargaAgora); if (!t) return;
+    cargaAgora = t.pct; $('cargaBarras').innerHTML = painelHtml(t.pct); $('cargaErro').hidden = true;
   });
   $('cargaSalvar').addEventListener('click', function () {
-    var txt = $('cargaOdo').value.replace(/\s/g, '').replace(',', '.'), odo = txt ? +txt : null, u = B.ultimaCarga(), er = '';
-    if (txt && !(odo > 0 && odo < 1e6)) er = 'Digite só o número do ODO (ex.: 1234).';
-    else if (odo != null && u && u.odo != null && odo < u.odo) er = 'Esse ODO é menor que o da última carga (' + String(u.odo).replace('.', ',') + ' km). Confere o painel?';
-    else if (odo == null && cargaAntes == null) er = 'Marque a bateria ou o ODO (ou toque em "Só marcar cheia").';
+    var txt = $('cargaOdo').value.replace(/\s/g, '').replace(',', '.'), odo = txt ? +txt : null, uo = B.ultimoOdo(), er = '';
+    if (!txt) er = 'Falta o ODO do painel: é ele que conta os km, até dos rolês sem o app.';
+    else if (!(odo > 0 && odo < 1e6)) er = 'Digite só o número do ODO (ex.: 1234).';
+    else if (uo != null && odo < uo) er = 'Esse ODO é menor que o do último registro (' + String(uo).replace('.', ',') + ' km). Confere o painel?';
+    else if (cargaModo !== 'cheia' && cargaAgora == null) er = 'Toque nas barrinhas pra marcar como está agora.';
     if (er) { $('cargaErro').textContent = er; $('cargaErro').hidden = false; return; }
     var pn = B.painel();
-    B.registrarCarga({ odo: odo, antes: cargaAntes, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n });
+    B.registrar({ odo: odo, carregou: cargaModo, antes: cargaAntes, pct: cargaAgora, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n });
     try { $('cargaOdo').blur(); } catch (err) {}
-    abrirModal('carga', false); marcarCheia();
+    abrirModal('carga', false); renderBat();
     var b = B.base();
-    toast(b.cargas ? 'Anotado. Autonomia: ~' + b.autonomia + ' km por carga (' + b.conf + '% confiável)' : 'Anotado. Na próxima carga o app já começa a medir');
+    toast(b.cargas ? 'Registrado. Autonomia: ~' + b.autonomia + ' km (' + b.conf + '% confiável)' : 'Registrado. A medição sai na primeira carga completa');
     try { renderAutonomia(); } catch (err) {}
   });
-  $('cargaPular').addEventListener('click', function () { abrirModal('carga', false); marcarCheia(); toast('Bateria cheia anotada'); });
+  $('cargaPular').addEventListener('click', function () { abrirModal('carga', false); });
   $('cargaOdo').addEventListener('input', function () { $('cargaErro').hidden = true; });
   $('batCarreguei').addEventListener('click', abrirCarga);
 
@@ -4229,7 +4257,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v34';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v35';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4521,7 +4549,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=34">
-<script src="neon.js?v=34"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=35">
+<script src="neon.js?v=35"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
