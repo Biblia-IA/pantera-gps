@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v40">
+<meta name="versao" content="novo-v41">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -310,11 +310,11 @@ body.mapaLivre #folha,body.mapaLivre #rotaDP,body.mapaLivre #btnTemaRota{display
 html.pwa,html.pwa body{height:100lvh;min-height:100%}
 html.pwa #mapa,html.pwa .tela{bottom:auto;height:100lvh}
 @media (display-mode: standalone){html,body{height:100lvh;min-height:100%}#mapa,.tela{bottom:auto;height:100lvh}}
-#painelInicio.mini{padding-top:10px;padding-bottom:calc(max(var(--sb), 12px) + 12px)}
-#painelInicio.mini #iniAlca{height:54px}
-#painelInicio.mini #iniAlca .rot{margin-top:12px;font-size:16px;gap:10px}
+#painelInicio.mini{padding-top:12px;padding-bottom:calc(var(--sb) + 6px)}
+#painelInicio.mini #iniAlca{height:52px}
+#painelInicio.mini #iniAlca .rot{margin-top:8px;font-size:16px;gap:10px}
 #painelInicio.mini #iniAlca .rot .svg{width:20px;height:20px}
-#painelInicio.mini #iniAlca .seta{top:11px}
+#painelInicio.mini #iniAlca .seta{top:12px}
 #tranquilo{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 14px;border-radius:18px;background:var(--neon-suave);color:var(--neon-txt);font-weight:700;font-size:13.5px}
 .primario{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;margin-top:14px;border-radius:30px;background:var(--neon);color:var(--neon-tinta);font:700 19px 'Space Grotesk',sans-serif;letter-spacing:-.01em;box-shadow:0 10px 34px var(--neon-sombra),inset 0 -3px 0 rgba(0,0,0,.14),var(--neon-aro);position:relative;overflow:hidden}
 .primario .svg{fill:currentColor;stroke:none}
@@ -1205,7 +1205,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 @keyframes alertaEntra{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 @keyframes alertaSai{to{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
 @keyframes alertaPulso{0%{box-shadow:0 0 0 0 var(--alerta-cor)}100%{box-shadow:0 0 0 22px transparent}}
-#simBarra{position:fixed;left:calc(var(--sl) + 6px);top:34%;z-index:70;display:flex;flex-direction:column;gap:5px;padding:6px;border-radius:14px;background:rgba(255,62,154,.92);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#simBarra{position:fixed;left:calc(var(--sl) + 6px);top:34%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;z-index:70;display:flex;flex-direction:column;gap:5px;padding:6px;border-radius:14px;background:rgba(255,62,154,.92);box-shadow:0 8px 24px rgba(0,0,0,.35)}
 body.buscando #simBarra{display:none}
 #simBarra b{text-align:center;font-size:8px;letter-spacing:1px;color:#fff}
 #simBarra button{border:0;border-radius:9px;padding:6px 7px;font:800 11px system-ui;background:#fff;color:#1A0F2E;text-align:left}
@@ -1482,17 +1482,17 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=40"></script>
-<script src="rotas.js?v=40"></script>
-<script src="areas.js?v=40"></script>
-<script src="lugares.js?v=40"></script>
-<script src="ciclovias.js?v=40"></script>
-<script src="alagamentos.js?v=40"></script>
-<script src="perigos.js?v=40"></script>
-<script src="nucleo.js?v=40"></script>
+<script src="dados.js?v=41"></script>
+<script src="rotas.js?v=41"></script>
+<script src="areas.js?v=41"></script>
+<script src="lugares.js?v=41"></script>
+<script src="ciclovias.js?v=41"></script>
+<script src="alagamentos.js?v=41"></script>
+<script src="perigos.js?v=41"></script>
+<script src="nucleo.js?v=41"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=40"></script>
+<script src="sync.js?v=41"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -4058,8 +4058,25 @@ body.buscando #simBarra{display:none}
   // de casa: Voltar (sai da tela atual), placas de alerta (contramão, buraco, trânsito, interditado) e o cartão recolhido.
   if (temSim) {
     var sb = document.createElement('div'); sb.id = 'simBarra';
-    sb.innerHTML = '<b>SIM</b><button data-s="voltar">◀ Voltar</button><button data-s="contramao">Contramão</button><button data-s="buraco">Buraco</button><button data-s="transito">Trânsito</button><button data-s="interditado">Interditado</button>';
+    sb.innerHTML = '<b>⠿ SIM</b><button data-s="voltar">◀ Voltar</button><button data-s="contramao">Contramão</button><button data-s="buraco">Buraco</button><button data-s="transito">Trânsito</button><button data-s="interditado">Interditado</button>';
     document.body.appendChild(sb);
+    // arrastável (Bruno 15/12): segura no "SIM" (ou em qualquer canto da barra) e solta onde quiser; a posição fica guardada
+    try { var ps = JSON.parse(localStorage.getItem('pub-sim-pos') || 'null'); if (ps) { sb.style.left = ps[0] + 'px'; sb.style.top = ps[1] + 'px'; } } catch (err) {}
+    var arr = null, moveu = false;
+    sb.addEventListener('pointerdown', function (ev) {
+      var r = sb.getBoundingClientRect(); arr = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, x0: ev.clientX, y0: ev.clientY }; moveu = false;
+      try { sb.setPointerCapture(ev.pointerId); } catch (err) {}
+    });
+    sb.addEventListener('pointermove', function (ev) {
+      if (!arr) return;
+      if (!moveu && Math.hypot(ev.clientX - arr.x0, ev.clientY - arr.y0) < 8) return;
+      moveu = true; ev.preventDefault();
+      var x = Math.max(0, Math.min(innerWidth - sb.offsetWidth, ev.clientX - arr.dx)), y = Math.max(0, Math.min(innerHeight - sb.offsetHeight, ev.clientY - arr.dy));
+      sb.style.left = x + 'px'; sb.style.top = y + 'px';
+    });
+    var solta = function () { if (arr && moveu) { try { localStorage.setItem('pub-sim-pos', JSON.stringify([parseInt(sb.style.left, 10), parseInt(sb.style.top, 10)])); } catch (err) {} } arr = null; };
+    sb.addEventListener('pointerup', solta); sb.addEventListener('pointercancel', solta);
+    sb.addEventListener('click', function (ev) { if (moveu) { ev.stopPropagation(); ev.preventDefault(); moveu = false; } }, true);
     sb.addEventListener('click', function (ev) {
       var b = ev.target.closest('[data-s]'); if (!b) return; var a = b.getAttribute('data-s');
       if (a === 'voltar') {
@@ -4406,7 +4423,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v40';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v41';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4698,7 +4715,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=40">
-<script src="neon.js?v=40"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=41">
+<script src="neon.js?v=41"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
