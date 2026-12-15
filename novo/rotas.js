@@ -147,7 +147,7 @@
           if (!fim || c.custo + m < fim.total) fim = { total: c.custo + m, c, x, m };
         }
         if (fim) {
-          const r = resumo(G, fim.c.passos);
+          const r = resumo(G, semVoltas(G, fim.c.passos, o));
           const ultimo = fim.x.geo;
           for (let q = r.linha.length ? 1 : 0; q < ultimo.length; q++) r.linha.push(ultimo[q]);
           r.partes.push({ g: ultimo, ruim: !!t.evitar, subida: false, nome: t.nome, m: fim.m, ti: i });
@@ -156,8 +156,47 @@
         }
       }
     }
-    for (const fim of nosPerto(G, para, 4)) { const c = caminho(G, ini, fim, o); if (c) return resumo(G, c.passos); }
+    for (const fim of nosPerto(G, para, 4)) { const c = caminho(G, ini, fim, o); if (c) return resumo(G, semVoltas(G, c.passos, o)); }
     return null;
+  }
+
+  // v38 (15/12, Bruno: "manda dar a volta no quarteirão sendo que dava pra passar pela frente"): depois de achar a rota,
+  // procura trechos de 150 a 900 m que dá pra fazer em bem menos (atalho <= 55% e 100 m a menos) e troca pelo atalho.
+  // O atalho só usa rua com nome, na mão certa, fora dos bloqueios, sem contramão marcada, sem avenida evitada, sem 'dúvida'
+  // e sem via rápida. O resto da rota fica igual (a troca global de pesos embaralhava tudo: teste de 28/11 e de 15/12).
+  function semVoltas(G, passos, o) {
+    if (!passos || passos.length < 3) return passos;
+    const pode = (t, i, s) => !t.evitar && !t.duvida && !(t.vel > 40) && !!t.nome && !(o.marcas && ((o.marcas.get(i + ':' + s) || 0) >= 1e6 || (o.marcas.get(+i) || 0) >= 1000));
+    const curto = (ini, fim, lim) => {
+      const d = new Map([[ini, 0]]), veio = new Map(), h = [[0, ini]];
+      while (h.length) {
+        let k = 0; for (let q = 1; q < h.length; q++) if (h[q][0] < h[k][0]) k = q;
+        const [c, n] = h[k]; h[k] = h[h.length - 1]; h.pop();
+        if (n === fim) break;
+        if (c > lim) return null;
+        if (c > d.get(n)) continue;
+        for (const [v, i, s] of G.viz[n]) {
+          const t = G.trechos[i]; if (!pode(t, i, s)) continue;
+          const nc = c + t.m; if (nc < (d.has(v) ? d.get(v) : Infinity)) { d.set(v, nc); veio.set(v, [n, i, s]); h.push([nc, v]); }
+        }
+      }
+      if (!d.has(fim) || d.get(fim) > lim) return null;
+      const ps = []; for (let n = fim; n !== ini; n = veio.get(n)[0]) ps.unshift(veio.get(n));
+      return { m: d.get(fim), passos: ps };
+    };
+    for (let volta = 0; volta < 20; volta++) {
+      const nos = [passos[0][0]], acc = [0];
+      for (const [, i, s] of passos) { const t = G.trechos[i]; nos.push(s > 0 ? t.b : t.a); acc.push(acc[acc.length - 1] + t.m); }
+      let troca = null;
+      for (let a = 0; a < nos.length && !troca; a++) for (let b = a + 2; b < nos.length && acc[b] - acc[a] < 900; b++) {
+        const dr = acc[b] - acc[a]; if (dr < 150) continue;
+        const c = curto(nos[a], nos[b], dr * 0.55);
+        if (c && dr - c.m >= 100) { troca = { a, b, c }; break; }
+      }
+      if (!troca) break;
+      passos = [...passos.slice(0, troca.a), ...troca.c.passos, ...passos.slice(troca.b)];
+    }
+    return passos;
   }
 
   function resumo(G, passos) {

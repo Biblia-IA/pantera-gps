@@ -242,7 +242,7 @@
     // registrar(tipo, p, {vel, destino}) -> o registro gravado. tipo: 'transito' | 'buraco' | 'interditado' | 'contramao'
     registrar(tipo, p, extra = {}) {
       const d = new Date(), reg = { tipo, p: [+p[0].toFixed(5), +p[1].toFixed(5)], rua: ruaPerto(p), quando: d.toISOString(), dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d),
-        vel: extra.vel != null ? Math.round(extra.vel) : null, destino: extra.destino || '' };
+        vel: extra.vel != null ? Math.round(extra.vel) : null, destino: extra.destino || '', rumo: extra.rumo != null ? Math.round(extra.rumo) : null };
       if (extra.perigo) reg.perigo = String(extra.perigo);   // v7b: confirmado / consertado de um perigo (id)
       const v = lerR(); v.unshift(reg); try { localStorage.setItem(CHR, JSON.stringify(v.slice(0, 500))); } catch {}
       return reg;
@@ -501,7 +501,14 @@
   function rotas(de, para, op = {}) {
     // lugares do cofre (versão pessoal): chegada pela rua certa e rotas combinadas com o dono
     const pertoDe = q => PRIV.find(x => Rotas.metros(x.p, q) < 200), dest = para && pertoDe(para), orig = de && pertoDe(de);
-    const o = { garupa: !!op.garupa, pico: !!op.transito, rua: (dest && dest.rua) || undefined, extra: extraBase(!!op.alagamento) };   // op.alagamento: desviar dos pontos de alagamento (só quando está chovendo)
+    const o = { garupa: !!op.garupa, pico: !!op.transito, rua: (dest && dest.rua) || undefined, extra: extraBase(!!op.alagamento) };
+    // v38 (Bruno 15/12): os SEUS avisos entram na rota. Contramão bloqueia o sentido em que você estava indo (pra sempre);
+    // interditado evita por 2 dias; buraco pesa por 30 dias. (Avisos dos outros: só quando o público sair da espera.)
+    try {
+      const ag = Date.now(), idade = r => ag - Date.parse(r.quando);
+      o.marcas = lerR().filter(r => r && r.p && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
+        .slice(0, 60).map(r => ({ tipo: r.tipo, p: r.p, rumo: r.rumo }));
+    } catch {}   // op.alagamento: desviar dos pontos de alagamento (só quando está chovendo)
     // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
     const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
     if (!dentro(de) || !dentro(para)) { self.Nucleo.motivo = 'fora'; return []; }
@@ -706,8 +713,23 @@
   const horaDePico = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60, s = d.getDay(); return s > 0 && s < 6 && ((h >= 6.75 && h < 8.5) || (h >= 11.5 && h < 13.5) || (h >= 17 && h < 19.25)); };
   const CHH = 'pub-historico';
   const lerH = () => { try { const v = JSON.parse(localStorage.getItem(CHH)); return Array.isArray(v) ? v : []; } catch { return []; } };
+  // v38 (Bruno 12/12): cada recálculo fechava um pedaço e "Minhas viagens" mostrava a corrida picada. Os pedaços da mesma
+  // corrida levam o mesmo `grupo` (hora em que a navegação começou) e aqui viram UMA corrida (km e tempo somados).
+  const juntarH = v => {
+    const out = [], por = new Map();
+    for (const x of v) {
+      if (!x || !x.grupo) { out.push(x); continue; }
+      const g = por.get(x.grupo);
+      if (!g) { const c = Object.assign({}, x, { pedacos: 1 }); por.set(x.grupo, c); out.push(c); continue; }
+      g.kmAndado = +((g.kmAndado || 0) + (x.kmAndado || 0)).toFixed(2); g.segundos = (g.segundos || 0) + (x.segundos || 0); g.chegou = g.chegou || x.chegou;
+      if (Date.parse(x.quando) < Date.parse(g.quando)) { g.quando = x.quando; g.dia = x.dia; g.hora = x.hora; g.pico = x.pico; g.kmPlanejado = x.kmPlanejado; }
+      g.ruas = (x.ruas || []).concat(g.ruas || []); g.pedacos++;
+      g.kmh = g.segundos > 20 ? +(g.kmAndado / (g.segundos / 3600)).toFixed(1) : null;
+    }
+    return out;
+  };
   const historico = {
-    listar: lerH,
+    listar: () => juntarH(lerH()),
     limpar() { try { localStorage.removeItem(CHH); } catch {} },
     // viagem(rota, {destino, garupa, transito, simulada}) -> { ponto(e), fechar(chegou) } ; fechar grava e devolve o registro
     viagem(rota, info = {}) {
@@ -722,7 +744,7 @@
         },
         fechar(chegou) {
           const d = new Date(t0), seg = Math.round((Date.now() - t0) / 1000), kmAnd = Math.max(0, andado - ini) / 1000;
-          const reg = { quando: d.toISOString(), dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d), destino: info.destino || '', garupa: !!info.garupa, transito: !!info.transito, simulada: !!info.simulada,
+          const reg = { quando: d.toISOString(), grupo: info.grupo || null, dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d), destino: info.destino || '', garupa: !!info.garupa, transito: !!info.transito, simulada: !!info.simulada,
             kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
             ruas: [...ruas].filter(([, r]) => r.m >= 80 && r.s >= 8).map(([n, r]) => ({ n, m: Math.round(r.m), kmh: +(r.m / r.s * 3.6).toFixed(1) })) };
           if (!reg.simulada && seg >= 30) { const v = lerH(); v.unshift(reg); try { localStorage.setItem(CHH, JSON.stringify(v.slice(0, 200))); } catch {} }
@@ -1050,7 +1072,7 @@
     },
     // estatísticas do perfil (histórico real, nunca o simulado)
     estatisticas() {
-      const h = lerH().filter(x => x && !x.simulada), km = h.reduce((t, x) => t + (+x.kmAndado || 0), 0), seg = h.reduce((t, x) => t + (+x.segundos || 0), 0);
+      const h = juntarH(lerH()).filter(x => x && !x.simulada), km = h.reduce((t, x) => t + (+x.kmAndado || 0), 0), seg = h.reduce((t, x) => t + (+x.segundos || 0), 0);
       const cont = {}; for (const x of h) if (x.destino) cont[x.destino] = (cont[x.destino] || 0) + 1;
       const top = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0] || '';
       return { km, corridas: h.length, kmh: seg > 60 && km > 0 ? km / (seg / 3600) : null, lugar: top, lugarN: top ? cont[top] : 0, base: bateria.base() };

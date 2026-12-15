@@ -8,11 +8,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Volt">
+<script>try{if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("pwa")}catch(e){}</script>
 <link rel="icon" type="image/svg+xml" href="icone.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v37">
+<meta name="versao" content="novo-v38">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
@@ -304,6 +305,16 @@ body.mapaLivre #folha,body.mapaLivre #rotaDP,body.mapaLivre #btnTemaRota{display
 #painelInicio.mini #iniAlca .seta{transform:rotate(180deg);top:4px}
 #painelInicio.mini{padding-top:14px}
 #dobraInicio>div{margin:-14px -16px 0;padding:14px 16px 0}
+/* v38 (Bruno 15/12, print do iPhone): no atalho da tela de início o iOS às vezes mede a tela sem a faixa do home indicator e sobra
+   uma faixa branca embaixo; o cartão "Bora rodar" recolhido ficava espremido na borda. Tela cheia de verdade (100lvh) só no app instalado. */
+html.pwa,html.pwa body{height:100lvh;min-height:100%}
+html.pwa #mapa,html.pwa .tela{bottom:auto;height:100lvh}
+@media (display-mode: standalone){html,body{height:100lvh;min-height:100%}#mapa,.tela{bottom:auto;height:100lvh}}
+#painelInicio.mini{padding-top:10px;padding-bottom:calc(max(var(--sb), 12px) + 12px)}
+#painelInicio.mini #iniAlca{height:54px}
+#painelInicio.mini #iniAlca .rot{margin-top:12px;font-size:16px;gap:10px}
+#painelInicio.mini #iniAlca .rot .svg{width:20px;height:20px}
+#painelInicio.mini #iniAlca .seta{top:11px}
 #tranquilo{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 14px;border-radius:18px;background:var(--neon-suave);color:var(--neon-txt);font-weight:700;font-size:13.5px}
 .primario{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;margin-top:14px;border-radius:30px;background:var(--neon);color:var(--neon-tinta);font:700 19px 'Space Grotesk',sans-serif;letter-spacing:-.01em;box-shadow:0 10px 34px var(--neon-sombra),inset 0 -3px 0 rgba(0,0,0,.14),var(--neon-aro);position:relative;overflow:hidden}
 .primario .svg{fill:currentColor;stroke:none}
@@ -1174,6 +1185,28 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   </div>
 </section>
 
+<div id="alertaCentro" role="alert" aria-live="assertive" hidden>
+  <div class="placa"><span id="alertaIc" class="ic"></span></div>
+  <b id="alertaTit"></b><small id="alertaSub"></small>
+</div>
+<style>
+#alertaCentro{position:fixed;left:50%;top:42%;z-index:60;width:min(300px,82vw);transform:translate(-50%,-50%);padding:22px 20px 18px;border-radius:28px;text-align:center;
+  background:rgba(12,16,25,.94);color:#fff;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 2px var(--alerta-cor,#FFB534) inset;pointer-events:none;--alerta-cor:#FFB534}
+#alertaCentro[data-tipo="contramao"],#alertaCentro[data-tipo="interditado"]{--alerta-cor:#FF4D5E}
+#alertaCentro[data-tipo="transito"]{--alerta-cor:#FF8A3D}
+#alertaCentro .placa{width:78px;height:78px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:var(--alerta-cor);color:#14080A;box-shadow:0 0 0 0 var(--alerta-cor)}
+#alertaCentro.alEntra .placa{animation:alertaPulso 1.1s ease-out 3}
+#alertaCentro .placa .svg{width:42px;height:42px;fill:currentColor}
+#alertaCentro b{display:block;font-size:22px;font-weight:900;letter-spacing:-.3px}
+#alertaCentro small{display:block;margin-top:6px;font-size:14px;color:#D7DEEA}
+#alertaCentro.alEntra{animation:alertaEntra .45s cubic-bezier(.2,1.3,.4,1) both}
+#alertaCentro.alSai{animation:alertaSai .45s ease-in both}
+@keyframes alertaEntra{from{opacity:0;transform:translate(-50%,-50%) scale(.6)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes alertaSai{to{opacity:0;transform:translate(-50%,-50%) scale(.85)}}
+@keyframes alertaPulso{0%{box-shadow:0 0 0 0 var(--alerta-cor)}100%{box-shadow:0 0 0 22px transparent}}
+@media (prefers-reduced-motion: reduce){#alertaCentro.alEntra,#alertaCentro.alSai,#alertaCentro.alEntra .placa{animation:none}}
+</style>
+
 <!-- CHEGADA -->
 <section class="tela" id="telaChegou" aria-label="Chegada">
   <div id="cartaoChegou" class="vidro entra cresce" role="dialog" aria-labelledby="chegouTitulo">
@@ -1439,17 +1472,17 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=37"></script>
-<script src="rotas.js?v=37"></script>
-<script src="areas.js?v=37"></script>
-<script src="lugares.js?v=37"></script>
-<script src="ciclovias.js?v=37"></script>
-<script src="alagamentos.js?v=37"></script>
-<script src="perigos.js?v=37"></script>
-<script src="nucleo.js?v=37"></script>
+<script src="dados.js?v=38"></script>
+<script src="rotas.js?v=38"></script>
+<script src="areas.js?v=38"></script>
+<script src="lugares.js?v=38"></script>
+<script src="ciclovias.js?v=38"></script>
+<script src="alagamentos.js?v=38"></script>
+<script src="perigos.js?v=38"></script>
+<script src="nucleo.js?v=38"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=37"></script>
+<script src="sync.js?v=38"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2591,7 +2624,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
   // diário da viagem (Nucleo.historico): viagem simulada não é gravada (a base cuida disso)
   function abrirViagem(r) {
-    try { nav.viagem = N.historico.viagem(r, { destino: E.destino ? E.destino.nome : '', garupa: E.garupa, transito: false, simulada: !nav.real }); }
+    try { nav.viagem = N.historico.viagem(r, { destino: E.destino ? E.destino.nome : '', garupa: E.garupa, transito: false, simulada: !nav.real, grupo: new Date(nav.ini).toISOString() }); }
     catch (err) { nav.viagem = null; }
   }
   function fecharViagem(chegou) {
@@ -2600,6 +2633,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     nav.viagem = null;
     try { reg = v.fechar(!!chegou); } catch (err) {}
     if (reg) nav.kmAnt += reg.kmAndado || 0;
+    try { window.dispatchEvent(new Event('volt-meus-dados')); } catch (err) {}
     return reg;
   }
 
@@ -2906,7 +2940,9 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   function gravAparar(g) {
     var j = JSON.parse(JSON.stringify(g)), pts = j.fix.filter(function (f) { return f[1] != null; }), pontas = [];
     if (pts.length) { pontas.push([pts[0][1], pts[0][2]]); pontas.push([pts[pts.length - 1][1], pts[pts.length - 1][2]]); }
-    (j.rotas || []).forEach(function (r) { if (r.linha && r.linha.length) { pontas.push(r.linha[0]); pontas.push(r.linha[r.linha.length - 1]); } });   // v12: origem e destino de cada rota também (ex.: saiu antes de chegar em casa)
+    // v38 (15/12): só a SAÍDA da 1ª rota e o DESTINO de cada rota. Antes cortava também o começo de cada RECÁLCULO (que é onde você
+    // está no meio do caminho) e a gravação ficava com buracos de 1 a 5 min a cada recálculo: parecia o GPS "cortando".
+    (j.rotas || []).forEach(function (r, i) { if (r.linha && r.linha.length) { if (i === 0) pontas.push(r.linha[0]); pontas.push(r.linha[r.linha.length - 1]); } });
     var perto = function (lat, lon) { var k = Math.cos(lat * Math.PI / 180); return pontas.some(function (q) { return Math.hypot((lat - q[0]) * 111320, (lon - q[1]) * 111320 * k) < 150; }); };
     j.fix = j.fix.filter(function (f) { return !(f[1] != null && perto(f[1], f[2])) && !(f[5] != null && perto(f[5], f[6])); })
       .map(function (f) { f[9] = ''; return f; });                                    // texto da manobra não vai (pode citar rua de casa)
@@ -3649,7 +3685,8 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   $('alertas').addEventListener('click', function (ev) {
     var b = ev.target.closest('.alerta'); if (!b || !nav || nav.previa || !nav.pos) return;
     var tipo = b.getAttribute('data-tipo'), p = [nav.pos[0], nav.pos[1]], reg = null;
-    try { reg = N.relatos.registrar(tipo, p, { vel: nav.vel != null ? nav.vel : undefined, destino: E.destino ? E.destino.nome : '' }); } catch (err) {}
+    try { reg = N.relatos.registrar(tipo, p, { vel: nav.vel != null ? nav.vel : undefined, destino: E.destino ? E.destino.nome : '', rumo: nav.rumo }); } catch (err) {}
+    try { window.dispatchEvent(new Event('volt-meus-dados')); } catch (err) {}
     if (!reg) { toast('Não consegui gravar esse aviso', 'aviso'); return; }
     // v24: sobe pro servidor (avisos públicos) quando é rolê de verdade
     try { if (nav.real && window.VoltAvisos) VoltAvisos.enviar(reg).then(function (n) { if (!n && navigator.onLine === false && VoltAvisos.estado() === '1') toast('Sem internet: o aviso sobe quando voltar o sinal'); }); } catch (err) {}
@@ -3941,6 +3978,63 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     } catch (err) {}
   }
   setTimeout(batEnviar, 6000);   // a cada abertura, reenvia o que faltar (sem internet na hora, sobe depois)
+  // v38 (Bruno 15/12: "o aplicativo tem que salvar tudo no banco"): seus avisos (ponto e hora exatos) e o resumo de cada viagem
+  // vão pra tabelas PRIVADAS (avisos_meus, viagens): só a sua conta e a análise no notebook leem. Os avisos públicos seguem à parte.
+  function meusEnviar() {
+    try {
+      if (!podeMandar() || !window.VoltSync) return;
+      var ver = String(typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : '').slice(0, 30);
+      var av = (N.relatos.listar() || []).filter(function (r) { return r && r.quando && r.p; }).map(function (r) {
+        return { quando: r.quando, tipo: String(r.tipo).slice(0, 19), lat: r.p[0], lon: r.p[1], rua: r.rua ? String(r.rua).slice(0, 150) : null, vel: r.vel != null ? Math.max(0, Math.min(199, Math.round(r.vel))) : null, perigo: r.perigo ? String(r.perigo).slice(0, 90) : null, versao: ver };
+      });
+      var vg = []; try { vg = (N.historico.listar() || []).filter(function (x) { return x && x.quando && !x.simulada && !(x.grupo && nav && nav.viagem && x.grupo === new Date(nav.ini).toISOString()); }).map(function (x) {
+        return { quando: x.quando, destino: x.destino ? String(x.destino).slice(0, 110) : null, garupa: !!x.garupa, transito: !!x.transito, chegou: !!x.chegou, pico: !!x.pico,
+          km_planejado: x.kmPlanejado, km_andado: x.kmAndado, segundos: x.segundos, kmh: x.kmh, ruas: x.ruas || null, versao: ver };
+      }); } catch (err) {}
+      window.VoltSync.token().then(function (tk) {
+        var h = { apikey: SUPA_KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' };
+        if (av.length) fetch(SUPA_URL + '/rest/v1/avisos_meus?on_conflict=user_id,quando,tipo', { method: 'POST', keepalive: true, headers: h, body: JSON.stringify(av) }).catch(function () {});
+        if (vg.length) fetch(SUPA_URL + '/rest/v1/viagens?on_conflict=user_id,quando', { method: 'POST', keepalive: true, headers: h, body: JSON.stringify(vg) }).catch(function () {});
+      }).catch(function () {});
+    } catch (err) {}
+  }
+  setTimeout(meusEnviar, 8000);
+
+  // v38 (Bruno 15/12): placa de alerta no MEIO da tela quando você chega perto de um aviso SEU (contramão, buraco, trânsito,
+  // interditado). Aparece com animação, fala, fica 5 segundos e some. Contramão com sentido gravado só avisa se você está indo nele.
+  var alertaVisto = {}, alertaTimer = null;
+  function mostrarAlerta(r, dist) {
+    var cx = $('alertaCentro'); if (!cx) return;
+    var t = (typeof RTIPOS !== 'undefined' && RTIPOS[r.tipo]) || ['alerta', 'Aviso'];
+    var dias = Math.floor((Date.now() - Date.parse(r.quando)) / 864e5);
+    $('alertaIc').innerHTML = IC[t[0]] || IC.alerta;
+    $('alertaTit').textContent = r.tipo === 'contramao' ? 'Contramão à frente' : t[1] + ' à frente';
+    $('alertaSub').textContent = 'A ' + (dist < 1000 ? Math.max(10, Math.round(dist / 10) * 10) + ' m' : N.km(dist)) + ' · seu aviso ' + (dias < 1 ? 'de hoje' : dias === 1 ? 'de ontem' : 'de ' + dias + ' dias atrás');
+    cx.setAttribute('data-tipo', r.tipo); cx.hidden = false; cx.classList.remove('alSai'); void cx.offsetWidth; cx.classList.add('alEntra');
+    if (E.som) { try { N.falar('Atenção: ' + $('alertaTit').textContent.toLowerCase() + '.', true); } catch (err) {} }
+    clearTimeout(alertaTimer);
+    alertaTimer = setTimeout(function () { cx.classList.remove('alEntra'); cx.classList.add('alSai'); setTimeout(function () { cx.hidden = true; }, 450); }, 5000);
+  }
+  function conferirAlertas() {
+    try {
+      if (!nav || !nav.pos || E.tela !== 'nav') return;
+      var pos = nav.pos, rumo = nav.rumo || 0, ag = Date.now();
+      (N.relatos.listar() || []).forEach(function (r) {
+        if (!r || !r.p || ['contramao', 'buraco', 'transito', 'interditado'].indexOf(r.tipo) < 0) return;
+        var idade = ag - Date.parse(r.quando);
+        if ((r.tipo === 'transito' && idade > 3 * 36e5) || (r.tipo === 'interditado' && idade > 2 * 864e5) || (r.tipo === 'buraco' && idade > 30 * 864e5)) return;
+        var d = metros(pos, r.p); if (d > 160 || d < 5) return;
+        var dif = function (a, b) { return Math.abs(((a - b + 540) % 360) - 180); };
+        if (dif(N.azim(pos, r.p), rumo) > 55) return;                            // só o que está à frente
+        if (r.tipo === 'contramao' && r.rumo != null && dif(r.rumo, rumo) > 60) return;   // contramão: só no sentido proibido
+        var k = r.quando + r.tipo; if (alertaVisto[k] && ag - alertaVisto[k] < 10 * 6e4) return;
+        alertaVisto[k] = ag; mostrarAlerta(r, d);
+      });
+    } catch (err) {}
+  }
+  setInterval(conferirAlertas, 1500);
+  window.voltTestarAlerta = function (tipo) { mostrarAlerta({ tipo: tipo || 'contramao', quando: new Date(Date.now() - 864e5).toISOString() }, 120); };   // pra testar no simulador
+  window.addEventListener('volt-meus-dados', function () { setTimeout(meusEnviar, 1500); });
   var cargaModo = 'nao', cargaAgora = null;
   function painelHtml(v) { var pn = B.painel(); return pn.usaPct ? htmlPct(v == null ? 50 : r5(v), v == null) : htmlBarras(pn.n, v == null ? 0 : B.barrasDePct(v, pn.n)); }
   function modoCarga(m) {
@@ -4274,7 +4368,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v37';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v38';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4566,7 +4660,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=37">
-<script src="neon.js?v=37"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=38">
+<script src="neon.js?v=38"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
