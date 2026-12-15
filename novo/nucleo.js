@@ -248,6 +248,14 @@
       return reg;
     },
     listar: tipo => lerR().filter(r => !tipo || r.tipo === tipo),
+    // v38b (Bruno 15/12, igual ao Waze): no alerta, "Ainda está lá" renova o aviso e "Não está mais" tira ele da rota e dos alertas.
+    responder(quando, tipo, ainda) {
+      const v = lerR(), r = v.find(x => x.quando === quando && x.tipo === tipo); if (!r) return null;
+      const agora = new Date().toISOString();
+      if (ainda) { r.confirmadoEm = agora; delete r.resolvido; } else r.resolvido = agora;
+      try { localStorage.setItem(CHR, JSON.stringify(v)); } catch {}
+      return relatos.registrar(ainda ? 'confirmado' : 'consertado', r.p, { perigo: 'voce:' + r.tipo + ':' + r.quando });
+    },
     limpar() { try { localStorage.removeItem(CHR); } catch {} },
     // texto pra copiar/mandar: uma linha por aviso (data, hora, tipo, rua, coordenada)
     exportar() {
@@ -505,8 +513,8 @@
     // v38 (Bruno 15/12): os SEUS avisos entram na rota. Contramão bloqueia o sentido em que você estava indo (pra sempre);
     // interditado evita por 2 dias; buraco pesa por 30 dias. (Avisos dos outros: só quando o público sair da espera.)
     try {
-      const ag = Date.now(), idade = r => ag - Date.parse(r.quando);
-      o.marcas = lerR().filter(r => r && r.p && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
+      const ag = Date.now(), idade = r => ag - Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0);
+      o.marcas = lerR().filter(r => r && r.p && !r.resolvido && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
         .slice(0, 60).map(r => ({ tipo: r.tipo, p: r.p, rumo: r.rumo }));
     } catch {}   // op.alagamento: desviar dos pontos de alagamento (só quando está chovendo)
     // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
