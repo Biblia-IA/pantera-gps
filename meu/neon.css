@@ -89,3 +89,55 @@ html:root[data-neon] .lg, html:root[data-neon] .lg[data-lg="claro"], html:root[d
   --ciano:#38E1E8; --ambar:#FF9E6B; --rosa:#FF3E9A; --lilas:#A97BFF;
   color:var(--txt);
 }
+
+/* ---------- v45: galeria de temas (carrossel) ---------- */
+#temasGal{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;background:rgba(5,7,12,.55)}
+#temasGal.vis{display:flex}
+#temasGal .tgCx{width:100%;max-height:92vh;overflow:auto;background:#0E121C;color:#F3F6FB;border-radius:28px 28px 0 0;padding:16px 0 calc(var(--sb,0px) + 18px);font-family:Manrope,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+#temasGal .tgCab{display:flex;align-items:center;justify-content:space-between;padding:0 18px 10px}
+#temasGal .tgCab b{font-size:20px;font-weight:900}
+#temasGal .tgX{width:40px;height:40px;border-radius:50%;border:0;background:#1B2334;color:#fff;font-size:16px}
+#temasGal .tgTrilho{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 11% 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#temasGal .tgTrilho::-webkit-scrollbar{display:none}
+#temasGal .tgCard{flex:0 0 78%;scroll-snap-align:center;background:#151B28;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:10px 10px 14px}
+#temasGal .tgPrev{display:block;width:100%;height:auto;border-radius:14px}
+#temasGal h3{margin:12px 4px 4px;font-size:19px;font-weight:900;text-transform:none;letter-spacing:0}
+#temasGal .tgSelo{font-size:11px;font-weight:800;padding:3px 8px;border-radius:9px;background:#C6FF3A;color:#0C1400;vertical-align:middle}
+#temasGal p{margin:0 4px 12px;font-size:13.5px;line-height:1.4;color:#B8C2D4;min-height:38px}
+#temasGal .tgUsar{width:100%;height:50px;border:0;border-radius:16px;font:800 16px Manrope,system-ui,sans-serif;background:#C6FF3A;color:#0C1400}
+#temasGal .tgUsar.em{background:#263045;color:#93A0B8}
+#temasGal .tgPontos{display:flex;justify-content:center;gap:7px;margin:12px 0 4px}
+#temasGal .tgPontos i{width:7px;height:7px;border-radius:50%;background:#3A4560;transition:width .2s}
+#temasGal .tgPontos i.on{width:20px;border-radius:4px;background:#C6FF3A}
+#temasGal .tgDica{text-align:center;font-size:12px;color:#7D89A0;margin:6px 0 0;min-height:0}
+
+/* ---------- v45: tema DOOM (só no /meu/). Usa o HUD do modo jogo, com armadura de metal, capa verde e ouro velho ---------- */
+:root[data-doom]{
+  --g6-roxo:#0F3B26; --g6-violeta:#1F6B45; --g6-rosa:#22E07A; --g6-pessego:#C9A04A; --g6-ciano:#8FB8A4;
+  --g6-degrade:linear-gradient(135deg,#0B3D22 0%,#167A46 40%,#22B865 62%,#C9A04A 100%);
+  --fundo:#0E1411; --vidro:rgba(14,22,18,.88); --vidro-solido:rgba(14,22,18,.96); --sup:#16211B; --sup2:#1E2B24;
+  --linha:rgba(170,200,185,.14); --linha2:rgba(201,160,74,.38);
+  --txt:#E9F2EC; --txt2:#CFDCD4; --mudo:#93A79B;
+  --neon:#22E07A; --neon-tinta:#06170D; --neon-suave:rgba(34,224,122,.16); --neon-txt:#5BF09F; --neon-forte:#22E07A;
+  --neon-borda:rgba(201,160,74,.6); --neon-sombra:rgba(34,224,122,.42); --brilho-txt:0 0 18px rgba(34,224,122,.5);
+  --ciano:#8FB8A4; --ambar:#C9A04A; --rosa:#22E07A; --lilas:#C9A04A;
+}
+html:root[data-doom] .lg, html:root[data-doom] .lg[data-lg="claro"], html:root[data-doom] .lg[data-lg="escuro"]{
+  --lg-tinta: rgba(14,22,18,.90); --lg-tinta-forte: rgba(14,22,18,.95); --lg-reflexo: rgba(201,160,74,.06);
+  --lg-aro-a: rgba(201,160,74,.30); --lg-aro-c: rgba(201,160,74,.12);
+  --txt:#E9F2EC; --txt2:#CFDCD4; --mudo:#93A79B; --linha:rgba(170,200,185,.14); --linha2:rgba(201,160,74,.38);
+  --sup2:#1E2B24; --neon-txt:#5BF09F; --neon-forte:#22E07A; --neon-suave:rgba(34,224,122,.16);
+  --ciano:#8FB8A4; --ambar:#C9A04A; --rosa:#22E07A; --lilas:#C9A04A;
+}
+:root[data-doom] .vidro{background:linear-gradient(180deg,rgba(201,160,74,.08),rgba(14,22,18,0) 60%),var(--vidro)!important;border:1px solid rgba(201,160,74,.22)!important}
+:root[data-doom] #neonMoldura{box-shadow:inset 0 0 18px 6px rgba(8,14,10,.95),inset 0 0 70px 26px rgba(8,14,10,.55),inset 0 0 140px 40px rgba(34,224,122,.08)}
+:root[data-doom] #faixa{border-left-color:#C9A04A}
+:root[data-doom] #manDist{color:#C9A04A}
+:root[data-doom] #neonLegenda em{color:#C9A04A}
+:root[data-doom] #neonLegenda u{color:#5BF09F}
+:root[data-doom] .pino .gota{background:#C9A04A!important;box-shadow:0 0 0 3px #0B1410,0 0 16px rgba(201,160,74,.7)!important}
+:root[data-doom] .eu .seta{background:#2A332F;border:2px solid #C9A04A}
+:root[data-doom] #neonFim{background:linear-gradient(90deg,transparent,rgba(10,18,14,.88) 18%,rgba(10,18,14,.88) 82%,transparent)}
+:root[data-doom] #neonFim b{background:linear-gradient(90deg,#C9A04A,#F2D27A 45%,#22E07A);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.5px #06170D;filter:drop-shadow(0 3px 0 #0B1410) drop-shadow(0 0 18px rgba(34,224,122,.45))}
+:root[data-doom] #neonBarras .vida::after{background:#22E07A}
+:root[data-doom] #neonBarras .colete::after{background:#C9A04A}
