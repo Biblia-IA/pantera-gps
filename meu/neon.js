@@ -20,12 +20,14 @@
       rota: '#FF4FA8', rotaLuz: '#FF8CC8', alt: '#B58AA6', rotaBorda: '#FFC2E1'
     },
     // Doom: capa verde quase preta, ruas de metal, rota verde esmeralda brilhando, detalhes em ouro velho
+    // Doom v48 (Bruno mandou as referências: verde 'Deep Emerald' #00643D + metal cromado + preto). Fundo verde-preto,
+    // ruas em verde-petróleo escuro, rota de cromo prateado com brilho esmeralda.
     doom: {
-      fundo: '#141B17', borda: '#0E1411', verde: '#1D3326', agua: '#22414A', evitar: '#3A4440',
-      rua: ['#3C4642', '#424C48', '#4A5450', '#535D59', '#5D6763', '#384240', '#384240'],
-      rotulo: '#C8D2CC', halo: '#0E1411', ciclo: '#2E6E58', cicloLuz: 0,
-      rota: '#22E07A', rotaLuz: '#9BFFC8', alt: '#8C7A45', rotaBorda: '#0B3D22'
-    }
+      fundo: '#06120C', borda: '#030906', verde: '#0B2A1C', agua: '#0B1F22', evitar: '#1C2A23',
+      rua: ['#163126', '#1A382C', '#204033', '#27493B', '#2F5244', '#142D23', '#142D23'],
+      rotulo: '#B9C3C9', halo: '#030906', ciclo: '#00643D', cicloLuz: 0,
+      rota: '#D9DFE4', rotaLuz: '#00A866', alt: '#5E7A6C', rotaBorda: '#00643D'
+    },
   };
   var PAL = PALS[visual] || PALS.gta6;
   function cor(P) { var e = ['match', ['get', 'c']]; P.rua.forEach(function (v, i) { e.push(i, v); }); e.push(P.rua[1]); return e; }
@@ -57,7 +59,7 @@
   var logoNormal = null;
   // v30 (Bruno: "opção de trocar o ícone; no modo neon o ícone fica no tema também"): pub-icone = auto (segue o Neon) | normal | neon.
   // O iPhone só lê o ícone na hora de "Adicionar à Tela de Início": trocar aqui muda a aba e o próximo atalho, não o que já está na tela.
-  var ICONES = { normal: 'Padrão', neon: 'Neon' };   // v33b (Bruno): só Padrão ou Neon
+  var ICONES = { normal: 'Padrão', neon: 'Do tema' };   // v48: 'Do tema' = neon no GTA 6, cromo/esmeralda no Doom   // v33b (Bruno): só Padrão ou Neon
   function prefIcone() { var p = localStorage.getItem('pub-icone'); return ICONES[p] ? p : (ligado ? 'neon' : 'normal'); }
   function iconeNeon() { return prefIcone() === 'neon'; }
   function trocaLink(sel, neon) {
@@ -67,10 +69,11 @@
   }
   function logo() {
     var imgs = document.querySelectorAll('img.logo'), n = iconeNeon();
-    imgs.forEach(function (im) { if (!im.dataset.normal) im.dataset.normal = im.getAttribute('src'); im.setAttribute('src', visual === 'gta6' ? 'icone-neon.svg' : im.dataset.normal); });
-    trocaLink('link[rel="icon"][type="image/svg+xml"]', n && 'icone-neon.svg');
-    trocaLink('link[rel="icon"][type="image/png"]', n && 'icone-neon-192.png');
-    trocaLink('link[rel="apple-touch-icon"]', n && 'icone-neon-180.png');
+    var base = visual === 'doom' ? 'icone-doom' : 'icone-neon';
+    imgs.forEach(function (im) { if (!im.dataset.normal) im.dataset.normal = im.getAttribute('src'); im.setAttribute('src', ligado ? base + '.svg' : im.dataset.normal); });
+    trocaLink('link[rel="icon"][type="image/svg+xml"]', n && ligado && base + '.svg');
+    trocaLink('link[rel="icon"][type="image/png"]', n && ligado && base + '-192.png');
+    trocaLink('link[rel="apple-touch-icon"]', n && ligado && base + '-180.png');
     var v = $('mIconeV'); if (v) v.textContent = ICONES[prefIcone()];
   }
   var btIc = $('mIcone');
@@ -90,7 +93,7 @@
     { id: 'padrao', nome: 'Padrão', sub: 'O Volt de sempre: claro de dia, escuro de noite.', fundo: '#E6EAF0', rua: '#FFFFFF', agua: '#A9CBE8', verde: '#CFE6C8', rota: '#9BD11E', card: '#FFFFFF', txt: '#141A28', acento: '#9BD11E' },
     { id: 'gta6', nome: 'GTA 6', sub: 'Pôr do sol de Vice City: mapa de minimapa, rota rosa e HUD de missão.', fundo: '#7A8392', rua: '#A6A9AE', agua: '#5F89AE', verde: '#7B8F83', rota: '#FF4FA8', card: '#1E0E34', txt: '#FFF6FB', acento: '#FF3E9A' }
   ];
-  if (PESSOAL) TEMAS.push({ id: 'doom', nome: 'Doom', sub: 'Latvéria em guerra: armadura de metal, capa verde e rota esmeralda. Só no seu Volt.', fundo: '#141B17', rua: '#535D59', agua: '#22414A', verde: '#1D3326', rota: '#22E07A', card: '#0F1712', txt: '#E9F2EC', acento: '#C9A04A' });
+  if (PESSOAL) TEMAS.push({ id: 'doom', nome: 'Doom', sub: 'Verde Deep Emerald, cromo prateado e preto. Só no seu Volt.', fundo: '#06120C', rua: '#27493B', agua: '#0B1F22', verde: '#0B2A1C', rota: '#D9DFE4', card: '#0A1E15', txt: '#EEF2F4', acento: '#00643D' });
   function previa(t) {
     return '<svg viewBox="0 0 260 300" class="tgPrev" aria-hidden="true"><rect width="260" height="300" fill="' + t.fundo + '"/>' +
       '<path d="M-10 70 L270 40 L270 72 L-10 104Z" fill="' + t.agua + '" opacity=".9"/><rect x="150" y="150" width="80" height="60" rx="8" fill="' + t.verde + '"/>' +
