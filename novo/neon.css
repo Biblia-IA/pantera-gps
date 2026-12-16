@@ -154,3 +154,39 @@ html:root[data-doom] .lg, html:root[data-doom] .lg[data-lg="claro"], html:root[d
   border-radius:50%!important;border:2.5px solid #C9A04A!important;box-sizing:border-box}
 :root[data-doom] body[data-tela="nav"] .eu::before{content:"";position:absolute;left:50%;top:-11px;margin-left:-7px;width:0;height:0;
   border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:11px solid #C9A04A;filter:drop-shadow(0 0 4px rgba(34,224,122,.6));z-index:2}
+
+/* ---------- v48: Doom com as referências do Bruno: Deep Emerald #00643D, cromo prateado e preto. Sobrescreve a v45 ---------- */
+:root[data-doom]{
+  --g6-roxo:#03140C; --g6-violeta:#00643D; --g6-rosa:#D9DFE4; --g6-pessego:#9AA5AC; --g6-ciano:#C9D1D6;
+  --g6-degrade:linear-gradient(135deg,#02160D 0%,#00643D 55%,#0F7A4E 100%);
+  --fundo:#04100A; --vidro:rgba(4,22,14,.90); --vidro-solido:rgba(4,22,14,.97); --sup:#08241A; --sup2:#0C2E21;
+  --linha:rgba(201,209,214,.13); --linha2:rgba(201,209,214,.32);
+  --txt:#EEF2F4; --txt2:#C9D1D6; --mudo:#8E9AA1;
+  --neon:#00643D; --neon-tinta:#FFFFFF; --neon-suave:rgba(0,100,61,.28); --neon-txt:#D9DFE4; --neon-forte:#00A866;
+  --neon-borda:rgba(201,209,214,.5); --neon-sombra:rgba(0,100,61,.55); --brilho-txt:0 0 14px rgba(0,168,102,.45);
+  --ciano:#C9D1D6; --ambar:#9AA5AC; --rosa:#D9DFE4; --lilas:#00A866;
+}
+html:root[data-doom] .lg, html:root[data-doom] .lg[data-lg="claro"], html:root[data-doom] .lg[data-lg="escuro"]{
+  --lg-tinta: rgba(4,22,14,.92); --lg-tinta-forte: rgba(4,22,14,.96); --lg-reflexo: rgba(201,209,214,.05);
+  --lg-aro-a: rgba(201,209,214,.30); --lg-aro-c: rgba(201,209,214,.10);
+  --txt:#EEF2F4; --txt2:#C9D1D6; --mudo:#8E9AA1; --linha:rgba(201,209,214,.13); --linha2:rgba(201,209,214,.32);
+  --sup2:#0C2E21; --neon-txt:#D9DFE4; --neon-forte:#00A866; --neon-suave:rgba(0,100,61,.28);
+  --ciano:#C9D1D6; --ambar:#9AA5AC; --rosa:#D9DFE4; --lilas:#00A866;
+}
+:root[data-doom] .vidro{background:linear-gradient(180deg,rgba(0,100,61,.28),rgba(4,22,14,0) 60%),var(--vidro)!important;border:1px solid rgba(201,209,214,.2)!important}
+:root[data-doom] #neonMoldura{box-shadow:inset 0 0 18px 6px rgba(1,8,5,.96),inset 0 0 70px 26px rgba(1,8,5,.6),inset 0 0 140px 40px rgba(0,100,61,.22)}
+:root[data-doom] #faixa{border-left-color:#B5913E}
+:root[data-doom] #manDist{color:#D9DFE4}
+:root[data-doom] #neonLegenda em{color:#D9DFE4}
+:root[data-doom] #neonLegenda u{color:#00A866}
+:root[data-doom] .pino .gota{background:#B5913E!important;box-shadow:0 0 0 3px #3A3D40,0 0 0 5px #B8C0C6,0 0 16px rgba(181,145,62,.55)!important}
+:root[data-doom] #neonFim{background:linear-gradient(90deg,transparent,rgba(3,16,10,.9) 18%,rgba(3,16,10,.9) 82%,transparent)}
+:root[data-doom] #neonFim b{background:linear-gradient(180deg,#FFFFFF,#C9D1D6 45%,#7E8A91);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.5px #02160D;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 16px rgba(0,168,102,.5))}
+:root[data-doom] #neonBarras .vida::after{background:#00A866}
+:root[data-doom] #neonBarras .colete::after{background:#C9D1D6}
+:root[data-doom] .eu .seta{border-color:#C9D1D6!important;box-shadow:0 0 12px rgba(0,168,102,.55)!important}
+:root[data-doom] body[data-tela="nav"] .eu::before{border-bottom-color:#D9DFE4!important;filter:drop-shadow(0 0 4px rgba(0,100,61,.9))}
+
+/* v48 (Bruno: "não aparece meu ícone de localização"): no modo jogo a bolinha some e a seta só aparecia navegando.
+   Agora o marcador do tema (seta branca no GTA 6, imagem no Doom) aparece também fora da navegação. */
+:root[data-neon] .eu .seta{display:block}
