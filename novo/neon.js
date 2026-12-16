@@ -1,18 +1,33 @@
 // Volt · Modo Neon (v28, 12/12/2026, Jarvis). Fica por cima do app, sem mexer no código dele.
 // Liga/desliga no item "Modo Neon" do menu (fica salvo em pub-neon). Desligado de fábrica.
 (function () {
-  var R = document.documentElement, ligado = localStorage.getItem('pub-neon') === '1';
+  // v45 (Bruno 15/12): o interruptor virou uma GALERIA de temas (carrossel com prévia). pub-visual = padrao | gta6 | doom.
+  // O Doom é só da versão pessoal (/meu/, que tem cofre): o Bruno pediu pra ele, com o nome mesmo.
+  var R = document.documentElement, PESSOAL = !!self.CADEADO;
+  var visual = localStorage.getItem('pub-visual') || (localStorage.getItem('pub-neon') === '1' ? 'gta6' : 'padrao');
+  if (visual === 'doom' && !PESSOAL) visual = 'padrao';
+  var ligado = visual !== 'padrao';
   var $ = function (id) { return document.getElementById(id); };
 
   // radar: chão grafite, ruas cinza-claro (as maiores mais claras), parque verde-musgo, água azul, rota roxa
   // v2 (Bruno mandou print do minimapa do GTA VI): ruas cinza-claro largas, quarteirões azul-acinzentados, rota rosa grossa
   // v4 (Bruno: 'mais sutil, mais suave, igual o minimapa'): ruas cinza-médio com pouco contraste, chão cinza-azulado, rota rosa
-  var PAL = {
-    fundo: '#7A8392', borda: '#6E7683', verde: '#7B8F83', agua: '#5F89AE', evitar: '#9AA0A8',
-    rua: ['#959AA2', '#9A9FA6', '#A0A4AA', '#A6A9AE', '#ACAFB3', '#8B9099', '#8B9099'],
-    rotulo: '#3A3F49', halo: '#9DA1A8', ciclo: '#9FD6DF', cicloLuz: 0,
-    rota: '#FF4FA8', rotaLuz: '#FF8CC8', alt: '#B58AA6'
+  var PALS = {
+    gta6: {
+      fundo: '#7A8392', borda: '#6E7683', verde: '#7B8F83', agua: '#5F89AE', evitar: '#9AA0A8',
+      rua: ['#959AA2', '#9A9FA6', '#A0A4AA', '#A6A9AE', '#ACAFB3', '#8B9099', '#8B9099'],
+      rotulo: '#3A3F49', halo: '#9DA1A8', ciclo: '#9FD6DF', cicloLuz: 0,
+      rota: '#FF4FA8', rotaLuz: '#FF8CC8', alt: '#B58AA6', rotaBorda: '#FFC2E1'
+    },
+    // Doom: capa verde quase preta, ruas de metal, rota verde esmeralda brilhando, detalhes em ouro velho
+    doom: {
+      fundo: '#141B17', borda: '#0E1411', verde: '#1D3326', agua: '#22414A', evitar: '#3A4440',
+      rua: ['#3C4642', '#424C48', '#4A5450', '#535D59', '#5D6763', '#384240', '#384240'],
+      rotulo: '#C8D2CC', halo: '#0E1411', ciclo: '#2E6E58', cicloLuz: 0,
+      rota: '#22E07A', rotaLuz: '#9BFFC8', alt: '#8C7A45', rotaBorda: '#0B3D22'
+    }
   };
+  var PAL = PALS[visual] || PALS.gta6;
   function cor(P) { var e = ['match', ['get', 'c']]; P.rua.forEach(function (v, i) { e.push(i, v); }); e.push(P.rua[1]); return e; }
   function pintar() {
     var map = window.__voltMapa; if (!map || !map.isStyleLoaded || !map.isStyleLoaded()) return;
@@ -23,7 +38,7 @@
     s('corpo', 'line-width', ['interpolate', ['exponential', 2], ['zoom'], 13, ['*', 0.3, B], 18, ['*', 4.6, B]]); s('corpo', 'line-color', cor(P)); s('evitar', 'line-color', P.evitar);
     s('ciclo', 'line-color', P.ciclo); s('ciclo-luz', 'line-color', P.ciclo); s('ciclo-luz', 'line-opacity', P.cicloLuz); s('ciclo', 'line-opacity', 0.55);
     s('alts', 'line-color', P.alt); s('rota-luz', 'line-color', P.rotaLuz); s('rota-luz', 'line-opacity', 0.45);
-    s('rota', 'line-color', P.rota); s('rota', 'line-width', ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 16]); s('rota-borda', 'line-color', '#FFC2E1'); s('rota-borda', 'line-opacity', 0.9); s('rota-borda', 'line-width', ['interpolate', ['linear'], ['zoom'], 13, 8, 17, 20]); s('rota-luz', 'line-width', 26);
+    s('rota', 'line-color', P.rota); s('rota', 'line-width', ['interpolate', ['linear'], ['zoom'], 13, 6, 17, 16]); s('rota-borda', 'line-color', P.rotaBorda); s('rota-borda', 'line-opacity', 0.9); s('rota-borda', 'line-width', ['interpolate', ['linear'], ['zoom'], 13, 8, 17, 20]); s('rota-luz', 'line-width', 26);
     s('rota-fio', 'line-opacity', 0); s('evitar', 'line-opacity', 0); s('nomes', 'text-opacity', 0.55); s('rampa', 'line-opacity', 0.75);
     s('nomes', 'text-color', P.rotulo); s('nomes', 'text-halo-color', P.halo);
   }
@@ -52,7 +67,7 @@
   }
   function logo() {
     var imgs = document.querySelectorAll('img.logo'), n = iconeNeon();
-    imgs.forEach(function (im) { if (!im.dataset.normal) im.dataset.normal = im.getAttribute('src'); im.setAttribute('src', ligado ? 'icone-neon.svg' : im.dataset.normal); });
+    imgs.forEach(function (im) { if (!im.dataset.normal) im.dataset.normal = im.getAttribute('src'); im.setAttribute('src', visual === 'gta6' ? 'icone-neon.svg' : im.dataset.normal); });
     trocaLink('link[rel="icon"][type="image/svg+xml"]', n && 'icone-neon.svg');
     trocaLink('link[rel="icon"][type="image/png"]', n && 'icone-neon-192.png');
     trocaLink('link[rel="apple-touch-icon"]', n && 'icone-neon-180.png');
@@ -65,15 +80,57 @@
   };
   function aplicar() {
     if (ligado) R.setAttribute('data-neon', ''); else R.removeAttribute('data-neon');
-    if (bt) bt.setAttribute('aria-checked', String(ligado));
+    if (visual === 'doom') R.setAttribute('data-doom', ''); else R.removeAttribute('data-doom');
+    var v = $('mNeonV'); if (v) v.textContent = (TEMAS.find(function (t) { return t.id === visual; }) || TEMAS[0]).nome;
     if (ligado) pintar();
     logo();
   }
-  if (bt) bt.onclick = function () {
-    ligado = !ligado; localStorage.setItem('pub-neon', ligado ? '1' : '0');
-    if (!ligado) { location.reload(); return; }   // desligar = recarregar com as cores normais
-    aplicar();
-  };
+  // ---------- galeria de temas (carrossel com prévia) ----------
+  var TEMAS = [
+    { id: 'padrao', nome: 'Padrão', sub: 'O Volt de sempre: claro de dia, escuro de noite.', fundo: '#E6EAF0', rua: '#FFFFFF', agua: '#A9CBE8', verde: '#CFE6C8', rota: '#9BD11E', card: '#FFFFFF', txt: '#141A28', acento: '#9BD11E' },
+    { id: 'gta6', nome: 'GTA 6', sub: 'Pôr do sol de Vice City: mapa de minimapa, rota rosa e HUD de missão.', fundo: '#7A8392', rua: '#A6A9AE', agua: '#5F89AE', verde: '#7B8F83', rota: '#FF4FA8', card: '#1E0E34', txt: '#FFF6FB', acento: '#FF3E9A' }
+  ];
+  if (PESSOAL) TEMAS.push({ id: 'doom', nome: 'Doom', sub: 'Latvéria em guerra: armadura de metal, capa verde e rota esmeralda. Só no seu Volt.', fundo: '#141B17', rua: '#535D59', agua: '#22414A', verde: '#1D3326', rota: '#22E07A', card: '#0F1712', txt: '#E9F2EC', acento: '#C9A04A' });
+  function previa(t) {
+    return '<svg viewBox="0 0 260 300" class="tgPrev" aria-hidden="true"><rect width="260" height="300" fill="' + t.fundo + '"/>' +
+      '<path d="M-10 70 L270 40 L270 72 L-10 104Z" fill="' + t.agua + '" opacity=".9"/><rect x="150" y="150" width="80" height="60" rx="8" fill="' + t.verde + '"/>' +
+      '<g stroke="' + t.rua + '" stroke-width="9" stroke-linecap="round" fill="none"><path d="M20 -10 L60 310"/><path d="M120 -10 L140 310"/><path d="M220 -10 L200 310"/><path d="M-10 140 L270 120"/><path d="M-10 230 L270 215"/></g>' +
+      '<path d="M54 280 L46 232 L138 220 L132 140 L214 132" stroke="' + t.rota + '" stroke-width="16" stroke-opacity=".35" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M54 280 L46 232 L138 220 L132 140 L214 132" stroke="' + t.rota + '" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="214" cy="132" r="9" fill="' + t.acento + '" stroke="#000" stroke-opacity=".4" stroke-width="2"/><circle cx="54" cy="280" r="10" fill="#fff" stroke="' + t.rota + '" stroke-width="4"/>' +
+      '<rect x="14" y="14" width="232" height="34" rx="' + (t.id === 'padrao' ? 17 : 4) + '" fill="' + t.card + '" opacity=".95"/><circle cx="34" cy="31" r="6" fill="' + t.acento + '"/>' +
+      '<text x="48" y="36" font-size="14" font-weight="800" fill="' + t.txt + '" font-family="system-ui,sans-serif">' + (t.id === 'padrao' ? 'Para onde?' : 'PARA ONDE?') + '</text></svg>';
+  }
+  var gal = null;
+  function abrirGaleria() {
+    try { var f = document.querySelector('#menu [data-fecha]'); if (f) f.click(); } catch (e) {}
+    if (!gal) {
+      gal = document.createElement('div'); gal.id = 'temasGal'; gal.setAttribute('role', 'dialog'); gal.setAttribute('aria-modal', 'true'); gal.setAttribute('aria-label', 'Temas');
+      document.body.appendChild(gal);
+      gal.addEventListener('click', function (ev) {
+        if (ev.target === gal || ev.target.closest('[data-tg-fecha]')) { gal.classList.remove('vis'); return; }
+        var b = ev.target.closest('[data-tg-usar]'); if (!b) return;
+        var id = b.getAttribute('data-tg-usar'); if (id === visual) { gal.classList.remove('vis'); return; }
+        localStorage.setItem('pub-visual', id); localStorage.setItem('pub-neon', id === 'padrao' ? '0' : '1');
+        location.reload();
+      });
+      gal.addEventListener('scroll', function () {}, true);
+    }
+    var i0 = Math.max(0, TEMAS.findIndex(function (t) { return t.id === visual; }));
+    gal.innerHTML = '<div class="tgCx"><div class="tgCab"><b>Temas</b><button type="button" class="tgX" data-tg-fecha aria-label="Fechar">✕</button></div>' +
+      '<div class="tgTrilho">' + TEMAS.map(function (t) {
+        var em = t.id === visual;
+        return '<div class="tgCard" data-id="' + t.id + '">' + previa(t) + '<h3>' + t.nome + (em ? ' <span class="tgSelo">em uso</span>' : '') + '</h3><p>' + t.sub + '</p>' +
+          '<button type="button" class="tgUsar' + (em ? ' em' : '') + '" data-tg-usar="' + t.id + '">' + (em ? 'Em uso' : 'Usar este tema') + '</button></div>';
+      }).join('') + '</div><div class="tgPontos">' + TEMAS.map(function (t, i) { return '<i class="' + (i === i0 ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+      '<p class="tgDica">Arraste pro lado pra ver os outros. Mais temas chegando.</p></div>';
+    var tr = gal.querySelector('.tgTrilho'), pts = gal.querySelectorAll('.tgPontos i');
+    tr.addEventListener('scroll', function () { var k = Math.round(tr.scrollLeft / (tr.firstChild.offsetWidth + 14)); pts.forEach(function (p, j) { p.classList.toggle('on', j === k); }); });
+    gal.classList.add('vis');
+    setTimeout(function () { var c = tr.children[i0]; if (c) tr.scrollLeft = c.offsetLeft - (tr.clientWidth - c.offsetWidth) / 2; }, 30);
+  }
+  if (bt) bt.onclick = abrirGaleria;
+  window.voltTemas = abrirGaleria;
 
   // "N" anda na borda da tela conforme o mapa gira (norte do radar)
   function norteGira() {
