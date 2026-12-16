@@ -13,11 +13,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v42">
+<meta name="versao" content="meu-v43">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
-(function(){try{var h=document.documentElement,q=location.search;if(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q))h.classList.add('leve');
+(function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
 /* APK: o WebView não fala sozinho; a voz vai pro TextToSpeech do Android pela ponte */
 if(window.Nativo&&typeof Nativo.falar==='function'){var fala={pending:false,paused:false,speak:function(u){try{Nativo.falar(String(u&&u.text||''))}catch(e){}},cancel:function(){try{Nativo.calar()}catch(e){}},pause:function(){},resume:function(){},getVoices:function(){return[]},addEventListener:function(){},removeEventListener:function(){}};
 Object.defineProperty(fala,'speaking',{get:function(){try{return typeof Nativo.falando==='function'&&!!Nativo.falando()}catch(e){return false}}});
@@ -872,10 +872,13 @@ html body #btnTemaRota.lg.lg-aceso{ transform: scale(1.07); }
 
 /* folhas flutuando (iOS 26: a folha descola da borda e vira um cartão de vidro) */
 @media (max-width:759px){
-  #painelInicio.lg, #folha.lg{
+  #folha.lg{
     left:calc(var(--sl) + 8px); right:calc(var(--sr) + 8px); bottom:calc(var(--sb) + 8px);
     border-radius:36px; border-bottom:1px solid transparent;
   }
+  /* v43 (Bruno 15/12, print do iPhone): o cartão "Bora rodar" fica COLADO embaixo, de ponta a ponta (antes flutuava e
+     somava a área da barrinha do iPhone duas vezes: o texto ficava no alto, com um vão e o mapa aparecendo por baixo) */
+  #painelInicio.lg{ left:0; right:0; bottom:0; border-radius:30px 30px 0 0; border-bottom:0; }
   #folha.lg{ max-height:calc(100% - var(--st) - 124px); }
   #viagensCx.lg, .modalCx.lg{ margin:0 8px calc(var(--sb) + 8px); width:calc(100% - 16px); border-radius:36px; border-bottom:1px solid transparent; }
 }
@@ -1483,18 +1486,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=42"></script>
-<script src="rotas.js?v=42"></script>
-<script src="areas.js?v=42"></script>
-<script src="lugares.js?v=42"></script>
-<script src="ciclovias.js?v=42"></script>
-<script src="alagamentos.js?v=42"></script>
-<script src="perigos.js?v=42"></script>
-<script src="cadeado.js?v=42"></script>
-<script src="nucleo.js?v=42"></script>
+<script src="dados.js?v=43"></script>
+<script src="rotas.js?v=43"></script>
+<script src="areas.js?v=43"></script>
+<script src="lugares.js?v=43"></script>
+<script src="ciclovias.js?v=43"></script>
+<script src="alagamentos.js?v=43"></script>
+<script src="perigos.js?v=43"></script>
+<script src="cadeado.js?v=43"></script>
+<script src="nucleo.js?v=43"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=42"></script>
+<script src="sync.js?v=43"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -4425,7 +4428,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v42';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v43';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4717,7 +4720,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=42">
-<script src="neon.js?v=42"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=43">
+<script src="neon.js?v=43"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
