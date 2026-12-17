@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v49">
+<meta name="versao" content="novo-v50">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -1501,17 +1501,17 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=49"></script>
-<script src="rotas.js?v=49"></script>
-<script src="areas.js?v=49"></script>
-<script src="lugares.js?v=49"></script>
-<script src="ciclovias.js?v=49"></script>
-<script src="alagamentos.js?v=49"></script>
-<script src="perigos.js?v=49"></script>
-<script src="nucleo.js?v=49"></script>
+<script src="dados.js?v=50"></script>
+<script src="rotas.js?v=50"></script>
+<script src="areas.js?v=50"></script>
+<script src="lugares.js?v=50"></script>
+<script src="ciclovias.js?v=50"></script>
+<script src="alagamentos.js?v=50"></script>
+<script src="perigos.js?v=50"></script>
+<script src="nucleo.js?v=50"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=49"></script>
+<script src="sync.js?v=50"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2029,6 +2029,7 @@ body.buscando #simBarra{display:none}
   $('btnCentro').addEventListener('click', function () {
     if (!temPartida) { if (!pedirGps()) toast(gps.estado === 'fora' ? 'Você está fora da área do mapa' : 'Ainda não sei onde você está', 'aviso'); return; }
     map.easeTo({ center: ll(PARTIDA.p), zoom: 15, pitch: 0, bearing: 0, duration: reduz ? 0 : 700 });
+    gps.seguindo = true;
   });
 
   // ---------- 2. ROTA ----------
@@ -3272,6 +3273,12 @@ body.buscando #simBarra{display:none}
     try { b.scrollIntoView({ block: 'nearest', behavior: reduz ? 'auto' : 'smooth' }); } catch (err) {}
   }
   function pararLocalizar() { if (gps.watch) { try { gps.watch.parar(); } catch (err) {} gps.watch = null; } }
+  // v50: no iPhone o GPS do site para quando a tela apaga ou você troca de app, e não volta sozinho. Ao voltar pro app
+  // (ou se o GPS ficar 15 s sem mandar nada na tela inicial), o app desliga e religa a escuta do GPS.
+  function religarGps() { if (temSim || nav || !gps.watch) return; pararLocalizar(); retomarLocalizar(); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') religarGps(); });
+  window.addEventListener('pageshow', religarGps);
+  setInterval(function () { if (!document.hidden && !nav && gps.watch && gps.estado === 'ok' && gps.ultimo && Date.now() - gps.ultimo > 15000) { gps.ultimo = Date.now(); religarGps(); } }, 5000);
   function retomarLocalizar() {
     if (temSim || gps.watch || nav) return;
     if (gps.estado === 'ok' || gps.estado === 'procurando' || gps.estado === 'fora' || gps.estado === 'falha') gps.watch = N.localizar(aoLocalizar, aoErroGps);
@@ -3302,9 +3309,14 @@ body.buscando #simBarra{display:none}
     mostrarEu();
     eu.setLngLat(ll(g.p));
     if (antes !== 'ok') pintarGps();
-    if (gps.primeira) {                                          // só a primeira posição centraliza o mapa; depois o marcador anda e o mapa fica onde a pessoa deixou
-      gps.primeira = false;
+    gps.ultimo = Date.now();
+    if (gps.primeira) {
+      gps.primeira = false; gps.seguindo = true;
       if (E.tela === 'inicio') { try { map.easeTo({ center: ll(g.p), zoom: 15, duration: reduz ? 0 : 800 }); } catch (err) {} }
+    } else if (gps.seguindo && E.tela === 'inicio' && !document.body.classList.contains('buscando')) {
+      // v50 (Bruno 16/12: "andei com o app aberto sem rota e ele ficou onde eu estava"): o mapa segue você na tela inicial,
+      // até você arrastar o mapa com o dedo; o botão de localização volta a seguir.
+      try { map.easeTo({ center: ll(g.p), duration: reduz ? 0 : 600 }); } catch (err) {}
     }
   }
   function aoErroGps(c) {
@@ -3668,6 +3680,7 @@ body.buscando #simBarra{display:none}
 
   // a pessoa mexeu no mapa durante a navegação: solta a câmera e oferece voltar
   function soltar(ev) {
+    if (!nav && ev && ev.originalEvent && ev.type === 'dragstart') gps.seguindo = false;   // v50: arrastou na tela inicial = para de seguir
     if (!nav || nav.livre || !ev || !ev.originalEvent) return;
     nav.livre = true; $('btnRecentrar').hidden = false;
   }
@@ -4458,7 +4471,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v49';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v50';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4750,7 +4763,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=49">
-<script src="neon.js?v=49"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=50">
+<script src="neon.js?v=50"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
