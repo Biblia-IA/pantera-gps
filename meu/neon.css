@@ -19,7 +19,7 @@
 /* painéis com um véu de pôr do sol bem leve no topo */
 :root[data-neon] .vidro{background:linear-gradient(180deg,rgba(255,62,154,.10),rgba(30,14,52,0) 60%),var(--vidro)!important;border:1px solid rgba(255,160,220,.16)}
 /* caixas pretas, cantos quase retos, letra condensada em caixa alta nos títulos */
-:root[data-neon] .vidro{border-radius:5px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--vidro)!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}
+:root[data-neon] .vidro{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--vidro)!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}
 :root[data-neon] body{font-family:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}
 :root[data-neon] h1,:root[data-neon] h2,:root[data-neon] .rotulo{text-transform:uppercase;letter-spacing:.04em;font-weight:800}
 
@@ -190,3 +190,11 @@ html:root[data-doom] .lg, html:root[data-doom] .lg[data-lg="claro"], html:root[d
 /* v48 (Bruno: "não aparece meu ícone de localização"): no modo jogo a bolinha some e a seta só aparecia navegando.
    Agora o marcador do tema (seta branca no GTA 6, imagem no Doom) aparece também fora da navegação. */
 :root[data-neon] .eu .seta{display:block}
+
+/* v49 (Bruno 16/12: "no GTA e no Destino fica quadrado, dá impressão ruim"): os cartões de vidro voltam a ter os cantos
+   redondos do tema original. O resto do visual do modo jogo continua. */
+:root[data-neon] #buscaBox{border-radius:22px!important}
+:root[data-neon] #painelInicio{border-radius:30px 30px 0 0!important}
+:root[data-neon] #faixa{border-radius:22px!important}
+:root[data-neon] #barra, :root[data-neon] .alerta, :root[data-neon] #rotaDP{border-radius:22px!important}
+:root[data-neon] .modalCx{border-radius:30px 30px 0 0!important}
