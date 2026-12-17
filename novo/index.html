@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v48">
+<meta name="versao" content="novo-v49">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -1217,6 +1217,18 @@ body.buscando #simBarra{display:none}
 #simBarra b{text-align:center;font-size:8px;letter-spacing:1px;color:#fff}
 #simBarra button{border:0;border-radius:9px;padding:6px 7px;font:800 11px system-ui;background:#fff;color:#1A0F2E;text-align:left}
 #simBarra button[data-s="voltar"]{background:#1A0F2E;color:#fff}
+#ajudaPop{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(5,7,12,.5);opacity:0;transition:opacity .2s}
+#ajudaPop.vis{opacity:1}
+#ajudaPop .apCx{width:min(360px,100%);background:var(--vidro-solido);color:var(--txt);border:1px solid var(--linha2);border-radius:26px;padding:20px 18px 16px;box-shadow:0 24px 60px rgba(0,0,0,.5);transform:scale(.94);transition:transform .22s}
+#ajudaPop.vis .apCx{transform:none}
+#ajudaPop b{display:block;font-size:18px;font-weight:900;margin-bottom:8px}
+#ajudaPop p{margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--txt2)}
+#ajudaPop .primario{width:100%;height:50px;border-radius:16px}
+#menu .item[data-ajuda] > span:first-of-type{text-decoration:underline dotted;text-decoration-color:var(--linha2);text-underline-offset:4px}
+/* v49 (Bruno): a luz verde em volta do logo do "Bora rodar" pulsa bem devagar */
+@keyframes seloPulsa{0%,100%{box-shadow:0 0 14px var(--neon-sombra)}50%{box-shadow:0 0 30px var(--neon-sombra),0 0 4px var(--neon-sombra)}}
+.ola .selo{animation:seloPulsa 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.ola .selo{animation:none}}
 #alertaBts{display:flex;gap:10px;margin-top:16px;pointer-events:auto}
 #alertaBts[hidden]{display:none}
 #alertaBts button{flex:1;min-height:58px;border-radius:18px;border:0;font:800 16px/1.15 inherit;color:#0C1400;background:var(--neon,#C6FF3A)}
@@ -1266,14 +1278,14 @@ body.buscando #simBarra{display:none}
       <button id="mRelatos" class="item toque" type="button"><i data-ic="transito"></i><span>Meus avisos</span><em id="mRelatosN"></em><i data-ic="seta" class="fim"></i></button>
       <button id="mTema" class="item toque" type="button"><i id="mTemaIc" class="ic"></i><span>Tema</span><em id="mTemaV"></em></button>
       <button id="mNeon" class="item toque" type="button"><i data-ic="raio"></i><span>Temas</span><em id="mNeonV"></em><i data-ic="seta" class="fim"></i></button>
-      <button id="mIcone" class="item toque" type="button"><i data-ic="raio"></i><span>Ícone do app<small>No iPhone, só muda ao adicionar o atalho de novo.</small></span><em id="mIconeV"></em></button>
+      <button id="mIcone" data-ajuda-tit="Ícone do app" data-ajuda="Escolhe o ícone do Volt: o Padrão ou o do tema (neon no GTA 6, cromo no Doom). No iPhone, o ícone da tela de início só muda quando você adiciona o atalho de novo: Safari → Compartilhar → Adicionar à Tela de Início. Pra trocar, toque no valor à direita." class="item toque" type="button"><i data-ic="raio"></i><span>Ícone do app</span><em id="mIconeV"></em></button>
       <button id="mVoz" class="item toque" type="button" role="switch" aria-checked="false"><i id="mVozIc" class="ic"></i><span>Voz</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
-      <button id="mVozTempo" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="relogio"></i><span>Avisos de voz pelo tempo<small>Avisa as curvas pelos segundos até elas, na sua velocidade.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
-      <button id="mEco" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="eco"></i><span>Economia de energia<small>Tela preta: gasta menos bateria em celular OLED.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mVozTempo" data-ajuda-tit="Avisos de voz pelo tempo" data-ajuda="Em vez de avisar a curva pela distância (&quot;em 200 metros&quot;), a voz avisa pelo tempo que falta até ela, na sua velocidade: mais cedo quando você está rápido, mais tarde quando está devagar. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="relogio"></i><span>Avisos de voz pelo tempo</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mEco" data-ajuda-tit="Economia de energia" data-ajuda="Deixa o fundo do app preto de verdade e tira os efeitos de vidro e brilho. Em celular com tela OLED, como o iPhone, o preto apaga os pontos da tela e gasta menos bateria. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="eco"></i><span>Economia de energia</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mAlag" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="chuva"></i><span>Desviar de alagamentos quando chover</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
-      <button id="mVelLim" class="item toque" type="button"><i data-ic="alerta"></i><span>Avisar acima de<small>O velocímetro fica vermelho e a voz avisa (no máximo 1 vez por minuto).</small></span><em id="mVelLimV"></em></button>
-      <button id="mGravar" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste<small>Só pra testes: grava o caminho pra ajustar a seta.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
-      <button id="mAvisosPub" class="item toque" type="button" role="switch" aria-checked="false" hidden><i data-ic="transito"></i><span>Compartilhar avisos com outros<small>O que você marca aparece pra outros por 30 dias, sem seu nome.</small></span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mVelLim" data-ajuda-tit="Avisar acima de" data-ajuda="Escolha uma velocidade-limite. Quando você passar dela, o velocímetro fica vermelho e a voz avisa, no máximo uma vez por minuto pra não encher. Pra escolher, toque no valor à direita." class="item toque" type="button"><i data-ic="alerta"></i><span>Avisar acima de</span><em id="mVelLimV"></em></button>
+      <button id="mGravar" data-ajuda-tit="Gravar rolê de teste" data-ajuda="Grava o caminho do GPS durante a navegação pra gente ajustar a seta e as rotas. A gravação vai pro servidor do Volt sem os 150 m do começo e do fim, então a porta de casa não sai do celular. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mAvisosPub" data-ajuda-tit="Compartilhar avisos com outros" data-ajuda="Os avisos que você marca (buraco, trânsito, contramão, interditado) aparecem pra outros usuários do Volt por 30 dias, com o ponto aproximado e sem o seu nome. Desligado, nada sai do seu celular. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false" hidden><i data-ic="transito"></i><span>Compartilhar avisos com outros</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mEnviar" class="item toque" type="button" hidden><i data-ic="envia"></i><span>Enviar teste</span><em id="mEnviarV"></em></button>
       <button id="mPriv" class="item toque" type="button"><i data-ic="cadeado"></i><span>Privacidade</span><em id="mPrivV"></em><i data-ic="seta" class="fim"></i></button>
       <button id="mSobre" class="item toque" type="button"><i data-ic="info"></i><span>Sobre</span><i data-ic="seta" class="fim"></i></button>
@@ -1489,17 +1501,17 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=48"></script>
-<script src="rotas.js?v=48"></script>
-<script src="areas.js?v=48"></script>
-<script src="lugares.js?v=48"></script>
-<script src="ciclovias.js?v=48"></script>
-<script src="alagamentos.js?v=48"></script>
-<script src="perigos.js?v=48"></script>
-<script src="nucleo.js?v=48"></script>
+<script src="dados.js?v=49"></script>
+<script src="rotas.js?v=49"></script>
+<script src="areas.js?v=49"></script>
+<script src="lugares.js?v=49"></script>
+<script src="ciclovias.js?v=49"></script>
+<script src="alagamentos.js?v=49"></script>
+<script src="perigos.js?v=49"></script>
+<script src="nucleo.js?v=49"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=48"></script>
+<script src="sync.js?v=49"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -4061,6 +4073,22 @@ body.buscando #simBarra{display:none}
   }
   setInterval(conferirAlertas, 1500);
 
+  // v49 (Bruno 16/12: "tá muito poluído"): os itens do menu não têm mais o texto pequeno. Tocar no NOME abre uma janelinha
+  // explicando; o interruptor ou o valor à direita continuam fazendo a ação.
+  var ajudaCx = document.createElement('div'); ajudaCx.id = 'ajudaPop'; ajudaCx.setAttribute('role', 'dialog'); ajudaCx.setAttribute('aria-modal', 'true'); ajudaCx.hidden = true;
+  ajudaCx.innerHTML = '<div class="apCx"><b id="ajudaTit"></b><p id="ajudaTx"></p><button type="button" class="primario toque" id="ajudaOk">Entendi</button></div>';
+  document.body.appendChild(ajudaCx);
+  var fecharAjuda = function () { ajudaCx.classList.remove('vis'); setTimeout(function () { ajudaCx.hidden = true; }, 220); };
+  $('ajudaOk').addEventListener('click', fecharAjuda);
+  ajudaCx.addEventListener('click', function (ev) { if (ev.target === ajudaCx) fecharAjuda(); });
+  $('menu').addEventListener('click', function (ev) {
+    var it = ev.target.closest('.item[data-ajuda]'); if (!it) return;
+    if (ev.target.closest('.chave, em')) return;                     // o lado direito faz a ação
+    ev.preventDefault(); ev.stopImmediatePropagation();
+    $('ajudaTit').textContent = it.getAttribute('data-ajuda-tit'); $('ajudaTx').textContent = it.getAttribute('data-ajuda');
+    ajudaCx.hidden = false; void ajudaCx.offsetWidth; ajudaCx.classList.add('vis');
+  }, true);
+
   // v40 (Bruno 15/12: "deixa de fato como um simulador"): com ?sim aparece uma barra de simulador no topo pra testar sem sair
   // de casa: Voltar (sai da tela atual), placas de alerta (contramão, buraco, trânsito, interditado) e o cartão recolhido.
   if (temSim) {
@@ -4430,7 +4458,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v48';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v49';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4722,7 +4750,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=48">
-<script src="neon.js?v=48"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=49">
+<script src="neon.js?v=49"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
