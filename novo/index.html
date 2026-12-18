@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v52">
+<meta name="versao" content="novo-v53">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -560,6 +560,15 @@ body.limpo:not(.rotaMais) #btnAvisos,body.limpo:not(.rotaMais) #dobraAvisos,body
 body.limpo #painelInicio .dica,body.limpo #painelInicio .rodape{display:none}
 body.limpo:not(.tempoMais) #tHoras{display:none}body.limpo #tempoBox{cursor:pointer}
 body.limpo #telaRota .painel .dado small{font-size:11px}
+/* v53: onde a scooter ficou parada */
+.parada{display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.parada .pIc{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:#fff;border:3px solid var(--neon);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.parada .pIc img{display:block;width:44px;height:44px;object-fit:contain}
+.parada .pPonta{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:9px solid var(--neon);margin-top:-1px}
+.parada .pBolha{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px;border-radius:16px;background:var(--vidro-solido,#fff);border:1px solid var(--linha2);box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap;color:var(--txt)}
+.parada .pBolha[hidden]{display:none}
+.parada .pBolha b{font-size:14px}.parada .pBolha small{font-size:12px;color:var(--txt2)}
+.parada .pTirar{margin-top:6px;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--linha2);background:var(--sup2);color:var(--txt);font-weight:800;font-size:12.5px}
 /* v52: item do menu "Em breve" */
 #menu .item.emBreve{opacity:.45;filter:grayscale(1)}
 #menu .item.emBreve>em,#menu .item.emBreve .chave{display:none}
@@ -1564,17 +1573,17 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=52"></script>
-<script src="rotas.js?v=52"></script>
-<script src="areas.js?v=52"></script>
-<script src="lugares.js?v=52"></script>
-<script src="ciclovias.js?v=52"></script>
-<script src="alagamentos.js?v=52"></script>
-<script src="perigos.js?v=52"></script>
-<script src="nucleo.js?v=52"></script>
+<script src="dados.js?v=53"></script>
+<script src="rotas.js?v=53"></script>
+<script src="areas.js?v=53"></script>
+<script src="lugares.js?v=53"></script>
+<script src="ciclovias.js?v=53"></script>
+<script src="alagamentos.js?v=53"></script>
+<script src="perigos.js?v=53"></script>
+<script src="nucleo.js?v=53"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=52"></script>
+<script src="sync.js?v=53"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1875,6 +1884,33 @@ body.buscando #simBarra{display:none}
   var elOrig = document.createElement('div');
   elOrig.className = 'orig';
   var orig = new maplibregl.Marker({ element: elOrig }), origNoMapa = false;   // de onde a rota sai, quando não é da minha localização
+  // v53 (Bruno 17/12): "onde deixei a scooter". Ao Encerrar (corrida ou corrida livre) o app marca o último ponto do GPS
+  // com o desenho da scooter (estilo Pantera). Some quando começa outra corrida ou no "Tirar marca". Só na versão pessoal.
+  var PARADA_CH = 'pub-parada', PARADA_ON = TEM_BANCO || temSim;
+  var elParada = document.createElement('div');
+  elParada.className = 'parada';
+  elParada.innerHTML = '<div class="pBolha" hidden><b>Scooter aqui</b><small class="pQuando"></small><button type="button" class="toque pTirar">Tirar marca</button></div>' +
+    '<button type="button" class="pIc toque" aria-label="Onde a scooter ficou parada"><img src="scooter-parada.png" alt="" width="44" height="44"></button><span class="pPonta"></span>';
+  var paradaMk = new maplibregl.Marker({ element: elParada, anchor: 'bottom' }), paradaNoMapa = false;
+  function paradaLer() { try { var v = JSON.parse(guarda(PARADA_CH) || 'null'); return v && v.p && v.p.length === 2 ? v : null; } catch (err) { return null; } }
+  function paradaHa(iso) {
+    var min = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+    if (min < 1) return 'agora há pouco'; if (min < 60) return 'há ' + min + ' min';
+    var h = Math.floor(min / 60); if (h < 24) return 'há ' + h + ' h' + (min % 60 ? ' ' + (min % 60) + ' min' : '');
+    var d = new Date(iso); return 'desde ' + ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' às ' + ('0' + d.getHours()).slice(-2) + 'h' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function paradaMostrar() {
+    var v = PARADA_ON ? paradaLer() : null;
+    if (!v) { if (paradaNoMapa) { paradaMk.remove(); paradaNoMapa = false; } return; }
+    elParada.querySelector('.pQuando').textContent = paradaHa(v.quando);
+    paradaMk.setLngLat(ll(v.p)); if (!paradaNoMapa) { paradaMk.addTo(map); paradaNoMapa = true; }
+  }
+  function paradaSalvar(p) { if (!PARADA_ON || !p) return; grava(PARADA_CH, JSON.stringify({ p: [+p[0].toFixed(6), +p[1].toFixed(6)], quando: new Date().toISOString() })); elParada.querySelector('.pBolha').hidden = true; paradaMostrar(); }
+  function paradaTirar() { try { localStorage.removeItem(PARADA_CH); } catch (err) {} elParada.querySelector('.pBolha').hidden = true; paradaMostrar(); }
+  elParada.querySelector('.pIc').addEventListener('click', function (ev) { ev.stopPropagation(); var b = elParada.querySelector('.pBolha'); var v = paradaLer(); if (v) elParada.querySelector('.pQuando').textContent = paradaHa(v.quando); b.hidden = !b.hidden; });
+  elParada.querySelector('.pTirar').addEventListener('click', function (ev) { ev.stopPropagation(); paradaTirar(); toast('Marca da scooter tirada'); });
+  setInterval(function () { if (paradaNoMapa) { var v = paradaLer(); if (v) elParada.querySelector('.pQuando').textContent = paradaHa(v.quando); } }, 30000);
+  paradaMostrar();
 
   function fonte(id, dados) { var s = pronto && map.getSource(id); if (s) s.setData(dados); }
 
@@ -2743,6 +2779,7 @@ body.buscando #simBarra{display:none}
     var r = rotaAtual(); if (!r || nav) return;
     if (!ORIGEM && !temPartida && !simulando()) { pedirGps(); return; }
     if (livre) livreEncerrar(true);                              // v51: começou uma rota no meio da corrida livre: a livre fecha e grava
+    if (!ORIGEM) paradaTirar();                               // v53: pegou a scooter: a marca de "parada" some
     cancelarCalc(); alvo = opAtual(); pintarModo();
     if (vozSalva === null) { vozSalva = '1'; E.som = true; grava('pub-voz', '1'); renderSom(); }   // padrão: voz ligada a partir do 1º Iniciar
     travarTela();
@@ -3248,6 +3285,7 @@ body.buscando #simBarra{display:none}
     abrirModal('livreCx', false);
     if (nav || livre) return;
     var ini = Date.now(), sim = !!temSim;
+    paradaTirar();
     livre = { ini: ini, garupa: livreGar, sim: sim, vMax: 0, ult: null,
       viagem: N.historico.viagem({ partes: [], m: 0 }, { destino: 'Corrida livre', garupa: livreGar, transito: false, simulada: sim, grupo: new Date(ini).toISOString() }) };
     E.garupa = livreGar; alvo = opAtual();
@@ -3303,6 +3341,7 @@ body.buscando #simBarra{display:none}
     $('btnEnviarTeste').hidden = true;
     $('chegouTitulo').textContent = 'Corrida livre encerrada';
     var parou = L.ult ? ondeParou(L.ult) : null;
+    if (L.ult) { try { paradaSalvar(L.ult); } catch (err) {} }
     $('chegouNome').textContent = parou ? 'Parou em ' + parou : (L.garupa ? 'Com garupa' : 'Sozinho');
     $('chegouKm').textContent = N.km(kmT * 1000);
     $('chegouTempo').textContent = tempoTxt(seg);
@@ -3348,6 +3387,7 @@ body.buscando #simBarra{display:none}
     var aqui = nav.pos || (temPartida ? PARTIDA.p : null);
     var kmAteAqui = kmFeito();
     var reg = fecharViagem(!encerrou), kmT = reg ? nav.kmAnt : (encerrou ? kmAteAqui : r.m / 1000);
+    if (encerrou && !previa) { try { paradaSalvar((nav.real && PARTIDA && PARTIDA.p) || aqui); } catch (err) {} }
     var gravou = gravFechar(true);
     var bt = nav.bat, real = !!nav.real, vMax = !previa ? (nav.vMax || 0) : 0;
     if (real && vMax) { try { var rec = JSON.parse(guarda('pub-vel-max') || 'null'); if (!rec || vMax > rec.kmh) grava('pub-vel-max', JSON.stringify({ kmh: Math.round(vMax), quando: new Date().toISOString() })); } catch (err) {} }
@@ -4679,7 +4719,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v52';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v53';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4971,7 +5011,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=52">
-<script src="neon.js?v=52"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=53">
+<script src="neon.js?v=53"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
