@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v50">
+<meta name="versao" content="meu-v51">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -373,6 +373,7 @@ body.miniNav #faixa,body.miniNav #navBaixo,body.miniNav #perigo,body.miniNav #te
 #navBaixo .lado>*{pointer-events:auto}
 .flut{height:50px;min-width:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-weight:700;font-size:14px}
 #btnSom{padding:0;color:var(--neon-txt)}
+#btnMenuNav{padding:0}
 #btnSom[aria-pressed="false"]{color:var(--mudo)}
 #btnRecentrar{color:var(--ciano)}
 /* quatro avisos lado a lado: ícone em cima, nome embaixo (cabe em 360 px) */
@@ -551,7 +552,28 @@ body[data-tela="nav"] .eu .ponto{display:none}
 #cargaBarras{margin-top:10px}
 #cargaModo{display:flex;gap:6px}#cargaModo button{flex:1;height:44px;border-radius:22px;font-weight:800;font-size:13.5px;background:var(--sup2);border:1px solid var(--linha2);color:var(--txt)}
 #cargaModo button[aria-checked="true"]{background:var(--neon);color:var(--neon-tinta);border-color:transparent}
-#iniBat{margin-top:8px;height:34px;padding:0 14px;border-radius:17px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+#iniBat,#iniLivre{margin-top:8px;height:34px;padding:0 14px;border-radius:17px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+/* v51 layout "clean" (padrão; ?completo mostra o antigo): o essencial na frente, o resto atrás de um toque */
+#btnMaisRota{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin:2px 0 8px;background:none;border:0;color:var(--txt2);font-weight:700;font-size:14px}
+#btnMaisRota .seta{transition:transform .25s}#btnMaisRota[aria-expanded="true"] .seta{transform:rotate(180deg)}
+body.limpo:not(.rotaMais) #btnVerMapa,body.limpo:not(.rotaMais) #rotaTempo,body.limpo:not(.rotaMais) #bat,body.limpo:not(.rotaMais) #legSubidas,
+body.limpo:not(.rotaMais) #btnAvisos,body.limpo:not(.rotaMais) #dobraAvisos,body.limpo:not(.rotaMais) #tranquilo{display:none!important}
+body.limpo #painelInicio .dica,body.limpo #painelInicio .rodape{display:none}
+body.limpo:not(.tempoMais) #tHoras{display:none}body.limpo #tempoBox{cursor:pointer}
+body.limpo #telaRota .painel .dado small{font-size:11px}
+#painelInicio .iniAcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
+#painelInicio .iniAcoes button{margin:0;width:100%;justify-content:center;height:40px;border-radius:20px}
+/* v51: corrida livre (sem destino) */
+#livreBar{position:fixed;left:50%;top:calc(var(--st,0px) + 128px);z-index:40;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:26px;white-space:nowrap}
+#livreBar[hidden]{display:none}
+#livreBar .pto{width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 rgba(255,59,48,.6);animation:livrePulso 1.6s infinite}
+@keyframes livrePulso{70%{box-shadow:0 0 0 8px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+#livreBar .nums{display:flex;gap:12px;font-weight:800;font-size:15px}
+#livreBar .nums small{font-weight:600;font-size:11px;opacity:.7;margin-left:2px}
+#livreFim{height:38px;padding:0 16px;border-radius:19px;font-weight:800;font-size:14px;background:var(--neon);color:var(--neon-tinta);border:0}
+#livreModo{display:flex;gap:6px}#livreModo button{flex:1;height:48px;border-radius:24px;font-weight:800;font-size:14px;background:var(--sup2);border:1px solid var(--linha2);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#livreModo button[aria-checked="true"]{background:var(--neon);color:var(--neon-tinta);border-color:transparent}
+#livreBts{display:flex;gap:8px;margin-top:14px}#livreBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
 #cargaOdo{font-size:22px}
 .cargaRot{margin:14px 2px 6px;font-size:13px;font-weight:700;color:var(--txt2)}
 #nomeBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
@@ -669,6 +691,12 @@ body[data-tela="nav"].comPerigo #toast{top:calc(var(--st) + 176px)}
 #pergunta .pBts{display:flex;gap:6px;flex:none}
 #pergunta .pBts button{height:44px;min-width:50px;padding:0 10px;border-radius:22px;background:var(--sup2);border:1px solid var(--linha2);font-weight:800;font-size:13px}
 #pergunta .pBts button[data-r="sim"]{background:var(--neon-suave);border-color:var(--neon-borda);color:var(--neon-txt)}
+/* v51 (Bruno 17/12): pergunta do aviso em destaque, no verde neon da Volt; só Sim e Não ("Já era" saiu) */
+#pergunta{background:var(--neon)!important;border-color:transparent!important;box-shadow:0 8px 24px var(--neon-sombra,rgba(0,0,0,.3))!important;padding:7px 7px 7px 16px}
+#pergunta #perguntaTx{color:var(--neon-tinta);font-size:14px}
+#pergunta .pBts button{min-width:64px;font-size:14px}
+#pergunta .pBts button[data-r="sim"]{background:var(--neon-tinta);border-color:transparent;color:var(--neon)}
+#pergunta .pBts button[data-r="nao"]{background:rgba(255,255,255,.55);border-color:transparent;color:var(--neon-tinta)}
 /* v26: 1ª marcação de aviso: "fica público?" (uma vez só; some sozinho e pergunta de novo na próxima, sem mandar nada) */
 #avisoPub{position:absolute;z-index:7;left:0;right:0;top:calc(var(--st) + 236px);width:max-content;max-width:min(460px,calc(100% - var(--sl) - var(--sr) - 28px));margin:0 auto;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 14px;border-radius:22px;
   background:var(--vidro-solido);border:1px solid var(--linha2);box-shadow:0 6px 18px rgba(0,0,0,.3);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-6px);transition:opacity .18s ease,transform .24s var(--mola),visibility 0s linear .24s}
@@ -1061,9 +1089,9 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <span class="marca">Volt</span>
         <h1>Bora rodar?</h1>
         <p id="ondeLinha" role="status"></p>
-        <button id="iniBat" class="btVazio toque" type="button"><i data-ic="raio"></i>Registrar bateria</button>
       </div>
     </div>
+    <div class="iniAcoes"><button id="iniLivre" class="btVazio toque" type="button"><i data-ic="play"></i>Corrida livre</button><button id="iniBat" class="btVazio toque" type="button"><i data-ic="raio"></i>Registrar bateria</button></div>
     <div id="tempoBox" role="status" aria-live="polite" hidden>
       <div class="tAgora"><i id="tIc" class="ic"></i><b id="tTemp" class="num"></b><div class="tTxt"><b id="tDesc"></b><small id="tResumo"></small></div></div>
       <div id="tHoras" aria-label="Próximas horas"></div>
@@ -1139,6 +1167,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <div class="dobra fechada" id="dobraAvisos"><div><ul id="avisos"></ul></div></div>
         <p id="tranquilo" hidden><i data-ic="check"></i>Caminho tranquilo: sem avenida movimentada nem subida forte.</p>
       </div></div>
+      <button id="btnMaisRota" class="toque" type="button" aria-expanded="false" hidden><span id="btnMaisRotaTx">Mais detalhes</span><i data-ic="chevron" class="seta"></i></button>
       <button id="btnIniciar" class="primario toque" type="button"><i data-ic="raio"></i>Iniciar</button>
       <button id="btnDaqui" class="secundario toque" type="button" hidden><i data-ic="alvo"></i>Navegar daqui</button>
     </div>
@@ -1162,7 +1191,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     <div class="iGrande"><small id="ilhaRua"></small><svg class="iPrev" id="ilhaPrev" viewBox="-100 -75 200 150" aria-hidden="true"></svg><span class="iDica">Toque pra voltar ao mapa · segure pra fechar o resumo</span></div>
   </div>
   <div id="perigo" role="status" aria-live="polite"><span class="pIc" id="perigoIc"></span><span class="pTx"><b id="perigoTit"></b><small id="perigoSub"></small></span></div>
-  <div id="pergunta" role="group" aria-label="Confirmar o aviso"><span id="perguntaTx"></span><div class="pBts"><button type="button" class="toque" data-r="sim">Sim</button><button type="button" class="toque" data-r="nao">Não</button><button type="button" class="toque" data-r="jaera">Já era</button></div></div>
+  <div id="pergunta" role="group" aria-label="Confirmar o aviso"><span id="perguntaTx"></span><div class="pBts"><button type="button" class="toque" data-r="sim">Sim</button><button type="button" class="toque" data-r="nao">Não</button></div></div>
   <div id="avisoPub" role="group" aria-label="Compartilhar o aviso"><span id="avisoPubTx">Esse aviso fica público (ponto aproximado, sem seu nome), por até 30 dias</span><div class="pBts"><button type="button" class="toque" data-r="sim">Ok</button><button type="button" class="toque" data-r="nao">Não enviar</button></div></div>
   <div id="navBaixo" class="entra baixo">
     <div class="lado">
@@ -1172,6 +1201,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       <button id="navTempo" class="flut vidro toque" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tempoPop" hidden></button>
       <button id="btnVersao" class="flut vidro toque" type="button" hidden>Versão nova · toque pra atualizar</button>
       <button id="btnRecentrar" class="flut vidro toque" type="button" aria-label="Voltar o mapa pra mim" hidden><i data-ic="alvo"></i><span>Voltar pra mim</span></button>
+      <button id="btnMenuNav" class="flut vidro toque" type="button" aria-label="Abrir o menu (a corrida continua)" aria-haspopup="dialog"><i data-ic="menu"></i></button>
       <button id="btnTemaNav" class="btnTema flut vidro toque" type="button"></button>
       <button id="btnSom" class="flut vidro toque" type="button" aria-pressed="false" aria-label="Voz desligada. Toque pra ligar"></button>
     </div>
@@ -1285,7 +1315,7 @@ body.buscando #simBarra{display:none}
       <button id="mEco" data-ajuda-tit="Economia de energia" data-ajuda="Deixa o fundo do app preto de verdade e tira os efeitos de vidro e brilho. Em celular com tela OLED, como o iPhone, o preto apaga os pontos da tela e gasta menos bateria. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="eco"></i><span>Economia de energia</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mAlag" class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="chuva"></i><span>Desviar de alagamentos quando chover</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mVelLim" data-ajuda-tit="Avisar acima de" data-ajuda="Escolha uma velocidade-limite. Quando você passar dela, o velocímetro fica vermelho e a voz avisa, no máximo uma vez por minuto pra não encher. Pra escolher, toque no valor à direita." class="item toque" type="button"><i data-ic="alerta"></i><span>Avisar acima de</span><em id="mVelLimV"></em></button>
-      <button id="mGravar" data-ajuda-tit="Gravar rolê de teste" data-ajuda="Grava o caminho do GPS durante a navegação pra gente ajustar a seta e as rotas. A gravação vai pro servidor do Volt sem os 150 m do começo e do fim, então a porta de casa não sai do celular. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
+      <button id="mGravar" data-ajuda-tit="Gravar rolê de teste" data-ajuda="Grava o caminho do GPS durante a navegação pra gente ajustar a seta e as rotas. A gravação vai inteira pro servidor do Volt (só a sua conta e o Jarvis leem), pra analisar e melhorar o app. Fica ligado por padrão. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false"><i data-ic="grava"></i><span>Gravar rolê de teste</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mAvisosPub" data-ajuda-tit="Compartilhar avisos com outros" data-ajuda="Os avisos que você marca (buraco, trânsito, contramão, interditado) aparecem pra outros usuários do Volt por 30 dias, com o ponto aproximado e sem o seu nome. Desligado, nada sai do seu celular. Pra ligar ou desligar, toque no botão à direita." class="item toque" type="button" role="switch" aria-checked="false" hidden><i data-ic="transito"></i><span>Compartilhar avisos com outros</span><span class="chave" aria-hidden="true"><i data-ic="raio"></i></span></button>
       <button id="mEnviar" class="item toque" type="button" hidden><i data-ic="envia"></i><span>Enviar teste</span><em id="mEnviarV"></em></button>
       <button id="mPriv" class="item toque" type="button"><i data-ic="cadeado"></i><span>Privacidade</span><em id="mPrivV"></em><i data-ic="seta" class="fim"></i></button>
@@ -1379,7 +1409,7 @@ body.buscando #simBarra{display:none}
       <p><b>O que o Volt guarda.</b> Seus lugares salvos, viagens, avisos, perfil e ajustes ficam <b>neste aparelho</b>. O Volt não tem cadastro com e-mail, telefone ou CPF.</p>
       <p><b>Localização.</b> Usada só enquanto o app está aberto, pra mostrar você no mapa e navegar. Ela só vai pro servidor do Volt (Supabase, em São Paulo) em dois casos, os dois opcionais:</p>
       <p><b>1. Avisos compartilhados</b> (Menu › Compartilhar avisos com outros; a 1ª marcação pergunta antes). Quando você marca buraco, trânsito, interditado, contramão, ou responde se um buraco ainda está lá, vão: o tipo, o <b>ponto aproximado</b> (arredondado a ~45 m), o nome da rua e <b>só o dia</b> (sem a hora). Não vão seu nome, sua velocidade, seu destino nem a hora. O aviso fica visível pra quem usa o Volt e é apagado do servidor depois de <b>30 dias</b>. Pra mandar, o app cria uma conta anônima no servidor (sem e-mail nem telefone; o servidor registra data e IP da criação). Desligado, nada sai e nenhuma conta é criada.</p>
-      <p><b>2. Rolês gravados e sincronização</b> (só na versão pessoal, se ligados). Perfil, salvos e viagens vão embaralhados; os ajustes do app e o caminho do rolê gravado (sem os 150 m das pontas) vão legíveis.</p>
+      <p><b>2. Rolês gravados e sincronização</b> (só na versão pessoal, se ligados). Perfil, salvos e viagens vão embaralhados; os ajustes do app e o caminho do rolê gravado (inteiro) vão legíveis.</p>
       <p>Pra ver os avisos dos outros, o app só baixa a lista pública; isso não cria conta nem manda sua localização.</p>
       <p><b>Serviços de terceiros.</b> A busca de endereço manda o texto que você digita (Photon/OpenStreetMap e, quando ligada, Google Places). O tempo vem do Open-Meteo, com a coordenada arredondada a cerca de 1 km. O mapa vem do OpenStreetMap.</p>
       <p><b>Sincronização (opcional).</b> Se ligada, seus dados vão <b>embaralhados no seu aparelho</b> pra um servidor em São Paulo (Supabase), numa conta anônima. Só o código de recuperação abre; nem o Volt consegue ler. Você pode apagar tudo do servidor em Menu › Sincronização; o "Apagar meus dados do servidor" de lá também apaga os seus avisos compartilhados.</p>
@@ -1416,6 +1446,14 @@ body.buscando #simBarra{display:none}
 .autLista{list-style:none;margin:0 0 14px;padding:0}.autLista li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--linha);font-size:.9rem}
 .autLista li span{flex:1}.autLista li b{color:var(--txt)}.autLista button{background:none;border:0;color:var(--mudo);font-size:1.3rem;padding:4px 8px}
 #autonomia .secundario{width:100%;margin-top:6px}
+.autTopo{margin:10px 0 8px}
+.autCards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.autCard{background:var(--sup);border:1px solid var(--linha2);border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px}
+.autCardTit{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:var(--txt2)}.autCardTit .ic,.autCardTit i{width:16px;height:16px}
+.autCard>b{font-size:2rem;font-weight:800;line-height:1}.autCard>b small{font-size:.9rem;font-weight:600;color:var(--mudo)}
+.autCard .autXp{height:8px}.autCardConf{font-size:.78rem;color:var(--neon-txt);font-weight:700}
+.autMais{margin:4px 0 12px}.autMais summary{cursor:pointer;font-weight:700;color:var(--txt2);padding:8px 0;font-size:.92rem}
+.autMais .autComo{margin-top:6px}
 </style>
 <div id="autonomia" class="modal" role="dialog" aria-modal="true" aria-labelledby="autTit" inert>
   <div class="modalCx">
@@ -1447,6 +1485,27 @@ body.buscando #simBarra{display:none}
       <button id="nomeSalvar" class="btCheio toque" type="button">Salvar</button>
     </div>
   </div>
+</div>
+
+<!-- v51: CORRIDA LIVRE (sem destino): grava caminho, tempo e km -->
+<div id="livreCx" class="modal" role="dialog" aria-modal="true" aria-labelledby="livreTit" inert>
+  <div class="modalCx">
+    <div class="cab"><h2 id="livreTit">Corrida livre</h2><button class="redondo toque" type="button" data-fecha aria-label="Cancelar"><i data-ic="x"></i></button></div>
+    <p class="modalSub">Sem destino: o app grava o caminho, o tempo e os km. Toque em Encerrar quando parar.</p>
+    <div id="livreModo" role="radiogroup" aria-label="Vai com garupa?">
+      <button type="button" class="toque" data-g="0" role="radio" aria-checked="true">Sozinho</button>
+      <button type="button" class="toque" data-g="1" role="radio" aria-checked="false"><i data-ic="dupla"></i>Com garupa</button>
+    </div>
+    <div id="livreBts">
+      <button class="btVazio toque" type="button" data-fecha>Cancelar</button>
+      <button id="livreIr" class="btCheio toque" type="button">Começar</button>
+    </div>
+  </div>
+</div>
+<div id="livreBar" class="vidro" role="status" aria-label="Corrida livre gravando" hidden>
+  <span class="pto" aria-hidden="true"></span>
+  <span class="nums"><span><b id="livreMin" class="num">0</b><small>min</small></span><span><b id="livreKm" class="num">0,0</b><small>km</small></span></span>
+  <button id="livreFim" class="toque" type="button">Encerrar</button>
 </div>
 
 <!-- v27: CARREGUEI (bateria por carga: ODO do painel + quanto tinha antes de carregar) -->
@@ -1502,18 +1561,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=50"></script>
-<script src="rotas.js?v=50"></script>
-<script src="areas.js?v=50"></script>
-<script src="lugares.js?v=50"></script>
-<script src="ciclovias.js?v=50"></script>
-<script src="alagamentos.js?v=50"></script>
-<script src="perigos.js?v=50"></script>
-<script src="cadeado.js?v=50"></script>
-<script src="nucleo.js?v=50"></script>
+<script src="dados.js?v=51"></script>
+<script src="rotas.js?v=51"></script>
+<script src="areas.js?v=51"></script>
+<script src="lugares.js?v=51"></script>
+<script src="ciclovias.js?v=51"></script>
+<script src="alagamentos.js?v=51"></script>
+<script src="perigos.js?v=51"></script>
+<script src="cadeado.js?v=51"></script>
+<script src="nucleo.js?v=51"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=50"></script>
+<script src="sync.js?v=51"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2656,13 +2715,14 @@ body.buscando #simBarra{display:none}
 
   // diário da viagem (Nucleo.historico): viagem simulada não é gravada (a base cuida disso)
   function abrirViagem(r) {
-    try { nav.viagem = N.historico.viagem(r, { destino: E.destino ? E.destino.nome : '', garupa: E.garupa, transito: false, simulada: !nav.real, grupo: new Date(nav.ini).toISOString() }); }
+    try { nav.viagem = N.historico.viagem(r, { destino: E.destino ? E.destino.nome : '', garupa: E.garupa, transito: false, simulada: !nav.real, grupo: new Date(nav.ini).toISOString(), gpsUlt: nav.gpsUlt || null }); }
     catch (err) { nav.viagem = null; }
   }
   function fecharViagem(chegou) {
     if (!nav || !nav.viagem) return null;
     var v = nav.viagem, reg = null;
     nav.viagem = null;
+    try { nav.gpsUlt = v.ultGps(); nav.odoM = (nav.odoM || 0) + (v.metrosGps() || 0); } catch (err) {}
     try { reg = v.fechar(!!chegou); } catch (err) {}
     if (reg) nav.kmAnt += reg.kmAndado || 0;
     try { window.dispatchEvent(new Event('volt-meus-dados')); } catch (err) {}
@@ -2680,6 +2740,7 @@ body.buscando #simBarra{display:none}
   function iniciar() {
     var r = rotaAtual(); if (!r || nav) return;
     if (!ORIGEM && !temPartida && !simulando()) { pedirGps(); return; }
+    if (livre) livreEncerrar(true);                              // v51: começou uma rota no meio da corrida livre: a livre fecha e grava
     cancelarCalc(); alvo = opAtual(); pintarModo();
     if (vozSalva === null) { vozSalva = '1'; E.som = true; grava('pub-voz', '1'); renderSom(); }   // padrão: voz ligada a partir do 1º Iniciar
     travarTela();
@@ -2690,7 +2751,7 @@ body.buscando #simBarra{display:none}
     var p0 = r.linha[0], rumo0 = N.azim(p0, r.linha[1] || p0);
     $('seloPrevia').hidden = !previa; $('alertas').hidden = previa;
     nav = { rota: r, real: real, previa: previa, pos: p0, de: p0, para: p0, t0: performance.now(), dur: TIQUE, tq: 0, quieto: false, rumo: rumo0, alvo: rumo0, livre: false, sim: null, espera: 0, fim: false,
-      viagem: null, ini: Date.now(), kmAnt: 0, recalculando: false, recalcAte: 0, vel: null,
+      viagem: null, ini: Date.now(), kmAnt: 0, odoM: 0, gpsUlt: null, recalculando: false, recalcAte: 0, vel: null,
       // v7: a bolinha anda pela LINHA da rota: s = metros mostrados; sT = alvo do último sinal; v = m/s; lim = não passa da próxima manobra
       s: 0, sT: 0, tFix: performance.now(), v: 0, va: 0, velKmh: null, lim: r.manobras[0] ? r.manobras[0].s : 0, primeiro: true, sRaw: null, tRaw: 0, tUi: 0, ult: null,
       perDitos: {}, perAtual: null, perFalaT: 0, perVistos: {}, pergAtual: null, bat: null };
@@ -2766,6 +2827,8 @@ body.buscando #simBarra{display:none}
   function aoTique(d) {
     if (!nav || !d) return;
     gravFix(d);
+    // v51: odômetro pelo GPS real (na rota, fora dela ou cortando caminho), não pelo avanço na rota
+    if (nav.real && nav.viagem && !d.semSinal) { try { nav.viagem.gps(d.bruto || d.p, d.precisao, d.vel); } catch (err) {} }
     if (d.semSinal) { seloGps(true); return; }
     if (d.solto || d.fora) {
       // v11: fora da linha, a seta segue o GPS de verdade (não fica grudada na rota)
@@ -2969,7 +3032,11 @@ body.buscando #simBarra{display:none}
   // v12: no fim do rolê a gravação vai sozinha pro banco (Supabase). O app só consegue GRAVAR, nunca ler.
   // Antes de sair do celular, corta tudo a menos de 150 m do começo e do fim (a porta de casa não sai daqui).
   var FILA_CH = 'pub-grav-fila';
+  // v51 (17/12, Bruno: "no meu pode salvar tudo no banco de dados"): o trajeto vai INTEIRO, sem cortar as pontas.
+  // (Só a versão pessoal tem banco. Quando abrir pra outras pessoas, o corte volta junto com o termo de privacidade.)
+  var GRAV_APARA = 0;
   function gravAparar(g) {
+    if (!GRAV_APARA) { var t = JSON.parse(JSON.stringify(g)); t.aparado = 0; return t; }
     var j = JSON.parse(JSON.stringify(g)), pts = j.fix.filter(function (f) { return f[1] != null; }), pontas = [];
     if (pts.length) { pontas.push([pts[0][1], pts[0][2]]); pontas.push([pts[pts.length - 1][1], pts[pts.length - 1][2]]); }
     // v38 (15/12): só a SAÍDA da 1ª rota e o DESTINO de cada rota. Antes cortava também o começo de cada RECÁLCULO (que é onde você
@@ -3110,7 +3177,7 @@ body.buscando #simBarra{display:none}
     try {
       if (!navigator.wakeLock || trava) return;
       navigator.wakeLock.request('screen').then(function (w) {
-        if (!nav || trava) { try { w.release(); } catch (err) {} return; }
+        if ((!nav && !livre) || trava) { try { w.release(); } catch (err) {} return; }
         trava = w;
         w.addEventListener('release', function () { if (trava === w) trava = null; });
       }).catch(function () {});
@@ -3120,7 +3187,7 @@ body.buscando #simBarra{display:none}
     var w = trava; trava = null;
     try { if (w) w.release().catch(function () {}); } catch (err) {}
   }
-  document.addEventListener('visibilitychange', function () { if (nav && document.visibilityState === 'visible') travarTela(); });
+  document.addEventListener('visibilitychange', function () { if ((nav || livre) && document.visibilityState === 'visible') travarTela(); });
 
   // marcadores dos avisos (Buraco / Interditado / Contramão / Trânsito): no máximo 20, somem ao sair ou chegar
   var marcas = [];
@@ -3164,11 +3231,115 @@ body.buscando #simBarra{display:none}
     return perto;
   }
   function encerrarCorrida() { chegar(true); }
+
+  // ---------- v51: CORRIDA LIVRE (Bruno 17/12: "registrar corrida livre, sem destino") ----------
+  // Usa o GPS da tela inicial (localizar). Grava no histórico como corrida "Corrida livre" (km pelo odômetro do GPS,
+  // tempo, garupa) e a gravação do caminho vai pro banco igual a uma corrida com destino.
+  var livre = null, livreGar = false;
+  function livreModo(g) { livreGar = !!g; Array.prototype.forEach.call($('livreModo').children, function (b) { b.setAttribute('aria-checked', String((b.getAttribute('data-g') === '1') === livreGar)); }); }
+  function livreAbrir() {
+    if (nav || livre) return;
+    if (!temPartida && !temSim) { pedirGps(); return; }
+    livreModo(E.garupa); abrirModal('livreCx', true);
+  }
+  function livreComecar() {
+    abrirModal('livreCx', false);
+    if (nav || livre) return;
+    var ini = Date.now(), sim = !!temSim;
+    livre = { ini: ini, garupa: livreGar, sim: sim, vMax: 0, ult: null,
+      viagem: N.historico.viagem({ partes: [], m: 0 }, { destino: 'Corrida livre', garupa: livreGar, transito: false, simulada: sim, grupo: new Date(ini).toISOString() }) };
+    E.garupa = livreGar; alvo = opAtual();
+    grav = null;
+    if (E.gravar && (!sim || /[?&]gravarsim(?=[&=#]|$)/.test(location.search))) {
+      grav = { app: 'Volt', versao: (typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : VERSAO), inicio: new Date(ini).toISOString(), destino: 'Corrida livre', simulada: sim, fim: null, chegou: false, livre: true, garupa: livreGar,
+        campos: ['ms desde o início', 'lat GPS', 'lon GPS', 'precisão m', 'vel km/h', 'lat mostrada', 'lon mostrada', 'm na rota (GPS)', 'm na rota (mostrado)', 'próxima manobra', 'dist manobra m', 'evento'],
+        rotas: [], fix: [] };
+      gravT = Date.now(); gravSalvar();
+    }
+    gps.seguindo = true;
+    if (temPartida) livrePonto({ p: PARTIDA.p, precisao: 10, vel: null });
+    travarTela();
+    $('livreBar').hidden = false; livrePintar();
+    livre.relogio = setInterval(livrePintar, 1000);
+    toast(livreGar ? 'Corrida livre com garupa: gravando' : 'Corrida livre: gravando');
+    if (E.som) N.falar('Corrida livre. Bom rolê!', false);
+  }
+  function livrePonto(g) {
+    if (!livre || !g || !g.p) return;
+    try { livre.viagem.gps(g.p, g.precisao, g.vel); } catch (err) {}
+    if (g.vel != null && g.vel < 90) livre.vMax = Math.max(livre.vMax, g.vel);
+    livre.ult = g.p;
+    if (grav && !grav.cheio) {
+      var ms = Date.now() - Date.parse(grav.inicio);
+      if (ms > 3 * 3600e3) { grav.cheio = true; gravSalvar(); }
+      else {
+        grav.fix.push([ms, r6(g.p[0]), r6(g.p[1]), g.precisao != null ? Math.round(g.precisao) : null, g.vel != null ? r1(g.vel) : null, null, null, null, null, '', null, 'livre']);
+        if (Date.now() - gravT > 10000) gravSalvar();
+      }
+    }
+    livrePintar();
+  }
+  function livrePintar() {
+    if (!livre) return;
+    var seg = (Date.now() - livre.ini) / 1000, km = (livre.viagem.metrosGps ? livre.viagem.metrosGps() : 0) / 1000;
+    $('livreMin').textContent = String(Math.floor(seg / 60));
+    $('livreKm').textContent = km.toFixed(1).replace('.', ',');
+  }
+  // silencioso = encerrou porque começou uma rota (não mostra o resumo)
+  function livreEncerrar(silencioso) {
+    if (!livre) return;
+    var L = livre; livre = null;
+    clearInterval(L.relogio); $('livreBar').hidden = true;
+    soltarTela();
+    var reg = null; try { reg = L.viagem.fechar(false); } catch (err) {}
+    var seg = Math.round((Date.now() - L.ini) / 1000), kmT = reg ? reg.kmAndado : (L.viagem.metrosGps() || 0) / 1000;
+    if (grav) { grav.fim = new Date().toISOString(); grav.chegou = true; var feito = grav; gravSalvar(); grav = null; if (TEM_BANCO && !L.sim) { try { gravEnviar(feito); } catch (err) {} } }
+    try { window.dispatchEvent(new Event('volt-meus-dados')); } catch (err) {}
+    if (L.vMax && !L.sim) { try { var rec = JSON.parse(guarda('pub-vel-max') || 'null'); if (!rec || L.vMax > rec.kmh) grava('pub-vel-max', JSON.stringify({ kmh: Math.round(L.vMax), quando: new Date().toISOString() })); } catch (err) {} }
+    if (silencioso) return;
+    perguntarBateria({ real: !L.sim, conf: false, ini: null, km: kmT, atual: null });
+    $('btnEnviarTeste').hidden = true;
+    $('chegouTitulo').textContent = 'Corrida livre encerrada';
+    var parou = L.ult ? ondeParou(L.ult) : null;
+    $('chegouNome').textContent = parou ? 'Parou em ' + parou : (L.garupa ? 'Com garupa' : 'Sozinho');
+    $('chegouKm').textContent = N.km(kmT * 1000);
+    $('chegouTempo').textContent = tempoTxt(seg);
+    var media = seg > 20 && kmT > 0 ? kmT / (seg / 3600) : null;
+    $('chegouMedia').textContent = media == null ? '–' : String(Math.round(media));
+    $('btnDeNovo').hidden = true;
+    $('chegouMax').hidden = !L.vMax; $('chegouMax').innerHTML = L.vMax ? 'Máxima: <b class="num">' + Math.round(L.vMax) + ' km/h</b>' : '';
+    tela('chegou');
+    if (L.ult) { try { map.easeTo({ center: ll(L.ult), zoom: 16, pitch: 0, bearing: 0, duration: reduz ? 0 : 900 }); } catch (err) {} }
+    if (E.som) N.falar('Corrida encerrada.', true);
+  }
+  $('iniLivre').addEventListener('click', livreAbrir);
+  // v51 layout "clean" (aprovado pelo Bruno 17/12): rota com tempo, km, opções, garupa e Iniciar; o resto em "Mais detalhes".
+  // ?completo mostra o layout antigo (pra comparar).
+  if (!/[?&]completo(?=[&=#]|$)/.test(location.search)) {
+    document.body.classList.add('limpo'); $('btnMaisRota').hidden = false;
+    var maisTx = function () {
+      var n = 0; try { n = document.querySelectorAll('#avisos li').length; } catch (err) {}
+      $('btnMaisRotaTx').textContent = document.body.classList.contains('rotaMais') ? 'Menos detalhes' : 'Mais detalhes' + (n ? ' · ' + n + (n === 1 ? ' aviso' : ' avisos') : '') + (!$('bat').hidden ? ' · bateria' : '');
+    };
+    $('btnMaisRota').addEventListener('click', function () { var on = document.body.classList.toggle('rotaMais'); this.setAttribute('aria-expanded', String(on)); maisTx(); });
+    $('tempoBox').addEventListener('click', function () { document.body.classList.toggle('tempoMais'); });
+    setInterval(function () { if (E.tela === 'rota') maisTx(); }, 1000);
+  }
+  $('livreModo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-g]'); if (b) livreModo(b.getAttribute('data-g') === '1'); });
+  $('livreIr').addEventListener('click', livreComecar);
+  $('livreFim').addEventListener('click', function () { livreEncerrar(false); });
+  window.__livreTeste = function (p, vel) { livrePonto({ p: p, precisao: 8, vel: vel == null ? 25 : vel }); };
+  // v51: km feitos até agora. Com GPS real = odômetro (soma dos pedaços + o atual); no simulador = avanço na rota
+  function kmFeito() {
+    if (!nav) return 0;
+    var gps = (nav.odoM || 0) + (nav.viagem && nav.viagem.metrosGps ? nav.viagem.metrosGps() : 0);
+    return nav.real && gps > 0 ? gps / 1000 : (nav.kmAnt || 0) + (nav.s || 0) / 1000;
+  }
   function chegar(encerrou) {
     if (!nav) return;
     var r = nav.rota, seg = Math.round((Date.now() - nav.ini) / 1000), previa = !!nav.previa;
     var aqui = nav.pos || (temPartida ? PARTIDA.p : null);
-    var kmAteAqui = (nav.kmAnt || 0) + (nav.s || 0) / 1000;
+    var kmAteAqui = kmFeito();
     var reg = fecharViagem(!encerrou), kmT = reg ? nav.kmAnt : (encerrou ? kmAteAqui : r.m / 1000);
     var gravou = gravFechar(true);
     var bt = nav.bat, real = !!nav.real, vMax = !previa ? (nav.vMax || 0) : 0;
@@ -3181,6 +3352,7 @@ body.buscando #simBarra{display:none}
     perguntarBateria(infoBat);
     $('btnEnviarTeste').hidden = !gravou || TEM_BANCO;
     if (!temPartida && euNoMapa) { eu.remove(); euNoMapa = false; }
+    $('btnDeNovo').hidden = false;
     $('chegouTitulo').textContent = previa ? 'Fim da prévia' : encerrou ? 'Corrida encerrada' : 'Você chegou!';
     var media = seg > 20 && kmT > 0 ? kmT / (seg / 3600) : null;
     var parou = encerrou && aqui ? ondeParou(aqui) : null;
@@ -3296,6 +3468,7 @@ body.buscando #simBarra{display:none}
     if (gps.estado !== 'negado') gps.watch = w; else { try { w.parar(); } catch (err) {} }
   }
   function aoLocalizar(g) {
+    if (!nav && g && g.p && livre) livrePonto(g);
     if (nav || !g || !g.p) return;
     clearTimeout(gps.limite); gps.semResposta = false;
     var antes = gps.estado;
@@ -3376,7 +3549,7 @@ body.buscando #simBarra{display:none}
   $('viagens').addEventListener('click', function (ev) { if (ev.target === $('viagens')) abrirViagens(false); });
 
   // ---------- menu, salvos, sobre e escolha de lugar ----------
-  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome', 'perfil', 'priv', 'carga', 'autonomia'];
+  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome', 'perfil', 'priv', 'carga', 'autonomia', 'livreCx'];
   function abrirModal(id, abre) {
     var cx = $(id);
     cx.classList.toggle('on', !!abre);
@@ -3429,6 +3602,8 @@ body.buscando #simBarra{display:none}
     $('mCofreTxt').textContent = ab ? 'Trancar meus lugares' : 'Abrir meus lugares';
   }
   $('btnMenu').addEventListener('click', function () { fecharBusca(); pintarMenu(); abrirModal('menu', true); });
+  // v51 (Bruno 17/12): menu também durante a corrida. Abre o mesmo menu por cima; a navegação continua rodando (GPS, voz, gravação).
+  $('btnMenuNav').addEventListener('click', function () { pintarMenu(); abrirModal('menu', true); });
   $('mSalvos').addEventListener('click', function () { abrirModal('menu', false); abrirSalvos(); });
   $('btnSalvos').addEventListener('click', function () { abrirSalvos(); });
   $('mViagens').addEventListener('click', function () { abrirModal('menu', false); abrirViagens(true); });
@@ -3474,15 +3649,22 @@ body.buscando #simBarra{display:none}
   // v33b: tela "Autonomia da bateria" (Bruno 12/12): número atual, barra de confiança tipo XP, como calcula e as cargas medidas
   function dataCurta(iso) { var d = new Date(iso); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
   function renderAutonomia() {
-    var b = B.base(), h = '', pn = B.painel();
-    h += '<p class="autNum">~' + b.autonomia + ' km<small>com a bateria cheia</small></p>';
-    h += '<p class="autSub">Com garupa: ~' + Math.round(b.autonomia * 35 / 40) + ' km' + (pn.usaPct ? '' : ' · cada barrinha ≈ ' + Math.round(b.autonomia / pn.n) + ' km') + '</p>';
-    h += '<div class="autXp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + b.conf + '" aria-label="Confiança da medição"><div style="width:' + Math.max(3, b.conf) + '%"></div></div>';
-    h += '<p class="autXpTx"><span>Medição <b>' + b.conf + '% confiável</b></span><span>' + (b.conf >= 100 ? 'calibrada' : 'faltam ' + b.faltam + (b.faltam === 1 ? ' carga' : ' cargas') + ' pra 100%') + '</span></p>';
-    h += '<div class="autComo"><b>Como eu calculo</b><ol>' +
+    var b = B.base(), h = '', pn = B.painel(), pg = B.porGarupa();
+    // v51 (Bruno 17/12): duas visões, sozinho e com garupa, cada uma com a sua % de confiança. O detalhe fica escondido.
+    var cartao = function (tit, ic, x) {
+      return '<div class="autCard"><span class="autCardTit"><i class="ic">' + (IC[ic] || '') + '</i>' + tit + '</span><b class="num">~' + x.autonomia + '<small> km</small></b>' +
+        '<div class="autXp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + x.conf + '" aria-label="Confiança ' + tit + '"><div style="width:' + Math.max(3, x.conf) + '%"></div></div>' +
+        '<small class="autCardConf">' + x.conf + '% confiável</small></div>';
+    };
+    h += '<p class="autSub autTopo">Com a bateria cheia</p><div class="autCards">' + cartao('Sozinho', 'pessoa', pg.solo) + cartao('Com garupa', 'dupla', pg.garupa) + '</div>';
+    if (!pn.usaPct) h += '<p class="autSub">Cada barrinha ≈ ' + Math.round(pg.solo.autonomia / pn.n) + ' km sozinho · ' + Math.round(pg.garupa.autonomia / pn.n) + ' km com garupa</p>';
+    h += '<details class="autMais"><summary>Como eu calculo</summary>';
+    h += '<div class="autComo"><ol>' +
       '<li>Antes de pôr pra carregar, toque em <b>Registrar bateria</b>: barrinhas e ODO. Depois de carregar, registre de novo.</li>' +
       '<li>O ODO conta tudo o que a scooter rodou, até os rolês sem o app. Eu vejo os km e quanto a bateria caiu entre uma carga e outra.</li>' +
-      '<li>Faço a média das últimas 10 cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + (b.margem ? ' Enquanto não passa de 70%, conto 10% a menos, por segurança.' : '') + '</li></ol></div>';
+      '<li>Faço a média das últimas 10 cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + ' Enquanto a confiança não passa de 70%, conto 10% a menos, por segurança.</li>' +
+      '<li>Garupa: cada corrida sabe se foi com ou sem garupa (o que você marca na rota ou na corrida livre). Km rodados sem o app contam como sozinho. ' +
+      (pg.fatorMedido ? 'Pelas suas cargas, com garupa gasta <b>' + Math.round((pg.fator - 1) * 100) + '% a mais</b>.' : 'Até ter 3 cargas com e sem garupa, uso o seu chute: com garupa gasta ' + Math.round((pg.fator - 1) * 100) + '% a mais (40 km sozinho, 35 com garupa).') + '</li></ol></div>';
     if (b.atual && b.atual.km > 0) h += '<p class="autSub">Carga atual: <b>' + String(Math.round(b.atual.km * 10) / 10).replace('.', ',') + ' km</b> rodados, bateria caiu ' + Math.max(0, Math.round(b.atual.gasto)) + '%.</p>';
     if (b.ciclos.length) {
       h += '<ul class="autLista">' + b.ciclos.slice().reverse().map(function (c) {
@@ -3490,8 +3672,9 @@ body.buscando #simBarra{display:none}
           '<button class="toque" type="button" data-ign="' + esc(c.quando) + '" aria-label="Tirar essa carga da conta">×</button></li>';
       }).join('') + '</ul>';
     }
+    h += '</details>';
     $('autCorpo').innerHTML = h;
-    $('mAutonomiaV').textContent = '~' + b.autonomia + ' km';
+    $('mAutonomiaV').textContent = '~' + pg.solo.autonomia + ' km';
   }
   $('mAutonomia').addEventListener('click', function () { abrirModal('menu', false); renderAutonomia(); abrirModal('autonomia', true); });
   $('autCorpo').addEventListener('click', function (ev) {
@@ -4203,7 +4386,7 @@ body.buscando #simBarra{display:none}
     var agora = performance.now(); if (agora - b.t < 3000) return; b.t = agora;
     if (nav.velKmh != null) { b.vSoma += nav.velKmh; b.vN++; }
     var c = ctxBat(); c.kmh = b.vN ? b.vSoma / b.vN : null;
-    var r = nav.rota, kmRota = r.m / 1000, feito = (nav.kmAnt || 0) + nav.s / 1000;
+    var r = nav.rota, kmRota = r.m / 1000, feito = kmFeito();
     var porKm = kmRota > 0 ? B.gasto(kmRota, r.ganho || 0, c) / kmRota : 0;
     var atual = b.ini - feito * porKm, chega = atual - Math.max(0, kmRota - nav.s / 1000) * porKm, sobra = chega - B.gasto(b.m / 1000, b.perda, c);
     b.atual = atual;
@@ -4270,11 +4453,24 @@ body.buscando #simBarra{display:none}
       return;
     }
   }
+  // v51 (Bruno 17/12: "não pode ter sobreposição"): com o alerta de perigo na tela, a pergunta desce pra baixo dele
+  function posPergunta() {
+    var pe = $('perigo'), q = $('pergunta');
+    if (pe.classList.contains('on')) q.style.top = Math.round(pe.offsetTop + pe.offsetHeight + 10) + 'px';
+    else q.style.top = pe.style.top;
+    posAvisoPub();
+  }
+  // o aviso "fica público" também nunca fica por cima do perigo nem da pergunta
+  function posAvisoPub() {
+    var a = $('avisoPub'), fundo = 0;
+    [$('perigo'), $('pergunta')].forEach(function (x) { if (x.classList.contains('on')) fundo = Math.max(fundo, x.offsetTop + x.offsetHeight + 10); });
+    a.style.top = fundo ? fundo + 'px' : '';
+  }
+  try { new MutationObserver(function () { if ($('pergunta').classList.contains('on')) posPergunta(); }).observe($('perigo'), { attributes: true, attributeFilter: ['class', 'style'] }); } catch (err) {}
   function mostrarPergunta(p) {
     nav.pergAtual = p; marcaPergunta(p.id);
     $('perguntaTx').textContent = p.tipo === 'esburacada' ? 'Essa rua ainda está esburacada?' : p.tipo === 'desnivel' ? 'Ainda tem o desnível aqui?' : 'Ainda tem buraco aqui?';
-    $('pergunta').style.top = $('perigo').style.top;
-    $('pergunta').classList.add('on');
+    $('pergunta').classList.add('on'); posPergunta();
     clearTimeout(pergT); pergT = setTimeout(escondePergunta, 8000);
   }
   $('pergunta').addEventListener('click', function (ev) {
@@ -4296,7 +4492,7 @@ body.buscando #simBarra{display:none}
   function escondeAvisoPub() { clearTimeout(avisoPubT); $('avisoPub').classList.remove('on'); }
   window.addEventListener('volt-avisos-perguntar', function () {
     if (!window.VoltAvisos || VoltAvisos.estado() != null) return;
-    $('avisoPub').classList.add('on');
+    $('avisoPub').classList.add('on'); try { posAvisoPub(); } catch (err) {}
     clearTimeout(avisoPubT); avisoPubT = setTimeout(escondeAvisoPub, 15000);
   });
   $('avisoPub').addEventListener('click', function (ev) {
@@ -4473,7 +4669,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v50';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v51';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4765,7 +4961,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=50">
-<script src="neon.js?v=50"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=51">
+<script src="neon.js?v=51"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>

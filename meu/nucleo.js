@@ -709,7 +709,7 @@
   // localizar(cb, erro) -> {parar()} : posição atual pra tela inicial. cb({p, precisao, dentro}) ; dentro = está na área com mapa
   function localizar(cb, erro) {
     if (!navigator.geolocation) { if (erro) erro('sem-gps'); return { parar() {} }; }
-    const id = navigator.geolocation.watchPosition(g => { const p = [g.coords.latitude, g.coords.longitude]; cb({ p, precisao: g.coords.accuracy || 0, dentro: p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1 }); },
+    const id = navigator.geolocation.watchPosition(g => { const p = [g.coords.latitude, g.coords.longitude]; cb({ p, precisao: g.coords.accuracy || 0, vel: g.coords.speed != null && g.coords.speed >= 0 ? g.coords.speed * 3.6 : null, dentro: p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1 }); },
       e => { if (erro) erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     return { parar() { try { navigator.geolocation.clearWatch(id); } catch {} } };
   }
@@ -742,6 +742,9 @@
     // viagem(rota, {destino, garupa, transito, simulada}) -> { ponto(e), fechar(chegou) } ; fechar grava e devolve o registro
     viagem(rota, info = {}) {
       const t0 = Date.now(), ruas = new Map(); let ult = null, andado = 0, ini = 0;
+      // v51 (17/12, Bruno: "se eu saio da rota, tem que registrar o km que foi andado"): odômetro pelo GPS de verdade,
+      // dentro OU fora da rota. Antes o km era só o avanço em cima da rota planejada (cortou caminho = km sumia).
+      let gpsM = 0, gpsUlt = info.gpsUlt || null;
       const cortes = []; let ac = 0; for (const p of rota.partes) { cortes.push([ac, p.nome || '']); ac += p.m || 0; }
       const ruaEm = s => { let n = ''; for (const [c, nome] of cortes) { if (c > s) break; n = nome; } return n; };
       return {
@@ -750,10 +753,23 @@
           if (ult && e.andado > ult.s) { const n = ruaEm(ult.s); if (n) { const r = ruas.get(n) || { m: 0, s: 0 }; r.m += e.andado - ult.s; r.s += (agora - ult.t) / 1000; ruas.set(n, r); } }
           if (!ult) ini = e.andado; ult = { s: e.andado, t: agora }; andado = e.andado;
         },
+        // gps(p, precisao, velKmh): cada sinal real do GPS. Filtra a tremida de parado: só soma quando andou mais que o erro do sinal.
+        gps(p, acc, vel) {
+          if (!p || !(acc == null || acc <= 40)) return gpsUlt;
+          if (!gpsUlt) { gpsUlt = p; return gpsUlt; }
+          const k = Math.cos(p[0] * Math.PI / 180), dm = Math.hypot((p[0] - gpsUlt[0]) * 111320, (p[1] - gpsUlt[1]) * 111320 * k);
+          const min = vel != null && vel < 4 ? Math.max(20, (acc || 10) * 1.5) : Math.max(6, (acc || 10) * 0.8);
+          if (dm > 1500) { gpsUlt = p; return gpsUlt; }            // pulo absurdo (GPS voltou depois de perder o sinal): não soma
+          if (dm >= min) { gpsM += dm; gpsUlt = p; }
+          return gpsUlt;
+        },
+        ultGps: () => gpsUlt,
+        metrosGps: () => gpsM,
         fechar(chegou) {
-          const d = new Date(t0), seg = Math.round((Date.now() - t0) / 1000), kmAnd = Math.max(0, andado - ini) / 1000;
+          const d = new Date(t0), seg = Math.round((Date.now() - t0) / 1000), kmRota = Math.max(0, andado - ini) / 1000;
+          const kmAnd = gpsM > 0 ? Math.max(gpsM / 1000, kmRota) : kmRota;
           const reg = { quando: d.toISOString(), grupo: info.grupo || null, dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d), destino: info.destino || '', garupa: !!info.garupa, transito: !!info.transito, simulada: !!info.simulada,
-            kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
+            kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), kmGps: gpsM > 0, segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
             ruas: [...ruas].filter(([, r]) => r.m >= 80 && r.s >= 8).map(([n, r]) => ({ n, m: Math.round(r.m), kmh: +(r.m / r.s * 3.6).toFixed(1) })) };
           if (!reg.simulada && seg >= 30) { const v = lerH(); v.unshift(reg); try { localStorage.setItem(CHH, JSON.stringify(v.slice(0, 200))); } catch {} }
           return reg;
@@ -961,7 +977,7 @@
     leitura() { const l = lerJ(CHBL, null); return l && Number.isFinite(+l.pct) ? l : null; },
     salvarLeitura(pct, info = {}) { const l = { pct: Math.max(0, Math.min(100, +pct)), quando: new Date().toISOString(), unidade: info.unidade || 'pct', n: info.n || null, cheia: !!info.cheia }; gravJ(CHBL, l); return l; },
     // fator das condições: {garupa, temp, chuva, kmh}
-    fator(c = {}) { return (c.garupa ? GARUPA : 1) * (c.temp != null && c.temp < 15 ? FRIO : 1) * (c.chuva ? CHUVA : 1) * (c.kmh != null && c.kmh > 30 ? RAPIDO : 1); },
+    fator(c = {}) { return (c.garupa ? bateria.fatorGarupa() : 1) * (c.temp != null && c.temp < 15 ? FRIO : 1) * (c.chuva ? CHUVA : 1) * (c.kmh != null && c.kmh > 30 ? RAPIDO : 1); },
     amostras: () => { const v = lerJ(CHBA, []); return Array.isArray(v) ? v : []; },
     // v27 (bateria por carga, 11/12): a cada "Carreguei" o dono anota o ODO do painel e quanto tinha antes de pôr pra carregar.
     // Entre duas cargas seguidas: km rodados (ODO) e % gasta (cheia -> o que sobrou). Pega TODO rolê, com ou sem o app.
@@ -985,6 +1001,7 @@
     },
     ultimoOdo() { const r = bateria.registros().find(x => x.odo != null); return r ? r.odo : null; },
     registrar(r = {}) {
+      bateria._pg = null;
       const odo = Number.isFinite(+r.odo) && +r.odo > 0 ? Math.round(+r.odo * 10) / 10 : null;
       const lim = x => x == null || !Number.isFinite(+x) ? null : Math.max(0, Math.min(100, +x));
       const carregou = ['cheia', 'parcial'].includes(r.carregou) ? r.carregou : 'nao';
@@ -1063,7 +1080,39 @@
       return { pctKm, autonomia: Math.round(100 / pctKm), viagens: n, cargas: cic.length, faltam: Math.max(0, 5 - pontos), fonte, medidoQuando: medido ? (p.kmMedidoQuando || 'nov/26') : '',
         confianca: pontos >= 5 ? 'alta' : pontos >= 3 ? 'média' : pontos >= 1 ? 'baixa' : fonte, chute: !medido && pontos < 1 };
     },
-    gasto(km, subida, c) { return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * bateria.base().pctKm * bateria.fator(c)); },
+    gasto(km, subida, c) { return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * bateria.porGarupa().pctKmSolo * bateria.fator(c)); },
+    // v51 (Bruno 17/12): autonomia SOZINHO e COM GARUPA. Cada carga medida pelo ODO é dividida pelas corridas daquela carga
+    // (cada corrida sabe se foi com garupa). Km sem o app contam como "sozinho". Com 3+ cargas e mistura diferente entre elas,
+    // o app mede quanto a garupa gasta a mais; antes disso usa 40/35 (o seu chute de 12/12).
+    fatorGarupa() { return bateria.porGarupa().fator; },
+    porGarupa() {
+      const agora = Date.now(); if (bateria._pg && agora - bateria._pg.t < 20000) return bateria._pg.v;
+      const p = bateria.perfil() || {}, inicial = bateria.modelo(p.modelo).km, cic = bateria.medicao().ciclos.slice(-10);
+      const h = juntarH(lerH()).filter(x => x && !x.simulada && x.quando);
+      const linhas = cic.map(c => {
+        const de = Date.parse(c.de), ate = Date.parse(c.quando);
+        let kmG = 0; for (const x of h) { const t = Date.parse(x.quando); if (t >= de && t < ate && x.garupa) kmG += +x.kmAndado || 0; }
+        const fG = c.km > 0 ? Math.max(0, Math.min(1, kmG / c.km)) : 0;
+        return { km: c.km, gasto: c.gasto, fG, kmG: c.km * fG, kmS: c.km * (1 - fG), de: c.de, quando: c.quando };
+      });
+      let f = GARUPA, medido = false;
+      const comG = linhas.filter(l => l.fG >= 0.3).length, semG = linhas.filter(l => l.fG < 0.3).length;
+      if (linhas.length >= 3 && comG && semG) {   // mínimos quadrados sem intercepto: gasto = x·kmS + y·kmG
+        let a = 0, b = 0, c = 0, d = 0, e = 0; for (const l of linhas) { a += l.kmS * l.kmS; b += l.kmS * l.kmG; c += l.kmG * l.kmG; d += l.kmS * l.gasto; e += l.kmG * l.gasto; }
+        const det = a * c - b * b;
+        if (Math.abs(det) > 1e-6) { const x = (d * c - b * e) / det, y = (a * e - b * d) / det; if (x > 0 && y > 0) { f = Math.max(1, Math.min(1.6, y / x)); medido = true; } }
+      }
+      let autoSolo = inicial;
+      if (linhas.length) {
+        const med = 100 * linhas.reduce((t, l) => t + l.kmS + f * l.kmG, 0) / linhas.reduce((t, l) => t + l.gasto, 0);
+        autoSolo = linhas.length === 1 ? (inicial + med) / 2 : med;
+      }
+      const confS = Math.min(100, Math.round(10 * linhas.reduce((t, l) => t + (1 - l.fG), 0))), confG = Math.min(100, Math.round(10 * linhas.reduce((t, l) => t + l.fG, 0)));
+      const lado = (auto, conf) => { const m = conf < 70 ? 0.9 : 1; return { autonomia: Math.round(auto), segura: Math.round(auto * m), conf, margem: m < 1 }; };
+      const solo = lado(autoSolo, confS), garupa = lado(autoSolo / f, confG);
+      const v = { solo, garupa, fator: f, fatorMedido: medido, pctKmSolo: 100 / (autoSolo * (confS < 70 ? 0.9 : 1)), linhas, inicial };
+      bateria._pg = { t: agora, v }; return v;
+    },
     // previsão pra uma rota: ida (r.m, r.ganho) e volta (mesmos km; a subida é a descida da ida)
     previsao(r, pct, c = {}) {
       if (!r || pct == null) return null;
