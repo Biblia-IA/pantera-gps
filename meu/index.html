@@ -13,7 +13,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v51">
+<meta name="versao" content="meu-v52">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -561,6 +561,10 @@ body.limpo:not(.rotaMais) #btnAvisos,body.limpo:not(.rotaMais) #dobraAvisos,body
 body.limpo #painelInicio .dica,body.limpo #painelInicio .rodape{display:none}
 body.limpo:not(.tempoMais) #tHoras{display:none}body.limpo #tempoBox{cursor:pointer}
 body.limpo #telaRota .painel .dado small{font-size:11px}
+/* v52: item do menu "Em breve" */
+#menu .item.emBreve{opacity:.45;filter:grayscale(1)}
+#menu .item.emBreve>em,#menu .item.emBreve .chave{display:none}
+#menu .item.emBreve::after{content:'Em breve';margin-left:auto;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;font-style:normal;background:var(--sup2);border:1px solid var(--linha2);color:var(--txt2);white-space:nowrap}
 #painelInicio .iniAcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
 #painelInicio .iniAcoes button{margin:0;width:100%;justify-content:center;height:40px;border-radius:20px}
 /* v51: corrida livre (sem destino) */
@@ -1561,18 +1565,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=51"></script>
-<script src="rotas.js?v=51"></script>
-<script src="areas.js?v=51"></script>
-<script src="lugares.js?v=51"></script>
-<script src="ciclovias.js?v=51"></script>
-<script src="alagamentos.js?v=51"></script>
-<script src="perigos.js?v=51"></script>
-<script src="cadeado.js?v=51"></script>
-<script src="nucleo.js?v=51"></script>
+<script src="dados.js?v=52"></script>
+<script src="rotas.js?v=52"></script>
+<script src="areas.js?v=52"></script>
+<script src="lugares.js?v=52"></script>
+<script src="ciclovias.js?v=52"></script>
+<script src="alagamentos.js?v=52"></script>
+<script src="perigos.js?v=52"></script>
+<script src="cadeado.js?v=52"></script>
+<script src="nucleo.js?v=52"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=51"></script>
+<script src="sync.js?v=52"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1670,7 +1674,7 @@ body.buscando #simBarra{display:none}
   try { localStorage.removeItem('pub-transito'); } catch (err) {}   // a opção "Muito trânsito" saiu (01/12): ninguém fica preso nela
   var alagSalvo = guarda('pub-alag') === '1';                   // 01/12: "Desviar de alagamentos quando chover" (começa desligado)
   var SUPA_URL = 'https://wdtphnyxayumsycwxbxc.supabase.co', SUPA_KEY = 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8', TEM_BANCO = SUPA_URL.indexOf('https://') === 0 && SUPA_KEY.length > 20;   // v12: só a versão pessoal recebe isso do publicador
-  var E = { eco: guarda('pub-eco') === '1', vozTempo: guarda('pub-voz-tempo') === '1', gravar: guarda('pub-gravar') === '1' || (TEM_BANCO && guarda('pub-gravar') === null), alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
+  var E = { eco: guarda('pub-eco') === '1', vozTempo: guarda('pub-voz-tempo') === '1', gravar: TEM_BANCO || guarda('pub-gravar') === '1', alag: alagSalvo, chuva: false, tempo: null, tela: 'inicio', destino: null, rotas: [], i: 0, garupa: false, som: vozSalva === '1', res: [], favs: [], falada: '', icone: '', pegando: '', salvos: [] };
   var VERSAO = '1.0';
   // 12/12 (Bruno): no Sobre aparece 1.0.31 (versão de publicação); ao chegar na v100 vira 1.1.0, v200 = 1.2.0
   function versaoBonita() { var m = /v(\d+)$/.exec(String(typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : '')); if (!m) return VERSAO; var n = +m[1]; return '1.' + Math.floor(n / 100) + '.' + (n % 100); }
@@ -3313,6 +3317,11 @@ body.buscando #simBarra{display:none}
     if (E.som) N.falar('Corrida encerrada.', true);
   }
   $('iniLivre').addEventListener('click', livreAbrir);
+  // v52: tocar num item "Em breve" só mostra o aviso (não abre nem liga nada)
+  document.addEventListener('click', function (ev) {
+    var x = ev.target.closest && ev.target.closest('.emBreve'); if (!x) return;
+    ev.preventDefault(); ev.stopImmediatePropagation(); toast('Em breve no Volt');
+  }, true);
   // v51 layout "clean" (aprovado pelo Bruno 17/12): rota com tempo, km, opções, garupa e Iniciar; o resto em "Mais detalhes".
   // ?completo mostra o layout antigo (pra comparar).
   if (!/[?&]completo(?=[&=#]|$)/.test(location.search)) {
@@ -3594,7 +3603,10 @@ body.buscando #simBarra{display:none}
     }
     $('mPrivV').textContent = guarda('pub-bloqueio') === 'bio' ? 'Face ID ou digital' : guarda('pub-bloqueio') === 'pin' ? 'PIN' : '';
     var tt = temTeste();
-    $('mEnviar').hidden = !tt;
+    $('mEnviar').hidden = !tt || TEM_BANCO;                            // v52: na versão com banco o rolê já sobe sozinho; botão não serve
+    $('mGravar').hidden = TEM_BANCO;                                   // v52: com banco a gravação fica sempre ligada (sem chave no menu)
+    // v52 (Bruno 17/12): o que está no menu mas ainda não usamos fica cinza com "Em breve" (tocar só avisa)
+    ['mSinc', 'mAvisosPub'].forEach(function (id) { var x = $(id); if (x) { x.classList.add('emBreve'); x.setAttribute('aria-disabled', 'true'); } });
     if (tt) { var di = new Date(tt.inicio); $('mEnviarV').textContent = isNaN(di.getTime()) ? '' : di.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + di.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
     var nr = relatosTodos().length;
     $('mRelatosN').textContent = nr ? String(nr) : '';
@@ -4669,7 +4681,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v51';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v52';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4961,7 +4973,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=51">
-<script src="neon.js?v=51"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=52">
+<script src="neon.js?v=52"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
