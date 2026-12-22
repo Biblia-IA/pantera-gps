@@ -1,0 +1,200 @@
+/* Volt · Modo Neon (protótipo, 11/12/2026). Vibe de minimapa de jogo de mundo aberto, sem copiar logo, ícone ou fonte de ninguém. */
+/* v3 (Bruno): paleta do pôr do sol do GTA VI. Roxo profundo, rosa choque, pêssego/laranja e ciano. Nada de amarelo. */
+:root[data-neon]{
+  --g6-roxo:#3B1A6B; --g6-violeta:#7A3BD1; --g6-rosa:#FF3E9A; --g6-pessego:#FF9E6B; --g6-ciano:#38E1E8;
+  --g6-degrade:linear-gradient(135deg,#5B2BB5 0%,#C43BC7 38%,#FF3E9A 62%,#FF9E6B 100%);
+  --fundo:#1A0F2E; --vidro:rgba(30,14,52,.86); --vidro-solido:rgba(30,14,52,.95); --sup:#24123F; --sup2:#2E1850;
+  --linha:rgba(255,180,230,.14); --linha2:rgba(255,180,230,.32);
+  --txt:#FFF6FB; --txt2:#F2DDEC; --mudo:#C2A6CF;
+  --neon:#FF3E9A; --neon-tinta:#FFFFFF; --neon-suave:rgba(255,62,154,.18); --neon-txt:#FF7DBB; --neon-forte:#FF3E9A;
+  --neon-borda:rgba(255,62,154,.6); --neon-sombra:rgba(255,62,154,.45); --brilho-txt:0 0 18px rgba(255,62,154,.5);
+  --ciano:#38E1E8; --ambar:#FF9E6B; --rosa:#FF3E9A; --lilas:#A97BFF;
+  --lg-tinta:rgba(30,14,52,.72); --lg-tinta-forte:rgba(30,14,52,.86); --lg-reflexo:transparent; --lg-aro-a:rgba(255,160,220,.25); --lg-aro-b:transparent; --lg-aro-c:transparent;
+}
+/* botões principais e ícone da manobra com o degradê do pôr do sol, letra branca */
+:root[data-neon] .primario,:root[data-neon] .btCheio,:root[data-neon] #barraMapa #bmIr,:root[data-neon] #manIcone,:root[data-neon] .ola .selo,:root[data-neon] #semMapa button,:root[data-neon] .alerta.ok{background:var(--g6-degrade)!important;color:#fff!important;box-shadow:0 6px 22px rgba(255,62,154,.35)!important}
+:root[data-neon] #manIcone *{color:#fff;fill:currentColor}
+:root[data-neon] #navProg{background:var(--g6-degrade)!important}
+:root[data-neon] #telaInicio,:root[data-neon] .folha,:root[data-neon] #folha{--neon-txt:#FF7DBB}
+/* painéis com um véu de pôr do sol bem leve no topo */
+:root[data-neon] .vidro{background:linear-gradient(180deg,rgba(255,62,154,.10),rgba(30,14,52,0) 60%),var(--vidro)!important;border:1px solid rgba(255,160,220,.16)}
+/* caixas pretas, cantos quase retos, letra condensada em caixa alta nos títulos */
+:root[data-neon] .vidro{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--vidro)!important;box-shadow:0 2px 0 rgba(0,0,0,.35)!important}
+:root[data-neon] body{font-family:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}
+:root[data-neon] h1,:root[data-neon] h2,:root[data-neon] .rotulo{text-transform:uppercase;letter-spacing:.04em;font-weight:800}
+
+/* moldura do radar: cantos escurecidos e uma borda fina, como a tela de um minimapa */
+#neonMoldura{position:fixed;inset:0;z-index:2;pointer-events:none;display:none;
+  box-shadow:inset 0 0 18px 6px rgba(26,15,46,.95),inset 0 0 70px 26px rgba(26,15,46,.55),inset 0 0 140px 40px rgba(255,62,154,.10)}
+:root[data-neon] #neonMoldura{display:block}
+#neonNorte{position:fixed;z-index:3;left:50%;top:50%;width:0;height:0;pointer-events:none;display:none}
+:root[data-neon] body[data-tela="nav"] #neonNorte{display:block}
+#neonNorte b{position:absolute;left:-11px;top:-11px;width:22px;height:22px;border-radius:50%;background:#0B0C0E;border:2px solid #C9CCD1;color:#fff;
+  font:800 12px/18px "Roboto Condensed","Arial Narrow",Arial,sans-serif;text-align:center}
+
+/* faixa da manobra = caixa de ajuda preta no canto de cima */
+:root[data-neon] #faixa{border-radius:3px!important;background:rgba(0,0,0,.82)!important;border-left:4px solid #FF3E9A}
+:root[data-neon] #manDist{color:#FF3E9A;font-weight:900;font-style:italic}
+:root[data-neon] #manTexto{text-transform:uppercase;font-weight:800;letter-spacing:.03em}
+:root[data-neon] #manRua{color:#FFFFFF}
+
+/* barrinhas de "vida" e "colete" em cima da barra de baixo: progresso do rolê (verde) e velocidade (azul) */
+#neonBarras{display:none;gap:4px;margin:0 2px 6px;height:8px}
+:root[data-neon] body[data-tela="nav"] #neonBarras{display:flex}
+#neonBarras i{flex:1;background:rgba(0,0,0,.7);border:1px solid rgba(0,0,0,.9);position:relative;overflow:hidden}
+#neonBarras i::after{content:"";position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--v,0));transition:transform .4s linear}
+#neonBarras .vida::after{background:#5FB548}
+#neonBarras .colete::after{background:#4C9BE8}
+#neonBarras .vida{flex:2}
+
+/* legenda de missão (embaixo, no meio): "Vá até a Panda." com o destino em amarelo */
+#neonLegenda{position:fixed;left:8%;right:8%;bottom:calc(var(--sb) + 300px);z-index:6;text-align:center;pointer-events:none;display:none;
+  font:700 19px/1.25 "Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 2px 2px #000,0 0 1px #000;opacity:0;transition:opacity .4s}
+#neonLegenda.vis{opacity:1}
+:root[data-neon] #neonLegenda{display:block}
+#neonLegenda em{font-style:normal;color:#FF7DBB}
+#neonLegenda u{text-decoration:none;color:#38E1E8}
+
+/* seta do jogador branca, destino amarelo */
+:root[data-neon] .eu .seta{background:#0E0F12;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.45);padding:7px;box-sizing:border-box}
+:root[data-neon] .eu .seta path{fill:#FFFFFF;stroke:#FFFFFF;stroke-width:1}
+:root[data-neon] .eu .ponto{opacity:0}
+:root[data-neon] .eu .onda{display:none}
+:root[data-neon] .pino .gota{background:#FF4FA8!important;border-radius:50%!important;box-shadow:0 0 0 3px #1A1A1A,0 0 16px rgba(255,79,168,.7)!important}
+:root[data-neon] .pino .miolo{display:none}
+
+/* chegada: faixa escura no meio da tela e título grande dourado inclinado */
+#neonFim{position:fixed;left:0;right:0;top:30%;z-index:40;pointer-events:none;text-align:center;padding:26px 0 22px;
+  background:linear-gradient(90deg,transparent,rgba(30,14,52,.85) 18%,rgba(30,14,52,.85) 82%,transparent);opacity:0;transform:scale(1.25);transition:opacity .35s,transform .5s cubic-bezier(.2,1.4,.4,1)}
+#neonFim.vis{opacity:1;transform:none}
+#neonFim b{display:block;font:italic 900 46px/1 Impact,"Arial Black","Roboto Condensed",sans-serif;color:#FF7DBB;background:linear-gradient(90deg,#FF9E6B,#FF3E9A 45%,#A97BFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.02em;
+  -webkit-text-stroke:1.5px #2A0A3A;filter:drop-shadow(0 3px 0 #1A0F2E) drop-shadow(0 0 18px rgba(255,62,154,.5))}
+#neonFim small{display:block;margin-top:10px;font:700 17px "Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff;text-shadow:0 1px 2px #000;letter-spacing:.06em;text-transform:uppercase}
+
+
+/* distância até o destino no canto de cima, como no minimapa */
+#neonDist{position:fixed;left:18px;z-index:6;pointer-events:none;display:none;top:calc(var(--st) + 150px);font:800 26px/1 "Roboto Condensed","Arial Narrow",Arial,sans-serif;color:#fff;text-shadow:0 0 3px #000,0 2px 3px #000}
+:root[data-neon] body[data-tela="nav"] #neonDist{display:block}
+
+/* marca "Volt" com o degradê do pôr do sol */
+:root[data-neon] .marca,:root[data-neon] #menuTit{background:var(--g6-degrade);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+
+/* v29 (Bruno, 12/12: "como que enxerga?"): o vidro adaptativo media o mapa cinza do Neon como "claro" e trocava pra letra escura
+   e verde-limão. No Neon o vidro é sempre escuro e quase sólido, com as cores do pôr do sol, seja qual for o mapa atrás. */
+html:root[data-neon] .lg, html:root[data-neon] .lg[data-lg="claro"], html:root[data-neon] .lg[data-lg="escuro"]{
+  --lg-tinta: rgba(30,14,52,.90); --lg-tinta-forte: rgba(30,14,52,.95); --lg-reflexo: rgba(255,62,154,.06);
+  --lg-aro-a: rgba(255,160,220,.28); --lg-aro-b: transparent; --lg-aro-c: rgba(255,160,220,.12);
+  --txt:#FFF6FB; --txt2:#F2DDEC; --mudo:#C2A6CF; --linha:rgba(255,180,230,.14); --linha2:rgba(255,180,230,.32);
+  --sup2:#2E1850; --neon-txt:#FF7DBB; --neon-forte:#FF3E9A; --neon-suave:rgba(255,62,154,.18);
+  --ciano:#38E1E8; --ambar:#FF9E6B; --rosa:#FF3E9A; --lilas:#A97BFF;
+  color:var(--txt);
+}
+
+/* ---------- v45: galeria de temas (carrossel) ---------- */
+#temasGal{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;background:rgba(5,7,12,.55)}
+#temasGal.vis{display:flex}
+#temasGal .tgCx{width:100%;max-height:92vh;overflow:auto;background:#0E121C;color:#F3F6FB;border-radius:28px 28px 0 0;padding:16px 0 calc(var(--sb,0px) + 18px);font-family:Manrope,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+#temasGal .tgCab{display:flex;align-items:center;justify-content:space-between;padding:0 18px 10px}
+#temasGal .tgCab b{font-size:20px;font-weight:900}
+#temasGal .tgX{width:40px;height:40px;border-radius:50%;border:0;background:#1B2334;color:#fff;font-size:16px}
+#temasGal .tgTrilho{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 11% 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#temasGal .tgTrilho::-webkit-scrollbar{display:none}
+#temasGal .tgCard{flex:0 0 78%;scroll-snap-align:center;background:#151B28;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:10px 10px 14px}
+#temasGal .tgPrev{display:block;width:100%;height:auto;border-radius:14px}
+#temasGal h3{margin:12px 4px 4px;font-size:19px;font-weight:900;text-transform:none;letter-spacing:0}
+#temasGal .tgSelo{font-size:11px;font-weight:800;padding:3px 8px;border-radius:9px;background:#C6FF3A;color:#0C1400;vertical-align:middle}
+#temasGal p{margin:0 4px 12px;font-size:13.5px;line-height:1.4;color:#B8C2D4;min-height:38px}
+#temasGal .tgUsar{width:100%;height:50px;border:0;border-radius:16px;font:800 16px Manrope,system-ui,sans-serif;background:#C6FF3A;color:#0C1400}
+#temasGal .tgUsar.em{background:#263045;color:#93A0B8}
+#temasGal .tgPontos{display:flex;justify-content:center;gap:7px;margin:12px 0 4px}
+#temasGal .tgPontos i{width:7px;height:7px;border-radius:50%;background:#3A4560;transition:width .2s}
+#temasGal .tgPontos i.on{width:20px;border-radius:4px;background:#C6FF3A}
+#temasGal .tgDica{text-align:center;font-size:12px;color:#7D89A0;margin:6px 0 0;min-height:0}
+
+/* ---------- v45: tema DOOM (só no /meu/). Usa o HUD do modo jogo, com armadura de metal, capa verde e ouro velho ---------- */
+:root[data-doom]{
+  --g6-roxo:#0F3B26; --g6-violeta:#1F6B45; --g6-rosa:#22E07A; --g6-pessego:#C9A04A; --g6-ciano:#8FB8A4;
+  --g6-degrade:linear-gradient(135deg,#0B3D22 0%,#167A46 40%,#22B865 62%,#C9A04A 100%);
+  --fundo:#0E1411; --vidro:rgba(14,22,18,.88); --vidro-solido:rgba(14,22,18,.96); --sup:#16211B; --sup2:#1E2B24;
+  --linha:rgba(170,200,185,.14); --linha2:rgba(201,160,74,.38);
+  --txt:#E9F2EC; --txt2:#CFDCD4; --mudo:#93A79B;
+  --neon:#22E07A; --neon-tinta:#06170D; --neon-suave:rgba(34,224,122,.16); --neon-txt:#5BF09F; --neon-forte:#22E07A;
+  --neon-borda:rgba(201,160,74,.6); --neon-sombra:rgba(34,224,122,.42); --brilho-txt:0 0 18px rgba(34,224,122,.5);
+  --ciano:#8FB8A4; --ambar:#C9A04A; --rosa:#22E07A; --lilas:#C9A04A;
+}
+html:root[data-doom] .lg, html:root[data-doom] .lg[data-lg="claro"], html:root[data-doom] .lg[data-lg="escuro"]{
+  --lg-tinta: rgba(14,22,18,.90); --lg-tinta-forte: rgba(14,22,18,.95); --lg-reflexo: rgba(201,160,74,.06);
+  --lg-aro-a: rgba(201,160,74,.30); --lg-aro-c: rgba(201,160,74,.12);
+  --txt:#E9F2EC; --txt2:#CFDCD4; --mudo:#93A79B; --linha:rgba(170,200,185,.14); --linha2:rgba(201,160,74,.38);
+  --sup2:#1E2B24; --neon-txt:#5BF09F; --neon-forte:#22E07A; --neon-suave:rgba(34,224,122,.16);
+  --ciano:#8FB8A4; --ambar:#C9A04A; --rosa:#22E07A; --lilas:#C9A04A;
+}
+:root[data-doom] .vidro{background:linear-gradient(180deg,rgba(201,160,74,.08),rgba(14,22,18,0) 60%),var(--vidro)!important;border:1px solid rgba(201,160,74,.22)!important}
+:root[data-doom] #neonMoldura{box-shadow:inset 0 0 18px 6px rgba(8,14,10,.95),inset 0 0 70px 26px rgba(8,14,10,.55),inset 0 0 140px 40px rgba(34,224,122,.08)}
+:root[data-doom] #faixa{border-left-color:#C9A04A}
+:root[data-doom] #manDist{color:#C9A04A}
+:root[data-doom] #neonLegenda em{color:#C9A04A}
+:root[data-doom] #neonLegenda u{color:#5BF09F}
+:root[data-doom] .pino .gota{background:#C9A04A!important;box-shadow:0 0 0 3px #0B1410,0 0 16px rgba(201,160,74,.7)!important}
+:root[data-doom] .eu .seta{background:#2A332F;border:2px solid #C9A04A}
+:root[data-doom] #neonFim{background:linear-gradient(90deg,transparent,rgba(10,18,14,.88) 18%,rgba(10,18,14,.88) 82%,transparent)}
+:root[data-doom] #neonFim b{background:linear-gradient(90deg,#C9A04A,#F2D27A 45%,#22E07A);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.5px #06170D;filter:drop-shadow(0 3px 0 #0B1410) drop-shadow(0 0 18px rgba(34,224,122,.45))}
+:root[data-doom] #neonBarras .vida::after{background:#22E07A}
+:root[data-doom] #neonBarras .colete::after{background:#C9A04A}
+
+/* v46 (Bruno 15/12): no Doom a seta vira um ELMO DE FERRO original (cavaleiro visto de cima, viseira em T verde, capa verde, aro dourado).
+   Desenho próprio, sem copiar personagem nenhum. A ponta do elmo é a frente (gira junto com a seta). */
+:root[data-doom] .eu .seta{background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cdefs%3E%3ClinearGradient id=%22m%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23B7C0BC%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%236D7773%22/%3E%3Cstop offset=%221%22 stop-color=%22%232B3330%22/%3E%3C/linearGradient%3E%3Cfilter id=%22b%22%3E%3CfeGaussianBlur stdDeviation=%221.2%22/%3E%3C/filter%3E%3C/defs%3E%3Cpath d=%22M13 42 Q32 66 51 42 L45 34 L19 34Z%22 fill=%22%231F7A47%22 stroke=%22%230B3D22%22 stroke-width=%221.5%22/%3E%3Cpath d=%22M32 3 C45 11 51 22 49 36 C47 46 41 52 32 55 C23 52 17 46 15 36 C13 22 19 11 32 3Z%22 fill=%22url%28%23m%29%22 stroke=%22%23C9A04A%22 stroke-width=%222.6%22/%3E%3Cpath d=%22M32 6 V51%22 stroke=%22%23C9A04A%22 stroke-width=%222%22 opacity=%22.75%22/%3E%3Cg fill=%22%2322E07A%22 filter=%22url%28%23b%29%22%3E%3Crect x=%2220%22 y=%2221%22 width=%2224%22 height=%225%22 rx=%222.5%22/%3E%3Crect x=%2229.5%22 y=%2221%22 width=%225%22 height=%2214%22 rx=%222.5%22/%3E%3C/g%3E%3Cg fill=%22%239BFFC8%22%3E%3Crect x=%2221%22 y=%2222.2%22 width=%2222%22 height=%222.6%22 rx=%221.3%22/%3E%3Crect x=%2230.7%22 y=%2222%22 width=%222.6%22 height=%2212%22 rx=%221.3%22/%3E%3C/g%3E%3Cg fill=%22%23C9A04A%22%3E%3Ccircle cx=%2223%22 cy=%2241%22 r=%221.8%22/%3E%3Ccircle cx=%2241%22 cy=%2241%22 r=%221.8%22/%3E%3Ccircle cx=%2225%22 cy=%2213.5%22 r=%221.6%22/%3E%3Ccircle cx=%2239%22 cy=%2213.5%22 r=%221.6%22/%3E%3C/g%3E%3C/svg%3E") center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;padding:0!important;
+  box-shadow:none!important;filter:drop-shadow(0 3px 5px rgba(0,0,0,.6)) drop-shadow(0 0 8px rgba(34,224,122,.35))}
+:root[data-doom] .eu .seta svg, :root[data-doom] .eu .seta path{display:none!important}
+
+/* v47 (Bruno 15/12): no Doom o marcador é a imagem que o Bruno mandou (marcador-doom.png, só no /meu/), redonda, aro dourado,
+   e uma pontinha dourada em cima mostrando a frente. Se a imagem faltar, fica o elmo da v46. */
+:root[data-doom] .eu .seta{background:url("marcador-doom.png") center/cover no-repeat !important;
+  border-radius:50%!important;border:2.5px solid #C9A04A!important;box-sizing:border-box}
+:root[data-doom] body[data-tela="nav"] .eu::before{content:"";position:absolute;left:50%;top:-11px;margin-left:-7px;width:0;height:0;
+  border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:11px solid #C9A04A;filter:drop-shadow(0 0 4px rgba(34,224,122,.6));z-index:2}
+
+/* ---------- v48: Doom com as referências do Bruno: Deep Emerald #00643D, cromo prateado e preto. Sobrescreve a v45 ---------- */
+:root[data-doom]{
+  --g6-roxo:#03140C; --g6-violeta:#00643D; --g6-rosa:#D9DFE4; --g6-pessego:#9AA5AC; --g6-ciano:#C9D1D6;
+  --g6-degrade:linear-gradient(135deg,#02160D 0%,#00643D 55%,#0F7A4E 100%);
+  --fundo:#04100A; --vidro:rgba(4,22,14,.90); --vidro-solido:rgba(4,22,14,.97); --sup:#08241A; --sup2:#0C2E21;
+  --linha:rgba(201,209,214,.13); --linha2:rgba(201,209,214,.32);
+  --txt:#EEF2F4; --txt2:#C9D1D6; --mudo:#8E9AA1;
+  --neon:#00643D; --neon-tinta:#FFFFFF; --neon-suave:rgba(0,100,61,.28); --neon-txt:#D9DFE4; --neon-forte:#00A866;
+  --neon-borda:rgba(201,209,214,.5); --neon-sombra:rgba(0,100,61,.55); --brilho-txt:0 0 14px rgba(0,168,102,.45);
+  --ciano:#C9D1D6; --ambar:#9AA5AC; --rosa:#D9DFE4; --lilas:#00A866;
+}
+html:root[data-doom] .lg, html:root[data-doom] .lg[data-lg="claro"], html:root[data-doom] .lg[data-lg="escuro"]{
+  --lg-tinta: rgba(4,22,14,.92); --lg-tinta-forte: rgba(4,22,14,.96); --lg-reflexo: rgba(201,209,214,.05);
+  --lg-aro-a: rgba(201,209,214,.30); --lg-aro-c: rgba(201,209,214,.10);
+  --txt:#EEF2F4; --txt2:#C9D1D6; --mudo:#8E9AA1; --linha:rgba(201,209,214,.13); --linha2:rgba(201,209,214,.32);
+  --sup2:#0C2E21; --neon-txt:#D9DFE4; --neon-forte:#00A866; --neon-suave:rgba(0,100,61,.28);
+  --ciano:#C9D1D6; --ambar:#9AA5AC; --rosa:#D9DFE4; --lilas:#00A866;
+}
+:root[data-doom] .vidro{background:linear-gradient(180deg,rgba(0,100,61,.28),rgba(4,22,14,0) 60%),var(--vidro)!important;border:1px solid rgba(201,209,214,.2)!important}
+:root[data-doom] #neonMoldura{box-shadow:inset 0 0 18px 6px rgba(1,8,5,.96),inset 0 0 70px 26px rgba(1,8,5,.6),inset 0 0 140px 40px rgba(0,100,61,.22)}
+:root[data-doom] #faixa{border-left-color:#B5913E}
+:root[data-doom] #manDist{color:#D9DFE4}
+:root[data-doom] #neonLegenda em{color:#D9DFE4}
+:root[data-doom] #neonLegenda u{color:#00A866}
+:root[data-doom] .pino .gota{background:#B5913E!important;box-shadow:0 0 0 3px #3A3D40,0 0 0 5px #B8C0C6,0 0 16px rgba(181,145,62,.55)!important}
+:root[data-doom] #neonFim{background:linear-gradient(90deg,transparent,rgba(3,16,10,.9) 18%,rgba(3,16,10,.9) 82%,transparent)}
+:root[data-doom] #neonFim b{background:linear-gradient(180deg,#FFFFFF,#C9D1D6 45%,#7E8A91);-webkit-background-clip:text;background-clip:text;-webkit-text-stroke:1.5px #02160D;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 16px rgba(0,168,102,.5))}
+:root[data-doom] #neonBarras .vida::after{background:#00A866}
+:root[data-doom] #neonBarras .colete::after{background:#C9D1D6}
+:root[data-doom] .eu .seta{border-color:#C9D1D6!important;box-shadow:0 0 12px rgba(0,168,102,.55)!important}
+:root[data-doom] body[data-tela="nav"] .eu::before{border-bottom-color:#D9DFE4!important;filter:drop-shadow(0 0 4px rgba(0,100,61,.9))}
+
+/* v48 (Bruno: "não aparece meu ícone de localização"): no modo jogo a bolinha some e a seta só aparecia navegando.
+   Agora o marcador do tema (seta branca no GTA 6, imagem no Doom) aparece também fora da navegação. */
+:root[data-neon] .eu .seta{display:block}
+
+/* v49 (Bruno 16/12: "no GTA e no Destino fica quadrado, dá impressão ruim"): os cartões de vidro voltam a ter os cantos
+   redondos do tema original. O resto do visual do modo jogo continua. */
+:root[data-neon] #buscaBox{border-radius:22px!important}
+:root[data-neon] #painelInicio{border-radius:30px 30px 0 0!important}
+:root[data-neon] #faixa{border-radius:22px!important}
+:root[data-neon] #barra, :root[data-neon] .alerta, :root[data-neon] #rotaDP{border-radius:22px!important}
+:root[data-neon] .modalCx{border-radius:30px 30px 0 0!important}
