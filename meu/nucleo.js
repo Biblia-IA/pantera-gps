@@ -1171,9 +1171,11 @@
     // cargas medidas (fechadas) + a que está em andamento. Cada uma leva a lista de leituras (obs) com ODO, em ordem.
     medicao(lista) {
       const v = (lista || bateria.registros()).slice().reverse(), out = [];   // do mais velho pro mais novo
-      for (let i = 1; i < v.length; i++) {                         // v57: ODO igual ao anterior, mas o app gravou corrida no meio: soma esses km
-        const a = v[i - 1], r = v[i]; if (r.odo == null || a.odo == null || r.odoOk || a._odo != null || r.odo !== a.odo) continue;
-        const km = bateria.kmApp(a.quando, r.quando); if (km >= 1.5) v[i] = Object.assign({}, r, { odo: Math.round((r.odo + km) * 10) / 10, _odo: r.odo });
+      // v62 (Bruno 23/12): ODO repetido (o app gravou corrida no meio, ou a bateria caiu mais de uma barrinha) = não dá pra saber quantos km
+      // foram de cada carga. Antes completava com os km do app e a carga seguinte inflava (39 km com 50% = 79 km). Agora as duas ficam de fora.
+      for (let i = 1; i < v.length; i++) {
+        const a = v[i - 1], r = v[i], nv = r.carregou === 'nao' ? r.pct : r.antes; if (r.odo == null || r.odoOk || r.odo !== a.odo) continue;
+        if (bateria.kmApp(a.quando, r.quando) >= 1.5 || (a.pct != null && nv != null && bateria._faixaDe(a, a.pct).lo > bateria._faixaDe(r, nv).hi + 1)) v[i] = Object.assign({}, r, { _rep: true });
       }
       let ini = null, obs = [];
       const ponto = (r, pct, tipo) => { const f = bateria._faixaDe(r, pct); if (tipo === 'cheia') { f.lo = 97; f.hi = 100; } return Object.assign({ odo: r.odo, quando: r.quando, pct: +pct, tipo }, f); };
@@ -1189,6 +1191,11 @@
           autonomia: km >= 3 && gasto >= 15 ? Math.round(km / gasto * 100) : null };   // ciclo curto: sem número solto, só ajuda a faixa
       };
       for (const r of v) {
+        if (r._rep) {                                              // fecha no último nível confiável; a próxima carga recomeça do zero
+          if (r.carregou === 'nao') continue;
+          const c = ini && !r.ignorar ? monta({ quando: r.quando }) : null; if (c) out.push(c);
+          ini = null; obs = []; continue;
+        }
         if (r.semReg && ini) {                                     // v57: carregou sem registrar no meio: fecha no último nível confiável e recomeça daqui
           const c = r.ignorar ? null : monta({ quando: r.quando }); if (c) out.push(c);
           ini = r.pct != null ? ponto(r, r.pct, r.carregou === 'nao' ? 'leitura' : r.carregou) : null; obs = []; continue;
@@ -1201,7 +1208,9 @@
         else if (r.odo != null) obs.push(ponto(r, r.pct, 'nao'));
       }
       const ab = ini ? monta(null) : null;
-      return { ciclos: out, atual: ab ? { km: ab.km, gasto: ab.gasto, de: ab.de } : null, aberto: ab };
+      // v62: nem no melhor caso das barrinhas a carga pode render mais que 1,75x o modelo: foi carga sem registro no meio (16 a 20/12: 32 km com 30%)
+      const teto = bateria.modelo((bateria.perfil() || {}).modelo).km * 1.75, cabe = c => { const g = c.ini.hi - c.obs[c.obs.length - 1].lo; return c.km < 8 || (g > 0 && c.km / g * 100 <= teto); };
+      return { ciclos: out.filter(cabe), atual: ab ? { km: ab.km, gasto: ab.gasto, de: ab.de } : null, aberto: ab };
     },
     ignorarCiclo(quando) { const v = bateria.registros(), c = v.find(x => x.quando === quando); if (!c) return false; c.ignorar = true; bateria._pg = null; bateria._est = null; return gravJ(CHRG, v); },
     recomecar() { const u = bateria.registros()[0]; bateria._pg = null; bateria._est = null; gravJ(CHRG, u ? [Object.assign({}, u, { carregou: 'inicio', antes: null, ignorar: false })] : []); gravJ(CHBA, []); return true; },
