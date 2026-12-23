@@ -747,9 +747,13 @@
   const lerH = () => { try { const v = JSON.parse(localStorage.getItem(CHH)); return Array.isArray(v) ? v : []; } catch { return []; } };
   // v38 (Bruno 12/12): cada recálculo fechava um pedaço e "Minhas viagens" mostrava a corrida picada. Os pedaços da mesma
   // corrida levam o mesmo `grupo` (hora em que a navegação começou) e aqui viram UMA corrida (km e tempo somados).
+  // v58 (Bruno 22/12): a corrida agora é UMA linha só (junto: true), somada na hora de gravar. Se aparecerem pedaços velhos da mesma
+  // corrida (sincronização), vale a linha junta, sem somar de novo. Corrida com menos de 30 s no total não aparece.
   const juntarH = v => {
-    const out = [], por = new Map();
+    const out = [], por = new Map(), jt = new Map();
+    for (const x of v) if (x && x.grupo && x.junto && !((jt.get(x.grupo) || {}).kmAndado >= x.kmAndado)) jt.set(x.grupo, x);
     for (const x of v) {
+      if (x && x.grupo && jt.has(x.grupo)) { if (jt.get(x.grupo) === x && x.segundos >= 30) out.push(Object.assign({}, x)); continue; }
       if (!x || !x.grupo) { out.push(x); continue; }
       const g = por.get(x.grupo);
       if (!g) { const c = Object.assign({}, x, { pedacos: 1 }); por.set(x.grupo, c); out.push(c); continue; }
@@ -760,8 +764,38 @@
     }
     return out;
   };
+  const gravarH = v => { try { localStorage.setItem(CHH, JSON.stringify(v.slice(0, 200))); return true; } catch { return false; } };
+  const kmhDe = (km, s) => s > 20 ? +(km / (s / 3600)).toFixed(1) : null;
+  const doGrupo = (x, ini) => !!(x && x.grupo) && Math.abs(Date.parse(x.grupo) - ini) < 5000;   // até a v57 a gravação começava uns ms depois da corrida
   const historico = {
     listar: () => juntarH(lerH()),
+    // v58: mede uma gravação (fix do app): metros, hora (ms) e ponto do último movimento
+    medir(fix) {
+      const v = historico.viagem({ partes: [], m: 0 }, {}); let ms = 0, p = null, m = 0;
+      for (const f of fix || []) {
+        if (!f || f[1] == null || f[2] == null || /^aviso:/.test(f[11] || '')) continue;
+        v.gps([f[1], f[2]], f[3], f[4]);
+        if (!p || v.metrosGps() > m) { m = v.metrosGps(); ms = f[0]; p = [f[1], f[2]]; }
+      }
+      return { m, ms, p };
+    },
+    // v58: troca os pedaços de uma corrida (que o iPhone fechou no meio) por uma linha só, com o total medido na gravação
+    consolidar(inicio, d) {
+      const ini = Date.parse(inicio), v = lerH(), meus = v.filter(x => doGrupo(x, ini)), base = juntarH(meus.map(x => Object.assign({}, x, { grupo: inicio })))[0], dt = new Date(ini);
+      const km = +Math.max(d.kmAndado || 0, (base && base.kmAndado) || 0).toFixed(2), seg = Math.max(d.segundos || 0, (base && base.segundos) || 0);
+      if (seg < 30) return null;
+      const reg = Object.assign({ quando: dt.toISOString(), dia: dt.getDay(), hora: +(dt.getHours() + dt.getMinutes() / 60).toFixed(2), pico: horaDePico(dt), destino: d.destino || '', garupa: !!d.garupa, transito: false, simulada: false, kmPlanejado: +(d.kmPlanejado || 0).toFixed(2), ruas: [] },
+        base || {}, { grupo: inicio, junto: true, kmGps: true, kmAndado: km, segundos: seg, kmh: kmhDe(km, seg), chegou: !!(d.chegou || (base && base.chegou)) });
+      const i = Math.max(0, v.findIndex(x => doGrupo(x, ini))), resto = v.filter(x => !doGrupo(x, ini)); resto.splice(i, 0, reg); gravarH(resto);
+      return reg;
+    },
+    // v58: o banco tem o km certo (recontado pela gravação) de uma corrida antiga: corrige a daqui. Só aumenta, nunca diminui.
+    corrigir(quando, km, seg) {
+      const t = Date.parse(quando), x = juntarH(lerH()).find(y => Date.parse(y.quando) === t); if (!x || !(km > (x.kmAndado || 0) + 0.05)) return false;
+      const v = lerH(), meu = y => x.grupo ? y && y.grupo === x.grupo : y && y.quando === x.quando, i = v.findIndex(meu), resto = v.filter(y => !meu(y));
+      const s = Math.max(seg || 0, x.segundos || 0); resto.splice(i, 0, Object.assign({}, x, { junto: true, kmGps: true, kmAndado: +(+km).toFixed(2), segundos: s, kmh: kmhDe(km, s) }));
+      return gravarH(resto);
+    },
     limpar() { try { localStorage.removeItem(CHH); } catch {} },
     // viagem(rota, {destino, garupa, transito, simulada}) -> { ponto(e), fechar(chegou) } ; fechar grava e devolve o registro
     viagem(rota, info = {}) {
@@ -795,7 +829,13 @@
           const reg = { quando: d.toISOString(), grupo: info.grupo || null, dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d), destino: info.destino || '', garupa: !!info.garupa, transito: !!info.transito, simulada: !!info.simulada,
             kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), kmGps: gpsM > 0, segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
             ruas: [...ruas].filter(([, r]) => r.m >= 80 && r.s >= 8).map(([n, r]) => ({ n, m: Math.round(r.m), kmh: +(r.m / r.s * 3.6).toFixed(1) })) };
-          if (!reg.simulada && seg >= 30) { const v = lerH(); v.unshift(reg); try { localStorage.setItem(CHH, JSON.stringify(v.slice(0, 200))); } catch {} }
+          // v58: cada recálculo fecha um pedaço, e pedaço com menos de 30 s era jogado fora (9,3 km viravam 4,7). Agora todo pedaço soma na linha da corrida.
+          if (!reg.simulada && reg.grupo) {
+            const v = lerH(), i = v.findIndex(x => x && x.grupo === reg.grupo), b = juntarH(v.filter(x => x && x.grupo === reg.grupo).map(x => Object.assign({}, x, x.junto ? { segundos: Math.max(30, x.segundos), _s: x.segundos } : {})))[0];
+            let c = Object.assign({}, reg, { junto: true });
+            if (b) { const s = (b._s != null ? b._s : b.segundos || 0) + seg, k = +((b.kmAndado || 0) + reg.kmAndado).toFixed(2); c = Object.assign({}, b, { junto: true, kmAndado: k, segundos: s, kmh: kmhDe(k, s), kmGps: b.kmGps || reg.kmGps, chegou: b.chegou || reg.chegou, ruas: (b.ruas || []).concat(reg.ruas) }); delete c._s; }
+            const resto = v.filter(x => !(x && x.grupo === reg.grupo)); resto.splice(Math.max(0, i), 0, c); gravarH(resto);
+          } else if (!reg.simulada && seg >= 30) { const v = lerH(); v.unshift(reg); gravarH(v); }
           return reg;
         },
       };

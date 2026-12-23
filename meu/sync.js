@@ -107,7 +107,7 @@
   // sai do aparelho tudo que é da pessoa (fica só aparência e aviso de versão). A marca da scooter parada é local e fica.
   function limparAparelho() {
     kConta = null; try { Nucleo.cofre.trancar(); } catch (e) {}
-    COFRE.concat(['pub-lug-apagar', 'pub-conta-de', 'pub-conta-caiu', 'pub-conta-perfil', 'pub-viagens-ate', FILA, 'pub-avisos-enviou', 'pub-gravacao', 'pub-grav-fila'], Object.keys(CH).map(function (k) { return CH[k]; })).forEach(function (k) { por(k, null); });
+    COFRE.concat(['pub-lug-apagar', 'pub-conta-de', 'pub-conta-caiu', 'pub-conta-perfil', 'pub-viagens-ate', FILA, 'pub-avisos-enviou', 'pub-gravacao', 'pub-grav-fila', 'pub-grav-recusada'], Object.keys(CH).map(function (k) { return CH[k]; })).forEach(function (k) { por(k, null); });
   }
 
   // lugares <-> tabela `lugares`. O banco manda; o aparelho guarda cópia. Item com "sujo" ainda não subiu e nunca é jogado fora.
