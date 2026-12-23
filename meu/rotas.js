@@ -33,6 +33,7 @@
   function pesoMarcas(G, marcas) {
     const f = new Map();
     for (const mk of marcas || []) {
+      if (mk.tipo === 'sentido') { f.set(mk.k, 1e6); continue; }   // v61: fecha um trecho exato, num sentido só
       G.trechos.forEach((t, i) => {
         if (!t.g.some((p, j) => j && distSeg(mk.p, t.g[j - 1], p) < 20)) return;
         if (mk.tipo === 'contramao') { // bloqueia só o sentido em que ele estava indo
@@ -64,7 +65,8 @@
     if (!t.nome && op.livre && metros(t.g[0], op.livre[0]) > 400 && metros(t.g[0], op.livre[1]) > 400) f *= 6;
     if (op.pico && t.c >= 2 && t.c <= 4) f *= 1.3;
     const sobe = (G.alt[t.b] - G.alt[t.a]) * sentido, grau = sobe / Math.max(t.m, 40);
-    if (grau > 0.03) f *= 1 + (grau - 0.03) * (op.garupa ? 60 : 12) + (op.garupa && grau > 0.07 ? 3 : 0);
+    if (grau > 0.03) f *= 1 + (grau - 0.03) * (op.teto ? 30 : op.garupa ? 60 : 12) + ((op.garupa || op.teto) && grau > 0.07 ? 3 : 0);
+    if (op.teto && grau > op.teto) f *= 1 + (grau - op.teto) * 1500;   // v61: ladeira acima do teto só se não tiver outro jeito
     return t.m * f * (op.marcas.get(+t.i) || 1) * (op.marcas.get(t.i + ':' + sentido) || 1) * ((op.extra && op.extra.get(+t.i)) || 1);
   }
 
@@ -119,7 +121,7 @@
 
   // op.rua: termina no meio da quadra, na rua certa, entrando pela mão permitida
   function rota(G, de, para, op = {}) {
-    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra, livre: [de, para] };
+    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra, livre: [de, para], teto: op.teto || 0 };
     const inis = nosPerto(G, de, 8);
     for (const ini of inis) { const r = rotaDe(G, ini, para, op, o); if (r) return r; }
     return null;
@@ -166,7 +168,7 @@
   // e sem via rápida. O resto da rota fica igual (a troca global de pesos embaralhava tudo: teste de 28/11 e de 15/12).
   function semVoltas(G, passos, o) {
     if (!passos || passos.length < 3) return passos;
-    const pode = (t, i, s) => !t.evitar && !t.duvida && !(t.vel > 40) && !!t.nome && !(o.marcas && ((o.marcas.get(i + ':' + s) || 0) >= 1e6 || (o.marcas.get(+i) || 0) >= 1000));
+    const pode = (t, i, s) => !t.evitar && !t.duvida && !(t.vel > 40) && !!t.nome && !(o.marcas && ((o.marcas.get(i + ':' + s) || 0) >= 1e6 || (o.marcas.get(+i) || 0) >= 1000)) && !(o.extra && (o.extra.get(+i) || 0) >= 5e4);   // v61: o atalho também respeita as ladeiras proibidas
     const curto = (ini, fim, lim) => {
       const d = new Map([[ini, 0]]), veio = new Map(), h = [[0, ini]];
       while (h.length) {
@@ -177,6 +179,7 @@
         if (c > d.get(n)) continue;
         for (const [v, i, s] of G.viz[n]) {
           const t = G.trechos[i]; if (!pode(t, i, s)) continue;
+          if (o.teto && (G.alt[v] - G.alt[n]) / Math.max(t.m, 40) > o.teto) continue;
           const nc = c + t.m; if (nc < (d.has(v) ? d.get(v) : Infinity)) { d.set(v, nc); veio.set(v, [n, i, s]); h.push([nc, v]); }
         }
       }
