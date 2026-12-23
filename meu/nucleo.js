@@ -518,6 +518,12 @@
         .slice(0, 60).map(r => ({ tipo: r.tipo, p: r.p, rumo: r.rumo }))
         .concat((self.VOLT_DESVIOS || []).map(d => ({ tipo: 'interditado', p: d })));   // v55: ruas fechadas que a pessoa mandou desviar
     } catch {}   // op.alagamento: desviar dos pontos de alagamento (só quando está chovendo)
+    // v59 (23/12, Bruno): preferência de caminho por destino, só na versão pessoal (VOLT_PREF, sem coordenadas). Vale de qualquer partida e no recálculo.
+    // evitar: ruas que ele não quer pegar; sozinho: com garupa usa o mesmo caminho de quando vai sozinho (aceita a subida mais forte)
+    const maisPerto = dest && PRIV.reduce((m, x) => Rotas.metros(x.p, para) < Rotas.metros(m.p, para) ? x : m, dest);   // a Mansano é vizinha do Shopping: vale o mais perto
+    const pref = maisPerto && (self.VOLT_PREF || []).find(x => x.para === maisPerto.nome), oSem = { ...o };
+    const comPref = ex => { if (!pref) return ex; const m = new Map(ex); G.trechos.forEach((t, i) => { if (pref.evitar.includes(t.nome)) m.set(i, (m.get(i) || 1) * 300); }); return m; };
+    if (pref) { o.extra = comPref(o.extra); if (pref.sozinho) o.garupa = false; }
     // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
     const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
     if (!dentro(de) || !dentro(para)) { self.Nucleo.motivo = 'fora'; return []; }
@@ -536,10 +542,14 @@
     // v25 (04/12, Bruno): combinada com "so: true" = só as rotas combinadas aparecem (ex.: Igreja: Pelo Boulevard principal + Combinada)
     if (dest && orig && dest !== orig && dest.combos.some(c => c && c.de === orig.nome && c.so) && lista.some(r => r.combinada)) lista = lista.filter(r => r.combinada);
     lista = lista.filter((r, i) => lista.findIndex(x => Math.abs(x.m - r.m) < 60) === i).slice(0, 4);
+    if (pref && oSem.garupa && !o.garupa) {   // com garupa, o caminho de menos subida continua como última opção
+      const leve = Rotas.rota(G, de, para, oSem);
+      if (leve && !lista.some(x => Math.abs(x.m - leve.m) < 60)) { leve.rotulo = 'Menos subida'; lista = lista.slice(0, 3).concat(leve); }
+    }
     lista.forEach(r => { marcarRota(r); r.desviaAlag = !!op.alagamento; });
     // desviando de alagamento: se o desvio ficou bem mais longo, o caminho de sempre entra como última opção ("Sem desvio"), com o aviso
     if (op.alagamento) {
-      const normal = Rotas.rota(G, de, para, { ...o, extra: extraBase(false) });
+      const normal = Rotas.rota(G, de, para, { ...o, extra: comPref(extraBase(false)) });
       if (normal) {
         marcarRota(normal);
         if (normal.alagamentos.length && lista[0].m > normal.m * 1.6) {
