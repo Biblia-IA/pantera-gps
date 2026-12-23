@@ -506,6 +506,15 @@
     else t += ' Tome cuidado.';
     return t;
   }
+  // v60: preferência que só vale saindo de um lugar (x.de, ex.: a volta da Mansano). Guarda por 90 min, pra valer também no recálculo no meio do caminho.
+  function saiuDe(x, de, orig) {
+    const CH = 'pub-pref-volta', k = x.de + '>' + x.para;
+    try {
+      if (PRIV.some(l => l.nome === x.de && Rotas.metros(l.p, de) < 200)) { localStorage.setItem(CH, JSON.stringify({ k, t: Date.now() })); return true; }
+      const g = JSON.parse(localStorage.getItem(CH) || 'null');
+      return !orig && !!g && g.k === k && Date.now() - g.t < 90 * 6e4;
+    } catch { return false; }
+  }
   function rotas(de, para, op = {}) {
     // lugares do cofre (versão pessoal): chegada pela rua certa e rotas combinadas com o dono
     const pertoDe = q => PRIV.find(x => Rotas.metros(x.p, q) < 200), dest = para && pertoDe(para), orig = de && pertoDe(de);
@@ -521,7 +530,7 @@
     // v59 (23/12, Bruno): preferência de caminho por destino, só na versão pessoal (VOLT_PREF, sem coordenadas). Vale de qualquer partida e no recálculo.
     // evitar: ruas que ele não quer pegar; sozinho: com garupa usa o mesmo caminho de quando vai sozinho (aceita a subida mais forte)
     const maisPerto = dest && PRIV.reduce((m, x) => Rotas.metros(x.p, para) < Rotas.metros(m.p, para) ? x : m, dest);   // a Mansano é vizinha do Shopping: vale o mais perto
-    const pref = maisPerto && (self.VOLT_PREF || []).find(x => x.para === maisPerto.nome), oSem = { ...o };
+    const pref = maisPerto && (self.VOLT_PREF || []).find(x => x.para === maisPerto.nome && (!x.de || saiuDe(x, de, orig))), oSem = { ...o };
     const comPref = ex => { if (!pref) return ex; const m = new Map(ex); G.trechos.forEach((t, i) => { if (pref.evitar.includes(t.nome)) m.set(i, (m.get(i) || 1) * 300); }); return m; };
     if (pref) { o.extra = comPref(o.extra); if (pref.sozinho) o.garupa = false; }
     // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
