@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v57">
+<meta name="versao" content="novo-v58">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -587,7 +587,7 @@ body.limpo #telaRota .painel .dado small{font-size:11px}
 #livreFim{height:38px;padding:0 16px;border-radius:19px;font-weight:800;font-size:14px;background:var(--neon);color:var(--neon-tinta);border:0}
 #livreModo{display:flex;gap:6px}#livreModo button{flex:1;height:48px;border-radius:24px;font-weight:800;font-size:14px;background:var(--sup2);border:1px solid var(--linha2);color:var(--txt);display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #livreModo button[aria-checked="true"]{background:var(--neon);color:var(--neon-tinta);border-color:transparent}
-#livreBts{display:flex;gap:8px;margin-top:14px}#livreBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
+#livreBts,#retomaBts{display:flex;gap:8px;margin-top:14px}#livreBts button,#retomaBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
 #cargaOdo{font-size:22px}
 .cargaRot{margin:14px 2px 6px;font-size:13px;font-weight:700;color:var(--txt2)}
 #nomeBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
@@ -1517,6 +1517,16 @@ body.buscando #simBarra{display:none}
     </div>
   </div>
 </div>
+<div id="retomaCx" class="modal" role="dialog" aria-modal="true" aria-labelledby="retomaTit" inert>
+  <div class="modalCx">
+    <div class="cab"><h2 id="retomaTit">Continuar a corrida?</h2><button class="redondo toque" type="button" data-fecha aria-label="Decidir depois"><i data-ic="x"></i></button></div>
+    <p class="modalSub" id="retomaTx"></p>
+    <div id="retomaBts">
+      <button id="retomaFim" class="btVazio toque" type="button">Encerrar</button>
+      <button id="retomaIr" class="btCheio toque" type="button">Continuar</button>
+    </div>
+  </div>
+</div>
 <div id="livreBar" class="vidro" role="status" aria-label="Corrida livre gravando" hidden>
   <span class="pto" aria-hidden="true"></span>
   <span class="nums"><span><b id="livreMin" class="num">0</b><small>min</small></span><span><b id="livreKm" class="num">0,0</b><small>km</small></span></span>
@@ -1576,17 +1586,17 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=57"></script>
-<script src="rotas.js?v=57"></script>
-<script src="areas.js?v=57"></script>
-<script src="lugares.js?v=57"></script>
-<script src="ciclovias.js?v=57"></script>
-<script src="alagamentos.js?v=57"></script>
-<script src="perigos.js?v=57"></script>
-<script src="nucleo.js?v=57"></script>
+<script src="dados.js?v=58"></script>
+<script src="rotas.js?v=58"></script>
+<script src="areas.js?v=58"></script>
+<script src="lugares.js?v=58"></script>
+<script src="ciclovias.js?v=58"></script>
+<script src="alagamentos.js?v=58"></script>
+<script src="perigos.js?v=58"></script>
+<script src="nucleo.js?v=58"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=57"></script>
+<script src="sync.js?v=58"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1908,7 +1918,7 @@ body.buscando #simBarra{display:none}
     elParada.querySelector('.pQuando').textContent = paradaHa(v.quando);
     paradaMk.setLngLat(ll(v.p)); if (!paradaNoMapa) { paradaMk.addTo(map); paradaNoMapa = true; }
   }
-  function paradaSalvar(p) { if (!PARADA_ON || !p) return; grava(PARADA_CH, JSON.stringify({ p: [+p[0].toFixed(6), +p[1].toFixed(6)], quando: new Date().toISOString() })); elParada.querySelector('.pBolha').hidden = true; paradaMostrar(); }
+  function paradaSalvar(p, quando) { if (!PARADA_ON || !p) return; grava(PARADA_CH, JSON.stringify({ p: [+p[0].toFixed(6), +p[1].toFixed(6)], quando: quando || new Date().toISOString() })); elParada.querySelector('.pBolha').hidden = true; paradaMostrar(); }
   function paradaTirar() { try { localStorage.removeItem(PARADA_CH); } catch (err) {} elParada.querySelector('.pBolha').hidden = true; paradaMostrar(); }
   elParada.querySelector('.pIc').addEventListener('click', function (ev) { ev.stopPropagation(); var b = elParada.querySelector('.pBolha'); var v = paradaLer(); if (v) elParada.querySelector('.pQuando').textContent = paradaHa(v.quando); b.hidden = !b.hidden; });
   elParada.querySelector('.pTirar').addEventListener('click', function (ev) { ev.stopPropagation(); paradaTirar(); toast('Marca da scooter tirada'); });
@@ -2804,6 +2814,7 @@ body.buscando #simBarra{display:none}
       // v7: a bolinha anda pela LINHA da rota: s = metros mostrados; sT = alvo do último sinal; v = m/s; lim = não passa da próxima manobra
       s: 0, sT: 0, tFix: performance.now(), v: 0, va: 0, velKmh: null, lim: r.manobras[0] ? r.manobras[0].s : 0, primeiro: true, sRaw: null, tRaw: 0, tUi: 0, ult: null,
       perDitos: {}, perAtual: null, perFalaT: 0, perVistos: {}, pergAtual: null, bat: null };
+    if (retomando) { var mj = registrarCorrida(retomando); nav.ini = Date.parse(retomando.inicio); nav.odoM = mj.m; nav.kmAnt = mj.m / 1000; nav.gpsUlt = mj.p; }   // v58
     abrirViagem(r);
     gravIniciar(r);
     batIniciar(r);
@@ -2875,6 +2886,7 @@ body.buscando #simBarra{display:none}
   function proxManobraS(r, s) { var ms = r.manobras; for (var k = 0; k < ms.length; k++) if (ms[k].s > s + 0.5) return ms[k].s; return r.acum[r.acum.length - 1]; }
   function aoTique(d) {
     if (!nav || !d) return;
+    nav.tGps = Date.now();
     gravFix(d);
     // v51: odômetro pelo GPS real (na rota, fora dela ou cortando caminho), não pelo avanço na rota
     if (nav.real && nav.viagem && !d.semSinal) { try { nav.viagem.gps(d.bruto || d.p, d.precisao, d.vel); } catch (err) {} }
@@ -3040,8 +3052,11 @@ body.buscando #simBarra{display:none}
   var r6 = function (x) { return x == null ? null : Math.round(x * 1e6) / 1e6; }, r1 = function (x) { return x == null ? null : Math.round(x * 10) / 10; };
   function gravIniciar(r) {
     grav = null;
+    if (retomando) { grav = retomando; gravRota(r); gravSalvar(); return; }   // v58: continua a mesma gravação
+    if (nav && nav.real) guardarAnterior();
     if (!E.gravar || !nav || nav.previa || !(nav.real || /[?&]gravarsim(?=[&=#]|$)/.test(location.search))) return;
-    grav = { app: 'Volt', versao: (typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : VERSAO), inicio: new Date().toISOString(), destino: E.destino ? E.destino.nome : '', simulada: !nav.real, fim: null, chegou: false,
+    grav = { app: 'Volt', versao: (typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : VERSAO), inicio: new Date(nav.ini).toISOString(), destino: E.destino ? E.destino.nome : '', simulada: !nav.real, fim: null, chegou: false,
+      est: { g: !!E.garupa, dest: E.destino ? { nome: E.destino.nome, sub: E.destino.sub || '', p: E.destino.p, cofre: !!E.destino.cofre } : null },   // v58: pra continuar se o iPhone fechar o app (não sai do celular)
       campos: ['ms desde o início', 'lat GPS', 'lon GPS', 'precisão m', 'vel km/h', 'lat mostrada', 'lon mostrada', 'm na rota (GPS)', 'm na rota (mostrado)', 'próxima manobra', 'dist manobra m', 'evento'],
       rotas: [], fix: [] };
     gravT = Date.now();
@@ -3085,8 +3100,8 @@ body.buscando #simBarra{display:none}
   // (Só a versão pessoal tem banco. Quando abrir pra outras pessoas, o corte volta junto com o termo de privacidade.)
   var GRAV_APARA = 0;
   function gravAparar(g) {
-    if (!GRAV_APARA) { var t = JSON.parse(JSON.stringify(g)); t.aparado = 0; return t; }
-    var j = JSON.parse(JSON.stringify(g)), pts = j.fix.filter(function (f) { return f[1] != null; }), pontas = [];
+    if (!GRAV_APARA) { var t = JSON.parse(JSON.stringify(g)); t.aparado = 0; delete t.est; return t; }
+    var j = JSON.parse(JSON.stringify(g)); delete j.est; var pts = j.fix.filter(function (f) { return f[1] != null; }), pontas = [];
     if (pts.length) { pontas.push([pts[0][1], pts[0][2]]); pontas.push([pts[pts.length - 1][1], pts[pts.length - 1][2]]); }
     // v38 (15/12): só a SAÍDA da 1ª rota e o DESTINO de cada rota. Antes cortava também o começo de cada RECÁLCULO (que é onde você
     // está no meio do caminho) e a gravação ficava com buracos de 1 a 5 min a cada recálculo: parecia o GPS "cortando".
@@ -3132,6 +3147,8 @@ body.buscando #simBarra{display:none}
     if (!podeGravar()) return;
     if (!g || g.simulada || !g.fix || g.fix.length < 30) return;
     var j = gravAparar(g);
+    // v58: entra na fila ANTES de mandar. Se o iPhone fechar o app no meio do envio, sobe na próxima abertura.
+    if (filaPor(j)) { try { localStorage.removeItem(GRAV_CH); } catch (err) {} filaMandar(true); return; }
     gravPost(j).then(function () {
       try { localStorage.removeItem(GRAV_CH); } catch (err) {}
       toast('Rolê enviado pro Jarvis analisar');
@@ -3142,20 +3159,119 @@ body.buscando #simBarra{display:none}
       toast(filaGravar(l) ? 'Sem internet: o rolê vai pro Jarvis quando voltar' : 'Não deu pra guardar o rolê pra enviar depois', 'aviso');
     });
   }
+  function filaPor(j) { var l = filaLer(); if (!l.some(function (x) { return x.inicio === j.inicio; })) l.push(j); return filaGravar(l) && filaLer().some(function (x) { return x.inicio === j.inicio; }); }
   var filaOcupada = false;
-  function filaMandar() {
+  function filaMandar(avisa) {
     if (filaOcupada || !podeGravar()) return;
     var l = filaLer(); if (!l.length) return;
     filaOcupada = true;
     var j = l[0], tira = function () { var r = filaLer().filter(function (x) { return x.inicio !== j.inicio; }); filaGravar(r); return r; };
     gravPost(j).then(function () {
-      var r = tira(); filaOcupada = false;
+      var r = tira(); filaOcupada = false; if (avisa === true) toast('Rolê salvo no banco');
       try { var t = temTeste(); if (t && t.inicio === j.inicio) localStorage.removeItem(GRAV_CH); } catch (err) {}
       if (r.length) setTimeout(filaMandar, 1500);
-    }).catch(function (e) { if (e && e.descarta) tira(); filaOcupada = false; });
+    }).catch(function (e) { if (e && e.descarta) { try { localStorage.setItem('pub-grav-recusada', JSON.stringify(j)); } catch (err) {} tira(); } else if (avisa === true) toast('Sem internet: o rolê sobe quando voltar', 'aviso'); filaOcupada = false; });
   }
+  window.addEventListener('volt-conta', function () { setTimeout(filaMandar, 5000); });   // v58
+  window.addEventListener('online', function () { setTimeout(filaMandar, 2000); });
   if (TEM_BANCO) setTimeout(filaMandar, 8000);   // o que ficou sem internet vai na próxima vez que abrir
   function temTeste() { var t = guarda(GRAV_CH); if (!t) return null; try { var j = JSON.parse(t); return j && j.inicio ? j : null; } catch (err) { return null; } }
+
+  // ---------- v58 (Bruno 22/12): corrida que não se perde ----------
+  // O iPhone pausa e às vezes fecha o app quando ele vai pro Spotify ou bloqueia a tela. A gravação já ficava no celular, mas ninguém lia
+  // ao reabrir. Agora: até 30 min parado, pergunta "Continuar ou encerrar?"; passou disso, encerra sozinho no último ponto em que andou.
+  var RETOMA_MS = 30 * 60e3, retomando = null, escondeuEm = 0, retomaVivo = false;
+  function corridaAberta() { var j = temTeste(); return j && !j.fim && !j.simulada && Array.isArray(j.fix) && !isNaN(Date.parse(j.inicio)) && !(grav && grav.inicio === j.inicio) ? j : null; }
+  function destPend(j) {
+    if (j.est && j.est.dest && j.est.dest.p) return lugar(j.est.dest);
+    var r = (j.rotas || [])[(j.rotas || []).length - 1], l = r && r.linha;   // gravação de antes da v58: o fim da última rota
+    return l && l.length ? lugar({ nome: j.destino || 'Destino', p: l[l.length - 1] }) : null;
+  }
+  function garPend(j) {
+    if (j.est) return !!j.est.g; if (j.garupa != null) return !!j.garupa;
+    var x = null; try { x = N.historico.listar().find(function (y) { return y.grupo && Math.abs(Date.parse(y.grupo) - Date.parse(j.inicio)) < 5000; }); } catch (err) {}
+    return x ? !!x.garupa : !!E.garupa;
+  }
+  function registrarCorrida(j, acabou) {
+    var m = N.historico.medir(j.fix), d = j.livre ? null : destPend(j), r0 = (j.rotas || [])[0];
+    m.chegou = !!(acabou && d && m.p && metros(m.p, d.p) < 80);
+    m.reg = N.historico.consolidar(j.inicio, { destino: j.destino, garupa: garPend(j), kmAndado: m.m / 1000, segundos: Math.round(m.ms / 1000), kmPlanejado: r0 ? r0.m / 1000 : 0, chegou: m.chegou });
+    return m;
+  }
+  // encerra a corrida guardada no último ponto em que andou: histórico, marca da scooter e fila do banco
+  function fecharPendente(j) {
+    var m = registrarCorrida(j, true), fim = new Date(Date.parse(j.inicio) + m.ms).toISOString(), antes = guarda(GRAV_CH);
+    j.fim = fim; j.chegou = m.chegou; j.recuperada = true;
+    if (m.p && !paradaLer()) { try { paradaSalvar(m.p, fim); } catch (err) {} }
+    if (TEM_BANCO && j.fix.length >= 30) {
+      try { localStorage.removeItem(GRAV_CH); } catch (err) {}               // libera espaço antes de pôr na fila; se não couber, devolve
+      if (!filaPor(gravAparar(j))) { try { localStorage.setItem(GRAV_CH, antes); } catch (err) {} toast('Pouco espaço no celular: a corrida ficou guardada', 'aviso'); return null; }
+    } else { try { localStorage.setItem(GRAV_CH, JSON.stringify(j)); } catch (err) {} }
+    try { window.dispatchEvent(new Event('volt-meus-dados')); } catch (err) {}
+    setTimeout(filaMandar, 2500);
+    return m;
+  }
+  function guardarAnterior() { var j = corridaAberta(); if (j) { try { fecharPendente(j); } catch (err) {} } }
+  function horaDe(t) { return new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); }
+  function avisarFechada(j, m) { if (m) toast('Corrida das ' + horaDe(j.inicio) + ' encerrada: ' + N.km(m.m)); }
+  function pintarRetoma(j) {
+    var m = N.historico.medir(j.fix);
+    $('retomaTx').textContent = (j.livre ? 'Corrida livre' : 'Pra ' + (j.destino || 'seu destino')) + ', desde as ' + horaDe(j.inicio) + '. ' + N.km(m.m) + ' até agora.';
+  }
+  function verPendente() {
+    if (nav || livre) return;
+    var j = corridaAberta(); if (!j) return;
+    var ult = Date.parse(j.inicio) + (j.fix.length ? j.fix[j.fix.length - 1][0] : 0);
+    if (Date.now() - ult > RETOMA_MS || (!j.livre && !destPend(j))) { avisarFechada(j, fecharPendente(j)); return; }
+    if (!$('pin').hidden) { setTimeout(verPendente, 1500); return; }         // espera destravar
+    retomaVivo = false; pintarRetoma(j); abrirModal('retomaCx', true);
+  }
+  function retomar(j) {
+    if (j.livre) { livreComecar(j); return; }
+    var d = destPend(j), t0 = Date.now();
+    if (ORIGEM) definirOrigem(null);
+    E.garupa = garPend(j);
+    if (!temPartida) pedirGps();
+    (function espera() {
+      if (nav || livre) return;
+      if (!temPartida) { if (Date.now() - t0 > 40000) toast('Sem GPS. A corrida continua guardada', 'aviso'); else setTimeout(espera, 400); return; }
+      if (metros(PARTIDA.p, d.p) < 60) { avisarFechada(j, fecharPendente(j)); return; }
+      pedirRotas(d, opAtual(), function (rs) {
+        if (!rs || nav || livre) return;
+        E.destino = d; E.rotas = rs; E.i = 0; alvo = opAtual();
+        mostrarRota();
+        retomando = j; try { iniciar(); } finally { retomando = null; }
+      });
+    })();
+  }
+  $('retomaIr').addEventListener('click', function () { abrirModal('retomaCx', false); if (retomaVivo) return; var j = corridaAberta(); if (j) retomar(j); });
+  $('retomaFim').addEventListener('click', function () {
+    abrirModal('retomaCx', false);
+    var j = null;
+    if (retomaVivo && grav && (nav || livre)) {                              // o app não fechou, mas ficou muito tempo parado: encerra lá atrás, onde parou
+      j = grav; grav = null;
+      if (livre) { clearInterval(livre.relogio); livre = null; $('livreBar').hidden = true; soltarTela(); } else { nav.viagem = null; voltarInicio(); }
+    } else if (!nav && !livre) j = corridaAberta();
+    if (j) avisarFechada(j, fecharPendente(j));
+  });
+  function aoEsconder() { if (!escondeuEm) escondeuEm = Date.now(); if (grav) gravSalvar(); }   // salva na hora de sair (antes podia faltar até 10 s)
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') { aoEsconder(); return; }
+    var fora = escondeuEm ? Date.now() - escondeuEm : 0; escondeuEm = 0;
+    if (!grav || !(livre || (nav && nav.real && !nav.fim))) return;
+    if (fora > RETOMA_MS) { retomaVivo = true; pintarRetoma(grav); abrirModal('retomaCx', true); }
+    if (nav) setTimeout(function () { if (nav && nav.real && !nav.fim && !nav.recalculando && Date.now() - (nav.tGps || 0) > 4500) ligarGuia(nav.rota); }, 5000);   // o GPS não voltou sozinho: religa
+  });
+  window.addEventListener('pagehide', aoEsconder);
+  setTimeout(verPendente, 1200);
+  // km recontado no banco (corridas de antes da v58): traz pro histórico deste celular
+  function corrigirDoBanco() {
+    if (!logado55() || !podeMandar() || nav || livre) return;
+    VoltSync.token().then(function (tk) { return fetch(SUPA_URL + '/rest/v1/viagens?select=quando,km_andado,segundos&order=quando.desc&limit=60', { headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + tk } }); })
+      .then(function (r) { return r.ok ? r.json() : []; }).then(function (l) { if (nav || livre) return; (l || []).forEach(function (x) { N.historico.corrigir(x.quando, +x.km_andado, +x.segundos); }); }).catch(function () {});
+  }
+  setTimeout(corrigirDoBanco, 12000);
+  window.addEventListener('volt-conta', function () { setTimeout(corrigirDoBanco, 9000); });
   function enviarTeste() {
     var txt = guarda(GRAV_CH), j = temTeste();
     if (!txt || !j) { toast('Nenhum teste gravado', 'aviso'); return; }
@@ -3298,16 +3414,19 @@ body.buscando #simBarra{display:none}
     if (!temPartida && !temSim) { pedirGps(); return; }
     livreModo(E.garupa); abrirModal('livreCx', true);
   }
-  function livreComecar() {
+  function livreComecar(volta) {                                   // volta = gravação guardada (v58: continuar a corrida livre)
     abrirModal('livreCx', false);
     if (nav || livre) return;
-    var ini = Date.now(), sim = !!temSim;
+    if (!volta && !temSim) guardarAnterior();
+    var ini = volta ? Date.parse(volta.inicio) : Date.now(), sim = !!temSim && !volta, mv = volta ? registrarCorrida(volta) : null;
+    if (volta) { livreGar = garPend(volta); if (!temPartida) pedirGps(); }
     paradaTirar();
-    livre = { ini: ini, garupa: livreGar, sim: sim, vMax: 0, ult: null,
-      viagem: N.historico.viagem({ partes: [], m: 0 }, { destino: 'Corrida livre', garupa: livreGar, transito: false, simulada: sim, grupo: new Date(ini).toISOString() }) };
+    livre = { base: mv ? mv.m : 0, ini: ini, garupa: livreGar, sim: sim, vMax: 0, ult: null,
+      viagem: N.historico.viagem({ partes: [], m: 0 }, { destino: 'Corrida livre', garupa: livreGar, transito: false, simulada: sim, grupo: new Date(ini).toISOString(), gpsUlt: mv ? mv.p : null }) };
     E.garupa = livreGar; alvo = opAtual();
-    grav = null;
-    if (E.gravar && (!sim || /[?&]gravarsim(?=[&=#]|$)/.test(location.search))) {
+    grav = volta || null;
+    if (volta) gravSalvar();
+    else if (E.gravar && (!sim || /[?&]gravarsim(?=[&=#]|$)/.test(location.search))) {
       grav = { app: 'Volt', versao: (typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : VERSAO), inicio: new Date(ini).toISOString(), destino: 'Corrida livre', simulada: sim, fim: null, chegou: false, livre: true, garupa: livreGar,
         campos: ['ms desde o início', 'lat GPS', 'lon GPS', 'precisão m', 'vel km/h', 'lat mostrada', 'lon mostrada', 'm na rota (GPS)', 'm na rota (mostrado)', 'próxima manobra', 'dist manobra m', 'evento'],
         rotas: [], fix: [] };
@@ -3318,8 +3437,8 @@ body.buscando #simBarra{display:none}
     travarTela();
     $('livreBar').hidden = false; livrePintar();
     livre.relogio = setInterval(livrePintar, 1000);
-    toast(livreGar ? 'Corrida livre com garupa: gravando' : 'Corrida livre: gravando');
-    if (E.som) N.falar('Corrida livre. Bom rolê!', false);
+    toast(volta ? 'Continuando a corrida livre' : livreGar ? 'Corrida livre com garupa: gravando' : 'Corrida livre: gravando');
+    if (E.som && !volta) N.falar('Corrida livre. Bom rolê!', false);
   }
   function livrePonto(g) {
     if (!livre || !g || !g.p) return;
@@ -3338,7 +3457,7 @@ body.buscando #simBarra{display:none}
   }
   function livrePintar() {
     if (!livre) return;
-    var seg = (Date.now() - livre.ini) / 1000, km = (livre.viagem.metrosGps ? livre.viagem.metrosGps() : 0) / 1000;
+    var seg = (Date.now() - livre.ini) / 1000, km = (livre.base + (livre.viagem.metrosGps ? livre.viagem.metrosGps() : 0)) / 1000;
     $('livreMin').textContent = String(Math.floor(seg / 60));
     $('livreKm').textContent = km.toFixed(1).replace('.', ',');
   }
@@ -3349,7 +3468,7 @@ body.buscando #simBarra{display:none}
     clearInterval(L.relogio); $('livreBar').hidden = true;
     soltarTela();
     var reg = null; try { reg = L.viagem.fechar(false); } catch (err) {}
-    var seg = Math.round((Date.now() - L.ini) / 1000), kmT = reg ? reg.kmAndado : (L.viagem.metrosGps() || 0) / 1000;
+    var seg = Math.round((Date.now() - L.ini) / 1000), kmT = L.base / 1000 + (reg ? reg.kmAndado : (L.viagem.metrosGps() || 0) / 1000);
     if (grav) { grav.fim = new Date().toISOString(); grav.chegou = true; var feito = grav; gravSalvar(); grav = null; if (TEM_BANCO && !L.sim) { try { gravEnviar(feito); } catch (err) {} } }
     try { window.dispatchEvent(new Event('volt-meus-dados')); } catch (err) {}
     if (L.vMax && !L.sim) { try { var rec = JSON.parse(guarda('pub-vel-max') || 'null'); if (!rec || L.vMax > rec.kmh) grava('pub-vel-max', JSON.stringify({ kmh: Math.round(L.vMax), quando: new Date().toISOString() })); } catch (err) {} }
@@ -3389,7 +3508,7 @@ body.buscando #simBarra{display:none}
     setInterval(function () { if (E.tela === 'rota') maisTx(); }, 1000);
   }
   $('livreModo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-g]'); if (b) livreModo(b.getAttribute('data-g') === '1'); });
-  $('livreIr').addEventListener('click', livreComecar);
+  $('livreIr').addEventListener('click', function () { livreComecar(); });
   $('livreFim').addEventListener('click', function () { livreEncerrar(false); });
   window.__livreTeste = function (p, vel) { livrePonto({ p: p, precisao: 8, vel: vel == null ? 25 : vel }); };
   // v51: km feitos até agora. Com GPS real = odômetro (soma dos pedaços + o atual); no simulador = avanço na rota
@@ -3613,7 +3732,7 @@ body.buscando #simBarra{display:none}
   $('viagens').addEventListener('click', function (ev) { if (ev.target === $('viagens')) abrirViagens(false); });
 
   // ---------- menu, salvos, sobre e escolha de lugar ----------
-  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome', 'perfil', 'priv', 'carga', 'autonomia', 'livreCx'];
+  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome', 'perfil', 'priv', 'carga', 'autonomia', 'livreCx', 'retomaCx'];
   function abrirModal(id, abre) {
     var cx = $(id);
     cx.classList.toggle('on', !!abre);
@@ -4285,7 +4404,8 @@ body.buscando #simBarra{display:none}
       var av = logado55() ? [] : (N.relatos.listar() || []).filter(function (r) { return r && r.quando && r.p; }).map(function (r) {
         return { quando: r.quando, tipo: String(r.tipo).slice(0, 19), lat: r.p[0], lon: r.p[1], rua: r.rua ? String(r.rua).slice(0, 150) : null, vel: r.vel != null ? Math.max(0, Math.min(199, Math.round(r.vel))) : null, perigo: r.perigo ? String(r.perigo).slice(0, 90) : null, versao: ver };
       });
-      var vg = []; try { vg = (N.historico.listar() || []).filter(function (x) { return x && x.quando && !x.simulada && !(x.grupo && nav && nav.viagem && x.grupo === new Date(nav.ini).toISOString()); }).map(function (x) {
+      var pj = corridaAberta(), aberta = pj ? Date.parse(pj.inicio) : livre ? livre.ini : 0;   // v58: corrida aberta só sobe quando fechar, com o total certo
+      var vg = []; try { vg = (N.historico.listar() || []).filter(function (x) { return x && x.quando && !x.simulada && !(aberta && x.grupo && Math.abs(Date.parse(x.grupo) - aberta) < 5000) && !(x.grupo && nav && nav.viagem && x.grupo === new Date(nav.ini).toISOString()); }).map(function (x) {
         return { quando: x.quando, destino: x.destino ? String(x.destino).slice(0, 110) : null, garupa: !!x.garupa, transito: !!x.transito, chegou: !!x.chegou, pico: !!x.pico,
           km_planejado: x.kmPlanejado, km_andado: x.kmAndado, segundos: x.segundos, kmh: x.kmh, ruas: x.ruas || null, versao: ver };
       }); } catch (err) {}
@@ -4804,7 +4924,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v57';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v58';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4813,7 +4933,7 @@ body.buscando #simBarra{display:none}
       fetch('versao.txt?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (v) {
         v = String(v || '').trim(); if (!v || v === VERSAO_APP) return;
         versaoNova = v;
-        if (nav) $('btnVersao').hidden = false; else recarregarVersao();
+        if (nav) $('btnVersao').hidden = false; else if (!livre) recarregarVersao();   // v58: nunca recarrega no meio da corrida livre
       }, function () {});
     } catch (err) {}
   }
@@ -4868,7 +4988,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=57"></script>
+<script src="conta.js?v=58"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5101,7 +5221,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=57">
-<script src="neon.js?v=57"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=58">
+<script src="neon.js?v=58"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
