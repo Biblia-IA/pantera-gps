@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v60">
+<meta name="versao" content="novo-v61">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -1586,17 +1586,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=60"></script>
-<script src="rotas.js?v=60"></script>
-<script src="areas.js?v=60"></script>
-<script src="lugares.js?v=60"></script>
-<script src="ciclovias.js?v=60"></script>
-<script src="alagamentos.js?v=60"></script>
-<script src="perigos.js?v=60"></script>
-<script src="nucleo.js?v=60"></script>
+<script src="dados.js?v=61"></script>
+<script src="rotas.js?v=61"></script>
+<script src="areas.js?v=61"></script>
+<script src="lugares.js?v=61"></script>
+<script src="ciclovias.js?v=61"></script>
+<script src="pistas.js?v=61"></script>
+<script src="alagamentos.js?v=61"></script>
+<script src="perigos.js?v=61"></script>
+<script src="nucleo.js?v=61"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=60"></script>
+<script src="sync.js?v=61"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -4924,7 +4925,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v60';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v61';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4988,7 +4989,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=60"></script>
+<script src="conta.js?v=61"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5221,7 +5222,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=60">
-<script src="neon.js?v=60"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=61">
+<script src="neon.js?v=61"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>

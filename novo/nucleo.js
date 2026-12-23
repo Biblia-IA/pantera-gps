@@ -510,7 +510,7 @@
   function saiuDe(x, de, orig) {
     const CH = 'pub-pref-volta', k = x.de + '>' + x.para;
     try {
-      if (PRIV.some(l => l.nome === x.de && Rotas.metros(l.p, de) < 200)) { localStorage.setItem(CH, JSON.stringify({ k, t: Date.now() })); return true; }
+      if (PRIV.some(l => (l.nome === x.de || l.nome.startsWith(x.de + ' (')) && Rotas.metros(l.p, de) < 200)) { localStorage.setItem(CH, JSON.stringify({ k, t: Date.now() })); return true; }
       const g = JSON.parse(localStorage.getItem(CH) || 'null');
       return !orig && !!g && g.k === k && Date.now() - g.t < 90 * 6e4;
     } catch { return false; }
@@ -530,9 +530,13 @@
     // v59 (23/12, Bruno): preferência de caminho por destino, só na versão pessoal (VOLT_PREF, sem coordenadas). Vale de qualquer partida e no recálculo.
     // evitar: ruas que ele não quer pegar; sozinho: com garupa usa o mesmo caminho de quando vai sozinho (aceita a subida mais forte)
     const maisPerto = dest && PRIV.reduce((m, x) => Rotas.metros(x.p, para) < Rotas.metros(m.p, para) ? x : m, dest);   // a Mansano é vizinha do Shopping: vale o mais perto
-    const pref = maisPerto && (self.VOLT_PREF || []).find(x => x.para === maisPerto.nome && (!x.de || saiuDe(x, de, orig))), oSem = { ...o };
-    const comPref = ex => { if (!pref) return ex; const m = new Map(ex); G.trechos.forEach((t, i) => { if (pref.evitar.includes(t.nome)) m.set(i, (m.get(i) || 1) * 300); }); return m; };
-    if (pref) { o.extra = comPref(o.extra); if (pref.sozinho) o.garupa = false; }
+    const pref = maisPerto && (self.VOLT_PREF || []).find(x => x.para === maisPerto.nome && (!x.soGarupa || op.garupa) && (!x.de || saiuDe(x, de, orig))), oSem = { ...o };
+    const comPref = ex => { if (!pref) return ex; const m = new Map(ex); G.trechos.forEach((t, i) => { if (pref.evitar.includes(t.nome)) m.set(i, (m.get(i) || 1) * (pref.curta ? 1e5 : 300)); }); (pref.corta || []).forEach(c => cortar(m, c)); return m; };
+    // v61: corta = [rua, da travessa, até a travessa] -> não usa a rua só nesse pedaço
+    const cortar = (m, [rua, a, b]) => { const de1 = n => new Set(G.trechos.filter(t => t.nome === n).flatMap(t => [t.a, t.b])), R = G.trechos.filter(t => t.nome === rua).flatMap(t => [t.a, t.b]), y = n => { const s = de1(n), k = R.find(q => s.has(q)); return k == null ? null : G.pos[k][0]; }, p = y(a), q = y(b); if (p == null || q == null) return; const lo = Math.min(p, q) - 1e-6, hi = Math.max(p, q) + 1e-6; G.trechos.forEach((t, i) => { if (t.nome === rua && [t.a, t.b].every(n => G.pos[n][0] >= lo && G.pos[n][0] <= hi)) m.set(i, (m.get(i) || 1) * 1e5); }); };
+    // v61: rota validada pelo dono não muda com a correção de mão de rua (ruaNao = rua que essa rota não usa indo pra leste)
+    if (pref && pref.ruaNao) G.trechos.forEach((t, i) => { if (t.nome === pref.ruaNao && t.mao === 0 && !t.duvida) (o.marcas = o.marcas || []).push({ tipo: 'sentido', k: i + ':' + (G.pos[t.a][1] < G.pos[t.b][1] ? 1 : -1) }); });
+    if (pref) { o.extra = comPref(o.extra); if (pref.sozinho) o.garupa = false; if (pref.teto) o.teto = pref.teto; }
     // fora da área com mapa, ou destino colado na partida: sem rota (Nucleo.motivo diz por quê: 'fora' | 'perto' | 'sem-caminho')
     const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
     if (!dentro(de) || !dentro(para)) { self.Nucleo.motivo = 'fora'; return []; }
@@ -551,7 +555,11 @@
     // v25 (04/12, Bruno): combinada com "so: true" = só as rotas combinadas aparecem (ex.: Igreja: Pelo Boulevard principal + Combinada)
     if (dest && orig && dest !== orig && dest.combos.some(c => c && c.de === orig.nome && c.so) && lista.some(r => r.combinada)) lista = lista.filter(r => r.combinada);
     lista = lista.filter((r, i) => lista.findIndex(x => Math.abs(x.m - r.m) < 60) === i).slice(0, 4);
-    if (pref && oSem.garupa && !o.garupa) {   // com garupa, o caminho de menos subida continua como última opção
+    if (pref && pref.curta) {   // v61: a 1ª foge das ladeiras; a 2ª é mais curta e tem ladeira (só estas duas)
+      const ex = new Map(oSem.extra); G.trechos.forEach((t, i) => { if (pref.curta.includes(t.nome)) ex.set(i, (ex.get(i) || 1) * 1e5); }); (pref.corta2 || []).forEach(c => cortar(ex, c));
+      const c = Rotas.rota(G, de, para, { ...oSem, garupa: false, extra: ex, ...(pref.rotulo2 ? { teto: pref.teto } : {}) });
+      base.rotulo = pref.rotulo; lista = [base]; if (c && Math.abs(c.m - base.m) >= 60) { c.rotulo = pref.rotulo2 || 'Mais curta, com ladeira'; lista.push(c); }
+    } else if (pref && oSem.garupa && !o.garupa) {   // com garupa, o caminho de menos subida continua como última opção
       const leve = Rotas.rota(G, de, para, oSem);
       if (leve && !lista.some(x => Math.abs(x.m - leve.m) < 60)) { leve.rotulo = 'Menos subida'; lista = lista.slice(0, 3).concat(leve); }
     }
@@ -617,15 +625,15 @@
   const ORDEM = [5, 6, 0, 1, 2, 3, 4];
   let ruasCache = null;
   function ruasGeoJSON() {
-    return ruasCache || (ruasCache = { type: 'FeatureCollection', features: G.trechos.map(t => ({ type: 'Feature',
-      properties: { c: t.c, ev: t.evitar ? 1 : 0, k: ORDEM.indexOf(t.c), n: curto(t.nome), m: t.mao || 0, p: t.c >= 2 && t.c <= 4 ? 1 : 0 },
+    return ruasCache || (ruasCache = { type: 'FeatureCollection', features: G.trechos.map((t, i) => ({ type: 'Feature',
+      properties: { c: t.c, ev: t.evitar ? 1 : 0, k: ORDEM.indexOf(t.c), n: curto(t.nome), m: t.mao || 0, pi: trechosPista().has(i) ? 1 : 0, p: t.c >= 2 && t.c <= 4 ? 1 : 0 },
       geometry: { type: 'LineString', coordinates: t.g.map(p => [p[1], p[0]]) } })) });
   }
   // pasta desta base (pra achar as letras do mapa), e as cores de verde/água conforme o fundo ser claro ou escuro
   const BASE = (() => { try { const e = document.currentScript; if (e && e.src) return e.src.replace(/[^/]*$/, ''); } catch {} return ''; })();
   function coresAreas(P) {
     const h = (P.fundo || '#000').replace('#', ''), n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16), claro = ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 > 128;
-    return { verde: P.verde || (claro ? '#CDE8C9' : '#10271D'), agua: P.agua || (claro ? '#A9D3F2' : '#0E2A47') };
+    return { verde: P.verde || (claro ? '#CDE8C9' : '#10271D'), agua: P.agua || (claro ? '#A9D3F2' : '#0E2A47'), escuro: !claro };
   }
   // paleta: { fundo, rua:[7 cores por classe 0..6], borda (cor ou null), evitar, rotulo, halo, rota, rotaLuz, alt, fonte }
   function estilo(P) {
@@ -643,6 +651,10 @@
     camadas.push(
       { id: 'corpo', type: 'line', source: 'ruas', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] }, paint: { 'line-color': cor, 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar || P.rotulo, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
+      // 23/12 (Bruno): pistas em laranja = proibida pra scooter. Só desenho, a rota nunca usa
+      { id: 'pista-luz', type: 'line', source: 'pistas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FF7A1A', 'line-width': larg(6, 26), 'line-blur': larg(5, 16), 'line-opacity': 0.28 } },
+      { id: 'pista', type: 'line', source: 'pistas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FF7A1A', 'line-width': larg(['match', ['get', 'a'], 1, 1, 2.2], ['match', ['get', 'a'], 1, 8, 16]) } },
+      { id: 'pista-rua', type: 'line', source: 'ruas', filter: ['==', ['get', 'pi'], 1], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FF7A1A', 'line-width': larg(1.4, 12) } },
       // ciclovias e ciclofaixas mapeadas, por baixo das rotas. v6 (01/12): ciano neon #3DE8FF (o verde-limão fica só pra rota)
       { id: 'ciclo-luz', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || '#3DE8FF', 'line-width': larg(4, 14), 'line-blur': larg(3, 8), 'line-opacity': P.cicloLuz != null ? P.cicloLuz : 0.35 } },
       { id: 'ciclo', type: 'line', source: 'ciclo', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.ciclo || '#3DE8FF', 'line-width': larg(1.6, 4.5), 'line-opacity': 0.95 } },
@@ -651,9 +663,12 @@
       { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rota, 'line-width': 6 } },
       { id: 'nomes', type: 'symbol', source: 'ruas', filter: ['all', ['!=', ['get', 'n'], ''], ['any', ['all', ['==', ['get', 'p'], 1], ['>=', ['zoom'], zoomDe(0.1)]], ['>=', ['zoom'], zoomDe(0.28)]]],
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6 },
-        paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } });
+        paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } },
+      { id: 'pista-nome', type: 'symbol', source: 'pistas', filter: ['!=', ['get', 'n'], ''], minzoom: 11.5,
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 12, 'text-max-angle': 40, 'text-padding': 4 },
+        paint: { 'text-color': ca.escuro ? '#FFB27A' : '#A33C00', 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 2 } });
     return { version: 8, glyphs: BASE + 'letras-{fontstack}-{range}.pbf',
-      sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: vazio }, alts: { type: 'geojson', data: vazio }, ciclo: { type: 'geojson', data: self.CICLOVIAS || vazio, tolerance: 0.3, maxzoom: 15 } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
+      sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: vazio }, alts: { type: 'geojson', data: vazio }, pistas: { type: 'geojson', data: self.PISTAS || vazio, tolerance: 0.3, maxzoom: 14 }, ciclo: { type: 'geojson', data: self.CICLOVIAS || vazio, tolerance: 0.3, maxzoom: 15 } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
   }
 
   // ---------- cofre (versão pessoal): lugares salvos do dono, cifrados em cadeado.js, abrem com o PIN ----------
@@ -914,9 +929,20 @@
     return ALAG;
   }
   // extra(alag) -> Map pro Rotas
+  // 23/12 (Bruno): alças da Nuno de Assis embaixo da Rondon são pista de alta velocidade (ônibus colado, buzina). Nenhuma rota passa ali.
+  // caixa = [lat mín, lat máx, lon mín, lon máx]; vale pras vias grandes (classe 3) que estão dentro dela
+  const PISTA_CAIXAS = [[-22.3112, -22.3092, -49.0584, -49.0519]];
+  let pistaIdx = null;
+  function trechosPista() {
+    if (pistaIdx) return pistaIdx; pistaIdx = new Set();
+    const den = (n, c) => { const p = G.pos[n]; return p[0] > c[0] && p[0] < c[1] && p[1] > c[2] && p[1] < c[3]; };
+    G.trechos.forEach((t, i) => { if (t.c === 3 && PISTA_CAIXAS.some(c => t.nome ? den(t.a, c) && den(t.b, c) : den(t.a, c) || den(t.b, c))) pistaIdx.add(i); });
+    return pistaIdx;
+  }
   function extraBase(alag) {
     const ex = new Map();
-    for (const i of trechosCiclo()) ex.set(i, CICLO_F);
+    for (const i of trechosPista()) ex.set(i, 1e6);
+    for (const i of trechosCiclo()) ex.set(i, (ex.get(i) || 1) * CICLO_F);
     if (alag) for (const i of trechosAlag().keys()) ex.set(i, (ex.get(i) || 1) * ALAG_F);
     try { for (const [i, f] of trechosPerigo()) ex.set(i, (ex.get(i) || 1) * f); } catch {}   // v7: rua ruim (perigos.js) fica mais "cara"
     return ex;
