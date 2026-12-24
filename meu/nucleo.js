@@ -665,7 +665,7 @@
     camadas.push(
       { id: 'corpo', type: 'line', source: 'ruas', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] }, paint: { 'line-color': cor, 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
       // v63 (Bruno): estrada de terra em marrom tracejado, com "terra" escrito. Só desenho, não muda a rota
-      { id: 'terra', type: 'line', source: 'ruas', filter: ['==', ['get', 'c'], 6], layout: { 'line-join': 'round' }, paint: { 'line-color': '#C68A55', 'line-width': larg(1.2, 9), 'line-dasharray': [2.2, 1.3] } },
+      { id: 'terra', type: 'line', source: 'ruas', filter: ['==', ['get', 'c'], 6], layout: { 'line-join': 'round' }, paint: { 'line-color': '#6B5442', 'line-width': larg(0.8, 6), 'line-dasharray': [1.4, 1.3] } },
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar || P.rotulo, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
       // 23/12 (Bruno): pistas em laranja = proibida pra scooter. Só desenho, a rota nunca usa
       { id: 'pista-luz', type: 'line', source: 'pistas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FF7A1A', 'line-width': larg(6, 26), 'line-blur': larg(5, 16), 'line-opacity': 0.28 } },
@@ -682,7 +682,7 @@
         paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } },
       { id: 'terra-nome', type: 'symbol', source: 'ruas', filter: ['all', ['==', ['get', 'c'], 6], ['==', ['get', 'n'], '']], minzoom: 14.5,
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 300, 'text-field': 'terra', 'text-font': [P.fonte || 'osr'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6 },
-        paint: { 'text-color': ca.escuro ? '#E3B384' : '#7A4A1E', 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } },
+        paint: { 'text-color': ca.escuro ? '#9C8168' : '#8F7355', 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } },
       { id: 'pista-nome', type: 'symbol', source: 'pistas', filter: ['!=', ['get', 'n'], ''], minzoom: 11.5,
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 12, 'text-max-angle': 40, 'text-padding': 4 },
         paint: { 'text-color': ca.escuro ? '#FFB27A' : '#A33C00', 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 2 } });
