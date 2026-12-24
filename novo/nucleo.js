@@ -1175,6 +1175,19 @@
       const km = bateria.kmApp(u.quando), dif = Math.round((odo - u.odo) * 10) / 10;
       return km >= 1.5 && dif < km * 0.7 ? { km, dif } : null;
     },
+    // v66 (Bruno 24/12: "simplificar os registros"): a pessoa só diz as barrinhas e o ODO; o app descobre se carregou.
+    // Subiu = carregou (todas acesas = encheu). Todas acesas de novo depois de rodar mais de 1/3 da autonomia = encheu no meio.
+    // Uma barrinha a mais em até 1 h, sem rodar e sem encher = o painel se recuperou parado, não é carga.
+    deduzir(pct, odo) {
+      const pn = bateria.painel(), u = bateria.registros().find(x => x.pct != null); if (!u || pct == null) return 'nao';
+      const nivel = x => pn.usaPct ? +x : bateria.barrasDePct(x, pn.n), a = nivel(u.pct), b = nivel(pct), cheio = pn.usaPct ? b >= 98 : b >= pn.n;
+      const km = odo != null && u.odo != null ? odo - u.odo : 0, passo = pn.usaPct ? 5 : 0;
+      if (b > a + passo) {
+        if (!cheio && !pn.usaPct && b === a + 1 && km < 1 && Date.now() - Date.parse(u.quando) < 36e5) return 'nao';
+        return cheio ? 'cheia' : 'parcial';
+      }
+      return cheio && km > bateria.estimativa().solo.autonomia / 3 ? 'cheia' : 'nao';
+    },
     // gastou MUITO menos que o normal (ou a bateria subiu sem carga anotada) = provável carga sem registro. r = o registro que vai entrar.
     gastoEstranho(r) {
       const nivel = r.carregou === 'nao' ? r.pct : r.antes; if (nivel == null || r.odo == null) return false;
@@ -1333,6 +1346,18 @@
       const s = lado(so), g = lado(ga);
       return { solo: s, garupa: g, fator: medir ? Math.max(1, Math.min(1.6, fMed)) : GARUPA, fatorMedido: medir, pctKmSolo: 100 / (s._au * s._m), n, usados: usados.map(c => ({ de: c.de, quando: c.quando, km: c.km, leituras: c.obs.length, aberto: !!c.aberto, fG: c.fG, peso: c.peso })) };
     },
+    // v66: a autonomia anda aos poucos. Cada carga fechada muda o número no máximo 25% (a 1ª) ou 12% (as outras).
+    _devagar(cics, h, inicial) {
+      const us = cics.slice(-JANELA); let v = inicial, r = bateria._calc([], h, inicial);
+      for (let i = 1; i <= us.length; i++) {
+        r = bateria._calc(us.slice(0, i), h, inicial);
+        const lim = i <= 1 ? 0.25 : 0.12, alvo = r.solo._au; v = Math.max(v * (1 - lim), Math.min(v * (1 + lim), alvo));
+      }
+      if (!us.length) return r;
+      const k = v / r.solo._au; if (Math.abs(k - 1) < 1e-6) return r;
+      for (const x of [r.solo, r.garupa]) { x._au *= k; x.autonomia = Math.round(x._au); x.segura = Math.round(x._au * x._m); x.lo = Math.round(x.lo * k); x.hi = Math.round(x.hi * k); x.pm = Math.max(1, Math.round(x.pm * k)); }
+      r.pctKmSolo = 100 / (r.solo._au * r.solo._m); return r;
+    },
     // cache: gasto() roda várias vezes por segundo na navegação, então 20 s de cache (registrar/ignorar/recomeçar limpam na hora);
     // passados os 20 s só recalcula se um registro, o histórico de corridas, o modelo ou o painel mudou
     estimativa(p) {
@@ -1342,8 +1367,8 @@
       const h = juntarH(lerH()).filter(x => x && !x.simulada && x.quando);
       const chave = (localStorage.getItem(CHRG) || '') + '|' + (p.modelo || '') + '|' + (p.painel || '') + (p.barras || '') + '|' + h.length + ':' + h.reduce((t, x) => t + (x.garupa ? 1 : 0) + (+x.kmAndado || 0), 0).toFixed(2);
       if (bateria._est && bateria._est.chave === chave) { bateria._est.t = agora; return bateria._est.v; }
-      const md = bateria.medicao(), inicial = bateria.modelo(p.modelo).km, cics = md.ciclos.concat(md.aberto ? [md.aberto] : []);
-      const cargas = md.ciclos.filter(c => c.km >= 3).length, r = bateria._calc(cics, h, inicial);
+      const md = bateria.medicao(), inicial = bateria.modelo(p.modelo).km, cics = md.ciclos;   // v66: a carga em andamento não mexe no número, só quando fecha
+      const cargas = md.ciclos.filter(c => c.km >= 3).length, r = bateria._devagar(cics, h, inicial);
       const v = Object.assign(r, { inicial, ciclos: md.ciclos.slice(-JANELA), atual: md.atual, aberto: md.aberto, cargas, janela: JANELA });
       bateria._est = { chave, v, t: agora }; return v;
     },
