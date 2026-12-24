@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v63">
+<meta name="versao" content="meu-v64">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -785,6 +785,20 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   #viagensCx,.modalCx,.modal.cheio .modalCx{border-radius:30px;border:1px solid var(--linha);padding:16px;max-height:calc(100% - 96px)}
   .modal.cheio .modalCx{height:640px}
 }
+/* v64: tablet. Deitado, a navegação vira uma coluna à esquerda e o mapa fica livre à direita; em pé, os painéis ficam mais largos */
+@media (min-width:700px) and (min-height:600px){
+  body #faixa,body #navBaixo{max-width:600px}
+  body #manTexto{font-size:19px} body #manRua{font-size:16px} body #manDist{font-size:46px}
+  body .alerta{height:66px;font-size:13px} body .flut{height:56px;min-width:56px;border-radius:28px}
+  :root body #painelInicio{border-radius:30px!important}
+}
+@media (min-width:900px) and (min-height:600px) and (orientation:landscape){
+  body #faixa{left:24px;right:auto;width:420px;margin:0}
+  body #navBaixo{left:24px;right:auto;width:420px;margin:0}
+  body #perigo{left:24px!important;right:auto!important;margin:0!important;max-width:420px}
+  body #livreBar{left:24px;top:24px;transform:none}
+  body[data-tela="nav"] #toast{left:468px;top:24px}
+}
 @media (max-height:740px){
   #modo button{height:40px}
   #modo{margin-top:8px}
@@ -1081,7 +1095,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 </style>
 </head>
 <body data-tela="inicio">
-<div id="mapa" aria-label="Mapa de Bauru"></div>
+<div id="mapa" aria-label="Mapa de Bauru e Agudos"></div>
 <div id="carregando" role="status"><span class="gira"></span>Carregando o mapa…</div>
 <div id="semMapa" hidden><p>Não deu pra carregar o mapa agora.<br>Confira a internet e tente de novo.</p><button type="button" onclick="location.reload()">Tentar de novo</button></div>
 
@@ -1596,19 +1610,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=63"></script>
-<script src="rotas.js?v=63"></script>
-<script src="areas.js?v=63"></script>
-<script src="lugares.js?v=63"></script>
-<script src="ciclovias.js?v=63"></script>
-<script src="pistas.js?v=63"></script>
-<script src="alagamentos.js?v=63"></script>
-<script src="perigos.js?v=63"></script>
+<script src="dados.js?v=64"></script>
+<script src="rotas.js?v=64"></script>
+<script src="areas.js?v=64"></script>
+<script src="lugares.js?v=64"></script>
+<script src="ciclovias.js?v=64"></script>
+<script src="pistas.js?v=64"></script>
+<script src="alagamentos.js?v=64"></script>
+<script src="perigos.js?v=64"></script>
 <script>self.VOLT_PESSOAL=true;self.VOLT_PREF=[{"de":"Mansano","para":"Casa","soGarupa":true,"sozinho":true,"rotulo":"Pela Agenor Meira","evitar":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Rua Gustavo Maciel","Rua Treze de Maio","Rua Azarias Leite","Rua Professor José Ranieri","Praça Portugal","Praça das Cerejeiras","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"curta":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"teto":0.13,"rotulo2":"Pela Araújo Leite","corta":[["Rua Araújo Leite","Rua Manoel Bento da Cruz","Rua General Marcondes Salgado"],["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]],"corta2":[["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]]},{"para":"Mansano","evitar":["Rua Antônio Alves"],"sozinho":true},{"de":"Mansano","para":"Casa","evitar":[],"sozinho":true},{"de":"Carona","para":"Casa","evitar":[],"ruaNao":"Rua Doutor Danilo Campanha"}]</script>
-<script src="nucleo.js?v=63"></script>
+<script src="nucleo.js?v=64"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=63"></script>
+<script src="sync.js?v=64"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1689,6 +1703,7 @@ body.buscando #simBarra{display:none}
   var temSim = /[?&]sim(?=[&=#]|$)/.test(location.search);
   var SIMVEL = +((location.search.match(/[?&]vel=(\d+(?:\.\d+)?)/) || [])[1] || 0);   // v7: ?sim&vel=25 = simula a 25 km/h (padrão ~42)
   var PARTIDA = { nome: N.PARTIDA_DEMO.nome, p: N.PARTIDA_DEMO.p };
+  if (temSim && /[?&]em=agudos/.test(location.search)) PARTIDA = { nome: 'Praça Tiradentes, Agudos', p: [-22.47282, -48.98949] };   // v64: simulador saindo de Agudos
   var temPartida = temSim;                                       // já sei de onde a rota sai?
   var gps = { estado: temSim ? 'sim' : 'pedir', watch: null, primeira: true };   // sim | pedir | procurando | ok | fora | negado | falha | demo
   var metros = function (a, b) { var k = Math.cos(a[0] * Math.PI / 180); return Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * k); };
@@ -1734,7 +1749,7 @@ body.buscando #simBarra{display:none}
     var meus = salvosTodos().filter(function (x) { var n = sem(x.nome); return toks.every(function (t) { return n.indexOf(t) >= 0; }); }).slice(0, 4)
       .map(function (x) { return { nome: x.nome, sub: x.sub, p: x.p, cofre: x.cofre, tipo: x.cofre ? 'cofre' : 'salvo' }; });
     var doMapa = [];
-    try { doMapa = N.buscar(q) || []; } catch (err) {}
+    try { if (ORIGEM || temPartida) N.estou(partidaP()); doMapa = N.buscar(q) || []; } catch (err) {}
     doMapa = doMapa.filter(function (r) { return !meus.some(function (x) { return x.nome === r.nome; }); });
     return meus.concat(doMapa).slice(0, 10);
   }
@@ -1888,8 +1903,8 @@ body.buscando #simBarra{display:none}
   var L = N.LIMITES, map;
   try {
     map = new maplibregl.Map({
-      container: 'mapa', style: N.estilo(PALETAS[paleta()]), center: ll(N.CENTRO), zoom: 13, minZoom: 10.5, maxZoom: 19, maxPitch: 60,
-      attributionControl: false, fadeDuration: 0, pixelRatio: document.documentElement.classList.contains('leve') ? 1 : Math.min(window.devicePixelRatio || 1, 1.5),   // leve (Android): 1x, metade dos pixels
+      container: 'mapa', style: N.estilo(PALETAS[paleta()]), center: ll(temSim ? PARTIDA.p : N.CENTRO), zoom: 13, minZoom: 10.5, maxZoom: 19, maxPitch: 60,
+      attributionControl: false, fadeDuration: 0, pixelRatio: document.documentElement.classList.contains('leve') && Math.min(screen.width, screen.height) < 600 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5),   // leve (Android): 1x, metade dos pixels
       maxBounds: [[L[0][0] - 0.15, L[0][1] - 0.15], [L[1][0] + 0.15, L[1][1] + 0.15]]
     });
     window.__voltMapa = map;   // o Liquid Glass mede a luz do mapa atrás de cada vidro
@@ -2178,7 +2193,7 @@ body.buscando #simBarra{display:none}
     requestAnimationFrame(function () { requestAnimationFrame(vai); });
   }
   function semPartida() {
-    return gps.estado === 'procurando' ? 'Ainda procurando o GPS…' : gps.estado === 'fora' ? 'Você está fora da área do mapa (por enquanto só Bauru)' : 'Ative a localização ou use o ponto de demonstração';
+    return gps.estado === 'procurando' ? 'Ainda procurando o GPS…' : gps.estado === 'fora' ? 'Você está fora da área do mapa (por enquanto Bauru e Agudos)' : 'Ative a localização ou use o ponto de demonstração';
   }
   function partidaP() { return ORIGEM ? ORIGEM.p : PARTIDA.p; }
   function pedirRotas(dest, op, feito) {
@@ -2194,7 +2209,7 @@ body.buscando #simBarra{display:none}
       rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
       esconderToast();
       if (!rs.length) {
-        toast(motivo === 'perto' ? (ORIGEM ? 'A partida e o destino são o mesmo lugar' : 'Você já está aí') : motivo === 'fora' ? 'Esse ponto fica fora da área do mapa' : 'Não achei caminho até aí', 'aviso');
+        toast(motivo === 'perto' ? (ORIGEM ? 'A partida e o destino são o mesmo lugar' : 'Você já está aí') : motivo === 'outra-cidade' ? 'Ainda não fazemos rota entre Bauru e Agudos' : motivo === 'fora' ? 'Esse ponto fica fora da área do mapa' : 'Não achei caminho até aí', 'aviso');
         feito(null);
         return;
       }
@@ -2591,7 +2606,7 @@ body.buscando #simBarra{display:none}
         cliqueT = 0;
         var campo = E.pegando;
         if (!campo && E.tela !== 'inicio') return;
-        if (lo < L[0][0] || lo > L[1][0] || la < L[0][1] || la > L[1][1]) { toast('Esse ponto fica fora do mapa de Bauru', 'aviso'); return; }
+        if (lo < L[0][0] || lo > L[1][0] || la < L[0][1] || la > L[1][1]) { toast('Esse ponto fica fora do mapa', 'aviso'); return; }
         var pt = { nome: 'Ponto no mapa', sub: 'Escolhido com um toque', p: [la, lo], tipo: 'mapa' };
         pararPegar();
         if (campo === 'de') definirOrigem(pt); else escolher(pt);
@@ -2609,7 +2624,7 @@ body.buscando #simBarra{display:none}
   var segurouEm = 0, segT = 0, segIni = null;
   function salvarAqui(la, lo) {
     if (E.tela !== 'inicio' || E.pegando) return;
-    if (lo < L[0][0] || lo > L[1][0] || la < L[0][1] || la > L[1][1]) { toast('Esse ponto fica fora do mapa de Bauru', 'aviso'); return; }
+    if (lo < L[0][0] || lo > L[1][0] || la < L[0][1] || la > L[1][1]) { toast('Esse ponto fica fora do mapa', 'aviso'); return; }
     clearTimeout(cliqueT); cliqueT = 0; segurouEm = Date.now();
     if (navigator.vibrate) try { navigator.vibrate(15); } catch (err) {}
     var rua = ''; try { rua = N.ruaPerto([la, lo]) || ''; } catch (err) {}
@@ -3336,7 +3351,7 @@ body.buscando #simBarra{display:none}
       if (!rs.length) {
         if (motivo === 'perto') { nav.fim = true; chegar(); return; }
         nav.recalcAte = Date.now() + 15000;
-        toast(motivo === 'fora' ? 'Você saiu da área do mapa' : 'Não achei caminho daqui. Volte pra linha verde.', 'aviso');
+        toast(motivo === 'fora' || motivo === 'outra-cidade' ? 'Você saiu da área do mapa' : 'Não achei caminho daqui. Volte pra linha verde.', 'aviso');
         ligarGuia(nav.rota);
         return;
       }
@@ -3679,7 +3694,7 @@ body.buscando #simBarra{display:none}
     if (e === 'pedir') { txt = 'Pra traçar o caminho a partir de onde você está, ative a localização.'; bG = 'Ativar localização'; bD = true; }
     else if (e === 'negado') { txt = 'A localização está bloqueada pra este site. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização (ligado) › Sites do Safari › “Ao Usar o App”. No app da tela de início vale o mesmo. Depois toque em “Tentar de novo”.'; bG = 'Tentar de novo'; bD = true; }
     else if (e === 'falha') { txt = gps.semResposta ? 'O GPS não respondeu. Confira se a localização do celular está ligada. No iPhone: Ajustes › Privacidade e Segurança › Serviços de Localização (ligado) › Sites do Safari › “Ao Usar o App”. No app da tela de início vale o mesmo. Depois toque em “Tentar de novo”.' : 'Não consegui achar sua posição. Confira se a localização do aparelho está ligada e vá pra um lugar aberto.'; bG = 'Tentar de novo'; bD = true; }
-    else if (e === 'fora') { txt = 'Você está fora da área do mapa (por enquanto só Bauru).'; bD = true; }
+    else if (e === 'fora') { txt = 'Você está fora da área do mapa (por enquanto Bauru e Agudos).'; bD = true; }
     else if (e === 'demo') { txt = 'Ponto de demonstração: a navegação anda sozinha, sem usar o GPS.'; bG = 'Usar meu GPS'; }
     $('gpsBox').hidden = !txt;
     $('gpsTxt').textContent = txt;
@@ -5021,7 +5036,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v63';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v64';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -5085,7 +5100,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=63"></script>
+<script src="conta.js?v=64"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5318,7 +5333,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=63">
-<script src="neon.js?v=63"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=64">
+<script src="neon.js?v=64"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
