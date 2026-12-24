@@ -153,10 +153,11 @@
     pintar(); norteGira();
     var tela = document.body.getAttribute('data-tela') || '';
     if (tela === 'rota') destino = ($('rotaNome') || {}).textContent || destino;
-    if (tela === 'nav' && telaAntes !== 'nav') falar('Vá até <em>' + esc(destino || 'o destino') + '</em>.');
+    var semRota = document.body.classList.contains('semRota');   // v63: corrida livre
+    if (tela === 'nav' && telaAntes !== 'nav') falar(semRota ? '<em>Corrida livre</em>. Sem destino, sem pressa.' : 'Vá até <em>' + esc(destino || 'o destino') + '</em>.');
     if (tela === 'nav') {
       var tx = (($('manTexto') || {}).textContent || '').trim(), rua = (($('manRua') || {}).textContent || '').trim(), ch = tx + '|' + rua;
-      if (tx && ch !== ultimo && telaAntes === 'nav') falar(esc(tx) + (rua ? ' ' + esc(rua).replace(/^(em|na|no|pela|pelo)\s+(.*)$/i, '$1 <u>$2</u>') : '') + '.');
+      if (tx && !semRota && ch !== ultimo && telaAntes === 'nav') falar(esc(tx) + (rua ? ' ' + esc(rua).replace(/^(em|na|no|pela|pelo)\s+(.*)$/i, '$1 <u>$2</u>') : '') + '.');
       ultimo = ch;
       dist.textContent = (($('navKm') || {}).textContent || '').trim();
       var map2 = window.__voltMapa; if (map2 && map2.getPitch() < 58) map2.setPitch(60);

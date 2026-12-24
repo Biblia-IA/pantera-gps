@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v62">
+<meta name="versao" content="meu-v63">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -578,6 +578,14 @@ body.limpo #telaRota .painel .dado small{font-size:11px}
 #menu .item.emBreve::after{content:'Em breve';margin-left:auto;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;font-style:normal;background:var(--sup2);border:1px solid var(--linha2);color:var(--txt2);white-space:nowrap}
 #painelInicio .iniAcoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
 #painelInicio .iniAcoes button{margin:0;width:100%;justify-content:center;height:40px;border-radius:20px}
+/* v63: corrida livre usa a MESMA tela da corrida com rota; some só o que depende de destino */
+body.semRota #manIcone,body.semRota #manTexto,body.semRota #manRua,body.semRota #trilho,body.semRota #btnMini,body.semRota #navResta{display:none}
+body:not(.semRota) #btnDestino,body:not(.semRota) #navMediaCx{display:none}
+body.semRota #faixa{padding-left:22px}
+body.semRota #manDist{font-size:22px;line-height:1.2;letter-spacing:-.3px;white-space:normal;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+#btnDestino{position:relative;flex:none;width:52px;height:52px;border-radius:26px;display:grid;place-items:center;color:var(--txt);background:var(--sup2);border:1px solid var(--linha2)}
+#btnDestino .svg{width:22px;height:22px}
+#livreBar .nums{cursor:pointer}
 /* v51: corrida livre (sem destino) */
 #livreBar{position:fixed;left:50%;top:calc(var(--st,0px) + 128px);z-index:40;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:26px;white-space:nowrap}
 #livreBar[hidden]{display:none}
@@ -1199,6 +1207,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       <div id="manRua"></div>
     </div>
     <button id="btnMini" class="toque" type="button" aria-label="Minimizar a navegação (vira a ilha)"><i data-ic="chevron"></i></button>
+    <button id="btnDestino" class="toque" type="button" aria-label="Buscar um destino (a corrida livre continua)"><i data-ic="lupa"></i></button>
   </div>
   <div id="ilha" role="button" tabindex="0" aria-label="Navegação minimizada. Toque pra abrir, segure pra ver o resumo">
     <div class="iLinha"><span class="iSeta" id="ilhaSeta"></span><span class="iTx" id="ilhaTx">–</span>
@@ -1231,7 +1240,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       <div class="esq"><div class="min"><span id="navMin" class="num">0</span><em>min</em></div><div id="navVel" class="num" hidden></div></div>
       <div class="resto">
         <div id="navKm" class="num"></div>
-        <small>Chega às <b id="navChega" class="num"></b></small>
+        <small id="navResta">Chega às <b id="navChega" class="num"></b></small><small id="navMediaCx">Média <b id="navMedia" class="num">–</b></small>
       </div>
       <button id="btnSair" class="toque" type="button" aria-label="Encerrar a corrida e ver o resumo"><i data-ic="x"></i>Encerrar</button>
     </div>
@@ -1538,8 +1547,8 @@ body.buscando #simBarra{display:none}
 <div id="carga" class="modal" role="dialog" aria-modal="true" aria-labelledby="cargaTit" inert>
   <div class="modalCx">
     <div class="cab"><h2 id="cargaTit">Registrar bateria</h2><button class="redondo toque" type="button" data-fecha aria-label="Cancelar"><i data-ic="x"></i></button></div>
-    <p class="modalSub">Pode rodar sem o app: o ODO conta tudo. O mínimo é registrar antes de pôr pra carregar.</p>
-    <p class="cargaRot">Carregou desde o último registro?</p>
+    <p class="modalSub" id="cargaSub">Pode rodar sem o app: o ODO conta tudo. O mínimo é registrar antes de pôr pra carregar.</p>
+    <p class="cargaRot" id="cargaRotModo">Carregou desde o último registro?</p>
     <div id="cargaModo" role="radiogroup" aria-label="Carregou desde o último registro?">
       <button type="button" class="toque" data-m="nao" role="radio">Não</button>
       <button type="button" class="toque" data-m="cheia" role="radio">Sim, cheia</button>
@@ -1587,19 +1596,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=62"></script>
-<script src="rotas.js?v=62"></script>
-<script src="areas.js?v=62"></script>
-<script src="lugares.js?v=62"></script>
-<script src="ciclovias.js?v=62"></script>
-<script src="pistas.js?v=62"></script>
-<script src="alagamentos.js?v=62"></script>
-<script src="perigos.js?v=62"></script>
+<script src="dados.js?v=63"></script>
+<script src="rotas.js?v=63"></script>
+<script src="areas.js?v=63"></script>
+<script src="lugares.js?v=63"></script>
+<script src="ciclovias.js?v=63"></script>
+<script src="pistas.js?v=63"></script>
+<script src="alagamentos.js?v=63"></script>
+<script src="perigos.js?v=63"></script>
 <script>self.VOLT_PESSOAL=true;self.VOLT_PREF=[{"de":"Mansano","para":"Casa","soGarupa":true,"sozinho":true,"rotulo":"Pela Agenor Meira","evitar":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Rua Gustavo Maciel","Rua Treze de Maio","Rua Azarias Leite","Rua Professor José Ranieri","Praça Portugal","Praça das Cerejeiras","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"curta":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"teto":0.13,"rotulo2":"Pela Araújo Leite","corta":[["Rua Araújo Leite","Rua Manoel Bento da Cruz","Rua General Marcondes Salgado"],["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]],"corta2":[["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]]},{"para":"Mansano","evitar":["Rua Antônio Alves"],"sozinho":true},{"de":"Mansano","para":"Casa","evitar":[],"sozinho":true},{"de":"Carona","para":"Casa","evitar":[],"ruaNao":"Rua Doutor Danilo Campanha"}]</script>
-<script src="nucleo.js?v=62"></script>
+<script src="nucleo.js?v=63"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=62"></script>
+<script src="sync.js?v=63"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1942,6 +1951,9 @@ body.buscando #simBarra{display:none}
     s('rio', 'line-color', ca.agua);
     s('borda', 'line-color', P.borda);
     s('corpo', 'line-color', corRuas(P));
+    s('terra', 'line-color', ca.escuro ? '#C68A55' : '#A8642C');
+    s('terra-nome', 'text-color', ca.escuro ? '#E3B384' : '#7A4A1E');
+    s('terra-nome', 'text-halo-color', P.halo);
     s('evitar', 'line-color', P.evitar);
     s('ciclo', 'line-color', P.ciclo);
     s('ciclo-luz', 'line-color', P.ciclo);
@@ -2031,6 +2043,8 @@ body.buscando #simBarra{display:none}
   function tela(nome) {
     E.tela = nome;
     document.body.setAttribute('data-tela', nome);
+    document.body.classList.toggle('semRota', nome === 'nav' && !!livre && !nav);
+    $('livreBar').hidden = !livre || nome === 'nav';              // v63: a barrinha pequena só aparece se você sair pra buscar um destino
     if (nome !== 'rota') { pararPulso(); document.body.classList.remove('mapaLivre'); var bm = document.getElementById('barraMapa'); if (bm) bm.hidden = true; }
   }
 
@@ -2645,32 +2659,32 @@ body.buscando #simBarra{display:none}
     var t = (tem ? n : '–') + '|' + acima;
     if (U.vel === t) return;
     U.vel = t;
-    $('velo').hidden = !nav; $('veloN').textContent = tem ? String(n) : '–';
+    $('velo').hidden = !nav && !livre; $('veloN').textContent = tem ? String(n) : '–';
     $('velo').classList.toggle('acima', acima);
     $('velo').setAttribute('aria-label', tem ? 'Velocidade: ' + n + ' quilômetros por hora' : 'Velocidade: parado ou sem dado');
     $('veloArco').setAttribute('stroke-dashoffset', String((157.1 * (1 - Math.min(1, tem ? n / 60 : 0))).toFixed(1)));
   }
   // velocidade mostrada: a do GPS; sem ela, distância/tempo dos últimos ~3 s (média móvel)
   function velDoSinal(d) {
-    var agora = Date.now(), p = d.bruto || d.p;
-    if (!nav.velHist) nav.velHist = [];
-    if (p) nav.velHist.push([agora, p, d.andado]);
-    while (nav.velHist.length > 2 && agora - nav.velHist[0][0] > 3500) nav.velHist.shift();
+    var agora = Date.now(), p = d.bruto || d.p, o = nav || livre;
+    if (!o.velHist) o.velHist = [];
+    if (p) o.velHist.push([agora, p, d.andado]);
+    while (o.velHist.length > 2 && agora - o.velHist[0][0] > 3500) o.velHist.shift();
     if (d.vel != null && d.vel >= 0) return d.vel;
-    var h = nav.velHist; if (h.length < 2) return null;
+    var h = o.velHist; if (h.length < 2) return null;
     var dt = (h[h.length - 1][0] - h[0][0]) / 1000; if (dt < 0.8) return null;
     var m = 0; for (var i = 1; i < h.length; i++) m += metros(h[i - 1][1], h[i][1]);
     var v = m / dt * 3.6; return v > 120 ? null : v;
   }
   // acima do limite: voz curta, no máximo 1 vez a cada 60 s, sem atropelar manobra nem outra fala
   function avisoVelocidade(v, man) {
-    var lim = velLimite(); if (!nav || !lim || v == null) { if (nav) nav.velAcima = 0; return; }
-    if (Math.round(v) <= lim) { nav.velAcima = 0; return; }
-    nav.velAcima = (nav.velAcima || 0) + 1;
-    if (nav.velAcima < 3 || !E.som || Date.now() - (nav.velFalaT || 0) < 60000) return;
+    var o = nav || livre, lim = velLimite(); if (!o || !lim || v == null) { if (o) o.velAcima = 0; return; }
+    if (Math.round(v) <= lim) { o.velAcima = 0; return; }
+    o.velAcima = (o.velAcima || 0) + 1;
+    if (o.velAcima < 3 || !E.som || Date.now() - (o.velFalaT || 0) < 60000) return;
     var tMan = man && man.icone !== 'chegada' ? man.dist / Math.max(12 / 3.6, v / 3.6) : 99; if (tMan < 6) return;
     try { if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return; } catch (err) {}
-    nav.velFalaT = Date.now();
+    o.velFalaT = Date.now();
     var n = Math.round(v), fr = ['Opa, ' + n + ' por hora. Segura aí.', n + ' por hora! Maneira no acelerador.', 'Tá a ' + n + ' por hora. Vai com calma.'];
     N.falar(fr[Math.floor(Math.random() * fr.length)], false);
   }
@@ -3253,7 +3267,7 @@ body.buscando #simBarra{display:none}
     var j = null;
     if (retomaVivo && grav && (nav || livre)) {                              // o app não fechou, mas ficou muito tempo parado: encerra lá atrás, onde parou
       j = grav; grav = null;
-      if (livre) { clearInterval(livre.relogio); livre = null; $('livreBar').hidden = true; soltarTela(); } else { nav.viagem = null; voltarInicio(); }
+      if (livre) { clearInterval(livre.relogio); cancelAnimationFrame(livre.raf); livre = null; voltarInicio(); $('livreBar').hidden = true; recolherInicio(guarda('pub-painel-mini') === '1', false); soltarTela(); } else { nav.viagem = null; voltarInicio(); }
     } else if (!nav && !livre) j = corridaAberta();
     if (j) avisarFechada(j, fecharPendente(j));
   });
@@ -3359,15 +3373,20 @@ body.buscando #simBarra{display:none}
     } catch (err) {}
   }
   function soltarTela() {
+    if (livre) return;                                            // v63 (Bruno 23/12): mexer na rota no meio da corrida livre soltava a trava e a tela apagava
     var w = trava; trava = null;
     try { if (w) w.release().catch(function () {}); } catch (err) {}
   }
   document.addEventListener('visibilitychange', function () { if ((nav || livre) && document.visibilityState === 'visible') travarTela(); });
+  // v63: se o celular negar ou soltar a trava no meio da corrida, pede de novo (a cada 5 s e em cada toque)
+  function segurarTela() { if (!trava && document.visibilityState === 'visible' && (livre || (nav && !nav.fim))) travarTela(); }
+  setInterval(segurarTela, 5000);
+  document.addEventListener('pointerup', segurarTela, { passive: true });
 
   // marcadores dos avisos (Buraco / Interditado / Contramão / Trânsito): no máximo 20, somem ao sair ou chegar
   var marcas = [];
   function marcar(tipo, p) {
-    if (!nav || !p) return;
+    if ((!nav && !livre) || !p) return;
     marcas.push({ type: 'Feature', properties: { t: tipo }, geometry: { type: 'Point', coordinates: ll(p) } });
     if (marcas.length > 20) marcas.shift();
     fonte('marcas', { type: 'FeatureCollection', features: marcas });
@@ -3377,7 +3396,7 @@ body.buscando #simBarra{display:none}
   function limparNav() {
     var era = !!nav;
     if (nav) { clearTimeout(nav.espera); if (nav.sim) nav.sim.parar(); fecharViagem(false); }
-    var gravou = gravFechar(false);
+    var gravou = livre ? false : gravFechar(false);               // v63: abrir uma rota e voltar no meio da corrida livre fechava a gravação do caminho
     if (gravou && era && !TEM_BANCO) setTimeout(function () { toast('Teste gravado. Envie pelo menu: Enviar teste'); }, 600);
     escondePerigo(); escondePergunta(); $('btnVersao').hidden = true;
     cancelAnimationFrame(raf); raf = 0;
@@ -3405,7 +3424,7 @@ body.buscando #simBarra{display:none}
     try { (N.favoritos.listar() || []).forEach(function (f) { if (f && f.p) { var d = metros(p, f.p); if (d < dm) { dm = d; perto = f.nome; } } }); } catch (err) {}
     return perto;
   }
-  function encerrarCorrida() { chegar(true); }
+  function encerrarCorrida() { if (livre && !nav) livreEncerrar(false); else chegar(true); }
 
   // ---------- v51: CORRIDA LIVRE (Bruno 17/12: "registrar corrida livre, sem destino") ----------
   // Usa o GPS da tela inicial (localizar). Grava no histórico como corrida "Corrida livre" (km pelo odômetro do GPS,
@@ -3424,7 +3443,7 @@ body.buscando #simBarra{display:none}
     var ini = volta ? Date.parse(volta.inicio) : Date.now(), sim = !!temSim && !volta, mv = volta ? registrarCorrida(volta) : null;
     if (volta) { livreGar = garPend(volta); if (!temPartida) pedirGps(); }
     paradaTirar();
-    livre = { base: mv ? mv.m : 0, ini: ini, garupa: livreGar, sim: sim, vMax: 0, ult: null,
+    livre = { base: mv ? mv.m : 0, ini: ini, garupa: livreGar, sim: sim, vMax: 0, ult: null, pos: temPartida ? PARTIDA.p : null, rumo: 0, alvo: 0, vel: null,
       viagem: N.historico.viagem({ partes: [], m: 0 }, { destino: 'Corrida livre', garupa: livreGar, transito: false, simulada: sim, grupo: new Date(ini).toISOString(), gpsUlt: mv ? mv.p : null }) };
     E.garupa = livreGar; alvo = opAtual();
     grav = volta || null;
@@ -3438,13 +3457,53 @@ body.buscando #simBarra{display:none}
     gps.seguindo = true;
     if (temPartida) livrePonto({ p: PARTIDA.p, precisao: 10, vel: null });
     travarTela();
-    $('livreBar').hidden = false; livrePintar();
+    recolherInicio(true, false);                                  // v63: quem sair pra buscar destino acha o painel já baixo
+    livreTela();
     livre.relogio = setInterval(livrePintar, 1000);
     toast(volta ? 'Continuando a corrida livre' : livreGar ? 'Corrida livre com garupa: gravando' : 'Corrida livre: gravando');
     if (E.som && !volta) N.falar('Corrida livre. Bom rolê!', false);
   }
+  // ---------- v63 (Bruno 23/12: "a corrida livre tem que ser a mesma coisa de uma rota, só que sem rota") ----------
+  // Mesma tela da navegação: velocidade, 4 avisos, voz, tema, menu, Encerrar em 2 toques e o mapa girando com você.
+  function livreTela() {
+    if (!livre) return;
+    U = {}; limparMarcas(); armarSair(false);
+    $('seloPrevia').hidden = true; $('alertas').hidden = false; $('btnRecentrar').hidden = true;
+    livre.solta = false; livre.t0 = 0;
+    $('faixa').classList.remove('perto');
+    camadasNav(true); tela('nav'); mostrarEu(); semDesfazer();
+    if (livre.pos) { eu.setLngLat(ll(livre.pos)).setRotation(livre.rumo); var c = camera(livre.pos, livre.rumo); c.duration = reduz ? 0 : 900; map.easeTo(c); livre.camT = performance.now() + (reduz ? 0 : 920); }
+    livrePintar(); pintarVel(livre.vel);
+    cancelAnimationFrame(livre.raf); if (!reduz) livre.raf = requestAnimationFrame(livreQuadro);
+  }
+  // a seta desliza de um sinal do GPS pro outro (~1 s) e o mapa vai junto
+  function livreQuadro(t) {
+    if (!livre || nav || E.tela !== 'nav') return;
+    livre.raf = requestAnimationFrame(livreQuadro);
+    if (!livre.t0 || t - (livre.tq || 0) < 14) return;
+    var dt = Math.min(250, t - (livre.tq || t)); livre.tq = t;
+    var f = Math.min(1, (t - livre.t0) / livre.dur), giro = dAng(livre.rumo, livre.alvo);
+    if (f >= 1 && Math.abs(giro) < 0.2) { if (livre.quieto) return; livre.quieto = true; } else livre.quieto = false;
+    livre.pos = [livre.de[0] + (livre.para[0] - livre.de[0]) * f, livre.de[1] + (livre.para[1] - livre.de[1]) * f];
+    livre.rumo = (livre.rumo + giro * (1 - Math.exp(-dt / 200)) + 360) % 360;
+    eu.setLngLat(ll(livre.pos)).setRotation(livre.rumo);
+    if (!livre.solta && t > (livre.camT || 0)) map.jumpTo(camera(livre.pos, livre.rumo));
+  }
+  function livreAnda(g) {
+    var L = livre, agora = performance.now();
+    L.tGps = Date.now(); L.vel = velDoSinal(g);
+    if (!L.ancora) L.ancora = g.p;
+    if (g.curso != null) { L.alvo = g.curso; L.ancora = g.p; }
+    else if (metros(L.ancora, g.p) > Math.max(8, Math.min(25, g.precisao || 0))) { L.alvo = N.azim(L.ancora, g.p); L.ancora = g.p; }   // sem rumo do GPS: pelo caminho andado
+    if (!L.pos || reduz || E.tela !== 'nav' || metros(L.pos, g.p) > 250) { L.pos = g.p; L.rumo = L.alvo; if (E.tela === 'nav') { eu.setLngLat(ll(L.pos)).setRotation(L.rumo); if (!L.solta) map.jumpTo(camera(L.pos, L.rumo)); } }
+    L.de = L.pos; L.para = g.p; L.dur = L.t0 ? Math.max(400, Math.min(1500, agora - L.t0)) : 900; L.t0 = agora; L.quieto = false;
+    if (E.tela !== 'nav') return;
+    pintarVel(L.vel); avisoVelocidade(L.vel, null);
+    if (!L.ruaP || metros(L.ruaP, g.p) > 25) { L.ruaP = g.p; try { L.rua = N.ruaPerto(g.p) || L.rua; } catch (err) {} }
+  }
   function livrePonto(g) {
     if (!livre || !g || !g.p) return;
+    livreAnda(g);
     try { livre.viagem.gps(g.p, g.precisao, g.vel); } catch (err) {}
     if (g.vel != null && g.vel < 90) livre.vMax = Math.max(livre.vMax, g.vel);
     livre.ult = g.p;
@@ -3463,12 +3522,20 @@ body.buscando #simBarra{display:none}
     var seg = (Date.now() - livre.ini) / 1000, km = (livre.base + (livre.viagem.metrosGps ? livre.viagem.metrosGps() : 0)) / 1000;
     $('livreMin').textContent = String(Math.floor(seg / 60));
     $('livreKm').textContent = km.toFixed(1).replace('.', ',');
+    if (E.tela !== 'nav') return;
+    poe('manDist', livre.rua ? curto(livre.rua) : 'Corrida livre');   // Bruno 23/12: sem setinha, só a rua em que ele está
+    poe('navMin', String(Math.floor(seg / 60))); poe('navKm', N.km(km * 1000));
+    poe('navMedia', seg > 20 && km > 0.05 ? Math.round(km / (seg / 3600)) + ' km/h' : '–');
+    seloGps(!livre.sim && Date.now() - (livre.tGps || livre.ini) > 8000);
   }
   // silencioso = encerrou porque começou uma rota (não mostra o resumo)
   function livreEncerrar(silencioso) {
     if (!livre) return;
     var L = livre; livre = null;
-    clearInterval(L.relogio); $('livreBar').hidden = true;
+    clearInterval(L.relogio); $('livreBar').hidden = true; cancelAnimationFrame(L.raf);
+    document.body.classList.remove('semRota'); $('btnRecentrar').hidden = true; armarSair(false); limparMarcas(); fecharAlerta();
+    seloGps(false); pintarVel(null); $('velo').hidden = true; abrirPop(false); U = {}; camadasNav(false); euNoLugar();
+    recolherInicio(guarda('pub-painel-mini') === '1', false);     // v63: o painel volta como estava antes da corrida
     soltarTela();
     var reg = null; try { reg = L.viagem.fechar(false); } catch (err) {}
     var seg = Math.round((Date.now() - L.ini) / 1000), kmT = L.base / 1000 + (reg ? reg.kmAndado : (L.viagem.metrosGps() || 0) / 1000);
@@ -3513,6 +3580,11 @@ body.buscando #simBarra{display:none}
   $('livreModo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-g]'); if (b) livreModo(b.getAttribute('data-g') === '1'); });
   $('livreIr').addEventListener('click', function () { livreComecar(); });
   $('livreFim').addEventListener('click', function () { livreEncerrar(false); });
+  $('btnDestino').addEventListener('click', function () {        // sai pra buscar um destino; a gravação segue e a barrinha pequena volta pra cá
+    if (!livre) return;
+    voltarInicio(); toast('A corrida livre continua gravando');
+  });
+  $('livreBar').querySelector('.nums').addEventListener('click', function () { if (livre && !nav) { voltarInicio(); livreTela(); } });
   window.__livreTeste = function (p, vel) { livrePonto({ p: p, precisao: 8, vel: vel == null ? 25 : vel }); };
   // v51: km feitos até agora. Com GPS real = odômetro (soma dos pedaços + o atual); no simulador = avanço na rota
   function kmFeito() {
@@ -3669,7 +3741,7 @@ body.buscando #simBarra{display:none}
     gps.estado = 'ok'; temPartida = true;
     PARTIDA = { nome: 'sua localização', p: g.p };
     mostrarEu();
-    eu.setLngLat(ll(g.p));
+    if (!livre || E.tela !== 'nav') eu.setLngLat(ll(g.p));         // na corrida livre quem anda com a seta é o livreQuadro
     if (antes !== 'ok') pintarGps();
     gps.ultimo = Date.now();
     if (gps.primeira) {
@@ -4059,6 +4131,7 @@ body.buscando #simBarra{display:none}
   // a pessoa mexeu no mapa durante a navegação: solta a câmera e oferece voltar
   function soltar(ev) {
     if (!nav && ev && ev.originalEvent && ev.type === 'dragstart') gps.seguindo = false;   // v50: arrastou na tela inicial = para de seguir
+    if (livre && !nav && E.tela === 'nav' && ev && ev.originalEvent) { livre.solta = true; $('btnRecentrar').hidden = false; return; }
     if (!nav || nav.livre || !ev || !ev.originalEvent) return;
     nav.livre = true; $('btnRecentrar').hidden = false;
   }
@@ -4068,6 +4141,7 @@ body.buscando #simBarra{display:none}
   map.on('pitchstart', soltar);
   $('btnRecentrar').addEventListener('click', function () {
     if (nav) { nav.livre = false; nav.quieto = false; }
+    else if (livre) { livre.solta = false; livre.quieto = false; if (livre.pos) map.jumpTo(camera(livre.pos, livre.rumo)); }
     $('btnRecentrar').hidden = true;
   });
 
@@ -4103,18 +4177,18 @@ body.buscando #simBarra{display:none}
 
   // os quatro avisos da navegação: cada toque vira um registro (rua, ponto, dia e hora) em Nucleo.relatos. Na prévia não grava nada.
   $('alertas').addEventListener('click', function (ev) {
-    var b = ev.target.closest('.alerta'); if (!b || !nav || nav.previa || !nav.pos) return;
-    var tipo = b.getAttribute('data-tipo'), p = [nav.pos[0], nav.pos[1]], reg = null;
-    try { reg = N.relatos.registrar(tipo, p, { vel: nav.vel != null ? nav.vel : undefined, destino: E.destino ? E.destino.nome : '', rumo: nav.rumo }); } catch (err) {}
+    var b = ev.target.closest('.alerta'), o = nav || livre; if (!b || !o || o.previa || !o.pos) return;
+    var tipo = b.getAttribute('data-tipo'), p = [o.pos[0], o.pos[1]], real = nav ? nav.real : !livre.sim, reg = null;
+    try { reg = N.relatos.registrar(tipo, p, { vel: o.vel != null ? o.vel : undefined, destino: nav && E.destino ? E.destino.nome : '', rumo: o.rumo }); } catch (err) {}
     try { window.dispatchEvent(new Event('volt-meus-dados')); } catch (err) {}
     if (!reg) { toast('Não consegui gravar esse aviso', 'aviso'); return; }
     if (tipo === 'interditado') try { reg.quadra = N.quadra(p); } catch (err) {}   // v55: a quadra inteira, com 1 toque
     // v24: sobe pro servidor (avisos públicos) quando é rolê de verdade
-    try { if (nav.real && window.VoltAvisos) VoltAvisos.enviar(reg).then(function (n) { if (!n && navigator.onLine === false && VoltAvisos.estado() === '1') toast('Sem internet: o aviso sobe quando voltar o sinal'); }); } catch (err) {}
+    try { if (real && window.VoltAvisos) VoltAvisos.enviar(reg).then(function (n) { if (!n && navigator.onLine === false && VoltAvisos.estado() === '1') toast('Sem internet: o aviso sobe quando voltar o sinal'); }); } catch (err) {}
     // v23: o aviso também entra no registro do rolê (dá pra conferir depois se a marcação funcionou)
-    try { if (grav && !grav.cheio) grav.fix.push([Date.now() - Date.parse(grav.inicio), r6(p[0]), r6(p[1]), null, nav.vel != null ? r1(nav.vel) : null, null, null, null, r1(nav.s), '', null, 'aviso:' + tipo]); } catch (err) {}
+    try { if (grav && !grav.cheio) grav.fix.push([Date.now() - Date.parse(grav.inicio), r6(p[0]), r6(p[1]), null, o.vel != null ? r1(o.vel) : null, null, null, null, nav ? r1(nav.s) : null, '', null, 'aviso:' + tipo]); } catch (err) {}
     marcar(tipo, p);
-    if (tipo === 'buraco' && nav.rota) {
+    if (tipo === 'buraco' && nav && nav.rota) {
       try { N.perigosRota(nav.rota); (nav.rota.perigos || []).forEach(function (x) { if (x.voce && Math.abs(x.s - nav.s) < 30) nav.perDitos[x.id] = 1; }); fonte('perigos', perigosGeo(nav.rota)); } catch (err) {}
     }
     b.classList.add('ok');
@@ -4458,8 +4532,8 @@ body.buscando #simBarra{display:none}
   $('alertaNao').addEventListener('click', function () { responderAlerta(false); });
   function conferirAlertas() {
     try {
-      if (!nav || !nav.pos || E.tela !== 'nav') return;
-      var pos = nav.pos, rumo = nav.rumo || 0, ag = Date.now();
+      var o = nav || livre; if (!o || !o.pos || E.tela !== 'nav') return;
+      var pos = o.pos, rumo = o.rumo || 0, ag = Date.now();
       (N.relatos.listar() || []).forEach(function (r) {
         if (!r || !r.p || r.resolvido || ['contramao', 'buraco', 'transito', 'interditado'].indexOf(r.tipo) < 0) return;
         var idade = ag - Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0);
@@ -4578,19 +4652,37 @@ body.buscando #simBarra{display:none}
     cargaOdoOk = false; perguntaCarga(null);
     cargaModo = m;
     [].forEach.call($('cargaModo').querySelectorAll('[data-m]'), function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-m') === m)); });
-    $('cargaAntesCx').hidden = m === 'nao';
-    $('cargaAgoraCx').hidden = m === 'cheia';
+    $('cargaAntesCx').hidden = m === 'nao' || !m || !!cargaRap;
+    $('cargaAgoraCx').hidden = m === 'cheia' || !m;
     var pn = B.painel();
     $('cargaRotBat').textContent = m === 'parcial' ? (pn.usaPct ? 'Ficou com quanto?' : 'Ficou com quantas barrinhas?') : (pn.usaPct ? 'Quanto tem agora?' : 'Quantas barrinhas agora?');
     $('cargaErro').hidden = true;
   }
+  // v63 (Bruno 23/12: "eu não tenho que preencher os dados que eu já preenchi"): registrou antes de pôr pra carregar (até 48 h, sem corrida
+  // depois)? O próximo registro só pergunta se encheu e já traz o ODO. O "antes" fica em branco: a conta usa o registro anterior.
+  var cargaRap = null, CARGA_SUB = $('cargaSub').textContent;
+  function cargaRapida() {
+    var u = B.registros()[0];
+    if (!u || u.carregou !== 'nao' || u.odo == null || u.pct == null) return null;
+    var t = Date.parse(u.quando), idade = Date.now() - t;
+    return idade >= 0 && idade < 48 * 36e5 && B.kmApp(u.quando) < 1.5 ? u : null;
+  }
+  function cargaTextos() {
+    var u = cargaRap, bs = $('cargaModo').querySelectorAll('[data-m]'), nomes = u ? ['Não carreguei', 'Encheu', 'Só uma parte'] : ['Não', 'Sim, cheia', 'Sim, parcial'];
+    [].forEach.call(bs, function (b, i) { b.textContent = nomes[i]; });
+    $('cargaRotModo').textContent = u ? 'Encheu a bateria?' : 'Carregou desde o último registro?';
+    if (!u) { $('cargaSub').textContent = CARGA_SUB; return; }
+    var pn = B.painel(), k = B.barrasDePct(u.pct, pn.n), d = new Date(u.quando), hoje = d.toDateString() === new Date().toDateString();
+    $('cargaSub').textContent = 'Já tenho o de antes: ' + (pn.usaPct ? r5(u.pct) + '%' : k + (k === 1 ? ' barrinha' : ' barrinhas')) + ', ' + (hoje ? 'hoje' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })) + ' às ' + horaDe(u.quando) + '. Só confira o ODO.';
+  }
   function abrirCarga() {
     var l = B.leitura(), uo = B.ultimoOdo();
+    cargaRap = cargaRapida(); cargaTextos();
     cargaAntes = null; cargaAgora = null;
     $('cargaAntes').innerHTML = painelHtml(null);
     $('cargaBarras').innerHTML = painelHtml(null);
-    modoCarga('nao');
-    $('cargaOdo').value = ''; $('cargaOdo').placeholder = uo ? 'Último: ' + String(uo).replace('.', ',') : 'Ex.: 1234';
+    modoCarga(cargaRap ? null : 'nao');
+    $('cargaOdo').value = cargaRap ? String(uo).replace('.', ',') : ''; $('cargaOdo').placeholder = uo ? 'Último: ' + String(uo).replace('.', ',') : 'Ex.: 1234';
     abrirModal('carga', true);
   }
   $('cargaModo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-m]'); if (b) modoCarga(b.getAttribute('data-m')); });
@@ -4608,6 +4700,7 @@ body.buscando #simBarra{display:none}
     if (!txt) er = 'Falta o ODO do painel: é ele que conta os km, até dos rolês sem o app.';
     else if (!(odo > 0 && odo < 1e6)) er = 'Digite só o número do ODO (ex.: 1234).';
     else if (uo != null && odo < uo) er = 'Esse ODO é menor que o do último registro (' + String(uo).replace('.', ',') + ' km). Confere o painel?';
+    else if (!cargaModo) er = 'Toque em Encheu, Só uma parte ou Não carreguei.';
     else if (cargaModo !== 'cheia' && cargaAgora == null) er = 'Toque nas barrinhas pra marcar como está agora.';
     if (er) { perguntaCarga(null); $('cargaErro').textContent = er; $('cargaErro').hidden = false; return; }
     var pn = B.painel(), rg = { odo: odo, carregou: cargaModo, antes: cargaModo === 'nao' ? null : cargaAntes, pct: cargaModo === 'cheia' ? 100 : cargaAgora, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n };
@@ -4928,7 +5021,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v62';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v63';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -4992,7 +5085,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=62"></script>
+<script src="conta.js?v=63"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5225,7 +5318,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=62">
-<script src="neon.js?v=62"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=63">
+<script src="neon.js?v=63"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
