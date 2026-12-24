@@ -650,6 +650,8 @@
       paint: { 'line-color': P.borda, 'line-width': larg(['+', ['*', 0.3, base], 1.2], ['+', ['*', 2.4, base], 3.4]) } });
     camadas.push(
       { id: 'corpo', type: 'line', source: 'ruas', layout: { 'line-cap': 'round', 'line-join': 'round', 'line-sort-key': ['get', 'k'] }, paint: { 'line-color': cor, 'line-width': larg(['*', 0.3, base], ['*', 2.4, base]) } },
+      // v63 (Bruno): estrada de terra em marrom tracejado, com "terra" escrito. Só desenho, não muda a rota
+      { id: 'terra', type: 'line', source: 'ruas', filter: ['==', ['get', 'c'], 6], layout: { 'line-join': 'round' }, paint: { 'line-color': '#C68A55', 'line-width': larg(1.2, 9), 'line-dasharray': [2.2, 1.3] } },
       { id: 'evitar', type: 'line', source: 'ruas', filter: ['==', ['get', 'ev'], 1], paint: { 'line-color': P.evitar || P.rotulo, 'line-width': larg(1, 3.4), 'line-dasharray': [1.8, 3.2] } },
       // 23/12 (Bruno): pistas em laranja = proibida pra scooter. Só desenho, a rota nunca usa
       { id: 'pista-luz', type: 'line', source: 'pistas', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#FF7A1A', 'line-width': larg(6, 26), 'line-blur': larg(5, 16), 'line-opacity': 0.28 } },
@@ -662,8 +664,11 @@
       { id: 'rota-luz', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rotaLuz || P.rota, 'line-width': 16, 'line-blur': 12, 'line-opacity': 0.55 } },
       { id: 'rota', type: 'line', source: 'rota', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': P.rota, 'line-width': 6 } },
       { id: 'nomes', type: 'symbol', source: 'ruas', filter: ['all', ['!=', ['get', 'n'], ''], ['any', ['all', ['==', ['get', 'p'], 1], ['>=', ['zoom'], zoomDe(0.1)]], ['>=', ['zoom'], zoomDe(0.28)]]],
-        layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6 },
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'symbol-sort-key': ['-', 1, ['get', 'p']], 'text-field': ['case', ['==', ['get', 'c'], 6], ['concat', ['get', 'n'], ' · terra'], ['get', 'n']], 'text-font': [P.fonte || 'osr'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6 },
         paint: { 'text-color': P.rotulo, 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } },
+      { id: 'terra-nome', type: 'symbol', source: 'ruas', filter: ['all', ['==', ['get', 'c'], 6], ['==', ['get', 'n'], '']], minzoom: 14.5,
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 300, 'text-field': 'terra', 'text-font': [P.fonte || 'osr'], 'text-size': 11, 'text-max-angle': 35, 'text-padding': 6 },
+        paint: { 'text-color': ca.escuro ? '#E3B384' : '#7A4A1E', 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 1.6 } },
       { id: 'pista-nome', type: 'symbol', source: 'pistas', filter: ['!=', ['get', 'n'], ''], minzoom: 11.5,
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 12, 'text-max-angle': 40, 'text-padding': 4 },
         paint: { 'text-color': ca.escuro ? '#FFB27A' : '#A33C00', 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 2 } });
@@ -767,7 +772,7 @@
   // localizar(cb, erro) -> {parar()} : posição atual pra tela inicial. cb({p, precisao, dentro}) ; dentro = está na área com mapa
   function localizar(cb, erro) {
     if (!navigator.geolocation) { if (erro) erro('sem-gps'); return { parar() {} }; }
-    const id = navigator.geolocation.watchPosition(g => { const p = [g.coords.latitude, g.coords.longitude]; cb({ p, precisao: g.coords.accuracy || 0, vel: g.coords.speed != null && g.coords.speed >= 0 ? g.coords.speed * 3.6 : null, dentro: p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1 }); },
+    const id = navigator.geolocation.watchPosition(g => { const p = [g.coords.latitude, g.coords.longitude]; cb({ p, precisao: g.coords.accuracy || 0, vel: g.coords.speed != null && g.coords.speed >= 0 ? g.coords.speed * 3.6 : null, curso: g.coords.speed > 1.5 && g.coords.heading != null && !Number.isNaN(g.coords.heading) ? g.coords.heading : null, dentro: p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1 }); },
       e => { if (erro) erro(e.code === 1 ? 'negado' : 'sem-gps'); }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 });
     return { parar() { try { navigator.geolocation.clearWatch(id); } catch {} } };
   }
