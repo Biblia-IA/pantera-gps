@@ -26,7 +26,10 @@
       if (t.mao >= 0 && !bloq.has(ida)) viz[t.a].push([t.b, i, 1]);
       if (t.mao <= 0 && !bloq.has(volta)) viz[t.b].push([t.a, i, -1]);
     });
-    return { pos, alt, trechos, viz };
+    // v64: cidade de cada nó (0 = Bauru, 1 = Agudos...). A busca do ponto mais perto só olha a cidade certa; sem M.cidades fica tudo como antes
+    const CD = M.cidades || [], cidadeDe = p => { for (let i = 0; i < CD.length; i++) { const c = CD[i].caixa; if (p[0] >= c[0] && p[0] <= c[2] && p[1] >= c[1] && p[1] <= c[3]) return i + 1; } return 0; };
+    const grupo = i => { for (let k = CD.length; k > 0; k--) if (i >= CD[k - 1].no) return k; return 0; };
+    return { pos, alt, trechos, viz, cidadeDe, grupo, nomesCidade: ['Bauru', ...CD.map(c => c.nome)] };
   }
 
   // marcas: [{tipo:'buraco'|'interditado', p:[lat,lon]}]
@@ -82,9 +85,9 @@
   // v31 (12/12, Bruno: 'da Havan pra qualquer lugar não calcula'): o nó mais perto pode ser um trechinho sem saída
   // (estacionamento de mão única: dá pra chegar, não dá pra sair). Lista os k nós mais perto (até 400 m) pra tentar o próximo.
   function nosPerto(G, p, k) {
-    const lista = [];
+    const lista = [], cid = G.cidadeDe(p);
     for (let i = 0; i < G.pos.length; i++) {
-      if (!G.viz[i].length) continue;
+      if (!G.viz[i].length || G.grupo(i) !== cid) continue;
       const d = (G.pos[i][0] - p[0]) ** 2 + ((G.pos[i][1] - p[1]) * 0.925) ** 2;
       if (lista.length < k || d < lista[lista.length - 1][0]) { lista.push([d, i]); lista.sort((a, b) => a[0] - b[0]); if (lista.length > k) lista.pop(); }
     }
