@@ -1090,7 +1090,7 @@
   }
 
   // ---------- v7b: bateria inteligente (fase 1, tudo neste aparelho) ----------
-  // gasto (%) = (km + subida_m × 0,02) × base%/km × garupa 1,25 × frio (<15 °C) 1,1 × chuva 1,05 × velocidade (>30 km/h) 1,1
+  // v69: gasto (%) = km × (subida da rota ÷ subida normal de Bauru) × 100/média × frio (<15 °C) 1,1 × chuva 1,05 × velocidade (>30 km/h) 1,1
   // A base sai do modelo (CHUTE conservador: autonomia de fábrica não conferida) e vai sendo trocada pela média das viagens da pessoa.
   const MODELOS = [
     { id: 'panda-r13', nome: 'Panda R13 1000W', km: 40 },          // v33b: estimativa inicial 40 km (média das scooters, Bruno 12/12); a medição pelo ODO substitui
@@ -1100,7 +1100,8 @@
     { id: 'e2000', nome: 'Scooter elétrica 2000W', km: 45 },       // CHUTE
     { id: 'bike', nome: 'Bicicleta elétrica', km: 40 },            // CHUTE
     { id: 'outro', nome: 'Outro (digitar)', km: 30 } ];            // CHUTE
-  const SUBIDA_KM = 0.02, GARUPA = 40 / 35, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
+  const SUBIDA_KM = 0.02, SUBIDA_NORMAL = 21,   // v69: Bauru sobe ~21 m por km (39 rotas, 17 a 25); a média por carga já foi medida nessas ruas
+     GARUPA = 40 / 35, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
   // v54: conta de autonomia por faixas (ver bateria._calc): janela de 20 cargas, peso 0,95 por posição, grades de cálculo
   const JANELA = 20, DECAI = 0.95, VARIA = 0.10;   // v68 (Bruno 25/12): 20 cargas (eram 15, com peso 0,92)
   const INFLA1 = 1.4, INFLA2 = 1.9;   // quanto as cargas discordam (1 = combinam)
@@ -1184,9 +1185,13 @@
       return Object.assign(bateria.faixa(pct, un, n), { larg: un === 'barras' ? 100 / n : 5 });
     },
     // v57 (Bruno 21/12): km que o app gravou entre dois registros (serve pra desconfiar de ODO repetido)
-    kmApp(de, ate) {
+    // op (v69): {garupa: só as com garupa, fora: grupo da corrida em andamento, extra: corrida livre ainda aberta, parte: corrida que já tinha começado conta só o pedaço depois de `de`}
+    kmApp(de, ate, op = {}) {
       const a = Date.parse(de), b = ate ? Date.parse(ate) : Infinity; let km = 0;
-      for (const x of juntarH(lerH())) { const t = x && !x.simulada ? Date.parse(x.quando) : NaN; if (t >= a && t < b) km += +x.kmAndado || 0; }
+      for (const x of juntarH(lerH()).filter(x => !(op.fora && x && x.grupo === op.fora)).concat(op.extra || [])) {
+        const t = x && !x.simulada ? Date.parse(x.quando) : NaN, d = (+(x && x.segundos) || 0) * 1000; if (!(t < b) || (op.garupa && !x.garupa)) continue;
+        if (t >= a) km += +x.kmAndado || 0; else if (op.parte && d > 0 && t + d > a) km += (+x.kmAndado || 0) * (t + d - a) / d;
+      }
       return Math.round(km * 10) / 10;
     },
     // ODO repetido = {km gravados pelo app, km que o ODO andou}, ou null se o número faz sentido
@@ -1207,6 +1212,14 @@
         return cheio ? 'cheia' : 'parcial';
       }
       return cheio && km > bateria.estimativa().solo.autonomia / 3 ? 'cheia' : 'nao';
+    },
+    // v69 (Bruno 25/12: andando marca 2, parada marca 4): o painel subiu, mas pode ser só oscilação? Só dispensa a pergunta "Você carregou?"
+    // quando encheu tudo, subiu mais de 1 barrinha (ou 20%) e deu tempo de carregar (30 min por barrinha). Devolve {de, para, min} ou null.
+    subiuSemCerteza(pct) {
+      const pn = bateria.painel(), u = bateria.registros().find(x => x.pct != null); if (!u || pct == null) return null;
+      const nivel = x => pn.usaPct ? Math.round(+x) : bateria.barrasDePct(x, pn.n), de = nivel(u.pct), para = nivel(pct), min = (Date.now() - Date.parse(u.quando)) / 6e4;
+      const sobe = (para - de) / (pn.usaPct ? 20 : 1), cheio = pn.usaPct ? para >= 98 : para >= pn.n;
+      return para > de && !(cheio && sobe > 1 && min >= 30 * sobe) ? { de, para, min: Math.max(1, Math.round(min)) } : null;
     },
     // gastou MUITO menos que o normal (ou a bateria subiu sem carga anotada) = provável carga sem registro. r = o registro que vai entrar.
     gastoEstranho(r) {
@@ -1404,7 +1417,26 @@
         cargas: e.cargas, leituras: e.usados.reduce((t, c) => t + c.leituras, 0), ciclos: e.ciclos, atual: e.atual, conf: s.conf, margem: s.margem, faltam: Math.max(0, JANELA - e.cargas), viagens: 0,
         fonte: dados >= 2 ? 'medida' : dados ? 'misturada' : 'inicial', confianca: s.conf >= 70 ? 'alta' : s.conf >= 30 ? 'média' : 'baixa', chute: !dados };
     },
-    gasto(km, subida, c) { const g = bateria.porGarupa(); return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * g.pctKmSolo * bateria.fator(c) * (c && c.garupa ? g.solo._m / g.garupa._m : 1)); },
+    // v69 (Bruno 25/12: "teria que ser o que sobra da autonomia média"): a subida só pesa no que passa (ou falta) do normal da cidade
+    _pk(garupa) { const g = bateria.porGarupa(); return 100 / (garupa ? g.garupa : g.solo)._au; },
+    folga(c) { const g = bateria.porGarupa(); return (c && c.garupa ? g.garupa : g.solo)._m; },
+    gasto(km, subida, c = {}) { return Math.max(0, km * Math.max(0.85, (1 + (subida == null || !(km > 0) ? SUBIDA_NORMAL : subida / km) * SUBIDA_KM) / (1 + SUBIDA_NORMAL * SUBIDA_KM)) * bateria._pk(c.garupa) * bateria.fator(Object.assign({}, c, { garupa: false }))); },
+    // quanto sobra AGORA: a carga registrada menos os km rodados desde ela (ODO dos registros + corridas do app; garupa gasta mais).
+    // As barrinhas só podem baixar esse número, nunca subir. Limite: com o painel em 60% ou menos, o meio da barrinha; acima disso, o teto dela.
+    // Sem carga registrada, vale o meio da barrinha.
+    restam(fora, extra) {
+      const v = bateria.registros(), i = v.findIndex(x => x.carregou !== 'nao' && x.pct != null), a = i < 0 ? null : v[i], ps = bateria._pk(false), pg = bateria._pk(true);
+      const gastou = (de, base) => { const o = { fora, extra, parte: true }, t = Math.max(base, bateria.kmApp(de, null, o)), kg = Math.min(t, bateria.kmApp(de, null, Object.assign({ garupa: true }, o))); return { km: t, pct: (t - kg) * ps + kg * pg }; };
+      let conta = null, km = 0;
+      if (a) {
+        const u = v.slice(0, i).find(x => x.odo != null), od = u && a.odo != null ? Math.max(0, u.odo - a.odo) + bateria.kmApp(u.quando, null, { fora, extra, parte: true }) : 0, g = gastou(a.quando, od);
+        km = g.km; conta = Math.max(0, a.pct - g.pct);
+      }
+      const l = bateria.leitura(); let topo = null, f = null, meio = null;
+      if (l && (!a || Date.parse(l.quando) >= Date.parse(a.quando) - 2000)) { const g = gastou(l.quando, 0).pct; f = l.cheia ? { lo: 97, hi: 100 } : bateria._faixaDe(l, l.pct); meio = Math.max(0, l.pct - g); topo = l.cheia || f.hi > 60.5 && f.larg > 5 ? Math.max(0, f.hi - g) : meio; f = { lo: f.lo - g }; }
+      if (conta == null) return meio == null ? null : { pct: meio, km: 0, fonte: 'barras', mais: false, ini: 100 };
+      return { pct: topo != null && topo < conta ? topo : conta, km, ini: a.pct, fonte: topo != null && topo < conta - 0.5 ? 'barras' : 'km', mais: f != null && f.lo > conta + 10 };
+    },
     // v51 (Bruno 17/12): autonomia SOZINHO e COM GARUPA. v54: a mesma conta por faixas; cada trecho entre duas leituras sabe quanto foi com garupa
     // (as corridas do app dizem). Km sem o app contam como "sozinho". Com 3+ cargas e mistura diferente entre elas, mede quanto a garupa gasta a mais
     // (preso entre 1,0 e 1,6, puxado de leve pro seu chute 40/35); antes disso usa 40/35.
@@ -1418,14 +1450,15 @@
       return { n, total: JANELA, i, nome: NIVEIS[i][2], barra: Math.round(100 * n / JANELA), varia: varia > 0, faltaGarupa: falta };
     },
     porGarupa() { const e = bateria.estimativa(); return { nivelSolo: e.nivelSolo, nivelGarupa: e.nivelGarupa, solo: e.solo, garupa: e.garupa, fator: e.fator, fatorMedido: e.fatorMedido, pctKmSolo: e.pctKmSolo, inicial: e.inicial }; },
-    // previsão pra uma rota: ida (r.m, r.ganho) e volta (mesmos km; a subida é a descida da ida)
+    // previsão pra uma rota: ida (r.m, r.ganho) e volta (mesmos km; a subida é a descida da ida). Tudo em % e em km "da sua média".
+    // status: a folga do nível da medição entra só aqui, pra decidir; os km mostrados são a conta limpa
     previsao(r, pct, c = {}) {
       if (!r || pct == null) return null;
-      const km = (r.m || 0) / 1000, ida = bateria.gasto(km, r.ganho || 0, c), volta = bateria.gasto(km, r.perda != null ? r.perda : (r.ganho || 0), c);
-      const chega = pct - ida, sobra = chega - volta;
-      return { ida, volta, chega, sobra, km, rendeIda: ida > 0 ? pct / ida * km : 0, rende: ida + volta > 0 ? pct / (ida + volta) * 2 * km : 0,   // rende = km que essa carga faz neste trajeto (subidas, garupa e folga na conta)
-        status: sobra < 2 ? 'vermelho' : sobra < 15 ? 'amarelo' : 'verde' };
+      const km = (r.m || 0) / 1000, sem = !r.ganho && !r.perda, ida = bateria.gasto(km, sem ? null : r.ganho || 0, c), volta = bateria.gasto(km, sem ? null : r.perda != null ? r.perda : (r.ganho || 0), c), m = bateria.folga(c), k = 1 / bateria._pk(c.garupa);
+      return { ida, volta, km, chega: pct - ida, sobra: pct - ida - volta, kmTem: pct * k, kmIda: ida * k, kmTudo: (ida + volta) * k,
+        naoVai: pct - ida / m < 2, status: bateria.status(pct - (ida + volta) / m) };
     },
+    status: s => s < 2 ? 'vermelho' : s < 15 ? 'amarelo' : 'verde',
     // amostra de uma viagem real com leitura no começo e no fim: {km, ganho, garupa, temp, chuva, kmh, ini, fim, unidade, n}
     registrarAmostra(a) {
       if (!a || !(a.km >= 2) || !(a.ini > a.fim)) return false;

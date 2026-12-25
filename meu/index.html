@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v68">
+<meta name="versao" content="meu-v69">
 <meta name="robots" content="noindex">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
@@ -700,6 +700,11 @@ body[data-tela="nav"].comPerigo #toast{top:calc(var(--st) + 176px)}
 #batPrev.amarelo::before{background:#FFC83A}
 #batPrev.vermelho::before{background:#FF4D5E}
 #batPrev.vermelho{color:var(--rosa)}
+#batConta{list-style:none;margin:8px 0 0;padding:0;font-size:13px;font-weight:600;color:var(--txt2)}
+#batConta li{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+#batConta b{flex:none;font-weight:700}
+#batConta .tot{border-top:1px solid var(--linha2);color:var(--txt);font-weight:800}
+#batConta .tot+li{margin-top:2px}
 #chegouBat{margin:14px 0 4px;padding:10px 12px;border-radius:20px;background:var(--sup);border:1px solid var(--linha);text-align:left}
 #chegouBat p{margin:0;font-weight:800;font-size:14.5px}
 #chegouBatBts{display:flex;gap:8px;margin-top:6px}
@@ -1189,6 +1194,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <div class="batTopo"><i data-ic="bateria"></i><b id="batTit">Bateria agora</b><button id="batSim" class="batBt toque" type="button" hidden>Sim</button><button id="batCarreguei" class="batBt toque" type="button">Registrar</button></div>
         <div id="batPainel" role="group" aria-label="Leitura da bateria"></div>
         <p id="batPrev" role="status"><span id="batPrevTx"></span></p>
+        <ul id="batConta" hidden></ul>
         <p id="batNota" class="batNota" hidden></p>
       </div>
       <p id="legSubidas" hidden></p>
@@ -1625,19 +1631,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=68"></script>
-<script src="rotas.js?v=68"></script>
-<script src="areas.js?v=68"></script>
-<script src="lugares.js?v=68"></script>
-<script src="ciclovias.js?v=68"></script>
-<script src="pistas.js?v=68"></script>
-<script src="alagamentos.js?v=68"></script>
-<script src="perigos.js?v=68"></script>
+<script src="dados.js?v=69"></script>
+<script src="rotas.js?v=69"></script>
+<script src="areas.js?v=69"></script>
+<script src="lugares.js?v=69"></script>
+<script src="ciclovias.js?v=69"></script>
+<script src="pistas.js?v=69"></script>
+<script src="alagamentos.js?v=69"></script>
+<script src="perigos.js?v=69"></script>
 <script>self.VOLT_PESSOAL=true;self.VOLT_PREF=[{"de":"Mansano","para":"Casa","soGarupa":true,"sozinho":true,"rotulo":"Pela Agenor Meira","evitar":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Rua Gustavo Maciel","Rua Treze de Maio","Rua Azarias Leite","Rua Professor José Ranieri","Praça Portugal","Praça das Cerejeiras","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"curta":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"teto":0.13,"rotulo2":"Pela Araújo Leite","corta":[["Rua Araújo Leite","Rua Manoel Bento da Cruz","Rua General Marcondes Salgado"],["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]],"corta2":[["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]]},{"para":"Mansano","evitar":["Rua Antônio Alves"],"sozinho":true},{"de":"Mansano","para":"Casa","evitar":[],"sozinho":true},{"de":"Carona","para":"Casa","evitar":[],"ruaNao":"Rua Doutor Danilo Campanha"}]</script>
-<script src="nucleo.js?v=68"></script>
+<script src="nucleo.js?v=69"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=68"></script>
+<script src="sync.js?v=69"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -4059,7 +4065,8 @@ body.buscando #simBarra{display:none}
       '<li>Se uma carga der um resultado fora do normal, ela fica guardada, mas não entra na conta.</li>' +
       '<li>Com garupa, conto ' + Math.round((pg.fator - 1) * 100) + '% de gasto a mais.</li>' +
       '<li>O nível vem das cargas registradas antes e depois: até 2, Aprendendo; de 3 a 7, Boa; de 8 a 14, Ótima; 15 ou mais, Excelente. Se elas derem resultados muito diferentes, o nível desce. Carga com menos de 3 km ou que gastou menos de 15% não conta.</li>' +
-      '<li>O aviso de dá ou não dá pra ir usa esses km. Por segurança, tira 10% em Aprendendo e Boa, 5% em Ótima e nada em Excelente. Se as cargas gastam pouca bateria ou variam bastante, continuo tirando 10%, porque medem pior.</li>' +
+      '<li>No trajeto, a conta é: sua média, menos o que já gastou desde a carga, menos a ida e volta. Chuva, frio e subida acima do normal da cidade contam a mais. Se o painel mostrar menos bateria que a conta, vale o painel, porque é melhor errar pra menos.</li>' +
+      '<li>Pra dizer que dá, exijo uma folga: cerca de 10% do trajeto em Aprendendo e Boa, 5% em Ótima e nenhuma em Excelente. Se as cargas gastam pouca bateria ou variam bastante, a folga continua 10%.</li>' +
       '<li>Mesmo Excelente ainda é uma medição por barrinhas, não um número exato. Se o registro sair errado sempre do mesmo jeito, eu não consigo perceber.</li></ol></div>';
     if (b.atual && b.atual.km > 0) h += '<p class="autSub">Carga atual: <b>' + String(Math.round(b.atual.km * 10) / 10).replace('.', ',') + ' km</b> rodados, bateria caiu ' + Math.max(0, Math.round(b.atual.gasto)) + '%.</p>';
     if (b.ciclos.length) {
@@ -4541,20 +4548,24 @@ body.buscando #simBarra{display:none}
     if (c) { var base = atual == null ? 50 : r5(atual); return { pct: r5(base + (+c.getAttribute('data-pct'))), unidade: 'pct', n: pn.n }; }
     return null;
   }
-  function fmtCarga(x, unidade, n, u) {
-    if (unidade !== 'barras') return Math.max(0, r5(x)) + '%';
-    var lo = B.barrasDePct(Math.max(0, x - u), n), hi = B.barrasDePct(Math.max(0, x + u), n);
-    var t = lo === hi ? String(lo) : lo + ' a ' + hi;
-    return t + (hi === 1 && lo === 1 ? ' barrinha' : ' barrinhas');
-  }
   function ctxBat() { return { garupa: !!E.garupa, temp: E.tempo ? E.tempo.temp : null, chuva: !!E.chuva }; }
   function leituraFresca(l, min) { return !!l && Date.now() - Date.parse(l.quando) < (min || 30) * 6e4; }
 
   // ---------- cartão "Bateria" na prévia da rota ----------
-  // v68 (Bruno 25/12): o "dá pra ir / não dá" segue a medição da tela Autonomia, e a nota mostra o número, o nível e a folga usados
-  function notaEstimativa() {
-    var pg = B.porGarupa(), g = !!E.garupa, x = g ? pg.garupa : pg.solo, nv = g ? pg.nivelGarupa : pg.nivelSolo;
-    return 'Conta com uns ' + x.autonomia + ' km por carga ' + (g ? 'com garupa' : 'sozinho') + ' (' + (nv.n ? nv.nome + ', ' + nv.n + '/' + nv.total + ' cargas' : B.base().fonte === 'inicial' ? 'estimativa inicial, registre a bateria pra medir' : 'Aprendendo, suas cargas ainda são curtas pra medir bem') + ').' + (x.margem ? ' Por segurança, tiro ' + Math.round((1 - x._m) * 100) + '%.' : '');
+  function notaEstimativa(rs) {
+    var pg = B.porGarupa(), g = !!E.garupa, nv = g ? pg.nivelGarupa : pg.nivelSolo;
+    return 'Medição: ' + (nv.n ? nv.nome + ', ' + nv.n + '/' + nv.total + ' cargas.' : B.base().fonte === 'inicial' ? 'ainda é a estimativa inicial, registre a bateria pra medir.' : 'Aprendendo, suas cargas ainda são curtas pra medir bem.') +
+      (rs.mais ? ' As barrinhas mostram mais que isso. Se você carregou, toque em Registrar.' : rs.fonte === 'km' ? ' Rodou mais que isso? Toque em Registrar e ponha o ODO.' : ' Aqui valeu o painel: marque com a scooter ligada e parada por 1 minuto, porque andando as barrinhas caem.');
+  }
+  // v69 (Bruno 25/12): a conta aberta, em km: média − o que já gastou = sobra; sobra − trajeto = o que fica no fim. Os números da tela sempre fecham.
+  function contaBat(rs, pv) {
+    var pg = B.porGarupa(), g = !!E.garupa, M = (g ? pg.garupa : pg.solo).autonomia, S = Math.min(M, Math.round(pv.kmTem)), T = Math.max(1, Math.round(pv.kmTudo)), I = Math.max(1, Math.round(pv.kmIda)), K = Math.max(1, Math.round(pv.km * 2)), barras = rs.fonte === 'barras', N0 = barras || rs.ini >= 97 ? 0 : Math.min(M - S, Math.round(M * (1 - rs.ini / 100)));
+    return { N0: N0, M: M, S: S, T: T, I: I, K: K, F: S - T, FI: S - I, G: M - S - N0, barras: barras, garupa: g };
+  }
+  function htmlConta(c) {
+    var li = function (t, v, forte) { return '<li' + (forte ? ' class="tot"' : '') + '><span>' + t + '</span><b class="num">' + v + ' km</b></li>'; };
+    return li('Sua média por carga' + (c.garupa ? ' com garupa' : ''), c.M) + (c.N0 ? li('Não estava cheia', '−' + c.N0) : '') + li(c.barras ? 'Falta pra cheia, pelo painel' : 'Já gastou desde a carga', c.G ? '−' + c.G : '0') + li('Sobra agora', c.S, 1) +
+      li('Ida e volta' + (c.T !== c.K ? ' (' + c.K + ' km no mapa)' : ''), '−' + c.T) + (c.F >= 0 ? li('Fica no fim', c.F, 1) : li('Falta', -c.F, 1));
   }
   function renderBat() {
     var r = rotaAtual(), cx = $('bat'); if (!cx) return;
@@ -4566,16 +4577,16 @@ body.buscando #simBarra{display:none}
     $('batPainel').innerHTML = pn.usaPct ? htmlPct(l ? r5(l.pct) : 0, !l) : htmlBarras(pn.n, k);
     var st = '', tx = 'Marque a bateria pra ver se dá ida e volta.';
     if (l) {
-      var pv = B.previsao(r, l.pct, ctxBat()), un = pn.usaPct ? 'pct' : 'barras', u = un === 'barras' && !l.cheia ? 50 / pn.n : 0;
-      st = pv.status;
-      var k1 = Math.max(1, Math.round(pv.km)), k2 = Math.max(1, Math.round(pv.km * 2)), rd = function (v, lim) { v = Math.floor(v); return v < 1 ? 'essa carga rende menos de 1 km' : v < lim ? 'essa carga rende uns ' + v + ' km' : 'essa carga acaba bem no fim'; };
-      if (pv.chega < 2) tx = 'Não dá pra ir. São ' + k1 + ' km e ' + rd(pv.rendeIda, k1) + '. Carregue antes.';
-      else if (st === 'vermelho') tx = 'Dá pra ir, mas não pra voltar. Ida e volta são ' + k2 + ' km e ' + rd(pv.rende, k2) + '. Carregue antes.';
-      else if (st === 'amarelo') tx = 'Dá ida e volta, mas no limite. São ' + k2 + ' km e ' + (Math.floor(pv.rende) > k2 ? 'essa carga rende uns ' + Math.floor(pv.rende) + ' km' : 'a carga chega quase no fim') + '. Leve o carregador.';
-      else tx = 'Dá ida e volta. Chega com ' + fmtCarga(pv.chega, un, pn.n, u) + ' · volta com ' + fmtCarga(pv.sobra, un, pn.n, u);
+      var rs = livre ? B.restam(new Date(livre.ini).toISOString(), [{ quando: new Date(livre.ini).toISOString(), segundos: (Date.now() - livre.ini) / 1000, garupa: !!livre.garupa, kmAndado: (livre.base || 0) / 1000 + (livre.viagem && livre.viagem.metrosGps() || 0) / 1000 }]) : B.restam(), pv = B.previsao(r, rs.pct, ctxBat()), c = contaBat(rs, pv);
+      st = pv.naoVai || c.F < 1 ? 'vermelho' : pv.status;
+      if (pv.naoVai || c.FI < 1) tx = c.FI < 0 ? 'Não dá pra ir. Sobram ' + c.S + ' km e a ida gasta ' + c.I + '. Carregue antes.' : c.FI < 1 ? 'Não dá pra ir: chegaria sem bateria. Carregue antes.' : 'Muito justo até pra ir: chegaria com uns ' + c.FI + ' km. Carregue antes.';
+      else if (st === 'vermelho') tx = c.F < 1 ? 'Dá pra ir, mas não pra voltar. Carregue antes.' : 'Dá pra ir, mas a volta é arriscada: ficaria com uns ' + c.F + ' km. Carregue antes.';
+      else if (st === 'amarelo') tx = 'Dá ida e volta, mas fica com pouco: uns ' + c.F + ' km. Leve o carregador.';
+      else tx = 'Dá ida e volta e ainda sobram uns ' + c.F + ' km.';
+      $('batConta').innerHTML = htmlConta(c); $('batNota').textContent = notaEstimativa(rs);
     }
     $('batPrev').className = st; $('batPrevTx').textContent = tx;
-    var nt = notaEstimativa(); $('batNota').hidden = !nt || !l; $('batNota').textContent = nt;
+    $('batNota').hidden = $('batConta').hidden = !l;
     var nsub = (r.perigos || []).filter(function (x) { return x.tipo === 'subida'; }).length;
     $('legSubidas').hidden = !nsub;
     $('legSubidas').innerHTML = nsub ? '<b>Subidas no caminho: ' + nsub + '</b><i style="--c:#FFC23D">4–6%</i><i style="--c:#FF7A1A">6–9%</i><i style="--c:#FF2D95">9%+</i>' : '';
@@ -4772,11 +4783,11 @@ body.buscando #simBarra{display:none}
   function painelHtml(v) { var pn = B.painel(); return pn.usaPct ? htmlPct(v == null ? 50 : r5(v), v == null) : htmlBarras(pn.n, v == null ? 0 : B.barrasDePct(v, pn.n)); }
   // v66 (Bruno 24/12: "simplificar os registros"): só barrinhas e ODO. O app descobre se carregou (B.deduzir) e não pergunta nada;
   // gasto estranho fica fora da conta em silêncio. A única conferência é a do ODO, pra pegar erro de digitação.
-  var cargaPerg = null, cargaOdoOk = false;
+  var cargaPerg = null, cargaOdoOk = false, cargaConf = null;   // cargaConf (v69): resposta do "Você carregou?"
   function perguntaCarga(q, txt) {
     cargaPerg = q; var e = $('cargaErro'); e.classList.toggle('perg', !!q); e.textContent = txt || ''; e.hidden = !q;
-    $('cargaPular').textContent = q ? 'Corrigir' : 'Cancelar';
-    $('cargaSalvar').textContent = q ? 'Está certo' : 'Registrar';
+    $('cargaPular').textContent = q === 'carga' ? 'Não carreguei' : q ? 'Corrigir' : 'Cancelar';
+    $('cargaSalvar').textContent = q === 'carga' ? 'Carreguei' : q ? 'Está certo' : 'Registrar';
     if (q) { try { $('cargaOdo').blur(); e.scrollIntoView({ block: 'nearest' }); } catch (err) {} }
   }
   // registrou há pouco (até 48 h) e não rodou com o app depois: o ODO já vem preenchido
@@ -4786,7 +4797,7 @@ body.buscando #simBarra{display:none}
   }
   function abrirCarga() {
     var uo = B.ultimoOdo();
-    cargaOdoOk = false; perguntaCarga(null); cargaAgora = null;
+    cargaOdoOk = false; cargaConf = null; perguntaCarga(null); cargaAgora = null;
     $('cargaRotBat').textContent = B.painel().usaPct ? 'Quanto de bateria agora?' : 'Quantas barrinhas agora?';
     $('cargaBarras').innerHTML = painelHtml(null);
     $('cargaOdo').value = odoPronto() ? String(uo).replace('.', ',') : ''; $('cargaOdo').placeholder = uo ? 'Último: ' + String(uo).replace('.', ',') : 'Ex.: 1234';
@@ -4795,7 +4806,7 @@ body.buscando #simBarra{display:none}
   $('iniBat').addEventListener('click', function () { abrirCarga(); });
   $('cargaBarras').addEventListener('click', function (ev) {
     var t = toquePainel(ev, cargaAgora); if (!t) return;
-    cargaAgora = t.pct; $('cargaBarras').innerHTML = painelHtml(t.pct); perguntaCarga(null);
+    cargaAgora = t.pct; cargaConf = null; $('cargaBarras').innerHTML = painelHtml(t.pct); perguntaCarga(null);
   });
   function salvarCarga() {
     var txt = $('cargaOdo').value.replace(/\s/g, '').replace(',', '.'), odo = txt ? +txt : null, uo = B.ultimoOdo(), er = '';
@@ -4808,6 +4819,9 @@ body.buscando #simBarra{display:none}
     var oe = cargaOdoOk ? null : B.odoEstranho(odo), km1 = function (x) { return String(x).replace('.', ',') + ' km'; };
     if (oe) { perguntaCarga('odo', 'O Volt gravou ' + km1(oe.km) + ' desde o último registro, mas o ODO ' + (oe.dif > 0 ? 'só andou ' + km1(oe.dif) : 'está igual') + '. Confere no painel?'); return; }
     if (!cargaOdoOk && uo != null && odo - uo > 150) { perguntaCarga('odo', 'O ODO andou ' + km1(Math.round((odo - uo) * 10) / 10) + ' desde o último registro. Confere no painel?'); return; }
+    var sr = rg.carregou !== 'nao' && cargaConf == null ? B.subiuSemCerteza(cargaAgora) : null, uq = pn.usaPct ? '%' : ' barrinhas';
+    if (sr) { perguntaCarga('carga', 'Subiu de ' + sr.de + ' pra ' + sr.para + uq + '. Você carregou? Se foi só o painel oscilando, toque em Não carreguei.'); return; }
+    if (cargaConf === 'nao') rg.carregou = 'nao';
     rg.odoOk = cargaOdoOk;
     B.registrar(rg);
     batEnviar();
@@ -4817,9 +4831,10 @@ body.buscando #simBarra{display:none}
     toast((rg.carregou === 'cheia' ? 'Registrado: bateria cheia' : rg.carregou === 'parcial' ? 'Registrado: carregou um pouco' : 'Registrado') + '. Autonomia: uns ' + b.autonomia + ' km');
     try { renderAutonomia(); } catch (err) {}
   }
-  $('cargaSalvar').addEventListener('click', function () { if (cargaPerg === 'odo') cargaOdoOk = true; salvarCarga(); });
+  $('cargaSalvar').addEventListener('click', function () { if (cargaPerg === 'odo') cargaOdoOk = true; else if (cargaPerg === 'carga') cargaConf = 'sim'; salvarCarga(); });
   $('cargaPular').addEventListener('click', function () {
-    if (cargaPerg === 'odo') { perguntaCarga(null); try { $('cargaOdo').focus(); $('cargaOdo').select(); } catch (err) {} }
+    if (cargaPerg === 'carga') { cargaConf = 'nao'; salvarCarga(); }
+    else if (cargaPerg === 'odo') { perguntaCarga(null); try { $('cargaOdo').focus(); $('cargaOdo').select(); } catch (err) {} }
     else abrirModal('carga', false);
   });
   $('cargaOdo').addEventListener('input', function () { cargaOdoOk = false; perguntaCarga(null); });
@@ -4830,8 +4845,8 @@ body.buscando #simBarra{display:none}
   function batIniciar(r) {
     nav.bat = null;
     var l = B.leitura(); if (!l || nav.previa) return;
-    var pv = B.previsao(r, l.pct, ctxBat()); if (!pv) return;
-    nav.bat = { ini: l.pct, unidade: l.unidade, n: B.painel().n, conf: leituraFresca(l, 120), st0: pv.status, avisou: false, vSoma: 0, vN: 0, t: 0, ganho: r.ganho || 0, perda: r.perda != null ? r.perda : (r.ganho || 0), m: r.m };
+    var rs = B.restam(nav.ini ? new Date(nav.ini).toISOString() : null), pv = rs && B.previsao(r, rs.pct, ctxBat()); if (!pv) return;   // v69: parte do que sobra de verdade (sem contar esta corrida)
+    nav.bat = { ini: l.pct, resta: rs.pct, unidade: l.unidade, n: B.painel().n, conf: leituraFresca(l, 120), st0: pv.status, avisou: false, vSoma: 0, vN: 0, t: 0, ganho: r.ganho || 0, perda: r.perda != null ? r.perda : (r.ganho || 0), m: r.m };
   }
   function batGuia() {
     var b = nav && nav.bat; if (!b || nav.fim) return;
@@ -4840,9 +4855,9 @@ body.buscando #simBarra{display:none}
     var c = ctxBat(); c.kmh = b.vN ? b.vSoma / b.vN : null;
     var r = nav.rota, kmRota = r.m / 1000, feito = kmFeito();
     var porKm = kmRota > 0 ? B.gasto(kmRota, r.ganho || 0, c) / kmRota : 0;
-    var atual = b.ini - feito * porKm, chega = atual - Math.max(0, kmRota - nav.s / 1000) * porKm, sobra = chega - B.gasto(b.m / 1000, b.perda, c);
+    var atual = b.resta - feito * porKm, falta = Math.max(0, kmRota - nav.s / 1000) * porKm + B.gasto(b.m / 1000, b.perda, c);
     b.atual = atual;
-    var st = sobra < 2 ? 'vermelho' : sobra < 15 ? 'amarelo' : 'verde';
+    var st = B.status(atual - falta / B.folga(c));
     if (!b.avisou && feito >= 1 && ORDEM_ST[st] > ORDEM_ST[b.st0]) {   // só depois de 1 km: a média de velocidade já vale alguma coisa
       try { if (E.som && window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) return; } catch (err) {}
       b.avisou = true;
@@ -5121,7 +5136,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v68';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v69';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -5185,7 +5200,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=68"></script>
+<script src="conta.js?v=69"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5418,7 +5433,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=68">
-<script src="neon.js?v=68"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=69">
+<script src="neon.js?v=69"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
