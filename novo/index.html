@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v67">
+<meta name="versao" content="novo-v68">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -1261,7 +1261,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 
 <div id="escuro" role="dialog" aria-label="Tela preta. A corrida continua gravando" hidden>
   <div class="escTx"><b id="escKm" class="num"></b><small id="escSt">Gravando</small></div>
-  <button id="escVolta" type="button" aria-label="Segure pra voltar"><span>Segure<br>pra voltar</span></button>
+  <button id="escVolta" type="button" aria-label="Segure pra voltar"><canvas id="escRaio" width="480" height="480" aria-hidden="true"></canvas><span>Segure pra<em><b>Volt</b>ar</em></span></button>
   <p>Pode guardar o celular assim. Não aperte o botão de bloquear.</p>
 </div>
 <style>
@@ -1269,9 +1269,13 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
 #escuro[hidden]{display:none}
 #escuro>*{transition:opacity .8s;opacity:.72}
 #escuro.some>*{opacity:0}
-#escuro .escTx b{display:block;font-size:46px;font-weight:800;letter-spacing:-1px}#escuro .escTx small{font-size:15px}
-#escVolta{width:128px;height:128px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:800 15px/1.25 inherit;font-family:inherit;transition:opacity .8s,background-color 1.5s linear,color 1.5s linear;touch-action:none}
-#escuro.seg #escVolta{opacity:1;background:var(--neon,#C6FF3A);color:#0C1400}
+#escuro .escTx b{display:block;white-space:nowrap;font-size:46px;font-weight:800;letter-spacing:-1px}#escuro .escTx small{font-size:15px}
+#escVolta{flex:none;width:136px;height:136px;border-radius:50%;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font:800 15px/1.25 inherit;font-family:inherit;position:relative;padding:0;transition:opacity .8s,transform .25s cubic-bezier(.23,1,.32,1);touch-action:none}
+#escuro.seg #escVolta{opacity:1;transform:scale(1.04)}
+#escVolta em{display:block;font-style:normal;font-size:25px;line-height:1.1;margin-top:3px}
+#escVolta em b{font:700 26px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.02em;color:#C6FF3A}
+#escRaio{position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;pointer-events:none}
+@media (max-height:480px) and (orientation:landscape){#escuro{flex-direction:row;gap:56px;padding:20px 60px}#escuro .escTx{min-width:120px}#escuro p{max-width:200px}}
 #escVolta span{pointer-events:none}
 #escuro p{margin:0;font-size:15px;line-height:1.45;max-width:270px}
 body.telaPreta #mapa{visibility:hidden}
@@ -1507,7 +1511,7 @@ body.buscando #simBarra{display:none}
 .autCard{background:var(--sup);border:1px solid var(--linha2);border-radius:18px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:6px}
 .autCardTit{display:flex;align-items:center;gap:6px;font-size:.85rem;font-weight:700;color:var(--txt2)}.autCardTit .ic,.autCardTit i{width:16px;height:16px}
 .autCard>b{font-size:2rem;font-weight:800;line-height:1}.autCard>b small{font-size:.9rem;font-weight:600;color:var(--mudo)}
-.autCard .autXp{height:8px}.autCardConf{font-size:.78rem;color:var(--neon-txt);font-weight:700}
+.autCard .autXp{height:8px}.autNivel{display:flex;justify-content:space-between;gap:6px;margin-top:4px}.autCardConf{font-size:.78rem;color:var(--neon-txt);font-weight:700}
 .autMais{margin:4px 0 12px}.autMais summary{cursor:pointer;font-weight:700;color:var(--txt2);padding:8px 0;font-size:.92rem}
 .autMais .autComo{margin-top:6px}
 </style>
@@ -1620,18 +1624,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=67"></script>
-<script src="rotas.js?v=67"></script>
-<script src="areas.js?v=67"></script>
-<script src="lugares.js?v=67"></script>
-<script src="ciclovias.js?v=67"></script>
-<script src="pistas.js?v=67"></script>
-<script src="alagamentos.js?v=67"></script>
-<script src="perigos.js?v=67"></script>
-<script src="nucleo.js?v=67"></script>
+<script src="dados.js?v=68"></script>
+<script src="rotas.js?v=68"></script>
+<script src="areas.js?v=68"></script>
+<script src="lugares.js?v=68"></script>
+<script src="ciclovias.js?v=68"></script>
+<script src="pistas.js?v=68"></script>
+<script src="alagamentos.js?v=68"></script>
+<script src="perigos.js?v=68"></script>
+<script src="nucleo.js?v=68"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=67"></script>
+<script src="sync.js?v=68"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3487,7 +3491,7 @@ body.buscando #simBarra{display:none}
     if (s.m >= 300) toast('O GPS parou com a tela bloqueada. Somei uns ' + N.km(s.m) + ' pelas ruas');
   }
   // ---------- v67: TELA PRETA (guardar o celular sem parar o GPS) ----------
-  var escuro = false, escT = 0, escR = 0;
+  var escuro = false, escT = 0, escR = 0, escSolta = null;
   function escuroPinta() {
     var c = nav || livre; if (!c) { escuroFim(); return; }
     var km = nav ? kmFeito() : (livre.base + livre.viagem.metrosGps()) / 1000, ok = !(nav ? nav.real : !livre.sim) || Date.now() - (c.tGps || c.ini) < 15000;
@@ -3504,17 +3508,41 @@ body.buscando #simBarra{display:none}
   function escuroFim() {
     if (!escuro) return;
     escuro = false; clearInterval(escR); clearTimeout(escT); $('escuro').hidden = true; $('escuro').classList.remove('seg'); document.body.classList.remove('telaPreta');
+    try { if (escSolta) escSolta(); } catch (err) {}   // a saída nunca depende do desenho dos raios
     if (nav && !nav.fim) { nav.livre = false; nav.primeiro = true; if (!raf && !reduz) raf = requestAnimationFrame(quadro); }
     else if (livre && !nav) { livre.solta = false; if (E.tela === 'nav') livreTela(); }
   }
   (function () {
     var e = $('escuro'), t = 0;
-    function solta() { clearTimeout(t); t = 0; e.classList.remove('seg'); }
+    // v68 (Bruno 25/12): segurando, o anel carrega e solta raiozinhos cada vez mais fortes. Só desenha enquanto segura.
+    var cv = $('escRaio'), cx = cv && cv.getContext('2d'), rq = 0, t0 = 0, raios = [], tr = 0, R0 = 68;
+    function raio(p) {
+      var a = Math.random() * 6.283, abre = .25 + Math.random() * .5, fora = Math.random() < .55, n = 7, pts = [], comp = 10 + 16 * p;
+      for (var i = 0; i <= n; i++) {
+        var k = i / n, tre = i ? (Math.random() - .5) : 0;
+        pts.push(fora ? [R0 + comp * k, a + tre * .2] : [R0 + 4 + tre * 13 + 5 * Math.sin(k * 3.14), a + abre * k * 1.6]);
+      }
+      return { pts: pts.map(function (q) { return [120 + q[0] * Math.cos(q[1]), 120 + q[0] * Math.sin(q[1])]; }), cor: Math.random() < .3 ? '61,232,255' : '198,255,58' };
+    }
+    function risca(l, larg, cor) { cx.beginPath(); l.forEach(function (q, i) { cx[i ? 'lineTo' : 'moveTo'](q[0], q[1]); }); cx.lineWidth = larg; cx.strokeStyle = cor; cx.stroke(); }
+    function desenha(q) {
+      var p = Math.max(0, Math.min(1, (q - t0) / 1500));
+      cx.setTransform(2, 0, 0, 2, 0, 0); cx.clearRect(0, 0, 240, 240); cx.lineCap = cx.lineJoin = 'round';
+      [[9, .22], [3.5, 1]].forEach(function (w) { cx.beginPath(); cx.arc(120, 120, R0 - 1, -1.5708, -1.5708 + 6.2832 * p); cx.lineWidth = w[0]; cx.strokeStyle = 'rgba(198,255,58,' + w[1] + ')'; cx.stroke(); });
+      if (!reduz) {
+        if (q - tr > 70) { tr = q; raios = []; for (var i = 0, n = 2 + Math.round(5 * p); i < n; i++) raios.push(raio(p)); }
+        raios.forEach(function (r) { risca(r.pts, 6, 'rgba(' + r.cor + ',.18)'); risca(r.pts, 2.4, 'rgba(' + r.cor + ',.9)'); risca(r.pts, .9, '#fff'); });
+      }
+      rq = requestAnimationFrame(desenha);
+    }
+    function liga() { if (!cx) return; cancelAnimationFrame(rq); t0 = performance.now(); tr = 0; rq = requestAnimationFrame(desenha); }
+    function solta() { clearTimeout(t); t = 0; e.classList.remove('seg'); cancelAnimationFrame(rq); rq = 0; if (cx) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.clearRect(0, 0, 480, 480); } }
+    escSolta = solta;
     $('btnEscuro').addEventListener('click', escuroIr);
     e.addEventListener('pointerdown', function (ev) {
       ev.preventDefault(); clearTimeout(escT); e.classList.remove('some'); escT = setTimeout(function () { e.classList.add('some'); }, 4000);
       if (!ev.target.closest('#escVolta')) return;               // no bolso o tecido encosta: só sai segurando 1,5 s no círculo
-      e.classList.add('seg'); clearTimeout(t); t = setTimeout(function () { solta(); escuroFim(); }, 1500);
+      e.classList.add('seg'); liga(); clearTimeout(t); t = setTimeout(escuroFim, 1500);
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (k) { e.addEventListener(k, solta); });
     e.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
@@ -4012,18 +4040,25 @@ body.buscando #simBarra{display:none}
   function renderAutonomia() {
     var b = B.base(), h = '', pn = B.painel(), pg = B.porGarupa();
     // v51 (Bruno 17/12): duas visões, sozinho e com garupa, cada uma com a sua % de confiança. O detalhe fica escondido.
-    var cartao = function (tit, ic, x) {
-      return '<div class="autCard"><span class="autCardTit"><i class="ic">' + (IC[ic] || '') + '</i>' + tit + '</span><b class="num">' + x.autonomia + '<small> km</small></b></div>';
+    var cartao = function (tit, ic, x, nv) {
+      return '<div class="autCard"><span class="autCardTit"><i class="ic">' + (IC[ic] || '') + '</i>' + tit + '</span><b class="num">' + x.autonomia + '<small> km</small></b>' +
+        '<div class="autXp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + nv.barra + '" aria-valuetext="' + nv.nome + ', ' + nv.n + ' de ' + nv.total + ' cargas" aria-label="Confiança, ' + tit + '"><div style="width:' + Math.max(3, nv.barra) + '%"></div></div>' +
+        '<small class="autCardConf autNivel"><span>' + nv.nome + '</span><span>' + nv.n + '/' + nv.total + '</span></small></div>';   // v68 (Bruno 25/12): a barrinha voltou (tem que ter), com nível: 15+ cargas = Excelente, cheia com 20
     };
-    h += '<p class="autSub autTopo">Com a bateria cheia</p><div class="autCards">' + cartao('Sozinho', 'pessoa', pg.solo) + cartao('Com garupa', 'dupla', pg.garupa) + '</div>';
+    h += '<p class="autSub autTopo">Com a bateria cheia</p><div class="autCards">' + cartao('Sozinho', 'pessoa', pg.solo, pg.nivelSolo) + cartao('Com garupa', 'dupla', pg.garupa, pg.nivelGarupa) + '</div>';
+    var ns = pg.nivelSolo, ng = pg.nivelGarupa;
+    h += '<p class="autSub">' + (ns.varia ? 'Suas cargas deram resultados bem diferentes, por isso o nível desceu. Registre com a scooter ligada e parada por 1 minuto.' : ns.n >= ns.total ? 'Barra completa. Continue registrando pra manter em dia.' : 'A barra enche com ' + ns.total + ' cargas registradas <b>antes</b> e <b>depois</b> de carregar.') + (ng.faltaGarupa ? ' Pra garupa subir, faltam cargas rodadas com e sem garupa.' : '') + '</p>';
     if (!pn.usaPct) h += '<p class="autSub">Cada barrinha ≈ ' + Math.round(pg.solo.autonomia / pn.n) + ' km sozinho · ' + Math.round(pg.garupa.autonomia / pn.n) + ' km com garupa</p>';
     h += '<details class="autMais"><summary>Como eu calculo</summary>';
     h += '<div class="autComo"><ol>' +
       '<li>Registre antes de carregar e depois de carregar: barrinhas e ODO. Se as barrinhas subiram, eu entendo que carregou.</li>' +
       '<li>O ODO conta tudo o que a scooter rodou, até os rolês sem o app.</li>' +
-      '<li>O número só muda quando uma carga fecha, e muda aos poucos. Uso as últimas 15 cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + '</li>' +
+      '<li>O número só muda quando uma carga fecha, e muda aos poucos. Uso as últimas ' + pg.nivelSolo.total + ' cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + '</li>' +
       '<li>Se uma carga der um resultado fora do normal, ela fica guardada, mas não entra na conta.</li>' +
-      '<li>Com garupa, conto ' + Math.round((pg.fator - 1) * 100) + '% de gasto a mais.</li></ol></div>';
+      '<li>Com garupa, conto ' + Math.round((pg.fator - 1) * 100) + '% de gasto a mais.</li>' +
+      '<li>O nível vem das cargas registradas antes e depois: até 2, Aprendendo; de 3 a 7, Boa; de 8 a 14, Ótima; 15 ou mais, Excelente. Se elas derem resultados muito diferentes, o nível desce. Carga com menos de 3 km ou que gastou menos de 15% não conta.</li>' +
+      '<li>O aviso de dá ou não dá pra ir usa esses km. Por segurança, tira 10% em Aprendendo e Boa, 5% em Ótima e nada em Excelente. Se as cargas gastam pouca bateria ou variam bastante, continuo tirando 10%, porque medem pior.</li>' +
+      '<li>Mesmo Excelente ainda é uma medição por barrinhas, não um número exato. Se o registro sair errado sempre do mesmo jeito, eu não consigo perceber.</li></ol></div>';
     if (b.atual && b.atual.km > 0) h += '<p class="autSub">Carga atual: <b>' + String(Math.round(b.atual.km * 10) / 10).replace('.', ',') + ' km</b> rodados, bateria caiu ' + Math.max(0, Math.round(b.atual.gasto)) + '%.</p>';
     if (b.ciclos.length) {
       h += '<ul class="autLista">' + b.ciclos.slice().reverse().map(function (c) {
@@ -4514,11 +4549,10 @@ body.buscando #simBarra{display:none}
   function leituraFresca(l, min) { return !!l && Date.now() - Date.parse(l.quando) < (min || 30) * 6e4; }
 
   // ---------- cartão "Bateria" na prévia da rota ----------
-  // v7c: nota simples enquanto a estimativa ainda não está calibrada (confiança alta = 5 corridas com leitura na chegada)
+  // v68 (Bruno 25/12): o "dá pra ir / não dá" segue a medição da tela Autonomia, e a nota mostra o número, o nível e a folga usados
   function notaEstimativa() {
-    var b = B.base(); if (b.confianca === 'alta') return '';
-    var f = b.fonte !== 'inicial' ? 'medida nas suas cargas' : 'estimativa inicial, registre a bateria pra medir';
-    return 'Autonomia: uns ' + b.autonomia + ' km por carga (' + f + ').' + (b.margem ? ' Por segurança conto 10% a menos.' : '');
+    var pg = B.porGarupa(), g = !!E.garupa, x = g ? pg.garupa : pg.solo, nv = g ? pg.nivelGarupa : pg.nivelSolo;
+    return 'Conta com uns ' + x.autonomia + ' km por carga ' + (g ? 'com garupa' : 'sozinho') + ' (' + (nv.n ? nv.nome + ', ' + nv.n + '/' + nv.total + ' cargas' : B.base().fonte === 'inicial' ? 'estimativa inicial, registre a bateria pra medir' : 'Aprendendo, suas cargas ainda são curtas pra medir bem') + ').' + (x.margem ? ' Por segurança, tiro ' + Math.round((1 - x._m) * 100) + '%.' : '');
   }
   function renderBat() {
     var r = rotaAtual(), cx = $('bat'); if (!cx) return;
@@ -4532,10 +4566,11 @@ body.buscando #simBarra{display:none}
     if (l) {
       var pv = B.previsao(r, l.pct, ctxBat()), un = pn.usaPct ? 'pct' : 'barras', u = un === 'barras' && !l.cheia ? 50 / pn.n : 0;
       st = pv.status;
-      if (pv.chega < 2) tx = 'Com essa carga não chega. Carregue antes.';
-      else if (st === 'vermelho') tx = 'Com essa carga não volta. Carregue antes.';
-      else if (st === 'amarelo') tx = 'Dá no limite. Leva o carregador. (volta com ' + fmtCarga(pv.sobra, un, pn.n, u) + ')';
-      else tx = 'Chega com ' + fmtCarga(pv.chega, un, pn.n, u) + ' · volta com ' + fmtCarga(pv.sobra, un, pn.n, u);
+      var k1 = Math.max(1, Math.round(pv.km)), k2 = Math.max(1, Math.round(pv.km * 2)), rd = function (v, lim) { v = Math.floor(v); return v < 1 ? 'essa carga rende menos de 1 km' : v < lim ? 'essa carga rende uns ' + v + ' km' : 'essa carga acaba bem no fim'; };
+      if (pv.chega < 2) tx = 'Não dá pra ir. São ' + k1 + ' km e ' + rd(pv.rendeIda, k1) + '. Carregue antes.';
+      else if (st === 'vermelho') tx = 'Dá pra ir, mas não pra voltar. Ida e volta são ' + k2 + ' km e ' + rd(pv.rende, k2) + '. Carregue antes.';
+      else if (st === 'amarelo') tx = 'Dá ida e volta, mas no limite. São ' + k2 + ' km e ' + (Math.floor(pv.rende) > k2 ? 'essa carga rende uns ' + Math.floor(pv.rende) + ' km' : 'a carga chega quase no fim') + '. Leve o carregador.';
+      else tx = 'Dá ida e volta. Chega com ' + fmtCarga(pv.chega, un, pn.n, u) + ' · volta com ' + fmtCarga(pv.sobra, un, pn.n, u);
     }
     $('batPrev').className = st; $('batPrevTx').textContent = tx;
     var nt = notaEstimativa(); $('batNota').hidden = !nt || !l; $('batNota').textContent = nt;
@@ -5084,7 +5119,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v67';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v68';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -5148,7 +5183,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=67"></script>
+<script src="conta.js?v=68"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5381,7 +5416,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=67">
-<script src="neon.js?v=67"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=68">
+<script src="neon.js?v=68"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>

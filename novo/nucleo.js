@@ -1101,8 +1101,10 @@
     { id: 'bike', nome: 'Bicicleta elétrica', km: 40 },            // CHUTE
     { id: 'outro', nome: 'Outro (digitar)', km: 30 } ];            // CHUTE
   const SUBIDA_KM = 0.02, GARUPA = 40 / 35, FRIO = 1.1, CHUVA = 1.05, RAPIDO = 1.1;
-  // v54: conta de autonomia por faixas (ver bateria._calc): janela de 15 cargas, peso 0,92 por posição, grades de cálculo
-  const JANELA = 15, DECAI = 0.92, VARIA = 0.10;
+  // v54: conta de autonomia por faixas (ver bateria._calc): janela de 20 cargas, peso 0,95 por posição, grades de cálculo
+  const JANELA = 20, DECAI = 0.95, VARIA = 0.10;   // v68 (Bruno 25/12): 20 cargas (eram 15, com peso 0,92)
+  const INFLA1 = 1.4, INFLA2 = 1.9;   // quanto as cargas discordam (1 = combinam)
+  const NIVEIS = [[0, 2, 'Aprendendo', 0.9], [3, 7, 'Boa', 0.9], [8, 14, 'Ótima', 0.95], [15, JANELA, 'Excelente', 1]];   // cargas fechadas: de, até, nome, folga (0,9 = conta 10% a menos no "dá pra ir?")
   const AGRID = []; for (let a = 12; a <= 130; a += 1.5) AGRID.push(a);
   const L0G = []; for (let l = 0; l <= 100; l += 2.5) L0G.push(l);
   const FGRID = [1, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6];
@@ -1161,7 +1163,7 @@
       const pct = carregou === 'cheia' ? 100 : lim(r.pct);
       const v = bateria.registros(); v.unshift(Object.assign({ quando: new Date().toISOString(), odo, carregou, antes: carregou === 'nao' ? null : lim(r.antes), pct, unidade: r.unidade || 'barras', n: r.n || null }, r.semReg ? { semReg: true } : null, r.odoOk ? { odoOk: true } : null));
       if (pct != null) bateria.salvarLeitura(pct, { unidade: r.unidade || 'barras', n: r.n, cheia: carregou === 'cheia' });
-      return gravJ(CHRG, v.slice(0, 400));
+      const ok = gravJ(CHRG, v.slice(0, 400)); bateria._est = null; return ok;   // v68: o número e a barra andam na hora
     },
     // ---------- v54 (Bruno 20/12): autonomia por FAIXAS, com incerteza ----------
     // Cada leitura é uma FAIXA, não um número: 4 de 5 barrinhas = entre 60% e 80%. Cada carga (registro de carga até a seguinte) guarda
@@ -1264,14 +1266,14 @@
     },
     ignorarCiclo(quando) { const v = bateria.registros(), c = v.find(x => x.quando === quando); if (!c) return false; c.ignorar = true; bateria._pg = null; bateria._est = null; return gravJ(CHRG, v); },
     recomecar() { const u = bateria.registros()[0]; bateria._pg = null; bateria._est = null; gravJ(CHRG, u ? [Object.assign({}, u, { carregou: 'inicio', antes: null, ignorar: false })] : []); gravJ(CHBA, []); return true; },
-    // v54: a conta. Janela das últimas 15 cargas (a aberta conta), peso 0,92^posição (a mais nova vale 1, a 15ª vale ~0,3).
+    // v54: a conta. Janela das últimas 20 cargas (a aberta conta), peso 0,95^posição (a mais nova vale 1, a 15ª vale ~0,3).
     // Por carga: o nível de partida é uma faixa (carga cheia = ~100%; carga PARCIAL = a leitura, mas com folga de uma barrinha pra baixo,
     // porque o painel mostra "cheio" com a carga de superfície e cai nos primeiros km). Cada leitura depois é uma faixa; o gasto previsto
     // (100 × km ÷ autonomia) tem que cair dentro dela. Leitura logo depois da carga (< 2,5 km) pesa metade. Cada carga pode ter autonomia
     // um pouco diferente (10%: vento, subida, temperatura), e a autonomia da pessoa é a média delas. O resultado é uma distribuição:
     // mediana = "29 km", meia-largura (16%–84%) = "±6". Zero cargas = estimativa do modelo, com ± largo. Quanto mais dado, mais estreito.
     // Confiança % = 100 × (1 − (±/autonomia) / 30%). Enquanto < 70% (±9% da autonomia), conta 10% a menos por segurança.
-    _calc(cics, rides, inicial) {
+    _calc(cics, rides, inicial, guarda) {   // guarda (v68): o que já foi calculado de cada carga, pra _devagar não refazer tudo a cada passo
       const J = JANELA, usados = cics.slice(-J), n = usados.length, A = AGRID, nA = A.length, S = 3, EPS = 0.03;
       const phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
       const peff = (l, lo, hi) => (1 - EPS) * Math.max(0, phi((hi - l) / S) - phi((lo - l) / S)) + EPS * 0.2;
@@ -1291,7 +1293,7 @@
         c.peso = Math.pow(DECAI, n - 1 - usados.indexOf(c));
       }
       // 2. verossimilhança da carga em função da autonomia dela (e do fator de garupa f)
-      const memo = new Map();   // carga sem garupa não depende de f: calcula uma vez; com garupa, uma vez por f
+      const memo = guarda || new Map(), convs = memo.convs || (memo.convs = new Map());   // carga sem garupa não depende de f: calcula uma vez; com garupa, uma vez por f
       const lik = (c, f) => { const k = c.fG > 0.001 ? f : 0; let m = memo.get(c); if (!m) memo.set(c, m = new Map()); let r = m.get(k); if (!r) m.set(k, r = lik0(c, f)); return r; };
       const lik0 = (c, f) => {
         const d = [0]; for (let i = 1; i < c.pts.length; i++) d.push(d[i - 1] + c.seg[i - 1].dodo * (1 + (f - 1) * c.seg[i - 1].fG));
@@ -1315,8 +1317,9 @@
       const lp = FG.map((f, fi) => {
         const base = A.map((a, i) => Math.log(prA[i] + 1e-300));
         for (const c of usados) {
-          const l = lik(c, f);
-          for (let a = 0; a < nA; a++) { let s = 0; for (let b = 0; b < nA; b++) s += KCONV[a][b] * l[b]; base[a] += c.peso * Math.log(s + 1e-300); }
+          const l = lik(c, f); let cv = convs.get(l);
+          if (!cv) { cv = new Float64Array(nA); for (let a = 0; a < nA; a++) { let s = 0; for (let b = 0; b < nA; b++) s += KCONV[a][b] * l[b]; cv[a] = Math.log(s + 1e-300); } convs.set(l, cv); }
+          for (let a = 0; a < nA; a++) base[a] += c.peso * cv[a];
         }
         return base;
       });
@@ -1362,13 +1365,13 @@
         return { autonomia: Math.round(au), pm: Math.round(pm), lo: Math.round(q[0]), hi: Math.round(q[2]), conf, margem: m < 1, segura: Math.round(au * m), _au: au, _m: m, infla: Math.round(infl * 100) / 100 };
       };
       const s = lado(so), g = lado(ga);
-      return { solo: s, garupa: g, fator: medir ? Math.max(1, Math.min(1.6, fMed)) : GARUPA, fatorMedido: medir, pctKmSolo: 100 / (s._au * s._m), n, usados: usados.map(c => ({ de: c.de, quando: c.quando, km: c.km, leituras: c.obs.length, aberto: !!c.aberto, fG: c.fG, peso: c.peso })) };
+      return { solo: s, garupa: g, fator: medir ? Math.max(1, Math.min(1.6, fMed)) : GARUPA, fatorMedido: medir, pctKmSolo: 100 / (s._au * s._m), n, usados: usados.map(c => ({ de: c.de, quando: c.quando, km: c.km, leituras: c.obs.length, aberto: !!c.aberto, autonomia: c.autonomia, fG: c.fG, peso: c.peso })) };
     },
     // v66: a autonomia anda aos poucos. Cada carga fechada muda o número no máximo 25% (a 1ª) ou 12% (as outras).
     _devagar(cics, h, inicial) {
-      const us = cics.slice(-JANELA); let v = inicial, r = bateria._calc([], h, inicial);
+      const us = cics.slice(-JANELA); const guarda = new Map(); let v = inicial, r = bateria._calc([], h, inicial);
       for (let i = 1; i <= us.length; i++) {
-        r = bateria._calc(us.slice(0, i), h, inicial);
+        r = bateria._calc(us.slice(0, i), h, inicial, guarda);
         const lim = i <= 1 ? 0.25 : 0.12, alvo = r.solo._au; v = Math.max(v * (1 - lim), Math.min(v * (1 + lim), alvo));
       }
       if (!us.length) return r;
@@ -1387,7 +1390,11 @@
       if (bateria._est && bateria._est.chave === chave) { bateria._est.t = agora; return bateria._est.v; }
       const md = bateria.medicao(), inicial = bateria.modelo(p.modelo).km, cics = md.ciclos;   // v66: a carga em andamento não mexe no número, só quando fecha
       const cargas = md.ciclos.filter(c => c.km >= 3).length, r = bateria._devagar(cics, h, inicial);
-      const v = Object.assign(r, { inicial, ciclos: md.ciclos.slice(-JANELA), atual: md.atual, aberto: md.aberto, cargas, janela: JANELA });
+      const v = Object.assign(r, { inicial, ciclos: md.ciclos.slice(-JANELA), atual: md.atual, aberto: md.aberto, cargas, validas: r.usados.filter(c => c.autonomia != null).length, janela: JANELA });
+      // v68 (Bruno 25/12): a folga do "dá pra ir / não dá" segue o nível da medição, sozinho e com garupa cada um com o seu
+      v.nivelSolo = bateria.nivel(v, false); v.nivelGarupa = bateria.nivel(v, true);
+      for (const [x, nv] of [[v.solo, v.nivelSolo], [v.garupa, v.nivelGarupa]]) { x._m = v.solo.conf < 70 ? 0.9 : NIVEIS[nv.i][3]; x.margem = x._m < 1; x.segura = Math.round(x._au * x._m); }
+      v.pctKmSolo = 100 / (v.solo._au * v.solo._m);
       bateria._est = { chave, v, t: agora }; return v;
     },
     // v33b -> v54 (12/12, Bruno: "o app tem que estar calibrado, a pessoa tem que confiar"): régua única = ODO. Agora por faixas e com ± (ver _calc).
@@ -1397,18 +1404,27 @@
         cargas: e.cargas, leituras: e.usados.reduce((t, c) => t + c.leituras, 0), ciclos: e.ciclos, atual: e.atual, conf: s.conf, margem: s.margem, faltam: Math.max(0, JANELA - e.cargas), viagens: 0,
         fonte: dados >= 2 ? 'medida' : dados ? 'misturada' : 'inicial', confianca: s.conf >= 70 ? 'alta' : s.conf >= 30 ? 'média' : 'baixa', chute: !dados };
     },
-    gasto(km, subida, c) { return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * bateria.porGarupa().pctKmSolo * bateria.fator(c)); },
+    gasto(km, subida, c) { const g = bateria.porGarupa(); return Math.max(0, (km + (subida || 0) * SUBIDA_KM) * g.pctKmSolo * bateria.fator(c) * (c && c.garupa ? g.solo._m / g.garupa._m : 1)); },
     // v51 (Bruno 17/12): autonomia SOZINHO e COM GARUPA. v54: a mesma conta por faixas; cada trecho entre duas leituras sabe quanto foi com garupa
     // (as corridas do app dizem). Km sem o app contam como "sozinho". Com 3+ cargas e mistura diferente entre elas, mede quanto a garupa gasta a mais
     // (preso entre 1,0 e 1,6, puxado de leve pro seu chute 40/35); antes disso usa 40/35.
     fatorGarupa() { return bateria.porGarupa().fator; },
-    porGarupa() { const e = bateria.estimativa(); return { solo: e.solo, garupa: e.garupa, fator: e.fator, fatorMedido: e.fatorMedido, pctKmSolo: e.pctKmSolo, inicial: e.inicial }; },
+    // v68: nível da medição pelo número de cargas que valem (3 km+ e 15%+ de gasto): 15+ = Excelente, barra cheia com 20.
+    // Desce se as cargas não combinam entre si. Com garupa, Ótima pede 3 cargas com e 3 sem garupa, e Excelente pede 5 e 5.
+    nivel(e, garupa) {
+      const n = Math.min(JANELA, e.validas), us = e.usados.filter(c => !c.aberto && c.autonomia != null); let i = NIVEIS.findIndex(x => n <= x[1]);
+      const varia = n >= 3 && i > 0 ? (e.solo.infla >= INFLA2 ? 2 : e.solo.infla >= INFLA1 ? 1 : 0) : 0; i = Math.max(0, i - varia);
+      const com = us.filter(c => c.fG >= 0.3).length, k = Math.min(com, us.length - com), teto = k >= 5 ? 3 : k >= 3 ? 2 : 1, falta = !!garupa && i > teto; if (falta) i = teto;
+      return { n, total: JANELA, i, nome: NIVEIS[i][2], barra: Math.round(100 * n / JANELA), varia: varia > 0, faltaGarupa: falta };
+    },
+    porGarupa() { const e = bateria.estimativa(); return { nivelSolo: e.nivelSolo, nivelGarupa: e.nivelGarupa, solo: e.solo, garupa: e.garupa, fator: e.fator, fatorMedido: e.fatorMedido, pctKmSolo: e.pctKmSolo, inicial: e.inicial }; },
     // previsão pra uma rota: ida (r.m, r.ganho) e volta (mesmos km; a subida é a descida da ida)
     previsao(r, pct, c = {}) {
       if (!r || pct == null) return null;
       const km = (r.m || 0) / 1000, ida = bateria.gasto(km, r.ganho || 0, c), volta = bateria.gasto(km, r.perda != null ? r.perda : (r.ganho || 0), c);
       const chega = pct - ida, sobra = chega - volta;
-      return { ida, volta, chega, sobra, status: sobra < 2 ? 'vermelho' : sobra < 15 ? 'amarelo' : 'verde' };
+      return { ida, volta, chega, sobra, km, rendeIda: ida > 0 ? pct / ida * km : 0, rende: ida + volta > 0 ? pct / (ida + volta) * 2 * km : 0,   // rende = km que essa carga faz neste trajeto (subidas, garupa e folga na conta)
+        status: sobra < 2 ? 'vermelho' : sobra < 15 ? 'amarelo' : 'verde' };
     },
     // amostra de uma viagem real com leitura no começo e no fim: {km, ganho, garupa, temp, chuva, kmh, ini, fim, unidade, n}
     registrarAmostra(a) {
