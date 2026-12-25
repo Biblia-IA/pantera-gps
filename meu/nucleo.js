@@ -824,13 +824,13 @@
     listar: () => juntarH(lerH()),
     // v58: mede uma gravação (fix do app): metros, hora (ms) e ponto do último movimento
     medir(fix) {
-      const v = historico.viagem({ partes: [], m: 0 }, {}); let ms = 0, p = null, m = 0;
+      const v = historico.viagem({ partes: [], m: 0 }, {}); let ms = 0, p = null, m = 0, tf = null;
       for (const f of fix || []) {
         if (!f || f[1] == null || f[2] == null || /^aviso:/.test(f[11] || '')) continue;
-        v.gps([f[1], f[2]], f[3], f[4]);
-        if (!p || v.metrosGps() > m) { m = v.metrosGps(); ms = f[0]; p = [f[1], f[2]]; }
+        const sal = v.salto(); v.gps([f[1], f[2]], f[3], f[4], f[0]); if (f[3] == null || f[3] <= 40) tf = f[0];
+        if (!p || v.metrosGps() > m) { m = v.metrosGps(); ms = v.salto() !== sal ? Math.min(f[0], Math.round(v.salto().de + v.salto().m / 5 * 1000)) : f[0]; p = [f[1], f[2]]; }
       }
-      return { m, ms, p };
+      return { m, ms, p, tf, est: v.estimado() };
     },
     // v58: troca os pedaços de uma corrida (que o iPhone fechou no meio) por uma linha só, com o total medido na gravação
     consolidar(inicio, d) {
@@ -838,7 +838,7 @@
       const km = +Math.max(d.kmAndado || 0, (base && base.kmAndado) || 0).toFixed(2), seg = Math.max(d.segundos || 0, (base && base.segundos) || 0);
       if (seg < 30) return null;
       const reg = Object.assign({ quando: dt.toISOString(), dia: dt.getDay(), hora: +(dt.getHours() + dt.getMinutes() / 60).toFixed(2), pico: horaDePico(dt), destino: d.destino || '', garupa: !!d.garupa, transito: false, simulada: false, kmPlanejado: +(d.kmPlanejado || 0).toFixed(2), ruas: [] },
-        base || {}, { grupo: inicio, junto: true, kmGps: true, kmAndado: km, segundos: seg, kmh: kmhDe(km, seg), chegou: !!(d.chegou || (base && base.chegou)) });
+        base || {}, { grupo: inicio, junto: true, kmGps: true, kmAndado: km, kmEst: +Math.max(d.kmEst || 0, (base && base.kmEst) || 0).toFixed(2), segundos: seg, kmh: kmhDe(km, seg), chegou: !!(d.chegou || (base && base.chegou)) });
       const i = Math.max(0, v.findIndex(x => doGrupo(x, ini))), resto = v.filter(x => !doGrupo(x, ini)); resto.splice(i, 0, reg); gravarH(resto);
       return reg;
     },
@@ -855,7 +855,16 @@
       const t0 = Date.now(), ruas = new Map(); let ult = null, andado = 0, ini = 0;
       // v51 (17/12, Bruno: "se eu saio da rota, tem que registrar o km que foi andado"): odômetro pelo GPS de verdade,
       // dentro OU fora da rota. Antes o km era só o avanço em cima da rota planejada (cortou caminho = km sumia).
-      let gpsM = 0, gpsUlt = info.gpsUlt || null;
+      let gpsM = 0, gpsUlt = info.gpsUlt || null, gpsT = info.gpsT != null ? info.gpsT : null, estM = 0, salto = null;
+      // v67 (25/12, Bruno: "isso não pode acontecer"): com a tela bloqueada o iPhone para o GPS. Quando ele volta longe de onde parou, soma o caminho
+      // pelas ruas entre os dois pontos (o da rota, se ele está nela; senão o mais curto que o Volt acha: errou 14% nos trajetos reais dele). Antes: salto de mais de 1,5 km era jogado fora.
+      const peloCaminho = (a, b, dm) => {
+        if (rota.linha && rota.linha.length > 1) { const x = projetar(rota, a, 0), y = projetar(rota, b, x.s); if (x.d < 60 && y.d < 60 && y.s - x.s >= dm * 0.9) return y.s - x.s; }
+        const mot = self.Nucleo.motivo; let m = 0;
+        try { const r = rotas(a, b, { garupa: !!info.garupa }); m = r && r[0] ? Math.min(...r.map(q => q.m)) : 0; } catch {}
+        self.Nucleo.motivo = mot;
+        return m >= dm * 0.9 ? Math.min(m, dm * 2.5) : dm * 1.3;
+      };
       const cortes = []; let ac = 0; for (const p of rota.partes) { cortes.push([ac, p.nome || '']); ac += p.m || 0; }
       const ruaEm = s => { let n = ''; for (const [c, nome] of cortes) { if (c > s) break; n = nome; } return n; };
       return {
@@ -865,28 +874,37 @@
           if (!ult) ini = e.andado; ult = { s: e.andado, t: agora }; andado = e.andado;
         },
         // gps(p, precisao, velKmh): cada sinal real do GPS. Filtra a tremida de parado: só soma quando andou mais que o erro do sinal.
-        gps(p, acc, vel) {
+        gps(p, acc, vel, quando) {
           if (!p || !(acc == null || acc <= 40)) return gpsUlt;
+          const ag = quando != null ? quando : Date.now(), sumiu = gpsT != null ? ag - gpsT : 0; gpsT = ag;
           if (!gpsUlt) { gpsUlt = p; return gpsUlt; }
           const k = Math.cos(p[0] * Math.PI / 180), dm = Math.hypot((p[0] - gpsUlt[0]) * 111320, (p[1] - gpsUlt[1]) * 111320 * k);
           const min = vel != null && vel < 4 ? Math.max(20, (acc || 10) * 1.5) : Math.max(6, (acc || 10) * 0.8);
+          if (sumiu > 20e3 && dm > 150) {                          // ficou sem GPS e reapareceu longe
+            const e = sumiu <= 90 * 6e4 ? peloCaminho(gpsUlt, p, dm) : 0;
+            if (e && e / (sumiu / 1000) <= 20) { gpsM += e; estM += e; salto = { m: e, de: ag - sumiu, ate: ag }; }   // até 72 km/h; mais que isso, ou mais de 1h30 sumido, não foi a scooter
+            gpsUlt = p; return gpsUlt;
+          }
           if (dm > 1500) { gpsUlt = p; return gpsUlt; }            // pulo absurdo (GPS voltou depois de perder o sinal): não soma
           if (dm >= min) { gpsM += dm; gpsUlt = p; }
           return gpsUlt;
         },
         ultGps: () => gpsUlt,
         metrosGps: () => gpsM,
+        ultT: () => gpsT,
+        estimado: () => estM,                                    // v67: metros somados pelo caminho das ruas (tela bloqueada)
+        salto: () => salto,
         fechar(chegou) {
           const d = new Date(t0), seg = Math.round((Date.now() - t0) / 1000), kmRota = Math.max(0, andado - ini) / 1000;
           const kmAnd = gpsM > 0 ? Math.max(gpsM / 1000, kmRota) : kmRota;
           const reg = { quando: d.toISOString(), grupo: info.grupo || null, dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d), destino: info.destino || '', garupa: !!info.garupa, transito: !!info.transito, simulada: !!info.simulada,
-            kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), kmGps: gpsM > 0, segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
+            kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), kmEst: +(estM / 1000).toFixed(2), kmGps: gpsM > 0, segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
             ruas: [...ruas].filter(([, r]) => r.m >= 80 && r.s >= 8).map(([n, r]) => ({ n, m: Math.round(r.m), kmh: +(r.m / r.s * 3.6).toFixed(1) })) };
           // v58: cada recálculo fecha um pedaço, e pedaço com menos de 30 s era jogado fora (9,3 km viravam 4,7). Agora todo pedaço soma na linha da corrida.
           if (!reg.simulada && reg.grupo) {
             const v = lerH(), i = v.findIndex(x => x && x.grupo === reg.grupo), b = juntarH(v.filter(x => x && x.grupo === reg.grupo).map(x => Object.assign({}, x, x.junto ? { segundos: Math.max(30, x.segundos), _s: x.segundos } : {})))[0];
             let c = Object.assign({}, reg, { junto: true });
-            if (b) { const s = (b._s != null ? b._s : b.segundos || 0) + seg, k = +((b.kmAndado || 0) + reg.kmAndado).toFixed(2); c = Object.assign({}, b, { junto: true, kmAndado: k, segundos: s, kmh: kmhDe(k, s), kmGps: b.kmGps || reg.kmGps, chegou: b.chegou || reg.chegou, ruas: (b.ruas || []).concat(reg.ruas) }); delete c._s; }
+            if (b) { const s = (b._s != null ? b._s : b.segundos || 0) + seg, k = +((b.kmAndado || 0) + reg.kmAndado).toFixed(2); c = Object.assign({}, b, { junto: true, kmAndado: k, segundos: s, kmh: kmhDe(k, s), kmEst: +((b.kmEst || 0) + reg.kmEst).toFixed(2), kmGps: b.kmGps || reg.kmGps, chegou: b.chegou || reg.chegou, ruas: (b.ruas || []).concat(reg.ruas) }); delete c._s; }
             const resto = v.filter(x => !(x && x.grupo === reg.grupo)); resto.splice(Math.max(0, i), 0, c); gravarH(resto);
           } else if (!reg.simulada && seg >= 30) { const v = lerH(); v.unshift(reg); gravarH(v); }
           return reg;
