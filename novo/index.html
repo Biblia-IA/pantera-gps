@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v69">
+<meta name="versao" content="novo-v70">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -438,7 +438,7 @@ body[data-tela="chegou"] .trofeu{animation:chega .7s var(--mola) .1s both}
 
 /* ---------- toast e marcadores ---------- */
 #toast{position:fixed;z-index:40;left:0;right:0;top:calc(var(--st) + 82px);margin:0 auto;width:max-content;max-width:calc(100% - 32px);padding:11px 18px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);font-weight:800;font-size:14px;line-height:1.25;box-shadow:0 10px 30px var(--neon-sombra),var(--neon-aro);display:flex;align-items:center;gap:8px;opacity:0;transform:translateY(-12px) scale(.94);pointer-events:none;transition:opacity .22s,transform .36s var(--mola)}
-body[data-tela="inicio"] #toast{top:calc(var(--st) + 132px)}
+body[data-tela="inicio"] #toast{top:calc(var(--st) + 190px)}
 body[data-tela="rota"] #toast{top:calc(var(--st) + 114px)}
 body[data-tela="nav"] #toast{top:calc(var(--st) + 122px)}
 #toast i{flex:none}
@@ -560,6 +560,72 @@ body.limpo:not(.rotaMais) #btnAvisos,body.limpo:not(.rotaMais) #dobraAvisos,body
 body.limpo #painelInicio .dica,body.limpo #painelInicio .rodape{display:none}
 body.limpo:not(.tempoMais) #tHoras{display:none}body.limpo #tempoBox{cursor:pointer}
 body.limpo #telaRota .painel .dado small{font-size:11px}
+/* v70: botões por tipo de lugar (PLACA), o raio aberto no mapa e o cartãozinho dele */
+:root{--comTinta:#0A0E17;--comAc:#C6FF3A}
+:root[data-neon]{--comAc:#FF3E9A}
+:root[data-doom]{--comAc:#C9A04A}
+/* PLACA e RAIO: cor viva com tinta escura; no claro a placa ganha contorno; na economia fica vazado */
+.cIc{color:var(--comTinta)}
+.cCorpo{fill:var(--c)}
+.cPl{flex:none;display:block;overflow:visible}
+.cRa{display:block;overflow:visible}
+.cRa path{stroke-linejoin:round}
+.cRa .cA1{fill:none;stroke:var(--comTinta);stroke-width:14}
+.cRa .cA2{fill:none;stroke:var(--comAc);stroke-width:10}
+.cRa .cA3{fill:none;stroke:var(--comTinta);stroke-width:5}
+.cRa .cPe{fill:var(--comTinta)}
+:root[data-tema="dia"]:not([data-eco]):not([data-neon]) .cPl .cCorpo{stroke:var(--comTinta);stroke-width:2.4;stroke-linejoin:round}
+html[data-eco] .cIc{color:var(--c)}
+html[data-eco] .cCorpo{fill:#000;stroke:var(--c);stroke-width:2.4;stroke-linejoin:round}
+html[data-eco] .cRa .cCorpo{stroke-width:3}
+html[data-eco] .cRa .cA3{stroke:#000;stroke-width:8}
+html[data-eco] .cRa .cPe{fill:var(--c)}
+
+/* botões */
+#comBar{position:absolute;top:calc(var(--st) + 130px);left:0;right:0;display:flex;gap:8px;padding:4px calc(var(--sr) + 12px) 8px calc(var(--sl) + 12px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#comBar::-webkit-scrollbar{display:none}
+#comBar button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 15px 0 8px;border-radius:22px;background:var(--vidro-solido);border:1px solid var(--linha2);color:var(--txt);font-weight:800;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
+#comBar .cPl{width:37px;height:30px}
+#comBar button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--comTinta)}
+#comBar button[aria-pressed="true"] .cCorpo,html[data-eco] #comBar button[aria-pressed="true"] .cCorpo{fill:var(--comTinta);stroke:none}
+#comBar button[aria-pressed="true"] .cIc{color:var(--c)}
+:root[data-tema="dia"]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="true"]{border-color:var(--comTinta)}
+/* iPhone: vidro de verdade, com tinta bastante pro texto ler em cima de qualquer rua */
+html[data-liquid-glass]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="false"]{background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 50%),rgba(14,18,27,.62);-webkit-backdrop-filter:blur(8px) saturate(170%);backdrop-filter:blur(8px) saturate(170%);box-shadow:0 4px 14px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.22)}
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="false"]{background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 50%),rgba(255,255,255,.2);border-color:rgba(13,24,45,.2);box-shadow:0 4px 14px rgba(20,30,50,.16),inset 0 1px 0 #fff}
+/* tem mais botões pra direita: a ponta esmaece com uma setinha (não recebe toque) */
+#comBar::after{content:"";position:sticky;right:calc(var(--sr) * -1 - 12px);z-index:2;flex:none;width:52px;height:46px;margin:-1px 0 -1px -60px;pointer-events:none;opacity:0;transition:opacity .16s;background:var(--comSeta) 28px 50%/17px 17px no-repeat,linear-gradient(90deg,transparent,var(--fundo) 62%)}
+:root[data-neon]:not([data-doom]) #comBar::after{background:var(--comSeta) 28px 50%/17px 17px no-repeat,radial-gradient(circle at 36px 50%,var(--fundo) 15px,transparent 22px)}
+#comBar.temDir::after{opacity:1}
+:root{--comSeta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F3F6FB' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+:root[data-tema="dia"]:not([data-eco]):not([data-neon]){--comSeta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+#comVazio{position:absolute;top:calc(var(--st) + 190px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px;text-align:left;border-radius:22px;background:var(--vidro-solido);border:1px solid var(--linha2);color:var(--txt);font-weight:700;font-size:14px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#comVazio[hidden]{display:none}
+#comVazio b{color:var(--neon-txt);font-weight:800}
+body.buscando #telaInicio #comVazio,body.buscando #telaInicio #comBar,body.buscando[data-tela="inicio"] #livreBar{opacity:0;visibility:hidden}
+
+/* lugar aberto no mapa: o raio cresce a partir do anel do pé */
+.comPino{width:68px;height:76px;z-index:4;pointer-events:none}
+.comPino .cRa{transform-origin:19.5px 61px;animation:comNasce .2s var(--mola)}
+.comPino.doPonto .cRa{--de:.2}
+@keyframes comNasce{from{transform:scale(var(--de,.8))}}
+.comLug{z-index:5;font:600 14px/1.35 'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-neon] .comLug{font-family:"Roboto Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}
+.comCartao{width:max-content;max-width:min(320px,calc(100vw - 24px));padding:10px 10px 10px 12px;border-radius:20px;background:var(--vidro-solido);border:1px solid var(--linha2);box-shadow:0 8px 22px rgba(0,0,0,.34);color:var(--txt);display:flex;align-items:center;gap:11px;transform-origin:var(--ox,50%) 100%;animation:comSobe .16s ease-out}
+.comLug.baixo .comCartao{transform-origin:var(--ox,50%) 0}
+@keyframes comSobe{from{opacity:0;transform:scale(.94)}}
+.comCartao .cPl{width:48px;height:38px}
+.comCartao>div{min-width:0;flex:1}
+.comCartao b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14.5px;font-weight:800;line-height:1.22;overflow-wrap:anywhere}
+.comLug.longo b{font-size:13.5px;-webkit-line-clamp:4}
+.comCartao small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--txt2)}
+.comCartao button{flex:none;height:44px;min-width:54px;padding:0 15px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);font-weight:800;font-size:15px;box-shadow:var(--neon-aro)}
+:root[data-neon]:not([data-doom]) .comCartao button{color:#1A0F2E}
+.soLeitor{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* v70: "não dá pra ir" à vista, sem abrir o Mais detalhes */
+#batAlerta{display:flex;align-items:flex-start;gap:9px;margin:2px 0 10px;padding:11px 13px;border-radius:16px;border:1px solid var(--rosa);color:var(--rosa);font-size:14px;font-weight:800;line-height:1.3}
+#batAlerta[hidden],body.rotaMais #batAlerta,body:not(.limpo) #batAlerta{display:none}
+#batAlerta .ic{flex:none}
 /* v53: onde a scooter ficou parada */
 .parada{display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .parada .pIc{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;background:#fff;border:3px solid var(--neon);box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -584,7 +650,7 @@ body.semRota #manDist{font-size:22px;line-height:1.2;letter-spacing:-.3px;white-
 #btnDestino .svg{width:22px;height:22px}
 #livreBar .nums{cursor:pointer}
 /* v51: corrida livre (sem destino) */
-#livreBar{position:fixed;left:50%;top:calc(var(--st,0px) + 128px);z-index:40;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:26px;white-space:nowrap}
+#livreBar{position:fixed;left:50%;top:calc(var(--st,0px) + 128px);z-index:6;transform:translateX(-50%);display:flex;align-items:center;gap:12px;padding:8px 8px 8px 16px;border-radius:26px;white-space:nowrap}
 #livreBar[hidden]{display:none}
 #livreBar .pto{width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 0 rgba(255,59,48,.6);animation:livrePulso 1.6s infinite}
 @keyframes livrePulso{70%{box-shadow:0 0 0 8px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
@@ -772,6 +838,8 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   #buscaBox{left:24px;top:24px;right:auto;width:400px}
   #painelInicio{left:24px;bottom:24px;right:auto;width:400px;border-radius:30px;border-bottom:1px solid var(--linha);padding:20px 16px 14px}
   #btnCentro{right:0}
+  #comVazio{top:202px;left:24px;transform:none}
+  #comBar{top:142px;left:12px;right:auto;max-width:min(720px,calc(100% - 24px))}
   #btnTema{right:60px}
   #btnTemaRota{top:22px;right:24px}
   #rotaDP{left:24px;right:auto;top:24px;width:372px}
@@ -872,7 +940,7 @@ html.leve .entra{transition-duration:.18s,.22s,0s}
   --lg-sat: 150%;
   --lg-tinta: rgba(255,255,255,.16); --lg-tinta-forte: rgba(255,255,255,.26); --lg-reflexo: rgba(255,255,255,.30);
   --lg-aro-a: rgba(255,255,255,.95); --lg-aro-b: rgba(255,255,255,.25); --lg-aro-c: rgba(255,255,255,.7);
-  --txt:#0B1220; --txt2:#273247; --mudo:#48546A; --linha:rgba(13,24,45,.14); --linha2:rgba(13,24,45,.32);
+  --txt:#0B1220; --txt2:#273247; --mudo:#3A4558; --linha:rgba(13,24,45,.14); --linha2:rgba(13,24,45,.32);
   --sup2:rgba(255,255,255,.55); --neon-txt:#345A00; --neon-forte:#6FA800; --neon-suave:rgba(150,210,0,.22);
   --ciano:#006F8A; --ambar:#874C00; --rosa:#C2183D; --lilas:#5B34C7;
   color:var(--txt);
@@ -965,6 +1033,24 @@ html body #viagensCx.lg.lg-grande{   /* v14: "Minhas viagens" vira vidro também
 }
 :root[data-tema="dia"] body #viagensCx.lg.lg-grande:not([data-lg="escuro"]),
 :root[data-tema="dia"] body .modalCx.lg.lg-grande:not([data-lg="escuro"]){ --lg-tinta-forte: rgba(255,255,255,.34); --lg-blur: 28px; --lg-sat: 170%; }
+
+/* v70: com lugares na tela, os dois botões redondos ficam opacos (o nome do lugar aparecia por trás do sol e da mira). Sem lugares, seguem transparentes */
+html[data-liquid-glass]:not([data-eco]):not([data-neon]) body.temLugares #btnTema.lg, html[data-liquid-glass]:not([data-eco]):not([data-neon]) body.temLugares #btnCentro.lg{ background:rgba(14,18,27,.97); }
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) body.temLugares #btnTema.lg, html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) body.temLugares #btnCentro.lg{ background:rgba(255,255,255,.97); }
+body.comLivre[data-tela="inicio"] #livreBar{top:calc(var(--st) + 188px)}
+body.comLivre #comVazio,body.comLivre[data-tela="inicio"] #toast{top:calc(var(--st) + 250px)}
+@media (min-width:760px){body.comLivre[data-tela="inicio"] #livreBar{left:24px;top:202px;transform:none}body.comLivre #comVazio,body.comLivre[data-tela="inicio"] #toast{top:264px}}
+body.temLugares .eu .ponto{ inset:16px; }   /* "onde estou" um pouco menor, pra não tapar o pé do pino */
+/* v70 (Bruno 25/12): modo claro no iPhone com vidro mais transparente: menos tinta branca e menos desfoque */
+:root[data-tema="dia"][data-liquid-glass]:not([data-eco]):not([data-neon]) .lg[data-lg="claro"]{ --lg-tinta: rgba(255,255,255,.04); --lg-tinta-forte: rgba(255,255,255,.05); --lg-reflexo: rgba(255,255,255,.10); --mudo:#2F3A4D; --txt2:#1D2739; }
+:root[data-tema="dia"][data-liquid-glass]:not([data-eco]):not([data-neon]) body .lg.lg-grande[data-lg="claro"]{ --lg-blur: 3.5px; }
+:root[data-tema="dia"][data-liquid-glass]:not([data-eco]):not([data-neon]) body .modalCx.lg.lg-grande:not([data-lg="escuro"]),
+:root[data-tema="dia"][data-liquid-glass]:not([data-eco]):not([data-neon]) body #viagensCx.lg.lg-grande:not([data-lg="escuro"]){ --lg-tinta-forte: rgba(255,255,255,.14); --lg-blur: 7px; }
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) .comCartao{ background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(6px) saturate(170%); backdrop-filter: blur(6px) saturate(170%); }
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) #comVazio, html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) .parada .pBolha{ background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(6px) saturate(170%); backdrop-filter: blur(6px) saturate(170%); }
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) #tempoPop{ background: rgba(255,255,255,.55); -webkit-backdrop-filter: blur(11px) saturate(170%); backdrop-filter: blur(11px) saturate(170%); --mudo:#2F3A4D; --txt2:#1D2739; }
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) #avisoPub{ background: rgba(255,255,255,.6); -webkit-backdrop-filter: blur(8px) saturate(170%); backdrop-filter: blur(8px) saturate(170%); --txt2:#1D2739; }
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) #ajudaPop .apCx{ background: rgba(255,255,255,.78); -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%); --mudo:#2F3A4D; --txt2:#1D2739; }
 
 /* véu dos modais mais leve, pro vidro do menu ter o que refratar */
 html[data-liquid-glass] body #viagens, html[data-liquid-glass] body .modal{ background: rgba(5,7,12,.28); }
@@ -1117,6 +1203,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
     </label>
     <div id="resultados" aria-label="Resultados da busca" hidden></div>
   </div>
+  <div id="comBar" class="entra cima" role="group" aria-label="Mostrar lugares no mapa"></div>
   <div id="painelInicio" class="vidro entra baixo">
     <button id="btnCentro" class="vidro toque" type="button" aria-label="Voltar o mapa pra onde estou"><i data-ic="alvo"></i></button>
     <button id="btnTema" class="btnTema vidro toque" type="button"></button>
@@ -1208,6 +1295,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <p id="tranquilo" hidden><i data-ic="check"></i>Caminho tranquilo: sem avenida movimentada nem subida forte.</p>
       </div></div>
       <button id="btnMaisRota" class="toque" type="button" aria-expanded="false" hidden><span id="btnMaisRotaTx">Mais detalhes</span><i data-ic="chevron" class="seta"></i></button>
+      <p id="batAlerta" role="status" hidden><i data-ic="alerta"></i><span id="batAlertaTx"></span></p>
       <button id="btnIniciar" class="primario toque" type="button"><i data-ic="raio"></i>Iniciar</button>
       <button id="btnDaqui" class="secundario toque" type="button" hidden><i data-ic="alvo"></i>Navegar daqui</button>
     </div>
@@ -1630,18 +1718,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=69"></script>
-<script src="rotas.js?v=69"></script>
-<script src="areas.js?v=69"></script>
-<script src="lugares.js?v=69"></script>
-<script src="ciclovias.js?v=69"></script>
-<script src="pistas.js?v=69"></script>
-<script src="alagamentos.js?v=69"></script>
-<script src="perigos.js?v=69"></script>
-<script src="nucleo.js?v=69"></script>
+<script src="dados.js?v=70"></script>
+<script src="rotas.js?v=70"></script>
+<script src="areas.js?v=70"></script>
+<script src="lugares.js?v=70"></script>
+<script src="ciclovias.js?v=70"></script>
+<script src="pistas.js?v=70"></script>
+<script src="alagamentos.js?v=70"></script>
+<script src="perigos.js?v=70"></script>
+<script src="nucleo.js?v=70"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=69"></script>
+<script src="sync.js?v=70"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1979,7 +2067,7 @@ body.buscando #simBarra{display:none}
     var P = PALETAS[paleta()], dia = tema === 'dia' && !E.eco;
     var s = function (cam, prop, v) { try { if (map.getLayer(cam)) map.setPaintProperty(cam, prop, v); } catch (err) {} };
     var ca = N.coresAreas(P);
-    s('fundo', 'background-color', P.fundo);
+    s('fundo', 'background-color', P.fundo); comCores();
     s('verde', 'fill-color', ca.verde);
     s('agua', 'fill-color', ca.agua);
     s('rio', 'line-color', ca.agua);
@@ -2035,7 +2123,7 @@ body.buscando #simBarra{display:none}
       map.setLayoutProperty('nomes', 'text-size', 12);
       map.setPaintProperty('nomes', 'text-halo-width', 1.8);
     } catch (err) {}
-    pintarMapa();
+    pintarMapa(); comMostrar();
     // se tocaram em algo antes de o mapa ficar pronto, desenha agora
     if (E.rotas.length && (E.tela === 'rota' || E.tela === 'nav')) desenhar();
     if (E.tela === 'rota' && E.rotas.length) { enquadrar(); iniciarPulso(); }
@@ -2073,12 +2161,394 @@ body.buscando #simBarra{display:none}
     pulsoRaf = requestAnimationFrame(pulso);
   }
 
+  // ---------- v70 (Bruno 25/12): botões por tipo de lugar. Um de cada vez; tocar de novo apaga. Só na tela inicial. ----------
+  // Desenho: RAIO (pino), PLACA (botão e cartão) e PONTO. As cores por aparência ficam no CSS (.cPl e .cRa).
+  var COM = {
+    comer: { n: 'Comer', um: 'Comer e beber', vz: 'Nenhum lugar pra comer aqui', c: '#FF9499' },
+    mercado: { n: 'Mercados', um: 'Mercado', vz: 'Nenhum mercado aqui', c: '#3FDB90' },
+    loja: { n: 'Lojas', um: 'Loja', vz: 'Nenhuma loja aqui', c: '#C6B8FF' },
+    farmacia: { n: 'Farmácias', um: 'Farmácia', vz: 'Nenhuma farmácia aqui', c: '#F5A3F5' },
+    saude: { n: 'Saúde', um: 'Saúde', vz: 'Nenhum lugar de saúde aqui', c: '#F4F7FF' },
+    posto: { n: 'Postos', um: 'Posto', vz: 'Nenhum posto aqui', c: '#7FB2FF' },
+    banco: { n: 'Bancos', um: 'Banco', vz: 'Nenhum banco aqui', c: '#DDCB9E' }
+  };
+  // ícones da casa: massa cheia aberta por um corte na inclinação do raio. Grade 24, só <path>, currentColor
+  var COM_IC = {
+    comer: '<path d="M4.1 4.1v4.4M7.7 4.1v4.4M11.3 4.1v4.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 8h9.4v1a4.3 4.3 0 0 1-3.1 4.1v6.4a1.6 1.6 0 0 1-3.2 0v-6.4A4.3 4.3 0 0 1 3 9zM18.25 5.31A1.5 1.5 0 0 1 20.8 6.38L20.8 11.03A0.4 0.4 0 0 1 20.68 11.32L16.19 15.81A0.7 0.7 0 0 1 15 15.31L15 10.6A5 5 0 0 1 16.5 7.03ZM20.12 14.78A0.4 0.4 0 0 1 20.8 15.07L20.8 19.6A1.5 1.5 0 0 1 19.3 21.1L18.9 21.1A1.5 1.5 0 0 1 17.4 19.6L17.4 17.67A0.4 0.4 0 0 1 17.52 17.38Z" fill="currentColor" stroke="none"/>',
+    mercado: '<path d="M2.7 4.2h2.3l.8 3" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.29 7.23A1 1 0 0 1 6.26 6L16.03 6A0.4 0.4 0 0 1 16.32 6.68L7.72 15.28A0.4 0.4 0 0 1 7.43 15.4L7.83 15.4A0.8 0.8 0 0 1 7.06 14.78ZM19.78 6.12A0.4 0.4 0 0 1 20.07 6L20.44 6A1.2 1.2 0 0 1 21.6 7.51L19.74 14.51A1.2 1.2 0 0 1 18.58 15.4L11.47 15.4A0.4 0.4 0 0 1 11.18 14.72ZM7.7 19.3a2 2 0 1 0 4 0a2 2 0 1 0 -4 0zM15 19.3a2 2 0 1 0 4 0a2 2 0 1 0 -4 0z" fill="currentColor" stroke="none"/>',
+    loja: '<path d="M5.6 3h12.8a1.3 1.3 0 0 1 1.2.8L21.4 8a3.13 3.13 0 0 1-6.27.5 3.13 3.13 0 0 1-6.26 0A3.13 3.13 0 0 1 2.6 8L4.4 3.8a1.3 1.3 0 0 1 1.2-.8zM4.9 13.4H19.1a.4.4 0 0 1 .4.4V19.7a1.4 1.4 0 0 1-1.4 1.4H16.2L17.3 16.4a.8.8 0 0 0-.8-1H12.6a.8.8 0 0 0-.8.6L10.6 21.1H5.9A1.4 1.4 0 0 1 4.5 19.7V13.8a.4.4 0 0 1 .4-.4z" fill="currentColor" stroke="none"/>',
+    farmacia: '<path d="M14.95 7.6L12 4.65A5.2 5.2 0 0 0 4.65 12L7.6 14.95Z" fill="currentColor" stroke="none"/><path d="M16.4 10.75L18.51 12.85A4 4 0 0 1 12.85 18.51L10.75 16.4Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+    saude: '<path d="M8.5 4.3A1.4 1.4 0 0 1 9.9 2.9L14.1 2.9A1.4 1.4 0 0 1 15.5 4.3L15.5 6.93A0.3 0.3 0 0 1 15.41 7.14L7.14 15.41A0.3 0.3 0 0 1 6.93 15.5L4.3 15.5A1.4 1.4 0 0 1 2.9 14.1L2.9 9.9A1.4 1.4 0 0 1 4.3 8.5L8.1 8.5A0.4 0.4 0 0 0 8.5 8.1ZM15.5 19.7A1.4 1.4 0 0 1 14.1 21.1L9.9 21.1A1.4 1.4 0 0 1 8.5 19.7L8.5 17.07A0.3 0.3 0 0 1 8.59 16.86L16.86 8.59A0.3 0.3 0 0 1 17.07 8.5L19.7 8.5A1.4 1.4 0 0 1 21.1 9.9L21.1 14.1A1.4 1.4 0 0 1 19.7 15.5L15.9 15.5A0.4 0.4 0 0 0 15.5 15.9Z" fill="currentColor" stroke="none"/>',
+    posto: '<path d="M3.8 19V5a2.1 2.1 0 0 1 2.1-2.1h6A2.1 2.1 0 0 1 14 5v14zM9.18 5.52A0.4 0.4 0 0 1 9.47 5.4L11.6 5.4A0.6 0.6 0 0 1 12.2 6L12.2 6.73A0.4 0.4 0 0 1 12.08 7.02L8.62 10.48A0.4 0.4 0 0 1 8.33 10.6L6.2 10.6A0.6 0.6 0 0 1 5.6 10L5.6 9.27A0.4 0.4 0 0 1 5.72 8.98Z" fill="currentColor" stroke="none" fill-rule="evenodd"/><path d="M3.8 20H14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 12.7h.9a1.5 1.5 0 0 1 1.5 1.5v2.1a1.9 1.9 0 0 0 3.8 0V8.6L17.2 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+    banco: '<path d="M11.3 2.5a1.5 1.5 0 0 1 1.4 0L20.7 7.2a1.2 1.2 0 0 1-.6 2.3H3.9a1.2 1.2 0 0 1-.6-2.3zM10.5 6.3a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0z" fill="currentColor" stroke="none" fill-rule="evenodd"/><path d="M6 13v2.9M12 13v2.9M18 13v2.9" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.3 20h15.4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  var COM_RAIO = 'M13.7 6.68A4.2 4.2 0 0 1 17.78 3.5L44.45 3.5A3.2 3.2 0 0 1 47.57 7.44L44.23 21.52A0.8 0.8 0 0 0 45.01 22.5L50.4 22.5A1.8 1.8 0 0 1 51.73 25.52L19.48 60.65A5.4 5.4 0 0 1 11.34 53.55L21.91 40.81A0.8 0.8 0 0 0 21.3 39.5L9.6 39.5A3.2 3.2 0 0 1 6.49 35.52Z';
+  var COM_PLACA = 'M9.43 4.61A4.2 4.2 0 0 1 13.32 2L38.03 2A3.2 3.2 0 0 1 41.15 5.88L38.61 17.53A0.8 0.8 0 0 0 39.39 18.5L44.82 18.5A1.8 1.8 0 0 1 46.48 20.98L40.57 35.39A4.2 4.2 0 0 1 36.68 38L11.97 38A3.2 3.2 0 0 1 8.85 34.12L11.39 22.47A0.8 0.8 0 0 0 10.61 21.5L5.18 21.5A1.8 1.8 0 0 1 3.52 19.02Z';
+  function comPlaca(k) { return '<svg class="cPl" viewBox="0 0 50 40" aria-hidden="true"><path class="cCorpo" d="' + COM_PLACA + '"/><g class="cIc" transform="translate(13 8)">' + COM_IC[k] + '</g></svg>'; }
+  // o raio selecionado, tamanho 1:1; o pé (anel) fica em (19.5, 61) deste quadro
+  function comRaio(k) {
+    var p = function (c) { return '<path class="' + c + '" d="' + COM_RAIO + '"/>'; };
+    return '<svg class="cRa" viewBox="-4 -4 68 76" width="68" height="76" aria-hidden="true">' + p('cA1') + p('cA2') + p('cA3') + p('cCorpo') + '<circle class="cPe" cx="15.5" cy="57" r="2.5"/><g class="cIc" transform="translate(14.25 8.95) scale(1.0625)">' + COM_IC[k] + '</g></svg>';
+  }
+  var COM_L = self.COMERCIOS || [], comSel = '', comPronto = false, comZ = 0;
+  var comAt = null;   // lugar aberto: { i, p, w, h, pino, cartao, area, baixo, indo }
+  // --- pinos com nome + pontos ---
+  // Regra: pino só aparece com o nome inteiro. Quem não cabe vira ponto. O zoom em que cada lugar vira pino (z) é
+  // calculado aqui, uma vez por tipo: depois que virou pino, continua pino em todo zoom maior (não pisca).
+  var COM_TINTA = '#0A0E17';
+  // quadro da imagem no desenho [x, y, largura, altura] e escala; a âncora (anel) fica em (15.5, 57)
+  var COM_Q = { pino: [2, 0, 55.3, 67.1, 0.85], ponto: [0, 0, 20, 20, 0.75] };
+  var COM_TAM = [0.824, 0.929, 1];                       // icon-size por fama (0, 1, 2)
+
+  // aparência que vale agora: neon e doom pintam o mapa por cima, então vêm antes
+  function comEstilo() {
+    var r = document.documentElement;
+    if (r.hasAttribute('data-doom')) return 'doom';
+    if (r.hasAttribute('data-neon')) return 'neon';
+    return E.eco ? 'eco' : tema === 'dia' ? 'dia' : 'noite';
+  }
+  // tipo: pino | ponto. Desenha direto no canvas, sem esperar imagem carregar. Só cria o que o tipo aberto usa.
+  function comImagem(tipo, k) {
+    var vaz = comEstilo() === 'eco', id = 'com-' + tipo + '-' + k + (vaz ? '-v' : '');
+    if (map.hasImage(id)) return id;
+    var q = COM_Q[tipo], e = q[4] * 3, w = Math.round(q[2] * e), h = Math.round(q[3] * e), cor = COM[k].c, c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    var x = c.getContext('2d'); x.scale(e, e); x.translate(-q[0], -q[1]); x.lineCap = x.lineJoin = 'round';
+    var bola = function (cx, cy, r) { x.beginPath(); x.arc(cx, cy, r, 0, 7); };
+    if (tipo === 'ponto') {
+      bola(10, 10, 8.6); x.fillStyle = vaz ? '#000' : COM_TINTA; x.fill();
+      bola(10, 10, 4.7); x.lineWidth = 3.8; x.strokeStyle = cor; x.stroke();
+    } else {
+      var raio = new Path2D(COM_RAIO), risca = function (cc, l) { x.strokeStyle = cc; x.lineWidth = l; x.stroke(raio); };
+      risca(vaz ? '#000' : COM_TINTA, vaz ? 8 : 5);
+      x.fillStyle = vaz ? '#000' : cor; x.fill(raio);
+      if (vaz) risca(cor, 3);
+      x.fillStyle = x.strokeStyle = vaz ? cor : COM_TINTA;
+      bola(15.5, 57, 2.5); x.fill();
+      x.translate(27 - 12.75, 21.7 - 12.75); x.scale(25.5 / 24, 25.5 / 24);
+      COM_IC[k].replace(/<path[^>]*>/g, function (t) {
+        var at = function (n) { var m = new RegExp(' ' + n + '="([^"]+)"').exec(t); return m ? m[1] : ''; }, d = new Path2D(at('d'));
+        if (at('fill') !== 'none') x.fill(d, at('fill-rule') || 'nonzero');
+        if (at('stroke') !== 'none') { x.lineWidth = +at('stroke-width'); x.stroke(d); }
+        return '';
+      });
+    }
+    map.addImage(id, x.getImageData(0, 0, w, h), { pixelRatio: 3 });
+    return id;
+  }
+
+  // --- nome no mapa (o cartão continua com o nome original) ---
+  // siglas que a própria Prefeitura usa na placa; o resto fica por extenso
+  var COM_SIGLA = [[/^Unidade Básica de Saúde\b/i, 'UBS'], [/^Unidade de Saúde da Família\b( - )?/i, 'USF ']];
+  function comNome(n) {                                  // no mapa: com as siglas (UBS, USF)
+    COM_SIGLA.forEach(function (s) { n = n.replace(s[0], s[1]); });
+    return comCaixa(n);
+  }
+  function comCaixa(n) {                                 // no cartão: por extenso, com as mesmas maiúsculas do mapa
+    n = n.replace(/´/g, "'").replace(/\s+/g, ' ').trim();
+    // tudo em caixa alta e com palavra comprida: vira Caixa Normal (CAPS AD III e XOK Bebidas ficam como estão)
+    if (n === n.toUpperCase() && /[A-ZÀ-Ü]{6}/.test(n)) n = n.toLowerCase().replace(/(^|[\s\/-])([a-zà-ü]+)/g, function (t, a, p) { return a + (/^(de|da|do|das|dos|e|em)$/.test(p) ? p : p.charAt(0).toUpperCase() + p.slice(1)); });
+    n = n.replace(/ (De|Da|Do|Das|Dos|E|Em)(?= )/g, function (t) { return t.toLowerCase(); });
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+  // largura de cada letra da fonte do mapa (letras-osr-0-255.pbf, do espaço ao ÿ, em 24 px, base 36)
+  var COM_LARG = '669fdjh577dd5768dddddddddd66dddalfffhdchh66ecliieieddhemddd787daddebed8de66c6meeee9b8eciccb9d9d00000000000000000000000000000000066dddddcdj8bd7jcad88def6589biiiaffffffkfdddd6666hiiiiiidihhhhdeeddddddkbdddd6666eeeeeeedeeeeecec';
+  var COM_PX = 13;                                       // tamanho do nome na tela
+  function comLarg(t) { for (var s = 0, i = 0; i < t.length; i++) s += parseInt(COM_LARG.charAt(t.charCodeAt(i) - 32) || 'e', 36); return s * COM_PX / 24; }
+  // quebra em linhas parecidas, sem deixar "de" ou "da" pendurado no fim (o " - " some quando cai na quebra)
+  function comLinhas(n, max) {
+    var p = n.replace(/\//g, '/ ').split(' '), N = p.length, memo = {};
+    var junta = function (a, b) { return p.slice(a, b).join(' ').replace(/\/ /g, '/').replace(/^- | -$/g, ''); };
+    var melhor = function (a, l) {                       // menor "largura pior" pra p[a..] em l linhas
+      var c = a + '|' + l; if (memo[c]) return memo[c];
+      if (l === 1) return (memo[c] = [comLarg(junta(a, N)), [junta(a, N)]]);
+      var r = [1e9, []];
+      for (var b = a + 1; b <= N - l + 1; b++) {
+        var t = junta(a, b), w = comLarg(t) + (/^(de|da|do|das|dos|e|em|&|por)$/i.test(p[b - 1]) ? 40 : 0) + (/ - /.test(t) ? 12 : 0), o = melhor(b, l - 1), m = Math.max(w, o[0]);
+        if (m < r[0] - 0.01) r = [m, [t].concat(o[1])];
+      }
+      return (memo[c] = r);
+    };
+    for (var l = 1; l < N && melhor(0, l)[0] > (l < 3 ? max : max * 1.25); l++);
+    var ls = melhor(0, l)[1];
+    return { t: ls.join('\n'), w: Math.max.apply(null, ls.map(comLarg)), h: ls.length * COM_PX * 1.2 };
+  }
+
+  // --- plano do tipo: em que zoom cada lugar vira pino e de que lado fica o nome ---
+  var COM_ESPERA = 2;                                    // 2 = um zoom inteiro
+  var COM_NIVEIS = [10.5, 12, 12.5, 13, 13.5, 14, 14.5, 15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5], comPlanos = {};
+  // caixas [x0, y0, x1, y1] em px, a partir da âncora: 0 = raio, 1 = nome. Lado: 0 embaixo, 1 direita do pé, 2 esquerda do pé
+  function comCaixas(o, lado) {
+    var s = 0.85 * COM_TAM[o.f], r = [-13.5 * s, -57 * s, 41.8 * s, 10.1 * s], pe = 8 * s, m = 1.5, t, n;
+    if (!lado) { n = o.l0; t = [5 - n.w / 2, pe - 1]; } else { n = o.l1; t = [lado === 1 ? pe + 5 : -pe - 3 - n.w, Math.max(3 - n.h / 2, (lado === 1 ? -7 : -15) * s)]; }   // do lado, o nome começa abaixo do corpo do raio
+    return { of: [!lado ? 5 : lado === 1 ? t[0] : -pe - 3, t[1]], c: [[r[0] - m, r[1] - m, r[2] + m, r[3] + m], [t[0] - m, t[1] - m, t[0] + n.w + m, t[1] + n.h + m]] };
+  }
+  // maior escala (px por unidade do mapa) em que os dois ainda se tocam; 0 = nunca. dx, dy = distância no mapa
+  function comToca(A, B, dx, dy) {
+    var pior = 0;
+    for (var i = 0; i < 2; i++) for (var j = 0; j < 2; j++) {
+      var a = A[i], b = B[j], de = 0, ate = Infinity;
+      for (var e = 0; e < 2; e++) {                      // eixo x, depois y: faixa de escalas em que as caixas se cruzam
+        var d = e ? dy : dx, lo = a[e] - b[e + 2], hi = a[e + 2] - b[e];
+        if (!d) { if (lo >= 0 || hi <= 0) ate = 0; continue; }
+        de = Math.max(de, (d > 0 ? lo : hi) / d); ate = Math.min(ate, (d > 0 ? hi : lo) / d);
+      }
+      if (ate > de && ate > pior) pior = ate;
+    }
+    return pior;
+  }
+  function comPlano(k) {
+    if (comPlanos[k]) return comPlanos[k];
+    var merc = function (la) { return (1 - Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) / Math.PI) / 2; };
+    var L = [], pinos = [];
+    COM_L.forEach(function (x, i) {
+      if (x[3] !== k) return;
+      // mesmo nome e mesmo tipo a menos de 200 m é o mesmo lugar cadastrado duas vezes
+      if (L.some(function (o) { return o.n === x[0] && metros([x[1] / 1e5, x[2] / 1e5], [COM_L[o.i][1] / 1e5, COM_L[o.i][2] / 1e5]) < 200; })) return;
+      var n = comNome(x[0]);
+      L.push({ i: i, n: x[0], f: x[5] || 0, lo: x[2] / 1e5, la: x[1] / 1e5, x: x[2] / 1e5 / 360 + 0.5, y: merc(x[1] / 1e5), l0: comLinhas(n, 100), l1: comLinhas(n, 88), z: 99, a: 0 });
+    });
+    L.forEach(function (o, u) { o.u = u; o.cx = [0, 1, 2].map(function (l) { return comCaixas(o, l); }); });
+    // cabe a partir da escala s, contra todos os pinos que já estão no mapa?
+    // cada par é calculado uma vez só e guardado (em Android fraco isso é o grosso do tempo)
+    var N = L.length, conta = new Float64Array(N * N * 9), toca = function (p, a, o, l) {
+      var c = ((p.u * N + o.u) * 3 + a) * 3 + l; if (!conta[c]) conta[c] = comToca(p.cx[a].c, o.cx[l].c, o.x - p.x, o.y - p.y) || 1e-9; return conta[c]; };
+    var cabe = function (o, l, s) { return pinos.every(function (p) { return p === o || toca(p, p.a, o, l) <= s; }); };
+    var poe = function (o, l, z) { o.a = l; o.z = z; pinos.push(o); };
+    COM_NIVEIS.forEach(function (z) {
+      var s = 512 * Math.pow(2, z);
+      for (var f = 2; f >= 0; f--) {                     // mais conhecidos primeiro; no empate, quem atrapalha menos vizinhos
+        var fila = L.filter(function (o) { return o.z === 99 && o.f === f; });
+        fila.forEach(function (o) { o.v = fila.reduce(function (n, p) { return n + (p !== o && toca(p, 0, o, 0) > s ? 1 : 0); }, 0); });
+        fila.sort(function (a, b) { return a.v - b.v || a.i - b.i; });
+        [[0], [1, 2]].forEach(function (lados) {         // nome embaixo é o normal; do lado, só se embaixo não couber nem 1 zoom depois
+          fila.forEach(function (o) { lados.some(function (l) { if (o.z === 99 && cabe(o, l, s) && (!l || !cabe(o, 0, s * COM_ESPERA))) { poe(o, l, z); return true; } return false; }); });
+        });
+      }
+    });
+    // mesmo prédio ou porta com porta: afasta uns metros só no desenho, pra todos virarem pino no zoom mais perto
+    var m = 1 / (40075016 * Math.cos(22.3 * Math.PI / 180)), sF = 512 * Math.pow(2, 18.5);
+    L.forEach(function (o) {
+      if (o.z !== 99) return;
+      var x0 = o.x, y0 = o.y;
+      for (var r = 3; r <= 24; r += 3) for (var g = 0; g < 16; g++) for (var l = 0; l < 3; l++) {
+        o.x = x0 + Math.cos(g * Math.PI / 8) * r * m; o.y = y0 + Math.sin(g * Math.PI / 8) * r * m;
+        if (pinos.every(function (p) { return comToca(p.cx[p.a].c, o.cx[l].c, o.x - p.x, o.y - p.y) <= sF; })) { o.lo = (o.x - 0.5) * 360; o.la += (y0 - o.y) / m / 111320; o.m = r; poe(o, l, 18.5); return; }
+      }
+      o.x = x0; o.y = y0;
+    });
+    return (comPlanos[k] = L);
+  }
+
+  // --- mapa ---
+  var comNoMapa = '', COM_OP = ['case', ['any', ['boolean', ['feature-state', 'aberto'], false], ['boolean', ['feature-state', 'fora'], false]], 0, 1];   // o lugar aberto some daqui: quem aparece é o raio grande, com o nome no cartão
+  function comFeicao(o, k) {
+    var c = o.cx[o.a];
+    return { type: 'Feature', geometry: { type: 'Point', coordinates: [o.lo, o.la] }, properties: { i: o.i, z: o.z, s: COM_TAM[o.f],
+      m: comImagem('pino', k), p: comImagem('ponto', k), n: (o.a ? o.l1 : o.l0).t, a: ['top', 'top-left', 'top-right'][o.a], j: ['center', 'left', 'right'][o.a], o: [c.of[0] / COM_PX, c.of[1] / COM_PX] } };
+  }
+  function comGeo(k) { return { type: 'FeatureCollection', features: comPlano(k).map(function (o) { return comFeicao(o, k); }) }; }
+  var comCamadas = [];                                   // só as camadas com nome (a do ponto é 'com-ponto')
+  function comPoeCamadas() {
+    if (comPronto) return;
+    comPronto = true;
+    map.addSource('comercios', { type: 'geojson', data: VAZIO, maxzoom: 19, promoteId: 'i' });
+    map.on('move', function () { comEncaixa(false); comBordas(false); });
+    map.on('moveend', function () { if (comAt) { comAt.indo = false; comEncaixa(true); } comBordas(true); });
+    // o MapLibre posiciona de cima pra baixo: pinos, pontos e só depois os nomes de rua.
+    // 'cooperative': ponto encosta em ponto, mas some embaixo de pino ou nome
+    map.addLayer({ id: 'com-ponto', type: 'symbol', source: 'comercios', layout: { 'icon-image': ['get', 'p'], 'icon-overlap': 'cooperative', 'icon-padding': 0,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.8, 14, 1] }, paint: { 'icon-opacity': COM_OP } });
+    var camada = function (id, z0, z1) {
+      var c = { id: id, type: 'symbol', source: 'comercios', layout: {
+        'icon-image': ['get', 'm'], 'icon-size': ['get', 's'], 'icon-anchor': 'top-left', 'icon-offset': [-13.5 * 0.85, -57 * 0.85], 'icon-padding': 0,
+        'text-field': ['get', 'n'], 'text-font': ['osr'], 'text-size': COM_PX, 'text-max-width': 90, 'text-line-height': 1.2, 'text-padding': 0,
+        'text-anchor': ['get', 'a'], 'text-justify': ['get', 'j'], 'text-offset': ['array', 'number', 2, ['get', 'o']] },
+        paint: { 'text-halo-width': 2, 'icon-opacity': COM_OP, 'text-opacity': COM_OP } };
+      if (z0) { c.minzoom = z0; c.filter = ['<=', ['get', 'z'], z0]; } else c.filter = ['<=', ['get', 'z'], COM_NIVEIS[0]];
+      if (z1) c.maxzoom = z1;
+      map.addLayer(c); comCamadas.push(id);
+    };
+    COM_NIVEIS.forEach(function (z, n) { camada('com-p' + n, n ? z : 0, COM_NIVEIS[n + 1] || 0); });
+  }
+  // lugar que o toque pegou: primeiro quem está embaixo do dedo, senão o mais perto até 22 px. null = nenhum
+  function comAchar(pt) {
+    var f = [], b = [1e9, null], pl = {}, R = 22;
+    try { f = map.queryRenderedFeatures([[pt.x - R, pt.y - R], [pt.x + R, pt.y + R]], { layers: comCamadas.concat('com-ponto') }); } catch (err) {}
+    if (!f.length) return null;
+    comPlano(comSel).forEach(function (o) { pl[o.i] = o; });
+    f.forEach(function (t) {
+      var o = pl[t.properties.i]; if (!o) return;
+      var a = map.project([o.lo, o.la]), dx = pt.x - a.x, dy = pt.y - a.y, d = Math.hypot(dx, dy);
+      if (t.layer.id !== 'com-ponto') o.cx[o.a].c.forEach(function (c) { d = Math.min(d, Math.hypot(Math.max(c[0] - dx, 0, dx - c[2]), Math.max(c[1] - dy, 0, dy - c[3]))); });
+      if (comFora[o.i]) return;                          // escondido na borda não recebe toque
+      if (d < b[0]) b = [d, { i: o.i, ponto: t.layer.id === 'com-ponto' }];
+    });
+    return b[0] <= R ? b[1] : null;
+  }
+  // Pino só aparece inteiro, com o nome: o que ficaria cortado pelos botões ou pelo painel some, e volta quando o mapa mexe.
+  // Nenhum lugar do tipo na parte livre: avisa e oferece o mais perto.
+  var comFora = {}, comObst = [], comObstArea = null, comBordaEm = 0;
+  function comPinoAgora() { var z = map.getZoom(), n = COM_NIVEIS[0]; COM_NIVEIS.forEach(function (v) { if (v <= z) n = v; }); return n; }
+  function comBordas(medir) {
+    var k = comSel && E.tela === 'inicio' ? comSel : '', agora = performance.now();
+    if (!medir && (!k || agora - comBordaEm < 90)) return;
+    comBordaEm = agora;
+    if (!k) { var vz = $('comVazio'); if (vz) vz.hidden = true; return; }
+    if (medir || !comObstArea) {
+      var bar = $('comBar').getBoundingClientRect(), r = [{ left: bar.left, right: bar.right, top: -99, bottom: bar.bottom - 8 }];
+      ['painelInicio', 'btnTema', 'btnCentro', 'livreBar'].forEach(function (id) { var b = $(id).getBoundingClientRect(); if (b.width) r.push(b); });
+      comObst = r; comObstArea = comArea();
+    }
+    var a = comObstArea, nv = comPinoAgora(), tem = false;
+    comPlano(k).forEach(function (o) {
+      var q = map.project([o.lo, o.la]), pino = o.z <= nv;
+      var fora = pino && q.x > -120 && q.x < innerWidth + 120 && q.y > -120 && q.y < innerHeight + 120 && comObst.some(function (b) {
+        return o.cx[o.a].c.some(function (c) { return q.x + c[0] + 3 < b.right && q.x + c[2] - 3 > b.left && q.y + c[1] + 3 < b.bottom && q.y + c[3] - 3 > b.top; }); });
+      if (fora !== !!comFora[o.i]) { comFora[o.i] = fora; map.setFeatureState({ source: 'comercios', id: o.i }, { fora: fora }); }
+      if (!fora && q.x > (innerWidth < 760 ? a.x0 : 12) && q.x < a.x1 && q.y > a.y0 && q.y < a.piso && !(innerWidth >= 760 && comObst.some(function (b) { return q.x > b.left && q.x < b.right && q.y > b.top && q.y < b.bottom; }))) tem = true;
+    });
+    var v = $('comVazio'); if (medir || tem) v.hidden = tem || !!comAt;
+    if (!v.hidden) v.firstChild.textContent = COM[k].vz;
+  }
+  function comMaisPerto() {
+    var c = map.getCenter(), nv = comPinoAgora(), b = [1e12, null];
+    comPlano(comSel).forEach(function (o) { var d = metros([c.lat, c.lng], [o.la, o.lo]); if (d < b[0]) b = [d, o]; });
+    var o = b[1]; if (!o) return;
+    $('comVazio').hidden = true; comZ = 0; gps.primeira = false; gps.seguindo = false;
+    map.stop(); map.once('moveend', function () { var m = map.getCenter(); if (comSel === COM_L[o.i][3] && E.tela === 'inicio' && !E.pegando && metros([m.lat, m.lng], [o.la, o.lo]) < 30) comAbrir(o.i, o.z > nv); });
+    map.easeTo({ center: [o.lo, o.la], duration: reduz ? 0 : 700 });
+  }
+  // põe no mapa o que tem de estar lá agora (tipo aberto + tela inicial + aparência). Chamar à vontade: só mexe se mudou
+  function comPintar() {
+    if (!pronto || (!comPronto && !comSel)) return;
+    try {
+      comPoeCamadas();
+      var es = comEstilo(), k = comSel && E.tela === 'inicio' ? comSel : '', agora = k + '|' + es;
+      document.body.classList.toggle('temLugares', !!k);
+      if (agora === comNoMapa) return;
+      if (es !== comNoMapa.split('|')[1]) comCamadas.forEach(function (c) {
+        map.setPaintProperty(c, 'text-color', es === 'dia' ? '#16203A' : '#F3F6FB');
+        map.setPaintProperty(c, 'text-halo-color', es === 'dia' ? '#FFFFFF' : es === 'eco' ? '#000000' : COM_TINTA);
+      });
+      comNoMapa = agora;
+      if (es !== 'neon' && es !== 'doom') map.setPaintProperty('nomes', 'text-opacity', k ? 0.7 : 1);   // nome de rua recua enquanto os lugares estão na tela
+      map.removeFeatureState({ source: 'comercios' }); comFora = {};
+      fonte('comercios', k ? comGeo(k) : VAZIO);
+      if (comAt) map.setFeatureState({ source: 'comercios', id: comAt.i }, { aberto: true });
+      comBordas(true);
+    } catch (err) {}
+  }
+  function comCores() { comPintar(); }
+  function comMostrar() {
+    [].forEach.call($('comBar').children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-com') === comSel)); });
+    comFechar(); setTimeout(comPintar, 20);              // o botão acende primeiro; a conta da 1ª vez pesa em Android fraco
+  }
+  var comVolta = null;                                   // de onde saiu o Ir: fechar a rota volta pro mesmo ponto do mapa
+  function comTela() { if (E.tela === 'nav') comVolta = null; comFechar(); comPintar(); }
+
+  // ---------- lugar aberto: raio grande com contorno + cartãozinho ----------
+  function comFechar() {
+    if (!comAt) return;
+    var a = comAt, foco = a.cartao.getElement().contains(document.activeElement); comAt = null;
+    a.pino.remove(); a.cartao.remove(); setTimeout(function () { comBordas(true); }, 0);
+    try { map.setFeatureState({ source: 'comercios', id: a.i }, { aberto: false }); } catch (err) {}
+    if (foco) { var b = $('comBar').querySelector('[aria-pressed="true"]'); if (b) b.focus({ preventScroll: true }); }
+  }
+  // parte do mapa que está livre: embaixo dos botões, em cima do painel e dos dois botões redondos
+  function comArea() {
+    var W = map.getContainer().clientWidth, H = map.getContainer().clientHeight, bar = $('comBar'), cs = getComputedStyle(bar), pn = $('painelInicio').getBoundingClientRect();
+    var a = { x0: parseFloat(cs.paddingLeft) || 12, x1: W - (parseFloat(cs.paddingRight) || 12), y0: Math.max(bar.getBoundingClientRect().bottom, $('livreBar').getBoundingClientRect().bottom), y1: H - 12, piso: H - 12, bt: W };
+    if (W < 760) { a.piso = pn.top - 8; a.y1 = $('btnCentro').getBoundingClientRect().top - 8; a.bt = $('btnTema').getBoundingClientRect().left - 8; } else a.x0 = pn.right + 12;
+    return a;
+  }
+  // onde o cartão cabe, medido a partir do pé do raio: em cima; senão embaixo; tela baixinha (deitada): do lado
+  function comLugar(q) {
+    var o = comAt, a = o.area, cx = Math.max(a.x0 + o.w / 2, Math.min(a.x1 - o.w / 2, q.x + 13)) - q.x;
+    var cima = q.y - 69 - o.h >= a.y0 - 1, baixo = q.y + 20 + o.h <= a.y1 + 1;
+    if (cima && !(o.baixo && baixo)) { o.baixo = false; return [cx, -69]; }
+    if (baixo) { o.baixo = true; return [cx, 20 + o.h]; }
+    var y = Math.max(a.y0 + o.h, Math.min(a.piso, q.y - 26 + o.h / 2));
+    return [q.x + 54 + o.w <= (y > a.y1 ? a.bt : a.x1) ? 54 + o.w / 2 : -29 - o.w / 2, y - q.y];
+  }
+  // o mapa mexeu: o cartão se ajeita; se o lugar saiu da parte livre, fecha
+  function comEncaixa(medir) {
+    var o = comAt; if (!o || o.indo) return;
+    if (medir) o.area = comArea();
+    var q = map.project(ll(o.p)), a = o.area;
+    if (q.x < a.x0 - 6 || q.x > a.x1 + 6 || q.y < a.y0 + 16 || q.y > a.piso) { comFechar(); return; }
+    o.cartao.setOffset(comLugar(q));
+  }
+  function comAbrir(i, ponto) {
+    if (comAt && comAt.i === i) return;                          // já está aberto: fica
+    comFechar();
+    var x = COM_L[i], nm = comCaixa(x[0]), pl = comPlano(x[3]).filter(function (o) { return o.i === i; })[0], p = [pl.la, pl.lo], sub = x[4] || COM[x[3]].um, pn = document.createElement('div'), el = document.createElement('div');
+    pn.className = 'comPino' + (ponto ? ' doPonto' : ''); pn.style.setProperty('--c', COM[x[3]].c); pn.innerHTML = comRaio(x[3]);
+    pn.setAttribute('role', 'presentation'); pn.setAttribute('aria-label', nm);
+    el.className = 'comLug' + (nm.length > 42 ? ' longo' : ''); el.setAttribute('role', 'group'); el.setAttribute('aria-label', nm + ', ' + COM[x[3]].um);
+    el.innerHTML = '<div class="comCartao">' + comPlaca(x[3]) + '<div><b></b><small></small></div><button type="button" class="toque">Ir</button></div>';
+    el.style.setProperty('--c', COM[x[3]].c);
+    el.querySelector('b').textContent = nm; el.querySelector('small').textContent = sub.replace(/(\d)-(\d)/g, '$1-\u2060$2');   // o número da casa não quebra no hífen
+    var bt = el.querySelector('button'); bt.setAttribute('aria-label', 'Ir até ' + nm);
+    ['click', 'dblclick', 'touchstart', 'pointerdown', 'mousedown', 'contextmenu'].forEach(function (n) { el.addEventListener(n, function (ev) { ev.stopPropagation(); }); });
+    bt.addEventListener('click', function () { comFechar(); comVolta = { c: map.getCenter(), z: map.getZoom(), d: x[1] / 1e5 + ',' + x[2] / 1e5 }; escolher({ nome: nm, sub: sub, p: [x[1] / 1e5, x[2] / 1e5], tipo: 'lugar' }); });
+    comZ = 0; map.stop(); gps.seguindo = false;                            // senão o mapa volta pra mim e o cartão foge
+    comAt = { i: i, p: p, indo: true, area: comArea(),
+      pino: new maplibregl.Marker({ element: pn, anchor: 'top-left', offset: [-19.5, -61] }).setLngLat(ll(p)).addTo(map),
+      cartao: new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(ll(p)).addTo(map) };
+    var o = comAt, a = o.area; o.w = el.offsetWidth; o.h = el.offsetHeight;
+    try { map.setFeatureState({ source: 'comercios', id: i }, { aberto: true }); } catch (err) {}
+    // o mapa só anda o que faltar pra caber tudo (perto da borda); no resto fica parado
+    var q = map.project(ll(p)), alto = a.y1 - a.y0 >= o.h + 83 ? 69 + o.h : 61, chao = alto === 61 ? a.piso : a.y1;
+    var dx = Math.max(0, a.x0 + 21 - q.x) - Math.max(0, q.x + 48 - a.x1), dy = Math.max(0, a.y0 + alto - q.y) - Math.max(0, q.y + 14 - chao), anda = Math.abs(dx) + Math.abs(dy) > 1;
+    var off = comLugar({ x: q.x + dx, y: q.y + dy });
+    o.cartao.setOffset(off); el.style.setProperty('--ox', Math.round(o.w / 2 - off[0]) + 'px'); el.classList.toggle('baixo', !!o.baixo);
+    if (anda) map.panBy([-dx, -dy], { duration: reduz ? 0 : 220 }); else o.indo = false;
+    comDiz(nm + '. ' + sub);
+  }
+  // quem usa leitor de tela ouve o que abriu
+  function comDiz(t) { var d = $('comDiz'); if (d) d.textContent = t; }
+
+  // toque no mapa: acertou um lugar (ou o nome dele) = abre; perto (22 px) = o mais próximo. true = não vira destino
+  function comToque(pt) {
+    if (!comSel || !comPronto || E.tela !== 'inicio') return false;
+    if (E.pegando) { comFechar(); return false; }
+    var m = comAchar(pt);
+    if (m) { comAbrir(m.i, m.ponto); return true; }
+    if (comAt) { comFechar(); return true; }                     // toque fora só fecha o cartão
+    return false;
+  }
+
+  if (COM_L.length) {
+    $('comBar').innerHTML = Object.keys(COM).map(function (k) { return '<button type="button" class="toque" data-com="' + k + '" aria-pressed="false" style="--c:' + COM[k].c + '">' + comPlaca(k) + COM[k].n + '</button>'; }).join('');
+    $('comBar').insertAdjacentHTML('afterend', '<p id="comDiz" class="soLeitor" aria-live="polite"></p><button type="button" id="comVazio" class="toque" hidden><span></span><b>Ver o mais perto</b></button>');
+    $('comVazio').addEventListener('click', comMaisPerto);
+    $('comBar').addEventListener('click', function (ev) {
+      var b = ev.target.closest('[data-com]'); if (!b) return;
+      var k = b.getAttribute('data-com'); comSel = comSel === k ? '' : k;
+      if (comSel) { recolherInicio(true, false); if (map.getZoom() > 14.5 || (map.isEasing() && !gps.soSegue && !gps.dedo)) { comZ = 13.6; map.easeTo({ zoom: comZ, duration: reduz ? 0 : 500 }); } } else comZ = 0;
+      comMostrar(); comDiz(COM[k].n + (comSel ? ' no mapa' : ' fora do mapa'));
+      // botão cortado na borda: traz inteiro, deixando o vizinho aparecer
+      var c = $('comBar'), e = b.offsetLeft - 56, d = b.offsetLeft + b.offsetWidth + 56 - c.clientWidth, x = c.scrollLeft > e ? e : c.scrollLeft < d ? d : -1;
+      if (x !== -1) try { c.scrollTo({ left: Math.max(0, x), behavior: reduz ? 'auto' : 'smooth' }); } catch (err) { c.scrollLeft = x; }
+    });
+    // setinha na ponta direita enquanto houver mais botões
+    var comRola = function () { var c = $('comBar'), m = c.scrollWidth - c.clientWidth; c.classList.toggle('temDir', c.scrollLeft < m - 6); };
+    $('comBar').addEventListener('scroll', comRola, { passive: true });
+    window.addEventListener('resize', function () { comRola(); comBordas(true); }); comRola();
+    try { document.fonts.ready.then(comRola); } catch (err) {}
+    // painel abriu ou fechou com um lugar aberto: mede de novo
+    $('painelInicio').addEventListener('transitionend', function () { comEncaixa(true); comBordas(true); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && comAt && !document.querySelector('.modal.on, #viagens.on')) comFechar(); });
+    try { new MutationObserver(comPintar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-neon', 'data-doom', 'data-eco', 'data-tema'] }); } catch (err) {}
+  } else $('comBar').hidden = true;
+
   // ---------- troca de tela ----------
   function tela(nome) {
     E.tela = nome;
-    document.body.setAttribute('data-tela', nome);
+    document.body.setAttribute('data-tela', nome); comTela();
     document.body.classList.toggle('semRota', nome === 'nav' && !!livre && !nav);
-    $('livreBar').hidden = !livre || nome === 'nav';              // v63: a barrinha pequena só aparece se você sair pra buscar um destino
+    $('livreBar').hidden = !livre || nome === 'nav'; document.body.classList.toggle('comLivre', !$('livreBar').hidden);              // v63: a barrinha pequena só aparece se você sair pra buscar um destino
     if (nome !== 'rota') { pararPulso(); document.body.classList.remove('mapaLivre'); var bm = document.getElementById('barraMapa'); if (bm) bm.hidden = true; }
   }
 
@@ -2124,6 +2594,10 @@ body.buscando #simBarra{display:none}
   window.__voltVoltar = function () {
     if (document.querySelector('.modal.on, #viagens.on')) { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return 1; }
     if (document.body.classList.contains('buscando')) { fecharBusca(); return 1; }
+    if (E.pegando) { pararPegar(); return 1; }
+    if (comAt) { comFechar(); return 1; }
+    if (E.tela === 'rota' && document.body.classList.contains('mapaLivre')) { mapaLivre(false); return 1; }
+    if (E.tela === 'rota') { voltarInicio(); return 1; }          // antes o voltar do Android jogava o app pro fundo
     return 0;
   };
   busca.addEventListener('input', renderBusca);
@@ -2191,6 +2665,7 @@ body.buscando #simBarra{display:none}
   recolherInicio(guarda('pub-painel-mini') === '1', false);
   $('btnCentro').addEventListener('click', function () {
     if (!temPartida) { if (!pedirGps()) toast(gps.estado === 'fora' ? 'Você está fora da área do mapa' : 'Ainda não sei onde você está', 'aviso'); return; }
+    comZ = 15; gps.reto = true;
     map.easeTo({ center: ll(PARTIDA.p), zoom: 15, pitch: 0, bearing: 0, duration: reduz ? 0 : 700 });
     gps.seguindo = true;
   });
@@ -2612,6 +3087,10 @@ body.buscando #simBarra{display:none}
   // toque no mapa: escolhe destino (início) ou troca de caminho (rota).
   // No início o toque espera 300 ms: se vier outro nesse tempo é duplo toque (zoom), e nenhum dos dois vira destino.
   var cliqueT = 0, cliqueQuando = 0;
+  // v70: comZ e gps.reto = zoom e posição reta que o app ainda está buscando; o sinal do GPS (1 por segundo) continua o movimento em vez de cortar. O dedo cancela
+  map.on('zoom', function (ev) { if (comZ && (ev.originalEvent || Math.abs(map.getZoom() - comZ) < 0.03)) comZ = 0; });
+  map.on('move', function (ev) { gps.dedo = !!ev.originalEvent; if (gps.dedo) gps.reto = false; });
+  map.on('moveend', function () { gps.soSegue = gps.dedo = false; if (Math.abs(map.getBearing()) < 0.1 && map.getPitch() < 0.1) gps.reto = false; });
   map.on('click', function (ev) {
     if (E.pegando || E.tela === 'inicio') {
       if (Date.now() - segurouEm < 1500) return;                 // v18: o "clique" que sobra depois de segurar o dedo não vira destino
@@ -2620,6 +3099,7 @@ body.buscando #simBarra{display:none}
       clearTimeout(cliqueT); cliqueT = 0;
       if (duplo) return;
       if (!E.pegando && document.body.classList.contains('buscando')) { fecharBusca(); return; }
+      if (comToque(ev.point)) return;                            // v70
       var lo = ev.lngLat.lng, la = ev.lngLat.lat;
       cliqueT = setTimeout(function () {
         cliqueT = 0;
@@ -3662,7 +4142,7 @@ body.buscando #simBarra{display:none}
     if (!livre) return;
     escuroFim();
     var L = livre; livre = null;
-    clearInterval(L.relogio); $('livreBar').hidden = true; cancelAnimationFrame(L.raf);
+    clearInterval(L.relogio); $('livreBar').hidden = true; document.body.classList.remove('comLivre'); comBordas(true); cancelAnimationFrame(L.raf);
     document.body.classList.remove('semRota'); $('btnRecentrar').hidden = true; armarSair(false); limparMarcas(); fecharAlerta();
     seloGps(false); pintarVel(null); $('velo').hidden = true; abrirPop(false); U = {}; camadasNav(false); euNoLugar();
     recolherInicio(guarda('pub-painel-mini') === '1', false);     // v63: o painel volta como estava antes da corrida
@@ -3785,6 +4265,7 @@ body.buscando #simBarra{display:none}
   }
 
   function voltarInicio() {
+    var volta = comVolta && comSel && E.tela === 'rota' && E.destino && E.destino.p && E.destino.p.join(',') === comVolta.d ? comVolta : null; comVolta = null;
     cancelarCalc();
     limparNav();
     E.destino = null; E.rotas = []; E.i = 0;
@@ -3797,7 +4278,8 @@ body.buscando #simBarra{display:none}
     renderFavs();
     tela('inicio');
     var aqui = !temSim && temPartida;
-    map.easeTo({ center: ll(aqui ? PARTIDA.p : N.CENTRO), zoom: aqui ? 15 : 13, pitch: 0, bearing: 0, duration: reduz ? 0 : 800 });
+    if (volta) { gps.seguindo = false; map.easeTo({ center: volta.c, zoom: volta.z, pitch: 0, bearing: 0, duration: reduz ? 0 : 800 }); }
+    else { comZ = aqui ? 15 : 0; gps.reto = aqui; map.easeTo({ center: ll(aqui ? PARTIDA.p : N.CENTRO), zoom: aqui ? 15 : 13, pitch: 0, bearing: 0, duration: reduz ? 0 : 800 }); }
   }
 
   // ---------- GPS na tela de início ----------
@@ -3855,7 +4337,7 @@ body.buscando #simBarra{display:none}
     pintarGps();
     // v7c: sem resposta em 12 s (comum no iPhone com a localização do sistema desligada): vira 'falha' com a explicação
     clearTimeout(gps.limite);
-    gps.limite = setTimeout(function () { if (gps.estado === 'procurando') { gps.semResposta = true; gps.estado = 'falha'; pintarGps(); if (E.tela === 'inicio') ajudaGps(); } }, 12000);
+    gps.limite = setTimeout(function () { if (gps.estado === 'procurando') { gps.semResposta = true; gps.estado = 'falha'; pintarGps(); if (E.tela === 'inicio' && !comSel) ajudaGps(); } }, 12000);
     var w = N.localizar(aoLocalizar, aoErroGps);
     if (gps.estado !== 'negado') gps.watch = w; else { try { w.parar(); } catch (err) {} }
   }
@@ -3878,18 +4360,18 @@ body.buscando #simBarra{display:none}
     if (antes !== 'ok') pintarGps();
     gps.ultimo = Date.now();
     if (gps.primeira) {
-      gps.primeira = false; gps.seguindo = true;
-      if (E.tela === 'inicio') { try { map.easeTo({ center: ll(g.p), zoom: 15, duration: reduz ? 0 : 800 }); } catch (err) {} }
+      gps.primeira = false; gps.seguindo = !comAt;
+      if (E.tela === 'inicio' && !comAt) { comZ = comSel ? 13.6 : 15; try { map.easeTo({ center: ll(g.p), zoom: comZ, duration: reduz ? 0 : 800 }); } catch (err) {} }
     } else if (gps.seguindo && E.tela === 'inicio' && !document.body.classList.contains('buscando')) {
       // v50 (Bruno 16/12: "andei com o app aberto sem rota e ele ficou onde eu estava"): o mapa segue você na tela inicial,
       // até você arrastar o mapa com o dedo; o botão de localização volta a seguir.
-      try { map.easeTo({ center: ll(g.p), duration: reduz ? 0 : 600 }); } catch (err) {}
+      try { var seg = { center: ll(g.p), duration: reduz ? 0 : comZ ? 500 : 600 }; if (comZ) seg.zoom = comZ; if (gps.reto) seg.pitch = seg.bearing = 0; map.easeTo(seg); gps.soSegue = !comZ; } catch (err) {}
     }
   }
   function aoErroGps(c) {
     if (nav || gps.estado === 'demo' || gps.estado === 'sim') return;
     clearTimeout(gps.limite);
-    if (c === 'negado') { pararLocalizar(); gps.estado = 'negado'; temPartida = false; if (E.tela === 'inicio') ajudaGps(); }
+    if (c === 'negado') { pararLocalizar(); gps.estado = 'negado'; temPartida = false; if (E.tela === 'inicio' && !comSel) ajudaGps(); }
     else if (gps.estado === 'ok') return;                        // já tinha posição: um tropeço do sinal não derruba a tela
     else gps.estado = 'falha';
     pintarGps();
@@ -4553,7 +5035,7 @@ body.buscando #simBarra{display:none}
   function notaEstimativa(rs) {
     var pg = B.porGarupa(), g = !!E.garupa, nv = g ? pg.nivelGarupa : pg.nivelSolo;
     return 'Medição: ' + (nv.n ? nv.nome + ', ' + nv.n + '/' + nv.total + ' cargas.' : B.base().fonte === 'inicial' ? 'ainda é a estimativa inicial, registre a bateria pra medir.' : 'Aprendendo, suas cargas ainda são curtas pra medir bem.') +
-      (rs.mais ? ' As barrinhas mostram mais que isso. Se você carregou, toque em Registrar.' : rs.fonte === 'km' ? ' Rodou mais que isso? Toque em Registrar e ponha o ODO.' : ' Aqui valeu o painel: marque com a scooter ligada e parada por 1 minuto, porque andando as barrinhas caem.');
+      (!rs ? '' : rs.mais ? ' As barrinhas mostram mais que isso. Se você carregou, toque em Registrar.' : rs.fonte === 'km' ? ' Rodou mais que isso? Toque em Registrar e ponha o ODO.' : ' Aqui valeu o painel: marque com a scooter ligada e parada por 1 minuto, porque andando as barrinhas caem.');
   }
   // v69 (Bruno 25/12): a conta aberta, em km: média − o que já gastou = sobra; sobra − trajeto = o que fica no fim. Os números da tela sempre fecham.
   function contaBat(rs, pv) {
@@ -4567,7 +5049,7 @@ body.buscando #simBarra{display:none}
   }
   function renderBat() {
     var r = rotaAtual(), cx = $('bat'); if (!cx) return;
-    cx.hidden = !r; if (!r) return;
+    cx.hidden = !r; if (!r) { $('batAlerta').hidden = true; return; }
     var pn = B.painel(), l = B.leitura(), conf = leituraFresca(l, 30), k = l ? B.barrasDePct(l.pct, pn.n) : 0;
     $('batTit').textContent = !l ? (pn.usaPct ? 'Quanto de bateria agora?' : 'Quantas barrinhas agora?')
       : conf ? 'Bateria agora' : pn.usaPct ? 'Ainda com ' + r5(l.pct) + '%?' : 'Ainda com ' + k + (k === 1 ? ' barrinha?' : ' barrinhas?');
@@ -4584,6 +5066,7 @@ body.buscando #simBarra{display:none}
       $('batConta').innerHTML = htmlConta(c); $('batNota').textContent = notaEstimativa(rs);
     }
     $('batPrev').className = st; $('batPrevTx').textContent = tx;
+    $('batAlerta').hidden = st !== 'vermelho'; $('batAlertaTx').textContent = st === 'vermelho' ? tx : '';
     $('batNota').hidden = $('batConta').hidden = !l;
     var nsub = (r.perigos || []).filter(function (x) { return x.tipo === 'subida'; }).length;
     $('legSubidas').hidden = !nsub;
@@ -5134,7 +5617,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v69';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v70';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -5198,7 +5681,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=69"></script>
+<script src="conta.js?v=70"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5431,7 +5914,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=69">
-<script src="neon.js?v=69"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=70">
+<script src="neon.js?v=70"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>

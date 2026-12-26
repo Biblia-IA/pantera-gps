@@ -78,7 +78,7 @@
   const estou = p => { if (p) cidAtual = G.cidadeDe(p); return G.nomesCidade[cidAtual]; };
 
   // ---------- busca: lugares públicos + ruas (01/12: mais lugares, tolera erro de digitação, aceita coordenada e link do Maps) ----------
-  const LUG = (M.lugares || []).map(([n, la, lo, rua]) => ({ nome: n, sub: rua || 'Bauru', p: [la / 1e5, lo / 1e5], k: sem(n), tipo: 'lugar', cid: 0 }));
+  const LUG = (M.lugares || []).filter(x => !/^C&C Casa/.test(x[0])).map(([n, la, lo, rua]) => ({ nome: n, sub: rua || 'Bauru', p: [la / 1e5, lo / 1e5], k: sem(n), tipo: 'lugar', cid: 0 }));
   // lugares.js (opcional): todo lugar com nome do OpenStreetMap em Bauru (prédios, lojas, praças, bairros...)
   for (const [n, la, lo, t, end] of (self.LUGARES_EXTRA || [])) {
     const p = [la / 1e5, lo / 1e5], k = sem(n);
@@ -165,7 +165,7 @@
         const c = f.geometry && f.geometry.coordinates, pr = f.properties || {}; if (!c) continue;
         const p = [c[1], c[0]]; if (p[0] < la0 || p[0] > la1 || p[1] < lo0 || p[1] > lo1) continue;
         if (REFERENCIAS.some(r => Rotas.metros(r.p, p) < 150 && r.al.includes(sem(pr.name || '')))) continue;   // v15: o ponto curado já aparece (sem "Assaí" repetido)
-        const rua = [pr.street, pr.housenumber].filter(Boolean).join(', '), nome = pr.name || rua; if (!nome) continue;
+        const rua = [pr.street, pr.housenumber].filter(Boolean).join(', '), nome = pr.name || rua; if (!nome) continue; if (/^C&C Casa/.test(nome)) continue;   // v70: fechou, no prédio agora é a Leroy
         const sub = [pr.name ? rua : '', pr.district || pr.suburb || '', pr.city || ''].filter(Boolean).join(' · ') || 'Bauru', ch = sem(nome) + '|' + p[0].toFixed(3) + p[1].toFixed(3);
         // rua/num/bairro crus (v6): a tela monta "R. Tal, 123 · Bairro · 2,4 km"
         if (vistos.has(ch)) continue; vistos.add(ch); out.push({ nome, sub, p, tipo: 'online', rua: pr.street || '', num: pr.housenumber || '', bairro: pr.district || pr.suburb || pr.locality || '' });
