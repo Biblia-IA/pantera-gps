@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v70">
+<meta name="versao" content="novo-v71">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -320,6 +320,12 @@ html.pwa #mapa,html.pwa .tela{bottom:auto;height:100lvh}
 .ola .selo:has(img){background:none;box-shadow:0 0 22px var(--neon-sombra);overflow:hidden}
 .ola .selo img{width:46px;height:46px;border-radius:16px;display:block}
 #painelInicio.mini #iniAlca .seta{top:12px}
+/* v71 (Bruno 25/12): barra recolhida com o raio e o "Bora rodar?" maiores e no meio da altura TODA da barra (a área da barrinha do iPhone entra na conta; antes sobrava vazio embaixo). A altura total é a mesma */
+#painelInicio.mini{padding-bottom:0}
+#painelInicio.mini #iniAlca{height:calc(58px + var(--sb))}
+#painelInicio.mini #iniAlca .rot{margin-top:4px;font-size:20px;gap:11px}
+#painelInicio.mini #iniAlca .rot img.logoMini{width:30px;height:30px;border-radius:9px}
+#painelInicio.mini #iniAlca .seta{top:50%;margin-top:-14px}
 #tranquilo{display:flex;align-items:center;gap:10px;margin:12px 0 0;padding:11px 14px;border-radius:18px;background:var(--neon-suave);color:var(--neon-txt);font-weight:700;font-size:13.5px}
 .primario{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:60px;margin-top:14px;border-radius:30px;background:var(--neon);color:var(--neon-tinta);font:700 19px 'Space Grotesk',sans-serif;letter-spacing:-.01em;box-shadow:0 10px 34px var(--neon-sombra),inset 0 -3px 0 rgba(0,0,0,.14),var(--neon-aro);position:relative;overflow:hidden}
 .primario .svg{fill:currentColor;stroke:none}
@@ -582,24 +588,25 @@ html[data-eco] .cRa .cA3{stroke:#000;stroke-width:8}
 html[data-eco] .cRa .cPe{fill:var(--c)}
 
 /* botões */
-#comBar{position:absolute;top:calc(var(--st) + 130px);left:0;right:0;display:flex;gap:8px;padding:4px calc(var(--sr) + 12px) 8px calc(var(--sl) + 12px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+/* v71 (Bruno 25/12): botões menores e com o mesmo vidro da barra de busca; sem sombra pra fora (a caixa que rola cortava ela numa faixa reta). O toque continua com 44px de altura */
+#comBar{position:absolute;top:calc(var(--st) + 129px);left:0;right:0;display:flex;gap:6px;padding:5px calc(var(--sr) + 12px) 5px calc(var(--sl) + 12px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #comBar::-webkit-scrollbar{display:none}
-#comBar button{flex:none;display:flex;align-items:center;gap:7px;height:44px;padding:0 15px 0 8px;border-radius:22px;background:var(--vidro-solido);border:1px solid var(--linha2);color:var(--txt);font-weight:800;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.22)}
-#comBar .cPl{width:37px;height:30px}
+#comBar button{position:relative;flex:none;display:flex;align-items:center;gap:5px;height:34px;padding:0 11px 0 6px;border-radius:17px;background:var(--vidro-solido);border:1px solid var(--linha2);color:var(--txt);font-weight:700;font-size:13px}
+#comBar button::before{content:"";position:absolute;inset:-6px -3px}
+#comBar .cPl{width:27px;height:22px}
 #comBar button[aria-pressed="true"]{background:var(--c);border-color:var(--c);color:var(--comTinta)}
 #comBar button[aria-pressed="true"] .cCorpo,html[data-eco] #comBar button[aria-pressed="true"] .cCorpo{fill:var(--comTinta);stroke:none}
 #comBar button[aria-pressed="true"] .cIc{color:var(--c)}
 :root[data-tema="dia"]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="true"]{border-color:var(--comTinta)}
 /* iPhone: vidro de verdade, com tinta bastante pro texto ler em cima de qualquer rua */
-html[data-liquid-glass]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="false"]{background:linear-gradient(180deg,rgba(255,255,255,.10),transparent 50%),rgba(14,18,27,.62);-webkit-backdrop-filter:blur(8px) saturate(170%);backdrop-filter:blur(8px) saturate(170%);box-shadow:0 4px 14px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.22)}
-html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="false"]{background:linear-gradient(180deg,rgba(255,255,255,.25),transparent 50%),rgba(255,255,255,.2);border-color:rgba(13,24,45,.2);box-shadow:0 4px 14px rgba(20,30,50,.16),inset 0 1px 0 #fff}
-/* tem mais botões pra direita: a ponta esmaece com uma setinha (não recebe toque) */
-#comBar::after{content:"";position:sticky;right:calc(var(--sr) * -1 - 12px);z-index:2;flex:none;width:52px;height:46px;margin:-1px 0 -1px -60px;pointer-events:none;opacity:0;transition:opacity .16s;background:var(--comSeta) 28px 50%/17px 17px no-repeat,linear-gradient(90deg,transparent,var(--fundo) 62%)}
-:root[data-neon]:not([data-doom]) #comBar::after{background:var(--comSeta) 28px 50%/17px 17px no-repeat,radial-gradient(circle at 36px 50%,var(--fundo) 15px,transparent 22px)}
+html[data-liquid-glass]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="false"]{background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 30%),rgba(14,18,27,.5);border-color:rgba(255,255,255,.2);-webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.04);backdrop-filter:blur(16px) saturate(190%) brightness(1.04);box-shadow:inset 0 1px 1px rgba(255,255,255,.18)}
+html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) #comBar button[aria-pressed="false"]{background:linear-gradient(180deg,rgba(255,255,255,.1),transparent 30%),rgba(255,255,255,.05);border-color:rgba(255,255,255,.75);-webkit-backdrop-filter:blur(3.5px) saturate(150%) brightness(1.04);backdrop-filter:blur(3.5px) saturate(150%) brightness(1.04);box-shadow:inset 0 1px 1px rgba(255,255,255,.18)}
+/* tem mais botões pra direita: só uma setinha redonda na ponta, sem faixa por trás (não recebe toque) */
+#comBar::after{content:"";position:sticky;right:calc(var(--sr) * -1 - 6px);z-index:2;flex:none;width:26px;height:26px;margin:3px 0 3px -32px;border-radius:50%;pointer-events:none;opacity:0;transition:opacity .16s;background:var(--comSeta) 50% 50%/14px 14px no-repeat,var(--vidro-solido);border:1px solid var(--linha2)}
 #comBar.temDir::after{opacity:1}
 :root{--comSeta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F3F6FB' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
 :root[data-tema="dia"]:not([data-eco]):not([data-neon]){--comSeta:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B1220' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
-#comVazio{position:absolute;top:calc(var(--st) + 190px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px;text-align:left;border-radius:22px;background:var(--vidro-solido);border:1px solid var(--linha2);color:var(--txt);font-weight:700;font-size:14px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+#comVazio{position:absolute;top:calc(var(--st) + 180px);left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px;text-align:left;border-radius:22px;background:var(--vidro-solido);border:1px solid var(--linha2);color:var(--txt);font-weight:700;font-size:14px;line-height:1.25;box-shadow:0 6px 18px rgba(0,0,0,.28)}
 #comVazio[hidden]{display:none}
 #comVazio b{color:var(--neon-txt);font-weight:800}
 body.buscando #telaInicio #comVazio,body.buscando #telaInicio #comBar,body.buscando[data-tela="inicio"] #livreBar{opacity:0;visibility:hidden}
@@ -1037,8 +1044,8 @@ html body #viagensCx.lg.lg-grande{   /* v14: "Minhas viagens" vira vidro também
 /* v70: com lugares na tela, os dois botões redondos ficam opacos (o nome do lugar aparecia por trás do sol e da mira). Sem lugares, seguem transparentes */
 html[data-liquid-glass]:not([data-eco]):not([data-neon]) body.temLugares #btnTema.lg, html[data-liquid-glass]:not([data-eco]):not([data-neon]) body.temLugares #btnCentro.lg{ background:rgba(14,18,27,.97); }
 html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) body.temLugares #btnTema.lg, html[data-liquid-glass][data-tema="dia"]:not([data-eco]):not([data-neon]) body.temLugares #btnCentro.lg{ background:rgba(255,255,255,.97); }
-body.comLivre[data-tela="inicio"] #livreBar{top:calc(var(--st) + 188px)}
-body.comLivre #comVazio,body.comLivre[data-tela="inicio"] #toast{top:calc(var(--st) + 250px)}
+body.comLivre[data-tela="inicio"] #livreBar{top:calc(var(--st) + 178px)}
+body.comLivre #comVazio,body.comLivre[data-tela="inicio"] #toast{top:calc(var(--st) + 240px)}
 @media (min-width:760px){body.comLivre[data-tela="inicio"] #livreBar{left:24px;top:202px;transform:none}body.comLivre #comVazio,body.comLivre[data-tela="inicio"] #toast{top:264px}}
 body.temLugares .eu .ponto{ inset:16px; }   /* "onde estou" um pouco menor, pra não tapar o pé do pino */
 /* v70 (Bruno 25/12): modo claro no iPhone com vidro mais transparente: menos tinta branca e menos desfoque */
@@ -1718,18 +1725,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=70"></script>
-<script src="rotas.js?v=70"></script>
-<script src="areas.js?v=70"></script>
-<script src="lugares.js?v=70"></script>
-<script src="ciclovias.js?v=70"></script>
-<script src="pistas.js?v=70"></script>
-<script src="alagamentos.js?v=70"></script>
-<script src="perigos.js?v=70"></script>
-<script src="nucleo.js?v=70"></script>
+<script src="dados.js?v=71"></script>
+<script src="rotas.js?v=71"></script>
+<script src="areas.js?v=71"></script>
+<script src="lugares.js?v=71"></script>
+<script src="ciclovias.js?v=71"></script>
+<script src="pistas.js?v=71"></script>
+<script src="alagamentos.js?v=71"></script>
+<script src="perigos.js?v=71"></script>
+<script src="nucleo.js?v=71"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=70"></script>
+<script src="sync.js?v=71"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2396,7 +2403,7 @@ body.buscando #simBarra{display:none}
     comBordaEm = agora;
     if (!k) { var vz = $('comVazio'); if (vz) vz.hidden = true; return; }
     if (medir || !comObstArea) {
-      var bar = $('comBar').getBoundingClientRect(), r = [{ left: bar.left, right: bar.right, top: -99, bottom: bar.bottom - 8 }];
+      var bar = $('comBar').getBoundingClientRect(), r = [{ left: bar.left, right: bar.right, top: -99, bottom: bar.bottom - 5 }];
       ['painelInicio', 'btnTema', 'btnCentro', 'livreBar'].forEach(function (id) { var b = $(id).getBoundingClientRect(); if (b.width) r.push(b); });
       comObst = r; comObstArea = comArea();
     }
@@ -5617,7 +5624,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v70';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v71';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -5681,7 +5688,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=70"></script>
+<script src="conta.js?v=71"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5914,7 +5921,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=70">
-<script src="neon.js?v=70"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=71">
+<script src="neon.js?v=71"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
