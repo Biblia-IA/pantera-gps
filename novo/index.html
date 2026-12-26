@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src blob:; child-src blob:; connect-src 'self' data: blob: https://wdtphnyxayumsycwxbxc.supabase.co https://volt-busca.balestracorporation.workers.dev https://volt-chave.balestracorporation.workers.dev https://photon.komoot.io https://api.open-meteo.com https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src blob:; child-src blob:; connect-src 'self' data: blob: https://wdtphnyxayumsycwxbxc.supabase.co https://volt-busca.balestracorporation.workers.dev https://volt-chave.balestracorporation.workers.dev https://photon.komoot.io https://api.open-meteo.com https://volt-tempo.balestracorporation.workers.dev https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080B12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v71">
+<meta name="versao" content="novo-v72">
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -275,6 +275,83 @@ body.mapaLivre #folha,body.mapaLivre #rotaDP,body.mapaLivre #btnTemaRota{display
 :root[data-tema="dia"] [aria-checked="true"]>.chave{--ch-trilho:#B9F51E;--ch-borda:rgba(60,100,0,.6);--ch-bola:#FFFFFF;--ch-raio:#0C1400;box-shadow:inset 0 0 0 1.5px var(--ch-borda),0 0 8px rgba(120,180,0,.35)}
 /* v6: pop-up do tempo na navegação (12 horas); fica entre a faixa de cima e os botões de baixo */
 #tempoPop{position:fixed;z-index:25;left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);top:calc(var(--st) + 118px);max-width:420px;margin:0 auto;max-height:calc(100% - var(--st) - var(--sb) - 118px - 236px);display:flex;flex-direction:column;border-radius:24px;background:var(--vidro-solido);border:1px solid var(--linha2);box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px 8px 8px 16px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:50% 0;transition:opacity .16s ease,transform .18s ease,visibility 0s linear .18s}
+/* v72: "dá pra sair?": o cartão do tempo de sempre; tocou, cresce no lugar com a estrada do dia e os quadradinhos por hora */
+#tempoBox{margin:-4px 0 14px}
+body.tempoAberto #painelInicio .ola,body.tempoAberto #painelInicio #btnCentro,body.tempoAberto #painelInicio #btnTema{display:none}
+@media (max-width:759px) and (max-height:760px){body.tempoAberto #painelInicio .iniAcoes{display:none}body.tempoAberto #comBar{visibility:hidden}}
+.vt{--vtDia:#2A3650;--vtNoite:#141C2F;--vtAsf:#080B12;--vtGuia:#3A465E;--vtMoto:#F2F5FA;--vtBanco:#9AA6BC;--vtNuv:#5A6780;--vtNuv2:#3D4961;--vtTemp:#3A4660;--vtRisco:var(--ciano);--vtSol:var(--neon);--vtBorda:var(--neon);--vtAbrigo:#9AA6BC;--vtCiano:#3DE8FF;--vtMolha:color-mix(in srgb,var(--ciano) 13%,transparent);--vtCuid:var(--ambar);--av:#FF8A1F}
+:root[data-neon] .vt,:root[data-doom] .vt{--vtCiano:var(--ciano)}
+:root[data-neon] .vt{--vtDia:#4A2370;--vtNoite:#21103A;--vtAsf:#12081F;--vtGuia:#6B4A86}
+:root[data-doom] .vt{--vtDia:#24382E;--vtNoite:#101A15;--vtAsf:#080D0A;--vtGuia:#3C5446}
+:root[data-eco] .vt{--vtDia:#1B2230;--vtNoite:#0B0E15;--vtAsf:#000}
+:root[data-tema="dia"]:not([data-neon]):not([data-doom]):not([data-eco]) .vt{--vtDia:#CBD5E2;--vtNoite:#0D182D;--vtAsf:#0D182D;--vtGuia:#47536A;--vtMoto:#0D182D;--vtBanco:#47536A;--vtNuv:#47536A;--vtNuv2:#8793A9;--vtTemp:#0D182D;--vtRisco:#006F8A;--vtBorda:#345A00;--vtAbrigo:#47536A;--vtAvTx:#874C00}
+.vt .vtN{--vtMoto:#F2F5FA!important;--vtBanco:#9AA6BC!important;--vtNuv:#5A6780!important;--vtNuv2:#47536A!important;--vtRisco:var(--vtCiano)!important}
+#tempoBox.vt{padding:0;overflow:hidden;border-radius:20px;background:var(--sup);border:1px solid var(--linha);color:var(--txt);font-weight:600}
+.vt[data-av="vermelho"]{--av:#FF3B4E}
+#tempoBox[data-av="laranja"],#tempoBox[data-av="vermelho"]{border-color:var(--av)}
+.vt svg{display:block;flex:none}
+.vtTopo{display:flex;align-items:center;width:100%;min-height:54px;padding:4px 12px 4px 13px;text-align:left;-webkit-tap-highlight-color:transparent}
+.vtTopo:focus-visible{outline-offset:-3px;border-radius:20px}
+.vtTopo>.svg:first-child{width:32px;height:32px;color:var(--neon-txt)}
+.vt[data-e="antes"] .vtTopo>.svg:first-child,.vt[data-e="risco"] .vtTopo>.svg:first-child{color:var(--vtCuid)}
+.vt[data-e="chove"] .vtTopo>.svg:first-child{color:var(--ciano)}
+.vt[data-av="laranja"] .vtTopo>.svg:first-child,.vt[data-av="vermelho"] .vtTopo>.svg:first-child{color:var(--vtAvTx,var(--av))}
+.vtGrau{font:700 26px/1 'Space Grotesk',sans-serif;letter-spacing:-.03em;margin:0 11px 0 9px}
+.vtFrase{flex:1;min-width:0}
+.vtFrase strong{display:block;font:700 16px/1.25 'Space Grotesk',sans-serif;letter-spacing:-.01em}
+.vtFrase strong.longa{font-size:14.5px}
+.vtFrase span{display:block;font-size:13px;line-height:1.3;color:var(--mudo)}
+.vtSeta{width:16px;height:16px;color:var(--mudo);margin-left:6px}
+.vt[data-aberto="1"] .vtSeta{transform:rotate(180deg)}
+.vtVia{display:flex;align-items:center;gap:10px;height:20px;padding:0 13px;background:var(--vtAsf);color:#9AA6BC;font-size:12px;line-height:16px}
+.vtVia i{flex:1;display:flex;gap:3px}.vtVia u{flex:1;height:5px;border-radius:3px}
+.vt[data-aberto="1"] .vtVia,.vt[data-aberto="0"] .vtMais{display:none}
+.vtRola{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.vtRola::-webkit-scrollbar{display:none}
+.vtRola:focus-visible{outline:2px solid var(--ciano);outline-offset:-2px}
+.vtPano{width:604px}
+.vtHoras{display:flex;padding:4px 2px 0;margin:0;list-style:none}
+.vtHoras li{width:50px;height:77px;padding-top:4px;display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:16px;color:var(--mudo)}
+.vtHoras .svg{width:22px;height:22px;margin:1px 0;color:var(--txt2);stroke-width:1.8}
+.vtHoras b{font:700 14px/17px 'Space Grotesk',sans-serif;color:var(--txt)}
+.vtHoras em{font-style:normal;font-weight:700;font-size:12px;line-height:15px}
+.vtHoras .molha{background:var(--vtMolha)}
+.vtHoras .molha .svg,.vtHoras .molha em{color:var(--ciano)}
+.vtHoras .mi{border-radius:14px 0 0 14px}.vtHoras .mf{border-radius:0 14px 14px 0}.vtHoras .mi.mf{border-radius:14px}
+.vtHoras .sair span{padding:0 7px;border-radius:8px;background:var(--neon);color:var(--neon-tinta);font-weight:700}
+.vtPe{display:flex;align-items:center;gap:9px;margin:7px 13px 0;font-size:13.5px;line-height:18px}
+.vtPe p{flex:1;margin:0;color:var(--txt)}
+.vtMapa,#rotaDesvio{flex:none;height:44px;padding:0 15px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);font-weight:800;font-size:14px}
+.vtNota{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:6px 13px 9px;font-size:12px;line-height:16px;color:var(--mudo)}
+.vtInmet{margin-right:auto;display:flex;align-items:center;gap:7px}
+.vtInmet.forte{font-size:13.5px;line-height:20px;font-weight:700;color:var(--txt)}
+.vtInmet i{width:8px;height:8px;border-radius:50%;background:#FFD23F}
+.vtPlaca{font:700 13px 'Space Grotesk',sans-serif}
+@media (prefers-reduced-motion:no-preference){
+  html:not(.leve) .vt.abrindo .vtMais{animation:vtAbre .22s ease-out}
+  html:not(.leve) .vt.abrindo .vtChu{animation:vtChuva .5s linear 3}
+  html:not(.leve) .vt.abrindo .vtMot{animation:vtMoto .45s cubic-bezier(.2,.8,.2,1)}
+  html:not(.leve) .vt.abrindo .vtRai{animation:vtRaio .7s linear}
+}
+@keyframes vtAbre{from{opacity:0;transform:translateY(-6px)}}
+@keyframes vtChuva{from{transform:translate(3px,-9px);opacity:.4}40%{opacity:1}to{transform:none}}
+@keyframes vtMoto{from{transform:translateX(-24px);opacity:0}}
+@keyframes vtRaio{0%,30%{opacity:0}34%{opacity:1}44%{opacity:.15}52%,100%{opacity:1}}
+/* na rota o mesmo desenho abre num cartão por cima; pilotando, a lista das 12 horas */
+html body:not([data-tela="nav"]) #tempoPop{background:var(--fundoPop)!important}:root{--fundoPop:#0E1320}:root[data-eco]{--fundoPop:#000}:root[data-neon]{--fundoPop:#24123F}:root[data-doom]{--fundoPop:#16211B}:root[data-tema="dia"]:not([data-neon]):not([data-doom]):not([data-eco]){--fundoPop:#FFFFFF}
+body:not([data-tela="nav"]) #tempoPop{top:auto;bottom:calc(var(--sb) + 14px);max-height:calc(100% - var(--st) - var(--sb) - 90px);padding:12px 0 4px;overflow:hidden;transform:translateY(14px);transform-origin:50% 100%}
+body:not([data-tela="nav"]) #tempoPop.on{transform:none}
+body:not([data-tela="nav"]) #tempoPop .cab{padding:0 8px 8px 16px}
+body:not([data-tela="nav"]) #tempoPop .cab h2{font-size:19px}
+#tempoPop .cab small{font-size:13.5px;white-space:normal}
+body[data-tela="nav"] #popCena,body:not([data-tela="nav"]) #popLista{display:none}
+body[data-tela="nav"] #tempoPop{max-height:calc(100% - var(--st) - var(--sb) - 182px - 226px)!important}
+body[data-tela="nav"] #tempoPop{top:calc(var(--st) + 182px)}
+#rotaTempo.chove .svg,#navTempo.chove .svg{color:var(--ciano)!important}
+body.limpo #rotaTempo:not([hidden]){display:flex!important}
+#rotaTempo{color:var(--txt2);min-height:44px;margin:4px 0 0}#rotaTempo>button:first-child{flex:1;min-width:0;display:flex;align-items:center;gap:8px;text-align:left;color:inherit;font:inherit;min-height:44px;background:none;border:0;padding:0}
+#rotaTempo .svg,#navTempo .svg{flex:none}#rotaTempo>button:first-child span{white-space:normal;line-height:1.3}
+@media (prefers-reduced-motion:reduce){#tempoPop{transition:none}}
 #tempoPop.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 #tempoPop .cab h2{margin:0;flex:1;min-width:0;font:700 17px/1.15 'Space Grotesk',sans-serif;letter-spacing:-.01em}
 #tempoPop .cab small{display:block;color:var(--mudo);font:600 12.5px 'Manrope',sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -561,10 +638,9 @@ body[data-tela="nav"] .eu .ponto{display:none}
 /* v51 layout "clean" (padrão; ?completo mostra o antigo): o essencial na frente, o resto atrás de um toque */
 #btnMaisRota{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;height:40px;margin:2px 0 8px;background:none;border:0;color:var(--txt2);font-weight:700;font-size:14px}
 #btnMaisRota .seta{transition:transform .25s}#btnMaisRota[aria-expanded="true"] .seta{transform:rotate(180deg)}
-body.limpo:not(.rotaMais) #btnVerMapa,body.limpo:not(.rotaMais) #rotaTempo,body.limpo:not(.rotaMais) #bat,body.limpo:not(.rotaMais) #legSubidas,
+body.limpo:not(.rotaMais) #btnVerMapa,body.limpo:not(.rotaMais) #bat,body.limpo:not(.rotaMais) #legSubidas,
 body.limpo:not(.rotaMais) #btnAvisos,body.limpo:not(.rotaMais) #dobraAvisos,body.limpo:not(.rotaMais) #tranquilo{display:none!important}
 body.limpo #painelInicio .dica,body.limpo #painelInicio .rodape{display:none}
-body.limpo:not(.tempoMais) #tHoras{display:none}body.limpo #tempoBox{cursor:pointer}
 body.limpo #telaRota .painel .dado small{font-size:11px}
 /* v70: botões por tipo de lugar (PLACA), o raio aberto no mapa e o cartãozinho dele */
 :root{--comTinta:#0A0E17;--comAc:#C6FF3A}
@@ -1225,10 +1301,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       </div>
     </div>
     <div class="iniAcoes"><button id="iniLivre" class="btVazio toque" type="button"><i data-ic="play"></i>Corrida livre</button><button id="iniBat" class="btVazio toque" type="button"><i data-ic="raio"></i>Registrar bateria</button></div>
-    <div id="tempoBox" role="status" aria-live="polite" hidden>
-      <div class="tAgora"><i id="tIc" class="ic"></i><b id="tTemp" class="num"></b><div class="tTxt"><b id="tDesc"></b><small id="tResumo"></small></div></div>
-      <div id="tHoras" aria-label="Próximas horas"></div>
-    </div>
+    <section id="tempoBox" class="vt" data-aberto="0" aria-label="Tempo" hidden></section>
     <div id="gpsBox" hidden>
       <p id="gpsTxt"></p>
       <div class="bts">
@@ -1282,7 +1355,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
         <div class="dado"><span class="num"><span id="rotaSobe">0</span> m</span><small>de subida</small></div>
       </div>
       <button id="btnVerMapa" class="toque" type="button" aria-label="Ver a rota inteira no mapa, arrastando livre"><i data-ic="alvo"></i>Ver rota no mapa</button>
-      <p id="rotaTempo" role="status" hidden></p>
+      <div id="rotaTempo" hidden></div>
       <div id="bat" hidden>
         <div class="batTopo"><i data-ic="bateria"></i><b id="batTit">Bateria agora</b><button id="batSim" class="batBt toque" type="button" hidden>Sim</button><button id="batCarreguei" class="batBt toque" type="button">Registrar</button></div>
         <div id="batPainel" role="group" aria-label="Leitura da bateria"></div>
@@ -1719,24 +1792,25 @@ body.buscando #simBarra{display:none}
 
 <!-- v6: tempo das próximas 12 horas (abre no chip do tempo da navegação; não cobre os botões de baixo) -->
 <div id="tempoPop" role="dialog" aria-modal="false" aria-labelledby="popTit" inert>
-  <div class="cab"><div class="tit"><h2 id="popTit">Próximas 12 horas</h2><small id="popSub"></small></div><button id="popX" class="redondo toque" type="button" aria-label="Fechar a previsão"><i data-ic="x"></i></button></div>
+  <div class="cab"><div class="tit"><h2 id="popTit"></h2><small id="popSub"></small></div><button id="popX" class="redondo toque" type="button" aria-label="Fechar a previsão"><i data-ic="x"></i></button></div>
+  <div id="popCena" class="vt" data-aberto="1"></div>
   <ul id="popLista"></ul>
 </div>
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=71"></script>
-<script src="rotas.js?v=71"></script>
-<script src="areas.js?v=71"></script>
-<script src="lugares.js?v=71"></script>
-<script src="ciclovias.js?v=71"></script>
-<script src="pistas.js?v=71"></script>
-<script src="alagamentos.js?v=71"></script>
-<script src="perigos.js?v=71"></script>
-<script src="nucleo.js?v=71"></script>
+<script src="dados.js?v=72"></script>
+<script src="rotas.js?v=72"></script>
+<script src="areas.js?v=72"></script>
+<script src="lugares.js?v=72"></script>
+<script src="ciclovias.js?v=72"></script>
+<script src="pistas.js?v=72"></script>
+<script src="alagamentos.js?v=72"></script>
+<script src="perigos.js?v=72"></script>
+<script src="nucleo.js?v=72"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=71"></script>
+<script src="sync.js?v=72"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2123,6 +2197,10 @@ body.buscando #simBarra{display:none}
         paint: { 'line-color': corPer, 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 7, 17, 13], 'line-dasharray': [0.9, 0.9], 'line-opacity': 0.95 } }, 'rota');
       map.addLayer({ id: 'perigo-pts', type: 'circle', source: 'perigos', filter: ['==', ['geometry-type'], 'Point'],
         paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 2.5, 16, 4.5, 18, 6], 'circle-color': corPer, 'circle-stroke-width': 1.5, 'circle-stroke-color': '#0A0E17' } }, 'nomes');
+      // v72: onde a água junta (só aparece depois de chuva forte medida)
+      map.addSource('agua72', { type: 'geojson', data: VAZIO });
+      (function () { var c = document.createElement('canvas'), g; c.width = c.height = 60; g = c.getContext('2d'); g.fillStyle = '#0A0E17'; g.beginPath(); g.arc(30, 30, 29, 0, 7); g.fill(); g.fillStyle = '#FFB020'; g.beginPath(); g.arc(30, 30, 25, 0, 7); g.fill(); g.fillStyle = '#0A0E17'; g.beginPath(); g.moveTo(30, 12); g.bezierCurveTo(34, 20, 42, 27, 42, 35); g.arc(30, 35, 12, 0, Math.PI); g.bezierCurveTo(18, 27, 26, 20, 30, 12); g.fill(); map.addImage('gota72', g.getImageData(0, 0, 60, 60), { pixelRatio: 3 }); })();
+      map.addLayer({ id: 'agua72-pt', type: 'symbol', source: 'agua72', layout: { 'icon-image': 'gota72', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.4] } }, 'nomes');
       map.addSource('marcas', { type: 'geojson', data: VAZIO });
       map.addLayer({ id: 'marcas', type: 'circle', source: 'marcas', paint: {
         'circle-radius': 7, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFFFFF',
@@ -2811,7 +2889,7 @@ body.buscando #simBarra{display:none}
   function perigosGeo(r) {
     var f = [];
     ((r && r.perigos) || []).forEach(function (p) {
-      if ((p.chuva && !E.chuva) || p.tipo === 'subida') return;
+      if ((p.chuva && !molhado()) || p.tipo === 'subida') return;
       var k = p.tipo === 'alagamento' ? 'agua' : String(p.nivel || 1);
       if (p.linha && p.linha.length > 1) f.push({ type: 'Feature', properties: { k: k }, geometry: { type: 'LineString', coordinates: p.linha } });
       else if (p.p) f.push({ type: 'Feature', properties: { k: k }, geometry: { type: 'Point', coordinates: ll(p.p) } });
@@ -2885,7 +2963,7 @@ body.buscando #simBarra{display:none}
     for (k in ev) if (ev[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(ev[k]) + ' por avenida movimentada: ' + curto(k) });
     for (k in rp) if (rp[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(rp[k]) + ' por via rápida: ' + curto(k) + '. Vá com atenção.' });
     if (r.passaAlag && r.alagamentos && r.alagamentos.length) a.unshift({ c: 'alag', t: 'Passa por ponto de alagamento: ' + r.alagamentos.join('; ') + '. O desvio ficaria longo demais; a opção “Desvia da água” foge dele.' });
-    else if (r.alagamentos && r.alagamentos.length && (E.chuva || r.rotulo === 'Sem desvio')) a.unshift({ c: 'alag', t: (E.chuva ? 'Chovendo: passa' : 'Passa') + ' perto de ponto de alagamento: ' + r.alagamentos.join('; ') + (E.alag ? '' : '. Dá pra desviar: menu > Desviar de alagamentos.') });
+    else if (r.alagamentos && r.alagamentos.length && (molhado() || r.rotulo === 'Sem desvio')) a.unshift({ c: 'alag', t: (E.chuva ? 'Chovendo: passa' : 'Passa') + ' perto de ponto de alagamento: ' + r.alagamentos.join('; ') + (E.alag ? '' : '. Dá pra desviar: menu > Desviar de alagamentos.') });
     var pg = (r.perigos || []).filter(function (p) { return !p.chuva && p.tipo !== 'subida'; }), cont = {};
     pg.forEach(function (p) { var n = N.PERIGO_TXT && N.PERIGO_TXT[p.tipo] ? N.PERIGO_TXT[p.tipo].replace(/ à frente$| na pista$/, '').toLowerCase() : 'perigo'; cont[n] = (cont[n] || 0) + 1; });
     var partes = Object.keys(cont).map(function (n) { return (cont[n] > 1 ? cont[n] + '× ' : '') + n; });
@@ -2898,6 +2976,7 @@ body.buscando #simBarra{display:none}
 
   function renderDados() {
     var r = rotaAtual(); if (!r) return;
+    pintarRotaTempo();
     contar($('rotaMin'), Math.max(1, r.min || 0));
     pintarChega();
     $('rotaKm').textContent = N.km(r.m);
@@ -3542,7 +3621,7 @@ body.buscando #simBarra{display:none}
   function perigoAgora(r, s, vms) {
     var lista = r.perigos || [], alcance = Math.max(250, (vms || 0) * 15), frente = null, dentro = null;
     for (var i = 0; i < lista.length; i++) {
-      var p = lista[i]; if (p.chuva && !E.chuva) continue;
+      var p = lista[i]; if (p.chuva && !molhado()) continue;
       var dist = p.s - s;
       if (dist > alcance) break;
       if (p.tipo === 'subida' && dist > Math.max(150, (vms || 0) * 12)) continue;   // v7c: subida avisa a ~150 m ou 12 s
@@ -3557,7 +3636,7 @@ body.buscando #simBarra{display:none}
     var p = a.p, n = p.tipo === 'alagamento' ? 'agua' : p.tipo === 'subida' ? (p.grau >= 9 ? 's3' : p.grau >= 6 ? 's2' : 's1') : String(p.nivel || 1), dTxt = N.km(a.dist), tit, sub;
     var reduza = p.nivel >= 3 ? 'reduza bem a velocidade' : (p.nivel === 2 || p.comprimento) ? 'reduza a velocidade' : 'tome cuidado';
     if (p.tipo === 'subida') { tit = (a.dist >= 15 ? p.texto + ' em ' + dTxt : p.texto + ' agora'); sub = p.grau + '% por ' + N.km(p.rampa || 60) + (E.garupa ? ' · com garupa, vai com calma' : p.grau >= 9 ? ' · segura firme' : ' · bora!'); }
-    else if (p.tipo === 'alagamento') { tit = 'Alagamento em ' + dTxt; sub = 'Chovendo · ' + (p.rua ? p.rua : 'cuidado com a água'); }
+    else if (p.tipo === 'alagamento') { tit = 'Alagamento em ' + dTxt; sub = (E.chuva ? 'Chovendo · ' : 'Choveu forte · ') + (p.rua ? p.rua : 'cuidado com a água'); }
     else if (p.comprimento) {
       if (a.resta != null) { tit = p.texto + ' por mais ' + N.km(a.resta); sub = reduza; }
       else { tit = p.texto + ' em ' + dTxt; sub = 'por ' + N.km(p.comprimento) + ' · ' + reduza; }
@@ -4192,7 +4271,6 @@ body.buscando #simBarra{display:none}
       $('btnMaisRotaTx').textContent = document.body.classList.contains('rotaMais') ? 'Menos detalhes' : 'Mais detalhes' + (n ? ' · ' + n + (n === 1 ? ' aviso' : ' avisos') : '') + (!$('bat').hidden ? ' · bateria' : '');
     };
     $('btnMaisRota').addEventListener('click', function () { var on = document.body.classList.toggle('rotaMais'); this.setAttribute('aria-expanded', String(on)); maisTx(); });
-    $('tempoBox').addEventListener('click', function () { document.body.classList.toggle('tempoMais'); });
     setInterval(function () { if (E.tela === 'rota') maisTx(); }, 1000);
   }
   $('livreModo').addEventListener('click', function (ev) { var b = ev.target.closest('[data-g]'); if (b) livreModo(b.getAttribute('data-g') === '1'); });
@@ -4915,67 +4993,163 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- tempo (01/12): Open-Meteo pela base (N.tempo); atualiza a cada 5 min e quando volta pro app ----------
-  function desviaAlag() { return !!(E.alag && E.chuva); }
-  function curtoTempo(t) { return t.chovendo ? (t.intens ? 'Chuva ' + t.intens : t.desc) : /^Chuva em/.test(t.resumo) ? t.resumo : t.desc; }
+  // v72: molhado = chovendo agora ou chuva forte medida há pouco (a água ainda pode estar na rua)
+  function molhado() { return !!(E.chuva || (E.plano && E.plano.agua)); }
+  function desviaAlag() { return !!(E.alag && molhado()); }
+  function dasH(h) { return h === 'meia-noite' || h === '1h' ? 'da ' + h : 'das ' + h; }
+  var AGUA = (self.ALAGAMENTOS || []).filter(function (a) { return (a.nota || 0) >= 6; });
+  function icPlano(p, t) { return p.estado === 'chove' ? (IC[t.icone === 'raio' ? 'raio' : 'chuva']) : p.estado === 'risco' || p.estado === 'antes' ? IC.chuva : (IC[p.horas[0].icone] || IC.nuvem); }
+  // ---------- v72: a estrada do dia (desenho da equipe). Cada 50 px de asfalto é uma hora, em cima do quadradinho dela ----------
+  // hora que decide: até quando dá pra ir (antes da chuva) ou a partir de quando dá pra sair
+  function horaCerta(p) {
+    var av = p.aviso && p.aviso.nivel !== 'amarelo', k = p.estado === 'antes' ? p.chuvaH : p.estado === 'chove' || (p.estado === 'risco' && !av) ? p.sairH : -1;
+    return k > 0 && k < p.horas.length ? k : -1;
+  }
+  function corHora(p, i, hc) {
+    var av = p.aviso && p.aviso.nivel !== 'amarelo';
+    return p.horas[i].molha ? 'var(--vtCiano)' : av && (p.estado === 'risco' || (p.estado === 'antes' && i >= hc)) ? '#FFB534' : 'var(--neon)';
+  }
+  function gotaIc(x, y, r) { return '<g transform="translate(' + x + ' ' + y + ') scale(' + r / 12 + ')"><circle r="12" fill="#FFB020"/><path d="M0-7C3-3 4.8-.6 4.8 2A4.8 4.8 0 0 1-4.8 2C-4.8-.6-3-3 0-7Z" fill="#080B12"/></g>'; }
+  var vtN = 0;
+  function cenaTempo(p) {
+    var H = p.horas, W = 604, CH = 66, HT = 78, id = 'vt' + (++vtN), r1 = function (n) { return Math.round(n * 10) / 10; }, bx = function (i) { return 2 + i * 50; };
+    var av = p.aviso && p.aviso.nivel !== 'amarelo', para = p.estado === 'chove' || p.estado === 'risco', hc = horaCerta(p), jaN = !!H[0].noite;
+    var iN = -1, blocos = [], i; H.forEach(function (x, k) { if (iN < 0 && x.noite) iN = k; if (x.molha) { if (k && H[k - 1].molha) blocos[blocos.length - 1][1] = k; else blocos.push([k, k]); } });
+    var xn = iN < 0 ? W + 200 : bx(iN), iD = -1; if (jaN) H.forEach(function (x, k) { if (iD < 0 && !x.noite) iD = k; });
+    var pct = function (x) { return r1(Math.max(0, Math.min(1, x / W)) * 100) + '%'; };
+    var s = '<defs><linearGradient id="' + id + 'c">' + (jaN ? '<stop offset="' + pct(iD < 0 ? W : bx(iD) - 46) + '" stop-color="var(--vtNoite)"/>' + (iD < 0 ? '' : '<stop offset="' + pct(bx(iD) + 4) + '" stop-color="var(--vtDia)"/>') : '<stop offset="' + pct(xn - 46) + '" stop-color="var(--vtDia)"/>' + (iN < 0 ? '' : '<stop offset="' + pct(xn + 4) + '" stop-color="var(--vtNoite)"/>')) + '</linearGradient>' +
+      '<linearGradient id="' + id + 'f"><stop offset="0" stop-color="#C6FF3A" stop-opacity=".8"/><stop offset="1" stop-color="#C6FF3A" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="' + id + 'r" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' + W + '" y2="0"><stop offset="' + pct(jaN ? 0 : xn - 26) + '" stop-color="var(--vtRisco)"/><stop offset="' + pct(jaN ? 0 : xn - 24) + '" stop-color="var(--vtCiano)"/></linearGradient></defs><rect width="' + W + '" height="' + CH + '" fill="url(#' + id + 'c)"/>';
+    var nuvem = function (a, b, base, alt, c) {
+      var w = b - a, corpo = alt * 0.6, n = Math.max(2, Math.round(w / 50)), vao = w / n, k = n === 2 ? [0.6, 1] : [0.55, 1, 0.7, 0.88, 0.5];
+      var g = '<rect x="' + r1(a) + '" y="' + r1(base - corpo) + '" width="' + r1(w) + '" height="' + r1(corpo) + '" rx="' + r1(corpo / 2) + '"/>';
+      for (var q = 0; q < n; q++) { var f = k[q % 5], rx = vao * (0.36 + 0.24 * f), cx = Math.min(b - rx - corpo * 0.2, Math.max(a + rx + corpo * 0.2, a + vao * (q + 0.5))); g += '<ellipse cx="' + r1(cx) + '" cy="' + r1(base - corpo * 0.72 - alt * 0.28 * f) + '" rx="' + r1(rx) + '" ry="' + r1(alt * (0.2 + 0.3 * f)) + '"/>'; }
+      return '<g fill="' + c + '">' + g + '</g>';
+    };
+    // sol agora; lua na primeira hora de noite com o céu livre
+    if (!jaN && !para) s += blocos.length || p.agua ? '<circle cx="22" cy="14" r="8.5" fill="var(--vtSol)" stroke="var(--vtBorda)" stroke-width="2"/>' : '<circle cx="127" cy="27" r="15" fill="var(--vtSol)" stroke="var(--vtBorda)" stroke-width="2"/>';
+    for (i = Math.max(2, iN); iN >= 0 && i < 12; i++) if (H[i].noite && !H[i].molha && !(H[i - 1] || {}).molha && !(H[i + 1] || {}).molha && Math.abs(i - hc) > 1 && !(p.agua && !para && (i === 5 || i === 6))) { s += '<path transform="translate(' + (bx(i) + 27) + ' 22)" d="M3.5-10A10 10 0 1 0 10 3.5A8 8 0 0 1 3.5-10Z" fill="#F2F5FA"/>'; break; }
+    blocos.forEach(function (bl) {
+      var a = bx(bl[0]) + (bl[0] ? 3 : 1), b = bx(bl[1] + 1) - 3, base = para && !bl[0] ? 22 : 26, alt = para && !bl[0] ? 20 : 23, d = '', um = bl[0] === bl[1] ? 4 : 12;
+      for (var k = bl[0]; k <= bl[1]; k++) { if (para && !k) continue; for (var g = 0, n = Math.max(4, Math.round(H[k].prob / 8)); g < n; g++) d += 'M' + r1(bx(k) + 5.5 + 42 * ((g * 0.618 + (k + 1) * 0.37) % 1)) + ' ' + r1(base + 4 + (CH - base - 14) * (((g + 0.5) / n + (k + 1) * 0.29) % 1)) + 'l-2.7 9'; }
+      if (d) s += '<g class="vtChu"><path d="' + d + '" fill="none" stroke="url(#' + id + 'r)" stroke-width="2.2" stroke-linecap="round"/></g>';
+      s += nuvem(a + um, b, base - 4, alt, av ? 'var(--av)' : 'var(--vtNuv2)') + nuvem(a, b - um, base, alt, av ? 'var(--vtTemp)' : 'var(--vtNuv)');
+      if (av) { var m = r1((a + b) / 2 - 4), y = base + 3; if (para && !bl[0] && b - a < 100) m = r1(b - 20); s += '<g class="vtRai"><path d="M' + r1(m + 16.8) + ' ' + y + 'L' + m + ' ' + r1(y + 17.6) + 'H' + r1(m + 12.6) + 'L' + r1(m - 2.1) + ' ' + r1(y + 33.6) + '" fill="none" stroke="var(--av)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>'; }
+    });
+    s += '<rect y="' + CH + '" width="' + W + '" height="' + (HT - CH) + '" fill="var(--vtAsf)"/><rect y="' + CH + '" width="' + W + '" height="1.5" fill="var(--vtGuia)"/>';
+    H.forEach(function (x, k) { s += '<rect x="' + (bx(k) + 2) + '" y="' + (CH + 4.5) + '" width="46" height="4.5" rx="2.25" fill="' + corHora(p, k, hc) + '"/>'; });
+    if (para) s += '<path d="M6 ' + CH + 'V28M4 27L49 29.5" fill="none" stroke="var(--vtAbrigo)" stroke-width="4" stroke-linecap="round"/>';
+    else if (p.agua) s += (blocos.length ? '' : nuvem(276, 322, 31, 17, 'var(--vtNuv2)')) + '<ellipse cx="88" cy="' + (CH + 1) + '" rx="28" ry="3.5" fill="var(--vtCiano)"/><path d="M72 ' + (CH + 0.5) + 'H86" stroke="#F2F5FA" stroke-width="1.5" stroke-linecap="round"/>' + gotaIc(90, CH - 22, 12);
+    // a scooter: embaixo do abrigo quando é pra esperar, com o farol ligado quando dá pra ir
+    s += '<g transform="translate(' + (para ? '11 ' + (CH - 31.6) + ') scale(.58' : '4 ' + (CH - 36.5) + ') scale(.67') + ')"><g class="vtMot">' + (para ? '' : '<path d="M57 17L108 9V46L57 23Z" fill="url(#' + id + 'f)"/>') +
+      '<path d="M49 17L60 46" stroke="var(--vtBanco)" stroke-width="4.5" stroke-linecap="round"/><path d="M3 33C3 28 6 26 11 26H31C34 26 35 28 35.5 31L37 38H46L44.5 16C44.3 12 50.5 11 52 15L55 35C56 42 53 46 47 46H27A12 12 0 0 0 6 40Z" fill="var(--vtMoto)"/><path d="M6 21.5H29" stroke="var(--vtBanco)" stroke-width="6" stroke-linecap="round"/><path d="M40 9.5L49 12" stroke="var(--vtMoto)" stroke-width="4" stroke-linecap="round"/><path d="M47 11L45 3" stroke="var(--vtMoto)" stroke-width="2.2" stroke-linecap="round"/><circle cx="44.5" cy="2.5" r="3" fill="var(--vtMoto)"/><circle cx="54.5" cy="19.5" r="3.6" fill="' + (para ? 'var(--vtBanco)' : '#C6FF3A') + '"/><g fill="var(--' + (jaN ? 'vtNoite' : 'vtDia') + ')" stroke="var(--vtMoto)" stroke-width="4.5"><circle cx="16" cy="47.5" r="7.5"/><circle cx="60" cy="47.5" r="7.5"/></g></g></g>';
+    // placa na hora que decide
+    if (hc > 0) {
+      var esq = !para && hc > 1, x = bx(hc) + (para ? 5 : 0), tx = (para ? 'sair ' : 'até ') + H[hc].h.replace('meia-noite', '0h'), lp = para ? 58 : 54, px = esq ? x - lp + 3 : x - 3;
+      s += '<rect x="' + (x - 1.5) + '" y="34" width="3" height="' + (CH - 34) + '" fill="' + (H[hc].noite ? '#9AA6BC' : 'var(--vtAbrigo)') + '"/><rect x="' + px + '" y="17" width="' + lp + '" height="21" rx="6" fill="var(--neon)"/><text class="vtPlaca" x="' + (px + lp / 2) + '" y="32" text-anchor="middle" fill="var(--neon-tinta)">' + tx + '</text>';
+    }
+    return '<svg' + (jaN ? ' class="vtN"' : '') + ' width="' + W + '" height="' + HT + '" viewBox="0 0 ' + W + ' ' + HT + '" aria-hidden="true">' + s + '</svg>';
+  }
+  function vtMais(p, t, inicio) {
+    var H = p.horas, hc = horaCerta(p), av = p.aviso, forte = av && av.nivel !== 'amarelo';
+    var falta = t.medidor === false && t.inmet === false ? 'sem medição e sem alerta do INMET agora' : t.medidor === false ? 'sem medição de chuva agora' : t.inmet === false ? 'alerta do INMET fora do ar' : '';
+    return '<div class="vtRola" tabindex="0" role="group" aria-label="Próximas 12 horas"><div class="vtPano">' + cenaTempo(p) + '<ul class="vtHoras">' + H.map(function (x, i) {
+      var c = [x.molha && 'molha', x.molha && !(i && H[i - 1].molha) && 'mi', x.molha && !(H[i + 1] && H[i + 1].molha) && 'mf', i === hc && 'sair'].filter(Boolean).join(' ');
+      return '<li' + (c ? ' class="' + c + '"' : '') + '><span>' + (i ? x.h.replace('meia-noite', '0h') : 'agora') + '</span>' + (IC[x.icone] || IC.nuvem) + '<b>' + x.temp + '°</b><em>' + x.prob + '%</em></li>';
+    }).join('') + '</ul></div></div>' +
+      (inicio && p.agua ? '<div class="vtPe"><svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">' + gotaIc(0, 0, 12) + '</svg><p><b>Evite:</b> Nações Unidas, Nuno de Assis e Alfredo Maia</p><button class="vtMapa toque" type="button">Ver no mapa</button></div>' : '') +
+      '<div class="vtNota">' + (forte ? '<span class="vtInmet forte"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="var(--av)"/><path d="M15.7 4.5L8.2 12.4H13.8L7.3 19.5" fill="none" stroke="#080B12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Alerta ' + esc(av.nivel) + ' do INMET</span>' : av ? '<span class="vtInmet"><i></i>INMET amarelo: ' + esc(av.texto) + '</span>' : falta ? '<span class="vtInmet">' + falta.charAt(0).toUpperCase() + falta.slice(1) + '</span>' : '') + '<span>Estimativa</span></div>';
+  }
   function pintarTempo() {
-    var t = E.tempo;
-    $('tempoBox').hidden = !t; $('rotaTempo').hidden = !t; $('navTempo').hidden = !t;
-    if (!t) return;
-    var ic = IC[t.icone] || IC.nuvem;
-    $('tempoBox').classList.toggle('chove', !!t.chovendo);
-    $('tIc').innerHTML = ic; $('tTemp').textContent = t.temp + '°'; $('tDesc').textContent = t.desc; $('tResumo').textContent = t.resumo;
-    $('tHoras').innerHTML = (t.horas || []).map(function (h) {
-      return '<div class="' + ((h.prob || 0) >= 50 || (h.mm || 0) >= 0.2 ? 'mol' : '') + '"><span>' + esc(h.hora) + '</span>' + (IC[h.icone] || IC.nuvem) + '<b class="num">' + h.temp + '°</b><em>' + (h.prob != null ? h.prob + '%' : '') + '</em></div>';
-    }).join('');
-    $('tHoras').setAttribute('aria-label', 'Próximas horas: ' + (t.horas || []).map(function (h) { return h.hora + ' ' + h.temp + ' graus, ' + h.prob + '% de chuva'; }).join('; '));
-    var extra = desviaAlag() ? ' · desviando de alagamentos' : '';
-    $('rotaTempo').className = t.chovendo ? 'chove' : '';
-    $('rotaTempo').innerHTML = ic + '<span>' + esc(t.temp + '° · ' + t.resumo + extra) + '</span>';
-    $('navTempo').className = 'flut vidro toque' + (t.chovendo ? ' chove' : '');
-    $('navTempo').innerHTML = ic + '<span>' + esc(t.temp + '°') + '</span>';
-    $('navTempo').setAttribute('aria-label', 'Tempo: ' + t.temp + ' graus, ' + t.resumo + '. Toque pra ver as próximas 12 horas');
+    var t = E.tempo, p = E.plano = t ? N.planoChuva(t) : null, bx = $('tempoBox');
+    bx.hidden = !p; $('rotaTempo').hidden = !p; $('navTempo').hidden = !p;
+    fonte('agua72', { type: 'FeatureCollection', features: p && p.agua ? AGUA.map(function (a) { var q = a.pts[Math.floor(a.pts.length / 2)]; return { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [q[1], q[0]] } }; }) : [] });
+    if (!p) { abrirPop(false); return; }
+    var av = p.aviso && p.aviso.nivel !== 'amarelo' ? p.aviso.nivel : '', ab = bx.getAttribute('data-aberto') === '1', hc = horaCerta(p);
+    var html = '<button class="vtTopo toque" type="button" aria-expanded="' + ab + '" aria-controls="vtMais">' + (av ? IC.raio : icPlano(p, t)) + '<span class="vtGrau">' + t.temp + '°</span><span class="vtFrase"><strong' + (p.titulo.length > 24 ? ' class="longa"' : '') + '>' + esc(p.titulo) + '</strong><span>' + esc(p.sub) + '</span></span>' +
+      '<svg class="vtSeta" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+      '<div class="vtVia"><i aria-hidden="true">' + p.horas.map(function (x, i) { return '<u style="background:' + corHora(p, i, hc) + '"></u>'; }).join('') + '</i>Estimativa</div>' +
+      '<div class="vtMais" id="vtMais">' + vtMais(p, t, true) + '</div>';
+    bx.setAttribute('data-e', p.estado); bx.setAttribute('data-av', av);
+    if (bx._html !== html) { var ro = bx.querySelector('.vtRola'), sl = ro ? ro.scrollLeft : 0; bx._html = html; bx.classList.remove('abrindo'); bx.innerHTML = html; if (sl && (ro = bx.querySelector('.vtRola'))) ro.scrollLeft = sl; }
+    pintarRotaTempo();
+    var cur = p.estado === 'antes' ? p.horas[p.chuvaH].h.replace('meia-noite', '0h') : t.temp + '°';
+    $('navTempo').className = 'flut vidro toque' + (p.estado === 'chove' ? ' chove' : '');
+    $('navTempo').innerHTML = icPlano(p, t) + '<span>' + esc(cur) + '</span>';
+    $('navTempo').setAttribute('aria-label', p.titulo + '. ' + p.sub + '. Toque pra ver as próximas 12 horas');
     if ($('tempoPop').classList.contains('on')) renderPop();
   }
-  // ---------- v6: pop-up das 12 horas (chip do tempo na navegação). Sem véu: tocar fora fecha e o toque segue pro que foi tocado ----------
-  var mmTxt = function (mm) { mm = +mm || 0; return mm <= 0 ? '0 mm' : (mm < 0.1 ? '<0,1' : mm.toFixed(1).replace('.', ',')) + ' mm'; };
+  // na rota: uma linha só, já cruzada com a hora de chegada
+  function pintarRotaTempo() {
+    var p = E.plano, r = E.tela === 'nav' ? null : rotaAtual(), c = $('rotaTempo'); if (!p) return;
+    var tx = p.titulo, alag = r ? (r.alagamentos || []).length : 0, bt = false;
+    if (p.estado === 'antes' && r) { var falta = p.chuvaH * 60 - p.agora.getMinutes(); tx = (r.min || 0) < falta ? 'Você chega antes da chuva (' + p.horas[p.chuvaH].h + ')' : 'Pode pegar chuva no caminho'; }
+    else if (p.estado === 'chove' || p.estado === 'risco') tx = p.titulo + '. ' + p.sub;
+    else if (p.estado === 'livre') tx = p.sub;
+    if (p.agua && alag && !(r && r.desviaAlag)) { tx = (p.estado === 'chove' && p.sairH < p.horas.length ? 'Chuva até perto ' + dasH(p.horas[p.sairH].h) + '. ' : '') + 'Passa por ' + alag + (alag === 1 ? ' ponto que alaga' : ' pontos que alagam'); bt = !E.alag; }
+    else if (p.agua && r && r.desviaAlag) tx = alag ? 'Ainda passa por ' + alag + (alag === 1 ? ' ponto que alaga' : ' pontos que alagam') : 'Caminho sem os pontos que alagam';
+    c.className = p.estado === 'chove' ? 'chove' : '';
+    c.innerHTML = '<button type="button" id="rotaTempoBt" class="toque" aria-haspopup="dialog">' + icPlano(p, E.tempo) + '<span>' + esc(tx) + '</span></button>' + (bt ? '<button type="button" id="rotaDesvio" class="toque">Desviar</button>' : '');
+  }
+  $('rotaTempo').addEventListener('click', function (ev) {
+    if (ev.target.closest('#rotaDesvio')) { E.alag = true; grava('pub-alag', '1'); pintarMenu(); refazerPorChuva(true); return; }
+    abrirPop(true);
+  });
+  $('tempoBox').addEventListener('click', function (ev) {
+    if (ev.target.closest('.vtMapa')) { verAgua(); return; }
+    if (!ev.target.closest('.vtTopo')) return;
+    var bx = $('tempoBox'), ab = bx.getAttribute('data-aberto') !== '1';
+    bx.setAttribute('data-aberto', ab ? '1' : '0'); bx.classList.toggle('abrindo', ab); document.body.classList.toggle('tempoAberto', ab); bx.querySelector('.vtTopo').setAttribute('aria-expanded', String(ab));
+    if (bx._html) bx._html = bx._html.replace(/aria-expanded="(true|false)"/, 'aria-expanded="' + ab + '"');
+    if (ab) bx.scrollIntoView({ block: 'nearest', behavior: reduz ? 'auto' : 'smooth' });
+  });
   function renderPop() {
-    var t = E.tempo; if (!t) return;
-    var hs = t.horas || [];
-    $('popTit').textContent = 'Próximas ' + (hs.length || 12) + ' horas';
-    $('popSub').textContent = t.temp + '° agora · ' + t.resumo;
-    $('popLista').innerHTML = hs.map(function (h) {
-      var p = h.prob != null ? Math.max(0, Math.min(100, +h.prob || 0)) : null, mol = (p || 0) >= 50 || (+h.mm || 0) >= 0.2;
-      return '<li class="' + (mol ? 'mol' : '') + '" aria-label="' + esc(h.hora + ': ' + (h.desc || '') + ', ' + h.temp + ' graus, ' + (p != null ? p + '% de chance de chuva, ' : '') + mmTxt(h.mm).replace('mm', 'milímetros')) + '">' +
-        '<span class="h num">' + esc(h.hora) + '</span>' + (IC[h.icone] || IC.nuvem) + '<span class="t num">' + h.temp + '°</span>' +
-        '<span class="pr num">' + (p != null ? p + '%' : '–') + '<i aria-hidden="true"><b style="width:' + (p || 0) + '%"></b></i></span><span class="mm num">' + mmTxt(h.mm) + '</span></li>';
+    var p = E.plano, t = E.tempo; if (!p) return;
+    var pil = E.tela === 'nav' && p.estado === 'chove';   // pilotando na chuva não adianta mandar esperar
+    $('popTit').textContent = pil ? (p.sairH < p.horas.length ? 'Chuva até perto ' + dasH(p.horas[p.sairH].h) : 'Chovendo') : p.titulo;
+    $('popSub').textContent = (E.tela === 'nav' ? t.temp + '° · ' : '') + (pil ? (p.agua ? 'Cuidado onde alaga' : 'Vá com calma') : p.sub);
+    if (E.tela !== 'nav') { $('popCena').setAttribute('data-av', p.aviso && p.aviso.nivel !== 'amarelo' ? p.aviso.nivel : ''); $('popCena').innerHTML = '<div class="vtMais">' + vtMais(p, t, false) + '</div>'; return; }
+    $('popLista').innerHTML = p.horas.map(function (h, i) {
+      var nome = i ? h.h.replace('meia-noite', '0h') : 'agora';
+      return '<li class="' + (h.molha ? 'mol' : '') + '" aria-label="' + esc(nome + ': ' + h.temp + ' graus, ' + h.prob + '% de chance de chuva') + '"><span class="h num">' + esc(nome) + '</span>' + (IC[h.icone] || IC.nuvem) + '<span class="t num">' + h.temp + '°</span>' +
+        '<span class="pr num">' + h.prob + '%<i aria-hidden="true"><b style="width:' + Math.min(100, h.prob) + '%"></b></i></span><span class="mm num">' + mmTxt(h.mm) + '</span></li>';
     }).join('');
   }
+  var mmTxt = function (mm) { mm = +mm || 0; return mm <= 0 ? '0 mm' : (mm < 0.1 ? '<0,1' : mm.toFixed(1).replace('.', ',')) + ' mm'; };
+  function verAgua() {
+    if (E.tela === 'inicio' && !$('painelInicio').classList.contains('mini')) $('iniAlca').click();
+    var la = [], lo = []; AGUA.forEach(function (a) { a.pts.forEach(function (q) { la.push(q[0]); lo.push(q[1]); }); });
+    setTimeout(function () { try { map.fitBounds([[Math.min.apply(0, lo), Math.min.apply(0, la)], [Math.max.apply(0, lo), Math.max.apply(0, la)]], { padding: { top: 200, bottom: E.tela === 'rota' ? 360 : 130, left: 40, right: 40 }, pitch: 0, bearing: 0, duration: reduz ? 0 : 700 }); toast('Gotas: onde a água costuma juntar', 'aviso'); } catch (err) {} }, 260);
+  }
+  var popT = 0;
   function abrirPop(abre) {
     var cx = $('tempoPop'), on = cx.classList.contains('on');
-    if (abre && !E.tempo) return;
+    if (abre && !E.plano) return;
     if (!!abre === on) return;
     if (abre) renderPop();
     cx.classList.toggle('on', !!abre); cx.inert = !abre;
+    clearTimeout(popT); if (abre && E.tela === 'nav') popT = setTimeout(function () { abrirPop(false); }, 15000);   // v72: pilotando, fecha sozinho pra não tapar os avisos
     $('navTempo').setAttribute('aria-expanded', String(!!abre));
   }
   $('navTempo').addEventListener('click', function () { abrirPop(!$('tempoPop').classList.contains('on')); });
   $('popX').addEventListener('click', function () { abrirPop(false); });
   document.addEventListener('pointerdown', function (ev) {
     if (!$('tempoPop').classList.contains('on')) return;
-    var t = ev.target; if (t && t.closest && (t.closest('#tempoPop') || t.closest('#navTempo'))) return;
+    var t = ev.target; if (t && t.closest && (t.closest('#tempoPop') || t.closest('#navTempo') || t.closest('#rotaTempoBt'))) return;
     abrirPop(false);
   }, true);
   // a faixa das 12 horas no início: com mouse, a rodinha e o arrastar também andam pro lado (no dedo é o rolar nativo)
   (function () {
-    var f = $('tHoras'), x0 = null, s0 = 0;
-    f.addEventListener('wheel', function (ev) {
+    var f = null, x0 = null, s0 = 0, qual = function (ev) { return ev.target && ev.target.closest ? ev.target.closest('.vtRola') : null; };
+    document.addEventListener('wheel', function (ev) {
+      f = qual(ev); if (!f) return;
       if (Math.abs(ev.deltaY) <= Math.abs(ev.deltaX) || f.scrollWidth <= f.clientWidth) return;
       ev.preventDefault(); f.scrollBy({ left: ev.deltaY > 0 ? 100 : -100, behavior: reduz ? 'auto' : 'smooth' });
     }, { passive: false });
-    f.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse') return; x0 = ev.clientX; s0 = f.scrollLeft; f.style.scrollSnapType = 'none'; try { f.setPointerCapture(ev.pointerId); } catch (err) {} });
-    f.addEventListener('pointermove', function (ev) { if (x0 !== null) f.scrollLeft = s0 - (ev.clientX - x0); });
-    var solta = function () { if (x0 === null) return; x0 = null; f.style.scrollSnapType = ''; };
-    f.addEventListener('pointerup', solta); f.addEventListener('pointercancel', solta);
+    document.addEventListener('pointerdown', function (ev) { if (ev.pointerType !== 'mouse' || !(f = qual(ev))) return; x0 = ev.clientX; s0 = f.scrollLeft; });
+    document.addEventListener('pointermove', function (ev) { if (x0 !== null) f.scrollLeft = s0 - (ev.clientX - x0); });
+    var solta = function () { if (x0 === null) return; x0 = null; };
+    document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
   })();
   // a chuva começou/parou (ou a opção mudou): refaz o caminho se o atual passa perto de alagamento (ou se havia desvio e não precisa mais)
   function refazerPorChuva(trocouOpcao) {
@@ -5000,12 +5174,16 @@ body.buscando #simBarra{display:none}
     if (!pr || !pr.then) return;
     pr.then(function (t) {
       if (!t) return;
-      var antes = E.chuva; E.tempo = t; E.chuva = !!t.chovendo;
-      pintarTempo();
-      if (antes !== E.chuva && (nav || E.tela === 'rota')) desenhar();
-      if (E.tela === 'rota' && E.rotas.length) renderDados();
-      if (antes !== E.chuva && E.alag) refazerPorChuva(false);
+      usarTempo(t);
+      if (t.mais && !t.junto) t.mais.then(function () { if (E.tempo === t) usarTempo(t); });   // o medidor respondeu depois
     }, function () {});
+  }
+  function usarTempo(t) {
+      var antes = molhado(); E.tempo = t; E.chuva = !!(t.chovendo || (t.medida && t.medida.chove));
+      pintarTempo();
+      if (antes !== molhado() && (nav || E.tela === 'rota')) desenhar();
+      if (E.tela === 'rota' && E.rotas.length) renderDados();
+      if (antes !== molhado() && E.alag) refazerPorChuva(false);
   }
   setTimeout(function () { atualizarTempo(false); }, 600);
   setInterval(function () { atualizarTempo(!!nav); }, 5 * 60e3);
@@ -5624,7 +5802,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'novo-v71';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'novo-v72';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -5688,7 +5866,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=71"></script>
+<script src="conta.js?v=72"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -5702,7 +5880,8 @@ body.buscando #simBarra{display:none}
   var GRANDES = '#painelInicio, #folha, .modalCx, #viagensCx, #cartaoChegou, #buscaBox, #rotaDP, #faixa, #barra';
   var ua = navigator.userAgent;
   var safari = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua);
-  var temLente = !safari && window.CSS && CSS.supports('backdrop-filter', 'url(#a) blur(2px)');
+  var iphone = /iPhone|iPad|iPod/.test(ua) || /Apple/.test(navigator.vendor || '');   // v72: dentro de outro app (Claude, Instagram, WhatsApp) o iPhone não se apresenta como Safari; com a lente o WebKit joga fora o desfoque inteiro e o vidro fica transparente demais
+  var temLente = !safari && !iphone && window.CSS && CSS.supports('backdrop-filter', 'url(#a) blur(2px)');
   var poucoMov = matchMedia('(prefers-reduced-motion: reduce)');
   var poucaTransp = matchMedia('(prefers-reduced-transparency: reduce)');
 
@@ -5921,7 +6100,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=71">
-<script src="neon.js?v=71"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=72">
+<script src="neon.js?v=72"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
