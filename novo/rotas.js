@@ -1,4 +1,4 @@
-// Motor de rotas da Pantera: A* no grafo de ruas, tudo no aparelho.
+ 
 (function (raiz) {
   const KM_BATERIA = 45, KMH = 25;
   const metros = (a, b) => {
@@ -15,7 +15,7 @@
       g.push(pos[b]);
       return { a, b, m, c, nome: M.nomes[nome], mao, vel, evitar, duvida, g };
     });
-    // correções conferidas na API do Google: sentido proibido e trechos a evitar
+     
     const C = M.correcoes || {}, bloq = new Set(C.bloq || []), penal = new Set(C.penal || []);
     const K = n => M.nos[n][0] + ',' + M.nos[n][1];
     const viz = pos.map(() => []);
@@ -26,20 +26,20 @@
       if (t.mao >= 0 && !bloq.has(ida)) viz[t.a].push([t.b, i, 1]);
       if (t.mao <= 0 && !bloq.has(volta)) viz[t.b].push([t.a, i, -1]);
     });
-    // v64: cidade de cada nó (0 = Bauru, 1 = Agudos...). A busca do ponto mais perto só olha a cidade certa; sem M.cidades fica tudo como antes
+     
     const CD = M.cidades || [], cidadeDe = p => { for (let i = 0; i < CD.length; i++) { const c = CD[i].caixa; if (p[0] >= c[0] && p[0] <= c[2] && p[1] >= c[1] && p[1] <= c[3]) return i + 1; } return 0; };
     const grupo = i => { for (let k = CD.length; k > 0; k--) if (i >= CD[k - 1].no) return k; return 0; };
     return { pos, alt, trechos, viz, cidadeDe, grupo, nomesCidade: ['Bauru', ...CD.map(c => c.nome)] };
   }
 
-  // marcas: [{tipo:'buraco'|'interditado', p:[lat,lon]}]
+   
   function pesoMarcas(G, marcas) {
     const f = new Map();
     for (const mk of marcas || []) {
-      if (mk.tipo === 'sentido') { f.set(mk.k, 1e6); continue; }   // v61: fecha um trecho exato, num sentido só
+      if (mk.tipo === 'sentido') { f.set(mk.k, 1e6); continue; }    
       G.trechos.forEach((t, i) => {
         if (!t.g.some((p, j) => j && distSeg(mk.p, t.g[j - 1], p) < 20)) return;
-        if (mk.tipo === 'contramao') { // bloqueia só o sentido em que ele estava indo
+        if (mk.tipo === 'contramao') {  
           const az = rumoDe(t.g[0], t.g.at(-1)), d = Math.abs(((mk.rumo - az + 540) % 360) - 180);
           f.set(i + ':' + (d < 90 ? 1 : -1), 1e6); return;
         }
@@ -59,17 +59,17 @@
   const FATOR = [0.9, 1, 1.25, 2.2, 4, 1.4, 3.5];
   function custo(G, t, sentido, op) {
     let f = FATOR[t.c];
-    // v22 (03/12, Bruno): a recomendada SEMPRE foge das ruas movimentadas; a que passa por elas vira só opção (op.semEvitar)
+     
     if (t.evitar) f = op.semEvitar ? 2.2 : 30;
     if (t.duvida) f = Math.max(f, 8);
     if (t.penal) f *= t.penal;
     if (t.vel > 40) f = Math.max(f, t.vel >= 60 ? 6 : 3);
-    // 29/11 (Bruno): rua sem nome no mapa costuma ser viela, estrada de terra ou rua de quebrada: só perto da saída e da chegada
+     
     if (!t.nome && op.livre && metros(t.g[0], op.livre[0]) > 400 && metros(t.g[0], op.livre[1]) > 400) f *= 6;
     if (op.pico && t.c >= 2 && t.c <= 4) f *= 1.3;
     const sobe = (G.alt[t.b] - G.alt[t.a]) * sentido, grau = sobe / Math.max(t.m, 40);
     if (grau > 0.03) f *= 1 + (grau - 0.03) * (op.teto ? 30 : op.garupa ? 60 : 12) + ((op.garupa || op.teto) && grau > 0.07 ? 3 : 0);
-    if (op.teto && grau > op.teto) f *= 1 + (grau - op.teto) * 1500;   // v61: ladeira acima do teto só se não tiver outro jeito
+    if (op.teto && grau > op.teto) f *= 1 + (grau - op.teto) * 1500;    
     return t.m * f * (op.marcas.get(+t.i) || 1) * (op.marcas.get(t.i + ':' + sentido) || 1) * ((op.extra && op.extra.get(+t.i)) || 1);
   }
 
@@ -82,8 +82,8 @@
     return r;
   }
 
-  // v31 (12/12, Bruno: 'da Havan pra qualquer lugar não calcula'): o nó mais perto pode ser um trechinho sem saída
-  // (estacionamento de mão única: dá pra chegar, não dá pra sair). Lista os k nós mais perto (até 400 m) pra tentar o próximo.
+   
+   
   function nosPerto(G, p, k) {
     const lista = [], cid = G.cidadeDe(p);
     for (let i = 0; i < G.pos.length; i++) {
@@ -122,7 +122,7 @@
     return { custo: g[fim], passos };
   }
 
-  // op.rua: termina no meio da quadra, na rua certa, entrando pela mão permitida
+   
   function rota(G, de, para, op = {}) {
     const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra, livre: [de, para], teto: op.teto || 0 };
     const inis = nosPerto(G, de, 8);
@@ -165,13 +165,13 @@
     return null;
   }
 
-  // v38 (15/12, Bruno: "manda dar a volta no quarteirão sendo que dava pra passar pela frente"): depois de achar a rota,
-  // procura trechos de 150 a 900 m que dá pra fazer em bem menos (atalho <= 55% e 100 m a menos) e troca pelo atalho.
-  // O atalho só usa rua com nome, na mão certa, fora dos bloqueios, sem contramão marcada, sem avenida evitada, sem 'dúvida'
-  // e sem via rápida. O resto da rota fica igual (a troca global de pesos embaralhava tudo: teste de 28/11 e de 15/12).
+   
+   
+   
+   
   function semVoltas(G, passos, o) {
     if (!passos || passos.length < 3) return passos;
-    const pode = (t, i, s) => !t.evitar && !t.duvida && !(t.vel > 40) && !!t.nome && !(o.marcas && ((o.marcas.get(i + ':' + s) || 0) >= 1e6 || (o.marcas.get(+i) || 0) >= 1000)) && !(o.extra && (o.extra.get(+i) || 0) >= 5e4);   // v61: o atalho também respeita as ladeiras proibidas
+    const pode = (t, i, s) => !t.evitar && !t.duvida && !(t.vel > 40) && !!t.nome && !(o.marcas && ((o.marcas.get(i + ':' + s) || 0) >= 1e6 || (o.marcas.get(+i) || 0) >= 1000)) && !(o.extra && (o.extra.get(+i) || 0) >= 5e4);    
     const curto = (ini, fim, lim) => {
       const d = new Map([[ini, 0]]), veio = new Map(), h = [[0, ini]];
       while (h.length) {
@@ -229,11 +229,11 @@
     };
   }
 
-  // 29/11: rotas alternativas, igual ao Maps. Pesa de leve as ruas das rotas já achadas e procura de novo;
-  // fica só a que for bem diferente (menos de 75% das quadras em comum) e no máximo 45% mais longa que a primeira.
+   
+   
   function alternativas(G, de, para, op = {}, base, n = 3) {
     base = base || rota(G, de, para, op); if (!base) return [];
-    // 01/12: parte do op.extra de quem chamou (ciclovia, alagamento) em vez de jogá-lo fora
+     
     const lista = [base], extra = new Map(op.extra || []), ids = r => r.partes.filter(p => p.ti != null).map(p => p.ti);
     for (let k = 0; k < 7 && lista.length < n; k++) {
       for (const r of lista) for (const i of ids(r)) extra.set(i, (extra.get(i) || 1) * 1.6);
@@ -242,7 +242,7 @@
       const parecida = lista.some(o => { const a = ids(o); return a.filter(x => s.has(x)).length / Math.max(a.length, s.size, 1) > 0.75; });
       if (!parecida && r.m <= base.m * 1.45) lista.push(r);
     }
-    // v22: opção "direta" que aceita a rua movimentada (Nações etc.), só se for diferente e mais curta que a recomendada
+     
     if (!op.semEvitar && Object.keys(base.evitadas || {}).length === 0) {
       const d = rota(G, de, para, { ...op, extra: new Map(op.extra || []), semEvitar: true });
       if (d && d.m < base.m * 0.97) {
@@ -254,7 +254,7 @@
     }
     return lista.slice(1);
   }
-  // rota passando por pontos (a "sempre por aqui" que o Bruno escolhe fica guardada como 2 pontos do caminho)
+   
   function porPontos(G, pts, op = {}) {
     let tudo = null;
     for (let i = 1; i < pts.length; i++) {

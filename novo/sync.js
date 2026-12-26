@@ -1,15 +1,15 @@
-// Volt · sincronização com o servidor (v13). Só liga na versão pessoal (o publicador injeta o endereço e a chave PÚBLICA).
-// O que vai:  preferências (voz, tema, alertas) em texto; perfil, foto, favoritos, viagens, avisos e bateria
-//             CIFRADOS aqui no celular (AES-GCM 256). O servidor só guarda um bloco embaralhado.
-// Conta:      criada sozinha (anônima). Em outro celular/endereço, o CÓDIGO DE RECUPERAÇÃO traz a conta e os dados (rpc assumir_conta).
-// Recuperar:  o bloco cifrado só abre com a chave deste aparelho ou com o CÓDIGO DE RECUPERAÇÃO (PBKDF2 600 mil voltas).
+ 
+ 
+ 
+ 
+ 
 (function () {
   'use strict';
   var C = window.VOLT_BANCO || {}, U = C.u || '', K = C.k || '';
   if (!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(U) || K.indexOf('sb_' + 'publishable_') !== 0 || !window.crypto || !crypto.subtle) return;
 
-  var PREFS = ['pub-voz', 'pub-voz-tempo', 'pub-tema', 'pub-alag', 'pub-vel-limite', 'pub-painel-mini', 'pub-transito', 'pub-gravar', 'pub-perigo-perg', 'pub-eco', 'pub-neon', 'pub-icone', 'pub-visual'];   // v38: tema GTA 6 e ícone também   // pub-vel-max (recorde com data) vai cifrado
-  var COFRE = ['pub-perfil', 'pub-favoritos', 'pub-historico', 'pub-relatos', 'pub-perigos-local', 'pub-bat-leitura', 'pub-bat-amostras', 'pub-bat-reg', 'pub-bat-cargas', 'pub-vel-max'];   // v36: registros de bateria (ODO, cheia/parcial) também vão pro cofre
+  var PREFS = ['pub-voz', 'pub-voz-tempo', 'pub-tema', 'pub-alag', 'pub-vel-limite', 'pub-painel-mini', 'pub-transito', 'pub-gravar', 'pub-perigo-perg', 'pub-eco', 'pub-neon', 'pub-icone', 'pub-visual'];    
+  var COFRE = ['pub-perfil', 'pub-favoritos', 'pub-historico', 'pub-relatos', 'pub-perigos-local', 'pub-bat-leitura', 'pub-bat-amostras', 'pub-bat-reg', 'pub-bat-cargas', 'pub-vel-max'];    
   var CH = { ses: 'pub-sync-sessao', k: 'pub-sync-chave', rec: 'pub-sync-rec', emb: 'pub-sync-emb', em: 'pub-sync-em', hash: 'pub-sync-hash', off: 'pub-sync-off', viu: 'pub-sync-viu-codigo', falta: 'pub-sync-falta-codigo', forcar: 'pub-sync-forcar', motivo: 'pub-sync-motivo' };
   var ler = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var por = function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (e) { return false; } };
@@ -19,12 +19,12 @@
   var aleat = function (n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; };
   var TE = new TextEncoder(), TD = new TextDecoder(), AAD = TE.encode('volt-cofre-v1');
   var estado = { txt: 'Começando…', ok: false, ultimo: 0, ocupado: false };
-  // só o dono: a sincronização liga depois que o cofre abre com o PIN (quem entra no /meu/ sem PIN não manda nada)
-  // v55: quem entrou com e-mail também é dono da própria conta
+   
+   
   var logado = function () { var s = lerJ(CH.ses); return !!(s && s.email && (s.r || s.a)); };
   var dono = function () { try { if (logado()) return true; var c = window.Nucleo && Nucleo.cofre; return !!(c && c.aberto()); } catch (e) { return false; } };
 
-  // ---------- conta (Auth do Supabase, sem biblioteca) ----------
+   
   function sessao() { return lerJ(CH.ses); }
   function guardarSessao(j, extra) {
     if (!j || !j.access_token) throw new Error('sem sessão');
@@ -37,7 +37,7 @@
       .then(function (r) { return r.text().then(function (t) { var j = null; try { j = JSON.parse(t); } catch (e) {} if (!r.ok) { var e2 = new Error((j && (j.msg || j.error_description || j.message)) || ('erro ' + r.status)); e2.status = r.status; throw e2; } return j; }); });
   }
   var pegando = null;
-  // v26: token(true) = só usa/renova a conta que JÁ existe; nunca cria conta nova (ler avisos, apagar avisos)
+   
   function token(semCriar) {
     var s = sessao();
     if (s && s.a && s.x > Date.now() / 1000 + 60) return Promise.resolve(s);
@@ -45,8 +45,8 @@
     if (pegando) return pegando;
     pegando = (s && s.r ? auth('token?grant_type=refresh_token', { refresh_token: s.r }).then(function (j) { return guardarSessao(j); })
       .catch(function (e) {
-        if (s && s.email && e.status >= 400 && e.status < 500 && e.status !== 429) { por(CH.ses, null); por('pub-conta-caiu', '1'); kConta = null; try { window.dispatchEvent(new Event('volt-conta')); } catch (e3) {} throw e; }   // v55: login vencido pede pra entrar de novo; nunca vira conta anônima
-        if (!(s && s.email) && !semCriar && e.status && e.status < 500 && e.status !== 429) return novaAnonima();     // sessão anônima perdida: abre outra (os dados estão aqui no aparelho)
+        if (s && s.email && e.status >= 400 && e.status < 500 && e.status !== 429) { por(CH.ses, null); por('pub-conta-caiu', '1'); kConta = null; try { window.dispatchEvent(new Event('volt-conta')); } catch (e3) {} throw e; }    
+        if (!(s && s.email) && !semCriar && e.status && e.status < 500 && e.status !== 429) return novaAnonima();      
         throw e;
       }) : novaAnonima())
       .then(function (x) { pegando = null; return x; }, function (e) { pegando = null; throw e; });
@@ -55,9 +55,9 @@
   function novaAnonima() { return auth('signup', {}).then(function (j) { return guardarSessao(j); }); }
   window.VoltSync = { token: function () { return dono() ? token().then(function (s) { return s.a; }) : Promise.reject(new Error('cofre fechado')); } };
 
-  // ---------- v55 (21/12): LOGIN por código no e-mail + chave que vem do Worker volt-chave ----------
+   
   var CHAVE_URL = C.c || 'https://volt-chave.balestracorporation.workers.dev/chave', kConta = null, kUid = '';
-  function chaveConta() {                                                 // só na memória: some ao fechar o app
+  function chaveConta() {                                                  
     return token(true).then(function (s) {
       if (kConta && kUid === s.u) return { k: kConta, u: s.u };
       return fetch(CHAVE_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + s.a } })
@@ -66,7 +66,7 @@
         .then(function (k) { kConta = k; kUid = s.u; return { k: k, u: s.u }; });
     });
   }
-  // selar -> {iv, dados}. O "tipo" e o dono entram na conferência: um bloco trocado de lugar ou de pessoa não abre.
+   
   function selar(tipo, obj) {
     var iv = aleat(12);
     return chaveConta().then(function (c) { return crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv, additionalData: TE.encode('volt-v2:' + tipo + ':' + c.u) }, c.k, TE.encode(JSON.stringify(obj))); })
@@ -85,7 +85,8 @@
     pedir: function (email) { return auth('otp', { email: email, create_user: true }); },
     entrar: function (email, cod) {
       return auth('verify', { type: 'email', email: email, token: cod }).then(function (j) {
-        kConta = null; guardarSessao(j, { email: email }); por('pub-conta-caiu', null); por(CH.off, null); por(CH.motivo, null);
+        var dq = ler('pub-conta-de'), outra = !!(j && j.user && dq && dq !== j.user.id); if (outra && !confirm('Este aparelho tem lugares e viagens de outra conta. O que ainda não subiu vai se perder. Entrar mesmo assim?')) throw new Error('cancelou'); if (outra) limparAparelho();    
+        kConta = null; guardarSessao(j, { email: email }); if (outra) { location.reload(); return; } por('pub-conta-caiu', null); por(CH.off, null); por(CH.motivo, null);
         montar(); ligar(); estado.ocupado = false; ciclo(true);
         try { window.dispatchEvent(new Event('volt-conta')); } catch (e) {}
       });
@@ -95,7 +96,7 @@
       var s = sessao(), fim = function () { limparAparelho(); location.reload(); };
       return (s && s.a ? auth('logout?scope=local', {}, s.a) : Promise.resolve()).then(fim, fim);
     },
-    apagarTudo: function () {                                             // apaga a conta e TODAS as tabelas (cascata no banco)
+    apagarTudo: function () {                                              
       por(CH.off, '1');
       return (temConta() ? token(true).then(function () { return api('rpc/apagar_minha_conta', { metodo: 'POST', corpo: {} }); }).then(function (ok) { if (ok !== true) throw new Error('não apagou'); }) : Promise.resolve())
         .then(function () { limparAparelho(); }, function (e) { por(CH.off, null); throw e; });
@@ -104,13 +105,13 @@
     media: function (modelo) { return fetch(U + '/rest/v1/rpc/media_do_modelo', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + ((sessao() || {}).a || K), 'Content-Type': 'application/json' }, body: JSON.stringify({ modelo: modelo }) }).then(function (r) { return r.ok ? r.json() : null; }).then(function (r) { return Array.isArray(r) ? r[0] : r; }); },
     lugaresAgora: function () { return logado() && ler(CH.off) !== '1' ? lugares().catch(function () {}) : Promise.resolve(); }
   };
-  // sai do aparelho tudo que é da pessoa (fica só aparência e aviso de versão). A marca da scooter parada é local e fica.
+   
   function limparAparelho() {
     kConta = null; try { Nucleo.cofre.trancar(); } catch (e) {}
-    COFRE.concat(['pub-lug-apagar', 'pub-conta-de', 'pub-conta-caiu', 'pub-conta-perfil', 'pub-viagens-ate', FILA, 'pub-avisos-enviou', 'pub-gravacao', 'pub-grav-fila', 'pub-grav-recusada'], Object.keys(CH).map(function (k) { return CH[k]; })).forEach(function (k) { por(k, null); });
+    COFRE.concat(['pub-lug-apagar', 'pub-conta-de', 'pub-conta-caiu', 'pub-conta-perfil', 'pub-viagens-ate', FILA, 'pub-avisos-enviou', 'pub-gravacao', 'pub-grav-fila', 'pub-grav-recusada', 'pub-pref-volta'], Object.keys(CH).map(function (k) { return CH[k]; })).forEach(function (k) { por(k, null); });
   }
 
-  // lugares <-> tabela `lugares`. O banco manda; o aparelho guarda cópia. Item com "sujo" ainda não subiu e nunca é jogado fora.
+   
   var uuid = function () { if (crypto.randomUUID) return crypto.randomUUID(); var h = hex(aleat(16)); return h.slice(0, 8) + '-' + h.slice(8, 12) + '-4' + h.slice(13, 16) + '-a' + h.slice(17, 20) + '-' + h.slice(20); };
   var lugOcupado = null;
   function lugares() { return lugOcupado || (lugOcupado = lugares1().then(function (x) { lugOcupado = null; return x; }, function (e) { lugOcupado = null; throw e; })); }
@@ -132,7 +133,7 @@
       var d = await abrirSelo('lugar:' + x.id, x.iv, x.dados);
       if (x.tipo === 'lugar') fixo.push(d.cru); else fav.push({ nome: d.nome, p: d.p, sub: d.sub, vis: x.visibilidade, id: x.id });
     }
-    // 1ª vez de quem tinha o cofre do PIN: os lugares fixos sobem cifrados
+     
     var C2 = window.Nucleo && Nucleo.cofre;
     if (C2 && !fixo.length && C2.aberto()) {
       var crus = C2.crus(), corpo = [];
@@ -140,13 +141,13 @@
       await api('lugares', { metodo: 'POST', prefer: 'return=minimal', corpo: corpo }); C2.definir(crus);
     } else if (C2 && fixo.length && JSON.stringify(fixo) !== JSON.stringify(C2.crus())) C2.definir(fixo);
     var hoje = favs(), apag = lerJ('pub-lug-apagar') || [];
-    if (JSON.stringify(hoje) !== antes) return false;                      // mexeu no meio: a próxima volta acerta
+    if (JSON.stringify(hoje) !== antes) return false;                       
     var sujos = hoje.filter(function (f) { return f.sujo; }), final = sujos.concat(fav.filter(function (f) { return apag.indexOf(f.id) < 0 && !sujos.some(function (y) { return y.id === f.id; }); }));
     if (JSON.stringify(final) !== antes) { por(CF, JSON.stringify(final)); }
     try { window.dispatchEvent(new Event('volt-lugares')); } catch (e) {}
     return true;
   }
-  // perfil, recorde e autonomia em tabela própria (sem endereço nenhum). A foto segue só no bloco cifrado.
+   
   async function perfilConta() {
     var p = lerJ('pub-perfil') || {}, rec = lerJ('pub-vel-max') || {}, B = window.Nucleo && Nucleo.bateria, u = (await token(true)).u;
     var ids = B ? B.MODELOS.map(function (m) { return m.id; }) : [], mod = ids.indexOf(p.modelo) >= 0 ? p.modelo : 'outro', b = B && B.base ? B.porGarupa() : null, cg = B ? B.base().cargas : 0;
@@ -161,7 +162,7 @@
     if (au) { au.atualizado = ln.atualizado; await api('autonomia', { metodo: 'POST', prefer: 'resolution=merge-duplicates,return=minimal', corpo: au }); }
     por('pub-conta-perfil', marca);
   }
-  // junta o que está aqui com o que veio do banco: listas somam (sem repetir), o resto fica com o lado "vence"
+   
   function juntar(aqui, la, vence) {
     var o = {}, LISTAS = { 'pub-historico': 200, 'pub-relatos': 500, 'pub-bat-amostras': 300, 'pub-bat-reg': 400, 'pub-bat-cargas': 200 }, J = function (t) { try { return JSON.parse(t); } catch (e) { return null; } };
     Object.keys(Object.assign({}, aqui, la)).forEach(function (k) {
@@ -181,7 +182,7 @@
     var r = await Promise.all([api('prefs?select=dados,atualizado'), api('cofre?select=bloco,iv,versao,atualizado')]), p = r[0] && r[0][0], c = r[1] && r[1][0];
     var primeira = ler('pub-conta-de') !== s.u, t0 = primeira ? 0 : Date.parse(ler(CH.em)) || 0, novo = function (x) { return !!x && (Date.parse(x.atualizado) || 0) > t0 + 1; };
     var sujo = primeira || impressao() !== ler(CH.hash), vem = novo(p) || novo(c), mudou = false;
-    if (vem && !(sujo || inicio)) return false;                            // no meio do uso não troca nada: aplica na próxima abertura
+    if (vem && !(sujo || inicio)) return false;                             
     if (vem) {
       var remoto = {};
       if (c && c.versao >= 2) remoto = await abrirSelo('bloco', c.iv, c.bloco);
@@ -204,21 +205,21 @@
     } else if (vem) { por(CH.hash, impressao()); por(CH.em, [p && p.atualizado, c && c.atualizado].filter(Boolean).sort().pop()); }
     por('pub-conta-de', s.u);
     if (inicio || primeira || (window.Nucleo && Nucleo.cofre.aberto() && !ler('pub-lugares-conta')) || (lerJ('pub-favoritos') || []).some(function (f) { return f.sujo || !f.id; }) || ler('pub-lug-apagar')) await lugares();
-    await perfilConta().catch(function () {});                             // cópia pra média do modelo: se falhar, não trava o resto
+    await perfilConta().catch(function () {});                              
     estado.ultimo = Date.now(); marcar('Tudo salvo na sua conta', true); return mudou;
   }
 
-  // ---------- v24 (04/12, Bruno: "quando eu marcar ou outra pessoa, isso tem que subir no servidor") ----------
-  // AVISOS PÚBLICOS: buraco, trânsito, interditado, contramão, confirmado e consertado sobem SEM cifra pra tabela `avisos`.
-  // E o app baixa os avisos de todo mundo (30 dias) e mostra no mapa e na voz (self.AVISOS_VIVOS + evento 'volt-avisos').
-  // v26 (11/12, checagem de compliance): o que sobe é só tipo, PONTO APROXIMADO (grade de ~45 m), DIA (sem hora), rua e versão.
-  //   Sem velocidade, sem destino, sem hora exata, sem id de aviso pessoal. Só sobe com o "Compartilhar avisos com outros" ligado
-  //   (a 1ª marcação pergunta: evento 'volt-avisos-perguntar'). A conta anônima só nasce quando a pessoa compartilha de fato.
-  //   Ler os avisos não cria conta: usa a view pública `avisos_publicos` (seguranca/avisos.sql); sem ela, só lê quem já tem conta.
-  var FILA = 'pub-avisos-fila', CHC = 'pub-avisos-compartilhar';   // CHC: null = ainda não perguntou, '1' = compartilha, '0' = não
-  var GRADE = 0.0004;                                                   // ~44 m de latitude e ~41 m de longitude em Bauru
+   
+   
+   
+   
+   
+   
+   
+  var FILA = 'pub-avisos-fila', CHC = 'pub-avisos-compartilhar';    
+  var GRADE = 0.0004;                                                    
   var grade = function (x) { return +(Math.round(x / GRADE) * GRADE).toFixed(4); };
-  function diaDeHoje() {                                                 // meio-dia do dia de hoje (horário do aparelho), sem hora real
+  function diaDeHoje() {                                                  
     var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12, 0, 0).toISOString();
   }
   var compartilha = function () { return ler(CHC) === '1'; };
@@ -229,22 +230,22 @@
       return fetch(U + '/rest/v1/avisos', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + s.a, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(corpo) });
     });
   }
-  // limpa cada item na hora de mandar (a fila da v24/v25 pode ter ponto exato, vel e id pessoal)
+   
   var num = function (v) { return typeof v === 'number' && isFinite(v) ? +v.toFixed(5) : null; };
   function limpo(x) {
     var pg = x && x.perigo ? String(x.perigo) : '';
     return { tipo: x.tipo, lat: grade(+x.lat), lon: grade(+x.lon), rua: x.rua ? String(x.rua).slice(0, 120) : null, criado: x.criado || diaDeHoje(),
       versao: x.versao === 'meu' ? 'meu' : 'novo', perigo: pg && !/^voce/.test(pg) ? pg.slice(0, 80) : null,
-      a_lat: num(x.a_lat), a_lon: num(x.a_lon), b_lat: num(x.b_lat), b_lon: num(x.b_lon) };   // v55: pontas da quadra fechada (é a rua, não onde você estava)
+      a_lat: num(x.a_lat), a_lon: num(x.a_lon), b_lat: num(x.b_lat), b_lon: num(x.b_lon) };    
   }
   function enviarAvisos() {
     var f = (lerJ(FILA) || []).map(limpo);
     if (!f.length || !compartilha() || navigator.onLine === false) return Promise.resolve(0);
     return postarAvisos(f, true)
-      .then(function (r) { return (r.status === 401 || r.status === 403) ? postarAvisos(f, false) : r; })   // banco sem permissão na coluna `criado`: o servidor põe a data (e o avisos.sql arredonda)
+      .then(function (r) { return (r.status === 401 || r.status === 403) ? postarAvisos(f, false) : r; })    
       .then(function (r) {
-        if (r.ok || r.status === 400) { var g = lerJ(FILA) || []; por(FILA, g.length > f.length ? JSON.stringify(g.slice(f.length)) : null); }   // 400 = aviso inválido: descarta pra não travar a fila
-        if (r.ok) por('pub-avisos-enviou', '1');                           // sabe que tem aviso seu no servidor (pra conferir o "apagar")
+        if (r.ok || r.status === 400) { var g = lerJ(FILA) || []; por(FILA, g.length > f.length ? JSON.stringify(g.slice(f.length)) : null); }    
+        if (r.ok) por('pub-avisos-enviou', '1');                            
         return r.ok ? f.length : 0;
       }).catch(function () { return 0; });
   }
@@ -256,14 +257,14 @@
     if (navigator.onLine === false) return Promise.resolve();
     var desde = new Date(Date.now() - 30 * 864e5).toISOString();
     var q = '?select=id,criado,tipo,lat,lon,rua,perigo&criado=gte.' + encodeURIComponent(desde) + '&order=criado.desc&limit=3000';
-    // 1º: view pública, só com a chave publishable (sem conta, sem user_id)
+     
     var q2 = q.replace('select=id,criado,tipo,lat,lon,rua,perigo', 'select=id,criado,tipo,lat,lon,rua,perigo,a_lat,a_lon,b_lat,b_lon,ajustado,confirmacoes,visto_em');
-    return fetch(U + '/rest/v1/avisos_ativos' + q2, { headers: { apikey: K } })   // v55: com a quadra e as confirmações
+    return fetch(U + '/rest/v1/avisos_ativos' + q2, { headers: { apikey: K } })    
       .then(function (r) { return r.ok ? r.json() : null; }, function () { return null; })
       .then(function (v) { return Array.isArray(v) ? v : fetch(U + '/rest/v1/avisos_publicos' + q, { headers: { apikey: K } }).then(function (r) { return r.ok ? r.json() : null; }, function () { return null; }); })
       .then(function (v) {
         if (Array.isArray(v)) return v;
-        if (!temConta()) return null;                                    // sem a view e sem conta: não lê (não cria conta só pra ler)
+        if (!temConta()) return null;                                     
         return token(true).then(function (s) {
           return fetch(U + '/rest/v1/avisos' + q, { headers: { apikey: K, Authorization: 'Bearer ' + s.a } }).then(function (r) { return r.ok ? r.json() : null; });
         });
@@ -271,7 +272,7 @@
       .then(function (v) { if (Array.isArray(v)) mapear(v); })
       .catch(function () {});
   }
-  // apaga do servidor os avisos que ESTA conta mandou (rpc do avisos.sql; sem ela, DELETE direto pela regra "apaga os seus")
+   
   function apagarAvisos() {
     por(FILA, null);
     if (!temConta()) return Promise.resolve('nada');
@@ -280,7 +281,7 @@
       return fetch(U + '/rest/v1/rpc/apagar_meus_avisos', { method: 'POST', headers: h, body: '{}' }).then(function (r) {
         if (r.ok) return 'ok';
         if (r.status !== 404) throw new Error('banco ' + r.status);
-        // sem a rpc (avisos.sql não rodou): DELETE direto contando as linhas; 0 apagadas com aviso enviado = não confirmou, avisa como falha
+         
         var h2 = {}; for (var k in h) h2[k] = h[k]; h2.Prefer = 'count=exact,return=minimal';
         return fetch(U + '/rest/v1/avisos?user_id=eq.' + encodeURIComponent(s.u), { method: 'DELETE', headers: h2 })
           .then(function (r2) {
@@ -293,12 +294,12 @@
     }).then(function (x) { if (x === 'ok') por('pub-avisos-enviou', null); baixarAvisos(); return x; });
   }
   window.VoltAvisos = {
-    // devolve: n > 0 enviados; 0 = na fila (sem internet ou esperando a resposta da pergunta); -1 = compartilhar desligado (nada sai)
+     
     enviar: function (reg) {
       if (!reg || !reg.p) return Promise.resolve(0);
       var c = ler(CHC); if (c === '0') return Promise.resolve(-1);
       var perigo = reg.perigo ? String(reg.perigo) : '';
-      if (/^voce/.test(perigo)) perigo = '';                              // id de aviso pessoal tem o ponto exato: não sobe
+      if (/^voce/.test(perigo)) perigo = '';                               
       var f = lerJ(FILA) || [];
       f.push({ tipo: reg.tipo, lat: grade(reg.p[0]), lon: grade(reg.p[1]), rua: String(reg.rua || '').slice(0, 120) || null, criado: diaDeHoje(),
         versao: (/\/meu\//.test(location.pathname) ? 'meu' : 'novo'), perigo: perigo ? perigo.slice(0, 80) : null,
@@ -307,7 +308,7 @@
       if (c !== '1') { try { window.dispatchEvent(new Event('volt-avisos-perguntar')); } catch (e) {} return Promise.resolve(0); }
       return enviarAvisos().then(function (n) { if (n) baixarAvisos(); return n; });
     },
-    // resposta da pergunta ou da chave do menu: true liga e manda a fila; false desliga e joga a fila fora
+     
     compartilhar: function (on) {
       por(CHC, on ? '1' : '0');
       if (!on) { por(FILA, null); return Promise.resolve(0); }
@@ -318,13 +319,13 @@
     apagar: apagarAvisos,
     pendentes: function () { return (lerJ(FILA) || []).length; },
     baixar: baixarAvisos,
-    // v55: "Ainda está lá" / "Não está mais"
+     
     responder: function (id, ainda) { return token().then(function (s) { return fetch(U + '/rest/v1/rpc/responder_aviso', { method: 'POST', headers: { apikey: K, Authorization: 'Bearer ' + s.a, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: id, p_ainda: ainda }) }); }).then(function (r) { if (!r.ok) throw new Error('banco ' + r.status); return baixarAvisos(); }); }
   };
   window.addEventListener('online', function () { enviarAvisos().then(baixarAvisos); });
-  setTimeout(baixarAvisos, 4000);                                         // v26: só lê (sem criar conta); manda a fila só se compartilhar estiver ligado
+  setTimeout(baixarAvisos, 4000);                                          
   setTimeout(enviarAvisos, 6000);
-  var voltaAv = 0;                                                        // v55: rodando = a cada 30 s; parado = a cada 10 min
+  var voltaAv = 0;                                                         
   setInterval(function () { if (document.hidden) return; var n = document.body.getAttribute('data-tela') === 'nav'; if (n || ++voltaAv >= 20) { voltaAv = 0; enviarAvisos().then(baixarAvisos); } }, 30000);
 
   function api(caminho, opc) {
@@ -337,13 +338,13 @@
     });
   }
 
-  // ---------- criptografia ----------
+   
   function chave() {
     var raw = ler(CH.k); if (!raw) return Promise.resolve(null);
     return crypto.subtle.importKey('raw', deB64(raw), 'AES-GCM', false, ['encrypt', 'decrypt']);
   }
   var B32 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  function novoCodigo() { var a = aleat(24), s = ''; for (var i = 0; i < 24; i++) { s += B32[a[i] % 32]; if (i % 4 === 3 && i < 23) s += '-'; } return s; }   // 120 bits
+  function novoCodigo() { var a = aleat(24), s = ''; for (var i = 0; i < 24; i++) { s += B32[a[i] % 32]; if (i % 4 === 3 && i < 23) s += '-'; } return s; }    
   var limpaCodigo = function (c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   function chaveDoCodigo(cod, sal) {
     return crypto.subtle.importKey('raw', TE.encode(limpaCodigo(cod)), 'PBKDF2', false, ['deriveKey'])
@@ -358,7 +359,7 @@
         return provaHash(cod);
       }).then(function (ph) { var e = lerJ(CH.emb); e.p = ph; por(CH.emb, JSON.stringify(e)); });
   }
-  function recuperar(cod, linha) {      // abre a chave do servidor com o código de recuperação
+  function recuperar(cod, linha) {       
     var p = String(linha.chave_rec || '').split('.');
     return chaveDoCodigo(cod, deB64(linha.sal_rec)).then(function (kc) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: deB64(p[0]) }, kc, deB64(p[1])); })
       .then(function (raw) {
@@ -379,9 +380,9 @@
       .then(function (t) { return JSON.parse(TD.decode(t)); });
   }
 
-  // ---------- o que está no aparelho ----------
+   
   function foto(lista) { var o = {}; lista.forEach(function (k) { var v = ler(k); if (v != null) o[k] = v; }); return o; }
-  function blocoDe() { return logado() ? COFRE.filter(function (k) { return k !== 'pub-favoritos'; }) : COFRE; }   // v55: com login, os lugares têm tabela própria
+  function blocoDe() { return logado() ? COFRE.filter(function (k) { return k !== 'pub-favoritos'; }) : COFRE; }    
   function impressao() { var t = JSON.stringify([logado() ? 2 : 1, foto(PREFS), foto(blocoDe())]), h = 2166136261; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return String(h >>> 0); }
   function aplicar(lista, o) {
     var mudou = false;
@@ -389,7 +390,7 @@
     return mudou;
   }
 
-  // ---------- enviar e buscar ----------
+   
   function enviar(keepalive) {
     if (ler(CH.off) === '1' || ler(CH.falta) === '1') return Promise.resolve(false);
     var h = impressao(); if (h === ler(CH.hash)) return Promise.resolve(false);
@@ -398,7 +399,7 @@
       var c = foto(COFRE), emb = lerJ(CH.emb) || {};
       var tenta = function () {
         return cifrar(c, s.u).then(function (x) {
-          if (x.bloco.length > 590000 && c['pub-historico']) {             // grande demais: guarda as viagens mais novas
+          if (x.bloco.length > 590000 && c['pub-historico']) {              
             var hv = JSON.parse(c['pub-historico'] || '[]'); if (hv.length > 5) { c['pub-historico'] = JSON.stringify(hv.slice(0, Math.floor(hv.length * 0.6))); return tenta(); }
           }
           return x;
@@ -415,14 +416,14 @@
         var forcar = ler(CH.forcar) === '1', sujo = !forcar && impressao() !== ler(CH.hash);
         var emb = lerJ(CH.emb) || {};
         if (!c && emb.p && ler(CH.hash)) { var e9 = new Error('levada'); e9.status = 409; throw e9; }
-        if (c && !ler(CH.k)) {                                             // aparelho novo: os dados cifrados precisam do código
+        if (c && !ler(CH.k)) {                                              
           por(CH.falta, '1'); marcar('Falta o código de recuperação', false); return false;
         }
         if (!ler(CH.k)) return criarChave().then(function () { return enviar(); }).then(function () { return false; });
         var t0 = Date.parse(meu) || 0, novo = function (x) { return x && (Date.parse(x.atualizado) || 0) > t0 + 1; }, maisNovo = novo(p) || novo(c);
         if (forcar) { maisNovo = true; por(CH.forcar, null); }
         if (!maisNovo || sujo) return enviar().then(function () { estado.ultimo = Date.now(); marcar('Sincronizado', true); return false; });
-        if (soChecar) return false;                                          // no meio do uso não troca nada: aplica na próxima abertura
+        if (soChecar) return false;                                           
         var mudou = p ? aplicar(PREFS, p.dados) : false;
         return (c ? decifrar(c, s.u) : Promise.resolve(null)).then(function (o) {
           if (o) mudou = aplicar(COFRE, o) || mudou;
@@ -452,10 +453,10 @@
       if (inicio && mudou) { avisar('Seus dados chegaram do servidor'); setTimeout(function () { location.reload(); }, 900); }
     }, function (e) {
       estado.ocupado = false;
-      if (e && e.status === 409) {                                          // o código foi usado em outro aparelho: esta cópia para
+      if (e && e.status === 409) {                                           
         var msg = 'Seus dados agora estão em outro aparelho (o código de recuperação foi usado lá). A sincronização foi desligada aqui.';
         por(CH.off, '1'); por(CH.motivo, msg);
-        [CH.k, CH.rec, CH.emb, CH.hash, CH.em, CH.viu, CH.ses, CH.falta].forEach(function (k) { por(k, null); });   // ao religar, vira conta nova com código novo
+        [CH.k, CH.rec, CH.emb, CH.hash, CH.em, CH.viu, CH.ses, CH.falta].forEach(function (k) { por(k, null); });    
         marcar(msg, false); avisar('Seus dados foram levados pra outro aparelho'); return;
       }
       marcar(navigator.onLine === false ? 'Sem internet: sincroniza quando voltar' : 'Não deu pra sincronizar agora', false);
@@ -463,7 +464,7 @@
     });
   }
 
-  // ---------- tela ----------
+   
   var $ = function (id) { return document.getElementById(id); };
   function avisar(t) { var tx = $('toastTxt'), to = $('toast'); if (!tx || !to) return; tx.textContent = t; to.classList.add('on'); clearTimeout(avisar.t); avisar.t = setTimeout(function () { to.classList.remove('on'); }, 2800); }
   function quando() { if (!estado.ultimo) return ''; var m = Math.round((Date.now() - estado.ultimo) / 60000); return m < 1 ? 'agora' : 'há ' + m + ' min'; }
@@ -483,9 +484,9 @@
     var cab = el('div', { 'class': 'cab' }); cab.appendChild(el('h2', { id: 'sincTit' }, 'Sincronização'));
     var fx = el('button', { 'class': 'redondo toque', type: 'button', 'aria-label': 'Fechar', 'data-sfecha': '' }, '✕'); cab.appendChild(fx); cx.appendChild(cab);
     cx.appendChild(el('p', { id: 'sincEstado', 'class': 'modalSub' }));
-    cx.appendChild(el('p', { 'class': 'modalSub' }, 'Este aparelho tem uma conta anônima no servidor do Volt (Supabase, em São Paulo), criada sozinha. Vão embaralhados (só você abre): perfil (nome e foto), salvos, viagens, avisos de perigo, bateria e recorde de velocidade. Vão legíveis: preferências (voz, tema, alertas, economia e outros ajustes do app) e, se "Gravar rolê" estiver ligado, o caminho do rolê inteiro, que o Bruno e o Jarvis leem pra melhorar a seta. Se "Compartilhar avisos com outros" estiver ligado, os avisos que você marca (buraco, trânsito etc.) ficam públicos por até 30 dias, com ponto aproximado (~45 m), só o dia e sem seu nome.'));
+    cx.appendChild(el('p', { 'class': 'modalSub' }, 'Este aparelho tem uma conta anônima no servidor do Volt (Supabase, em São Paulo), criada sozinha. Vão embaralhados (só você abre): perfil (nome e foto), salvos, viagens, avisos de perigo, bateria e recorde de velocidade. Vão legíveis: preferências (voz, tema, alertas, economia e outros ajustes do app) e, se "Gravar rolê" estiver ligado, o caminho do rolê inteiro, que a equipe do Volt lê pra melhorar a seta. Se "Compartilhar avisos com outros" estiver ligado, os avisos que você marca (buraco, trânsito etc.) ficam públicos por até 30 dias, com ponto aproximado (~45 m), só o dia e sem seu nome.'));
 
-    // conta
+     
     cx.appendChild(el('p', { 'class': 'pfRot' }, 'Usar meus dados de outro aparelho'));
     cx.appendChild(el('p', { 'class': 'modalSub' }, 'Trocou de celular ou de endereço do app? Digite o código de recuperação e tudo volta pra cá. Os dados deste aparelho são trocados pelos da conta.'));
     var fRec = el('div', { id: 'sincFormRec' });
@@ -493,7 +494,7 @@
     fRec.appendChild(el('button', { id: 'sincUsarRec', 'class': 'item toque', type: 'button' }, 'Trazer meus dados'));
     cx.appendChild(fRec);
 
-    // código de recuperação
+     
     cx.appendChild(el('p', { 'class': 'pfRot' }, 'Seu código de recuperação'));
     cx.appendChild(el('p', { 'class': 'modalSub' }, 'Guarde nas Notas com cadeado ou nas Senhas do iPhone. É a única chave dos seus dados: sem ele, num celular novo nada volta (nem nós conseguimos abrir). Não mande pra ninguém.'));
     cx.appendChild(el('p', { id: 'sincCodigo', 'class': 'codigoRec' }));
@@ -537,15 +538,15 @@
     });
     $('sincApagar').addEventListener('click', function () {
       if (!confirm('Apagar do servidor suas preferências, dados embaralhados, rolês gravados, viagens, bateria e os avisos públicos que você mandou? Neste aparelho tudo continua. A sincronização, o envio de rolês e o compartilhamento de avisos ficam desligados.')) return;
-      por(CH.off, '1'); por(CHC, '0');                                   // para de mandar antes de apagar
-      (!temConta() ? Promise.resolve() : token(true).then(function (s) { return api('rpc/apagar_minha_conta', { metodo: 'POST', corpo: {} }); }))   // v55: leva TODAS as tabelas (antes sobravam viagens, bateria e avisos)
+      por(CH.off, '1'); por(CHC, '0');                                    
+      (!temConta() ? Promise.resolve() : token(true).then(function (s) { return api('rpc/apagar_minha_conta', { metodo: 'POST', corpo: {} }); }))    
         .then(function () { por(CH.ses, null); por(CH.hash, null); marcar('Dados apagados do servidor', false); avisar('Apagado do servidor'); },
           function () { marcar('Não deu pra apagar tudo. Tente de novo com internet.', false); avisar('Não deu pra apagar tudo, tente de novo'); });
     });
   }
   function pintarMenu() {
     var v = $('mSincV'); if (!v) return;
-    $('mSinc').hidden = logado();                                          // v55: com login não tem código de recuperação: a tela é "Minha conta"
+    $('mSinc').hidden = logado();                                           
     v.textContent = ler(CH.off) === '1' ? 'desligada' : ler(CH.falta) === '1' ? 'falta código' : (ler(CH.rec) && !ler(CH.viu)) ? 'anote o código' : estado.ok ? 'ok' : '';
   }
   function pintar() {
@@ -558,9 +559,9 @@
     $('sincDesliga').textContent = off ? 'Ligar a sincronização' : 'Desligar a sincronização (e o envio de rolês)';
   }
 
-  // ---------- liga ----------
+   
   function comecar() {
-    if (!dono()) { setTimeout(comecar, 3000); return; }   // espera o PIN ou o login
+    if (!dono()) { setTimeout(comecar, 3000); return; }    
     montar();
     if (ler(CH.off) === '1') { marcar('Desligada', false); return; }
     if (!ligou) ciclo(true);

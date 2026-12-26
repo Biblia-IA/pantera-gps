@@ -1,5 +1,5 @@
-// Volt v55 · telas da conta (21/12/2026, Ultron): entrar com código, Público/Privado, média do modelo, rua fechada e apagar tudo.
-// Quem fala com o banco é o sync.js (VoltConta/VoltAvisos); quem dá as funções do app é o app.html (VoltApp).
+ 
+ 
 (function () {
   'use strict';
   var $ = function (i) { return document.getElementById(i); }, A = window.VoltApp, C = window.VoltConta;
@@ -27,14 +27,14 @@
     '#int8 .tempo i{display:block;height:100%;background:#FF4D5E;transform-origin:left;animation:t8 8s linear forwards}@keyframes t8{to{transform:scaleX(0)}}'
   ].join('\n'); document.head.appendChild(css);
 
-  // ---------- Público ou Privado (dentro da janela "Salvar com que nome?") ----------
+   
   var pp = document.createElement('div'); pp.id = 'nomeVis'; pp.className = 'pubpri'; pp.hidden = true; pp.setAttribute('role', 'radiogroup'); pp.setAttribute('aria-label', 'Esse lugar é');
   pp.innerHTML = '<button type="button" class="toque" role="radio" aria-checked="false" data-v="privado"><b>Privado</b><small>Casa, trabalho. Só você vê.</small></button>' +
     '<button type="button" class="toque" role="radio" aria-checked="false" data-v="publico"><b>Público</b><small>Loja, posto. Pode entrar no mapa, sem seu nome.</small></button>';
   $('nomeErro').parentNode.insertBefore(pp, $('nomeErro'));
   pp.addEventListener('click', function (e) { var b = e.target.closest('[data-v]'); if (b) A.vis(b.getAttribute('data-v')); });
 
-  // ---------- média do modelo (na tela Autonomia da bateria) ----------
+   
   if (C && A.modelos && $('autonomia')) {
     var cx = document.createElement('div'); cx.id = 'mediaCx'; cx.className = 'autComo';
     cx.innerHTML = '<b>Média por modelo</b><label class="campo cx"><select id="mediaSel" aria-label="Modelo da scooter"></select></label><div id="mediaTx" aria-live="polite"></div>';
@@ -53,9 +53,9 @@
     $('mAutonomia').addEventListener('click', function () { var p = A.perfil() || {}; if (p.modelo && p.modelo !== 'outro') sel.value = p.modelo; mostra(); });
   }
 
-  // ---------- rua fechada à frente: 8 segundos, 2 botões ----------
+   
   var it = document.createElement('div'); it.id = 'int8'; it.hidden = true; it.setAttribute('role', 'alert'); document.body.appendChild(it); var tm = 0;
-  A.popup = function (tit, sub, a, b, fim) {                              // a e b = [texto, função]; fim = função se ninguém tocar
+  A.popup = function (tit, sub, a, b, fim) {                               
     clearTimeout(tm); it.innerHTML = '<b></b><p></p><div class="bts"><button type="button"></button><button type="button"></button></div><div class="tempo"><i></i></div>';
     it.querySelector('b').textContent = tit; it.querySelector('p').textContent = sub; it.hidden = false;
     var bs = it.querySelectorAll('button'), some = function (f) { clearTimeout(tm); it.hidden = true; if (f) f(); };
@@ -66,7 +66,7 @@
   A.fecharPopup = function () { clearTimeout(tm); it.hidden = true; };
 
   if (!C) return;
-  // ---------- entrar ----------
+   
   function modal(id, tit, corpo) {
     var m = document.createElement('div'); m.id = id; m.className = 'modal v55'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-label', tit); m.inert = true;
     m.innerHTML = '<div class="modalCx"><div class="cab"><h2>' + tit + '</h2><button class="redondo toque" type="button" data-x aria-label="Fechar">✕</button></div>' + corpo + '</div>';
@@ -108,7 +108,7 @@
       .then(function () { ocupado = false; $('l2b').textContent = 'Entrar'; });
   });
 
-  // ---------- minha conta ----------
+   
   var conta = modal('conta55', 'Minha conta', '<p class="modalSub">Você entrou como <b id="ctE"></b>.</p><p class="modalSub" id="ctS"></p><button id="ctSair" class="btCheio toque" type="button">Sair deste aparelho</button><button id="ctApaga" class="link" type="button" style="color:#ff6b78">Apagar minha conta e meus dados</button>');
   $('ctSair').addEventListener('click', function () {
     if (!confirm(C.faltaSubir() ? 'Tem coisa que ainda não subiu pra sua conta e vai se perder. Sair mesmo assim?' : 'Sair? Seus dados continuam na sua conta e somem deste aparelho.')) return;
@@ -129,7 +129,7 @@
     if (C.logado()) { $('ctE').textContent = C.email(); $('ctS').textContent = ($('sincEstado') && $('sincEstado').textContent) || (C.faltaSubir() ? 'Tem coisa nova esperando pra subir.' : 'Tudo salvo na sua conta.'); abrir(conta, true); } else { passo(1); abrir(login, true); }
   });
   window.addEventListener('volt-conta', pintar); pintar();
-  // primeiro acesso: quem já tem conta entra direto
+   
   var ja = document.createElement('button'); ja.type = 'button'; ja.className = 'link toque'; ja.id = 'pfJaConta'; ja.textContent = 'Já tenho conta';
   ja.style.cssText = 'display:block;margin:10px auto 0;background:none;border:0;color:var(--txt2);font:600 15px inherit;font-family:inherit;padding:10px;min-height:44px';
   $('pfSalvar').insertAdjacentElement('afterend', ja);

@@ -1,17 +1,17 @@
-// Volt · Modo Neon (v28, 12/12/2026, Jarvis). Fica por cima do app, sem mexer no código dele.
-// Liga/desliga no item "Modo Neon" do menu (fica salvo em pub-neon). Desligado de fábrica.
+ 
+ 
 (function () {
-  // v45 (Bruno 15/12): o interruptor virou uma GALERIA de temas (carrossel com prévia). pub-visual = padrao | gta6 | doom.
-  // O Doom é só da versão pessoal (/meu/, que tem cofre): o Bruno pediu pra ele, com o nome mesmo.
-  var R = document.documentElement, PESSOAL = !!self.VOLT_PESSOAL;   // v56: era a presença do cadeado.js, que saiu do site
+   
+   
+  var R = document.documentElement, PESSOAL = !!self.VOLT_PESSOAL;    
   var visual = localStorage.getItem('pub-visual') || (localStorage.getItem('pub-neon') === '1' ? 'gta6' : 'padrao');
   if (visual === 'doom' && !PESSOAL) visual = 'padrao';
   var ligado = visual !== 'padrao';
   var $ = function (id) { return document.getElementById(id); };
 
-  // radar: chão grafite, ruas cinza-claro (as maiores mais claras), parque verde-musgo, água azul, rota roxa
-  // v2 (Bruno mandou print do minimapa do GTA VI): ruas cinza-claro largas, quarteirões azul-acinzentados, rota rosa grossa
-  // v4 (Bruno: 'mais sutil, mais suave, igual o minimapa'): ruas cinza-médio com pouco contraste, chão cinza-azulado, rota rosa
+   
+   
+   
   var PALS = {
     gta6: {
       fundo: '#7A8392', borda: '#6E7683', verde: '#7B8F83', agua: '#5F89AE', evitar: '#9AA0A8',
@@ -19,9 +19,9 @@
       rotulo: '#3A3F49', halo: '#9DA1A8', ciclo: '#9FD6DF', cicloLuz: 0,
       rota: '#FF4FA8', rotaLuz: '#FF8CC8', alt: '#B58AA6', rotaBorda: '#FFC2E1'
     },
-    // Doom: capa verde quase preta, ruas de metal, rota verde esmeralda brilhando, detalhes em ouro velho
-    // Doom v48 (Bruno mandou as referências: verde 'Deep Emerald' #00643D + metal cromado + preto). Fundo verde-preto,
-    // ruas em verde-petróleo escuro, rota de cromo prateado com brilho esmeralda.
+     
+     
+     
     doom: {
       fundo: '#06120C', borda: '#030906', verde: '#0B2A1C', agua: '#0B1F22', evitar: '#1C2A23',
       rua: ['#163126', '#1A382C', '#204033', '#27493B', '#2F5244', '#142D23', '#142D23'],
@@ -36,7 +36,7 @@
     var s = function (c, p, v) { try { if (map.getLayer(c)) map.setPaintProperty(c, p, v); } catch (e) {} }, P = PAL;
     s('fundo', 'background-color', P.fundo); s('verde', 'fill-color', P.verde); s('agua', 'fill-color', P.agua); s('rio', 'line-color', P.agua);
     s('borda', 'line-color', P.borda); s('borda', 'line-opacity', 0);
-    var B = ['match', ['get', 'c'], 0, 2, 1, 4, 2, 6, 3, 8, 4, 9, 2.5];   // ruas bem mais largas, como no minimapa
+    var B = ['match', ['get', 'c'], 0, 2, 1, 4, 2, 6, 3, 8, 4, 9, 2.5];    
     s('corpo', 'line-width', ['interpolate', ['exponential', 2], ['zoom'], 13, ['*', 0.3, B], 18, ['*', 4.6, B]]); s('corpo', 'line-color', cor(P)); s('evitar', 'line-color', P.evitar);
     s('ciclo', 'line-color', P.ciclo); s('ciclo-luz', 'line-color', P.ciclo); s('ciclo-luz', 'line-opacity', P.cicloLuz); s('ciclo', 'line-opacity', 0.55);
     s('alts', 'line-color', P.alt); s('rota-luz', 'line-color', P.rotaLuz); s('rota-luz', 'line-opacity', 0.45);
@@ -45,7 +45,7 @@
     s('nomes', 'text-color', P.rotulo); s('nomes', 'text-halo-color', P.halo);
   }
 
-  // peças de tela
+   
   var moldura = document.createElement('div'); moldura.id = 'neonMoldura'; document.body.appendChild(moldura);
   var norte = document.createElement('div'); norte.id = 'neonNorte'; norte.innerHTML = '<b>N</b>'; document.body.appendChild(norte);
   var legenda = document.createElement('div'); legenda.id = 'neonLegenda'; document.body.appendChild(legenda);
@@ -55,11 +55,11 @@
   var dist = document.createElement('div'); dist.id = 'neonDist'; document.body.appendChild(dist);
   var bt = $('mNeon');
 
-  // logo da Volt com as cores do pôr do sol (mesmo desenho, só a cor muda)
+   
   var logoNormal = null;
-  // v30 (Bruno: "opção de trocar o ícone; no modo neon o ícone fica no tema também"): pub-icone = auto (segue o Neon) | normal | neon.
-  // O iPhone só lê o ícone na hora de "Adicionar à Tela de Início": trocar aqui muda a aba e o próximo atalho, não o que já está na tela.
-  var ICONES = { normal: 'Padrão', neon: 'Do tema' };   // v48: 'Do tema' = neon no GTA 6, cromo/esmeralda no Doom   // v33b (Bruno): só Padrão ou Neon
+   
+   
+  var ICONES = { normal: 'Padrão', neon: 'Do tema' };    
   function prefIcone() { var p = localStorage.getItem('pub-icone'); return ICONES[p] ? p : (ligado ? 'neon' : 'normal'); }
   function iconeNeon() { return prefIcone() === 'neon'; }
   function trocaLink(sel, neon) {
@@ -88,7 +88,7 @@
     if (ligado) pintar();
     logo();
   }
-  // ---------- galeria de temas (carrossel com prévia) ----------
+   
   var TEMAS = [
     { id: 'padrao', nome: 'Padrão', sub: 'O Volt de sempre: claro de dia, escuro de noite.', fundo: '#E6EAF0', rua: '#FFFFFF', agua: '#A9CBE8', verde: '#CFE6C8', rota: '#9BD11E', card: '#FFFFFF', txt: '#141A28', acento: '#9BD11E' },
     { id: 'gta6', nome: 'GTA 6', sub: 'Pôr do sol de Vice City: mapa de minimapa, rota rosa e HUD de missão.', fundo: '#7A8392', rua: '#A6A9AE', agua: '#5F89AE', verde: '#7B8F83', rota: '#FF4FA8', card: '#1E0E34', txt: '#FFF6FB', acento: '#FF3E9A' }
@@ -135,7 +135,7 @@
   if (bt) bt.onclick = abrirGaleria;
   window.voltTemas = abrirGaleria;
 
-  // "N" anda na borda da tela conforme o mapa gira (norte do radar)
+   
   function norteGira() {
     var map = window.__voltMapa; if (!map) return;
     var b = map.getBearing() * Math.PI / 180, w = innerWidth, h = innerHeight, rx = w / 2 - 26, ry = h / 2 - 90;
@@ -143,7 +143,7 @@
     norte.style.transform = 'translate(' + (x * k).toFixed(1) + 'px,' + (y * k + 20).toFixed(1) + 'px)';
   }
 
-  // legenda de missão: aparece ao começar a navegar e a cada manobra nova, some depois de 5 s
+   
   var ultimo = '', tLeg = 0, destino = '';
   function falar(html) { legenda.innerHTML = html; legenda.classList.add('vis'); clearTimeout(tLeg); tLeg = setTimeout(function () { legenda.classList.remove('vis'); }, 5000); }
   var esc = function (t) { return String(t || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -153,7 +153,7 @@
     pintar(); norteGira();
     var tela = document.body.getAttribute('data-tela') || '';
     if (tela === 'rota') destino = ($('rotaNome') || {}).textContent || destino;
-    var semRota = document.body.classList.contains('semRota');   // v63: corrida livre
+    var semRota = document.body.classList.contains('semRota');    
     if (tela === 'nav' && telaAntes !== 'nav') falar(semRota ? '<em>Corrida livre</em>. Sem destino, sem pressa.' : 'Vá até <em>' + esc(destino || 'o destino') + '</em>.');
     if (tela === 'nav') {
       var tx = (($('manTexto') || {}).textContent || '').trim(), rua = (($('manRua') || {}).textContent || '').trim(), ch = tx + '|' + rua;
@@ -162,7 +162,7 @@
       dist.textContent = (($('navKm') || {}).textContent || '').trim();
       var map2 = window.__voltMapa; if (map2 && map2.getPitch() < 58) map2.setPitch(60);
       var prog = $('navProg'), m = prog && /scaleX\(([\d.]+)\)/.exec(prog.style.transform || '');
-      barras.querySelector('.vida').style.setProperty('--v', m ? (1 - (+m[1])).toFixed(3) : 1);   // a "vida" é o que falta do rolê
+      barras.querySelector('.vida').style.setProperty('--v', m ? (1 - (+m[1])).toFixed(3) : 1);    
       var vel = parseFloat((($('navVel') || {}).textContent || '0').replace(',', '.')) || 0;
       barras.querySelector('.colete').style.setProperty('--v', Math.min(1, vel / 32).toFixed(3));
     }
