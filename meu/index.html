@@ -14,8 +14,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v73">
+<meta name="versao" content="meu-v74">
 <meta name="robots" content="noindex">
+<script>/* v74: pede o tempo de Bauru assim que abre, enquanto o resto carrega (sem localização da pessoa) */
+try{(function(){var g=function(u){return fetch(u,{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(20000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})};
+self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],previsao:g("https://api.open-meteo.com/v1/forecast?latitude=-22.32&longitude=-49.07&current=temperature_2m,precipitation,weather_code,is_day&minutely_15=precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day&forecast_hours=16&forecast_minutely_15=16&timezone=America%2FSao_Paulo"),medidor:g("https://volt-tempo.balestracorporation.workers.dev/tempo")}})()}catch(e){}</script>
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
 <script>/* v13: Android (e o APK) = modo leve, sem vidro; iPhone/computador = Liquid Glass */
 (function(){try{var h=document.documentElement,q=location.search;var ios=/[?&]ios(?=[&=#]|$)/.test(q);if(ios){h.style.setProperty('--sb','34px');h.style.setProperty('--st','47px');}if(!ios&&(/Android/i.test(navigator.userAgent)||window.Nativo||/[?&]leve(?=[&=#]|$)/.test(q)))h.classList.add('leve');
@@ -278,8 +281,12 @@ body.mapaLivre #folha,body.mapaLivre #rotaDP,body.mapaLivre #btnTemaRota{display
 #tempoPop{position:fixed;z-index:25;left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);top:calc(var(--st) + 118px);max-width:420px;margin:0 auto;max-height:calc(100% - var(--st) - var(--sb) - 118px - 236px);display:flex;flex-direction:column;border-radius:24px;background:var(--vidro-solido);border:1px solid var(--linha2);box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px 8px 8px 16px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:50% 0;transition:opacity .16s ease,transform .18s ease,visibility 0s linear .18s}
 /* v72: "dá pra sair?": o cartão do tempo de sempre; tocou, cresce no lugar com a estrada do dia e os quadradinhos por hora */
 #tempoBox{margin:-4px 0 14px}
+@media (max-width:759px){#painelInicio{display:flex;flex-direction:column;max-height:calc(100% - var(--st) - 8px)}#painelInicio>#iniAlca{flex:none}#dobraInicio{flex:0 1 auto;min-height:0}#painelInicio:not(.mini) #dobraInicio>div{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}#dobraInicio>div::-webkit-scrollbar{display:none}}
+@media (max-width:759px){body.tempoAberto:not(.iniRecolhido) #painelInicio{max-height:max(300px,calc(100% - var(--st) - 252px))}}/* deixa a barrinha e os botões do GPS e do tema à vista; o resto rola */
+body.tempoAberto #painelInicio #gpsBox{display:none}
+body.cobreCom:not(.iniRecolhido) #comBar{visibility:hidden}
 body.tempoAberto #painelInicio .ola,body.tempoAberto.semVao:not(.iniRecolhido) #painelInicio #btnCentro,body.tempoAberto.semVao:not(.iniRecolhido) #painelInicio #btnTema{display:none}
-@media (max-width:759px) and (max-height:760px){body.tempoAberto #painelInicio .iniAcoes{display:none}body.tempoAberto:not(.iniRecolhido) #comBar{visibility:hidden}}
+@media (max-width:759px) and (max-height:760px){body.tempoAberto #painelInicio .rotLinha,body.tempoAberto #painelInicio #favs,body.tempoAberto #painelInicio #semFav{display:none}}
 .vt{--vtDia:#2A3650;--vtNoite:#141C2F;--vtAsf:#080B12;--vtGuia:#3A465E;--vtMoto:#F2F5FA;--vtBanco:#9AA6BC;--vtNuv:#5A6780;--vtNuv2:#3D4961;--vtTemp:#3A4660;--vtRisco:var(--ciano);--vtSol:var(--neon);--vtBorda:var(--neon);--vtAbrigo:#9AA6BC;--vtCiano:#3DE8FF;--vtMolha:color-mix(in srgb,var(--ciano) 13%,transparent);--vtCuid:var(--ambar);--av:#FF8A1F}
 :root[data-neon] .vt,:root[data-doom] .vt{--vtCiano:var(--ciano)}
 :root[data-neon] .vt{--vtDia:#4A2370;--vtNoite:#21103A;--vtAsf:#12081F;--vtGuia:#6B4A86}
@@ -290,6 +297,7 @@ body.tempoAberto #painelInicio .ola,body.tempoAberto.semVao:not(.iniRecolhido) #
 #tempoBox.vt{padding:0;overflow:hidden;border-radius:20px;background:var(--sup);border:1px solid var(--linha);color:var(--txt);font-weight:600}
 .vt[data-av="vermelho"]{--av:#FF3B4E}
 #tempoBox[data-av="laranja"],#tempoBox[data-av="vermelho"]{border-color:var(--av)}
+#tempoBox[data-e="espera"] .vtTopo>.svg,#tempoBox[data-e="espera"] .vtGrau{opacity:.5}#tempoBox[data-e="espera"] .vtVia u{background:#47536A;animation:vtEspera 1.2s ease-in-out infinite alternate}#tempoBox[data-e="espera"].parou .vtVia u{animation:none}@keyframes vtEspera{from{opacity:.35}to{opacity:1}}@media (prefers-reduced-motion:reduce){#tempoBox[data-e="espera"] .vtVia u{animation:none}}
 .vt svg{display:block;flex:none}
 .vtTopo{display:flex;align-items:center;width:100%;min-height:54px;padding:4px 12px 4px 13px;text-align:left;-webkit-tap-highlight-color:transparent}
 .vtTopo:focus-visible{outline-offset:-3px;border-radius:20px}
@@ -1302,7 +1310,9 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       </div>
     </div>
     <div class="iniAcoes"><button id="iniLivre" class="btVazio toque" type="button"><i data-ic="play"></i>Corrida livre</button><button id="iniBat" class="btVazio toque" type="button"><i data-ic="raio"></i>Registrar bateria</button></div>
-    <section id="tempoBox" class="vt" data-aberto="0" aria-label="Tempo" hidden></section>
+    <section id="tempoBox" class="vt" data-aberto="0" data-e="espera" aria-label="Tempo"><div class="vtTopo"><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z"/></svg><span class="vtGrau"></span><span class="vtFrase"><strong>Vendo o tempo…</strong><span>Buscando a previsão</span></span></div><div class="vtVia" aria-hidden="true"><i><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></i></div></section>
+    <script>/* v74: enquanto a previsão não chega, mostra a última leitura: até 10 min vale como atual (a mesma validade da N.tempo); de 10 min a 3 h, com a hora dela, nunca como se fosse de agora */
+    try{(function(){var u=JSON.parse(localStorage.getItem('pub-tempo-ult')),id=u?Date.now()-u.em:-1;if(!(id>=0&&id<108e5)||typeof u.temp!=='number')return;var b=document.getElementById('tempoBox'),d=new Date(u.em);b.querySelector('.vtGrau').textContent=u.temp+'°';var novo=id<6e5&&u.sub;b.querySelector('strong').textContent=novo?String(u.titulo).slice(0,40):'Atualizando o tempo…';b.querySelector('.vtFrase span').textContent=novo?String(u.sub).slice(0,60):'Às '+d.getHours()+'h'+('0'+d.getMinutes()).slice(-2)+': '+String(u.titulo).slice(0,40)})()}catch(e){}</script>
     <div id="gpsBox" hidden>
       <p id="gpsTxt"></p>
       <div class="bts">
@@ -1800,19 +1810,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=73"></script>
-<script src="rotas.js?v=73"></script>
-<script src="areas.js?v=73"></script>
-<script src="lugares.js?v=73"></script>
-<script src="ciclovias.js?v=73"></script>
-<script src="pistas.js?v=73"></script>
-<script src="alagamentos.js?v=73"></script>
-<script src="perigos.js?v=73"></script>
+<script src="dados.js?v=74"></script>
+<script src="rotas.js?v=74"></script>
+<script src="areas.js?v=74"></script>
+<script src="lugares.js?v=74"></script>
+<script src="ciclovias.js?v=74"></script>
+<script src="pistas.js?v=74"></script>
+<script src="alagamentos.js?v=74"></script>
+<script src="perigos.js?v=74"></script>
 <script>self.VOLT_PESSOAL=true;self.VOLT_PREF=[{"de":"Mansano","para":"Casa","soGarupa":true,"sozinho":true,"rotulo":"Pela Agenor Meira","evitar":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Rua Gustavo Maciel","Rua Treze de Maio","Rua Azarias Leite","Rua Professor José Ranieri","Praça Portugal","Praça das Cerejeiras","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"curta":["Rua Henrique Savi","Rua Caetano Samperi","Rua Vereador Joaquim da Silva Martha","Rua Conselheiro Antônio Prado","Rua Padre João","Rua Abrahão Rahal","Alameda das Primaveras","Alameda dos Cravos","Alameda dos Gerânios"],"teto":0.13,"rotulo2":"Pela Araújo Leite","corta":[["Rua Araújo Leite","Rua Manoel Bento da Cruz","Rua General Marcondes Salgado"],["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]],"corta2":[["Alameda dos Heliotropos","Alameda das Azaleias","Alameda das Madressilvas"]]},{"para":"Mansano","evitar":["Rua Antônio Alves"],"sozinho":true},{"de":"Mansano","para":"Casa","evitar":[],"sozinho":true},{"de":"Carona","para":"Casa","evitar":[],"ruaNao":"Rua Doutor Danilo Campanha"}]</script>
-<script src="nucleo.js?v=73"></script>
+<script src="nucleo.js?v=74"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 <!-- v27: a busca do Google vai pelo Worker volt-busca (Cloudflare); nenhuma chave no site -->
-<script src="sync.js?v=73"></script>
+<script src="sync.js?v=74"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2802,12 +2812,14 @@ body.buscando #simBarra{display:none}
   function opAtual() { return { garupa: E.garupa }; }
   // o ponto vai como veio (o do cofre tem de ser o exato). semNome: veio de toque no mapa, coordenada colada ou da internet (ao salvar, pede um nome)
   function lugar(x) { return { nome: x.nome, sub: x.end || x.sub || '', p: x.p, cofre: !!x.cofre, semNome: x.semNome != null ? !!x.semNome : (x.tipo === 'mapa' || x.tipo === 'ponto' || x.tipo === 'online') }; }
+  var pediuDesvio = false;   // v74: tocou em Desviar: abre na opção com menos pontos que alagam
   function escolher(dest) {
     var d = lugar(dest);
     estadoBusca('para').ajuda = ''; busca.value = ''; busca.blur(); renderBusca();
     pedirRotas(d, opAtual(), function (rs) {
       if (!rs) return;
       E.destino = d; E.rotas = rs; E.i = 0; alvo = opAtual();
+      if (pediuDesvio) { pediuDesvio = false; var na = function (x) { return (x.alagamentos || []).length; }; rs.forEach(function (x, k) { if (na(x) < na(rs[E.i])) E.i = k; }); }
       mostrarRota();
     });
   }
@@ -5054,51 +5066,54 @@ body.buscando #simBarra{display:none}
   }
   function vtMais(p, t, inicio) {
     var H = p.horas, hc = horaCerta(p), av = p.aviso, forte = av && av.nivel !== 'amarelo';
-    var falta = t.medidor === false && t.inmet === false ? 'sem medição e sem alerta do INMET agora' : t.medidor === false ? 'sem medição de chuva agora' : t.inmet === false ? 'alerta do INMET fora do ar' : '';
+    var falta = t.mais && !t.conferido ? 'conferindo a chuva de agora' : t.medidor === false && t.inmet === false ? 'sem medição e sem alerta do INMET agora' : t.medidor === false ? 'sem medição de chuva agora' : t.inmet === false ? 'alerta do INMET fora do ar' : '';
     return '<div class="vtRola" tabindex="0" role="group" aria-label="Próximas 12 horas"><div class="vtPano">' + cenaTempo(p) + '<ul class="vtHoras">' + H.map(function (x, i) {
       var c = [x.molha && 'molha', x.molha && !(i && H[i - 1].molha) && 'mi', x.molha && !(H[i + 1] && H[i + 1].molha) && 'mf', i === hc && 'sair'].filter(Boolean).join(' ');
       return '<li' + (c ? ' class="' + c + '"' : '') + '><span>' + (i ? x.h.replace('meia-noite', '0h') : 'agora') + '</span>' + (IC[x.icone] || IC.nuvem) + '<b>' + x.temp + '°</b><em>' + x.prob + '%</em></li>';
     }).join('') + '</ul></div></div>' +
       (inicio && p.agua ? '<div class="vtPe"><svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">' + gotaIc(0, 0, 12) + '</svg><p><b>Evite:</b> Nações Unidas, Nuno de Assis e Alfredo Maia</p><button class="vtMapa toque" type="button">Ver no mapa</button></div>' : '') +
-      '<div class="vtNota">' + (forte ? '<span class="vtInmet forte"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="var(--av)"/><path d="M15.7 4.5L8.2 12.4H13.8L7.3 19.5" fill="none" stroke="#080B12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Alerta ' + esc(av.nivel) + ' do INMET</span>' : av ? '<span class="vtInmet"><i></i>INMET amarelo: ' + esc(av.texto) + '</span>' : falta ? '<span class="vtInmet">' + falta.charAt(0).toUpperCase() + falta.slice(1) + '</span>' : '') + '<span>Estimativa</span></div>';
+      '<div class="vtNota">' + (forte ? '<span class="vtInmet forte"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="var(--av)"/><path d="M15.7 4.5L8.2 12.4H13.8L7.3 19.5" fill="none" stroke="#080B12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Alerta ' + esc(av.nivel) + ' do INMET</span>' : av ? '<span class="vtInmet"><i></i>INMET amarelo: ' + esc(av.texto) + '</span>' : falta ? '<span class="vtInmet">' + falta.charAt(0).toUpperCase() + falta.slice(1) + '</span>' : '') + '<span>' + esc(p.velha || 'Estimativa') + '</span></div>';
   }
   function pintarTempo() {
     var t = E.tempo, p = E.plano = t ? N.planoChuva(t) : null, bx = $('tempoBox');
-    bx.hidden = !p; $('rotaTempo').hidden = !p; $('navTempo').hidden = !p;
+    $('rotaTempo').hidden = !p; $('navTempo').hidden = !p;
     fonte('agua72', { type: 'FeatureCollection', features: p && p.agua ? AGUA.map(function (a) { var q = a.pts[Math.floor(a.pts.length / 2)]; return { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [q[1], q[0]] } }; }) : [] });
-    if (!p) { abrirPop(false); return; }
+    if (!p) { abrirPop(false); if (t) { esperaTempo(); semTempo(true); } return; }
     var av = p.aviso && p.aviso.nivel !== 'amarelo' ? p.aviso.nivel : '', ab = bx.getAttribute('data-aberto') === '1', hc = horaCerta(p);
-    var html = '<button class="vtTopo toque" type="button" aria-expanded="' + ab + '" aria-controls="vtMais">' + (av ? IC.raio : icPlano(p, t)) + '<span class="vtGrau">' + t.temp + '°</span><span class="vtFrase"><strong' + (p.titulo.length > 24 ? ' class="longa"' : '') + '>' + esc(p.titulo) + '</strong><span>' + esc(p.sub) + '</span></span>' +
+    var html = '<button class="vtTopo toque" type="button" aria-expanded="' + ab + '" aria-controls="vtMais">' + (av ? IC.raio : icPlano(p, t)) + '<span class="vtGrau">' + p.temp + '°</span><span class="vtFrase"><strong' + (p.titulo.length > 24 ? ' class="longa"' : '') + '>' + esc(p.titulo) + '</strong><span>' + esc(p.sub) + '</span></span>' +
       '<svg class="vtSeta" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 5.5L8 10.5L13 5.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
-      '<div class="vtVia"><i aria-hidden="true">' + p.horas.map(function (x, i) { return '<u style="background:' + corHora(p, i, hc) + '"></u>'; }).join('') + '</i>Estimativa</div>' +
+      '<div class="vtVia"><i aria-hidden="true">' + p.horas.map(function (x, i) { return '<u style="background:' + corHora(p, i, hc) + '"></u>'; }).join('') + '</i>' + esc(p.velha || 'Estimativa') + '</div>' +
       '<div class="vtMais" id="vtMais">' + vtMais(p, t, true) + '</div>';
     bx.setAttribute('data-e', p.estado); bx.setAttribute('data-av', av);
     if (bx._html !== html) { var ro = bx.querySelector('.vtRola'), sl = ro ? ro.scrollLeft : 0; bx._html = html; bx.classList.remove('abrindo'); bx.innerHTML = html; if (sl && (ro = bx.querySelector('.vtRola'))) ro.scrollLeft = sl; }
     pintarRotaTempo();
-    var cur = p.estado === 'antes' ? p.horas[p.chuvaH].h.replace('meia-noite', '0h') : t.temp + '°';
+    var cur = p.estado === 'antes' ? p.horas[p.chuvaH].h.replace('meia-noite', '0h') : p.temp + '°';
     $('navTempo').className = 'flut vidro toque' + (p.estado === 'chove' ? ' chove' : '');
     $('navTempo').innerHTML = icPlano(p, t) + '<span>' + esc(cur) + '</span>';
     $('navTempo').setAttribute('aria-label', p.titulo + '. ' + p.sub + '. Toque pra ver as próximas 12 horas');
     if ($('tempoPop').classList.contains('on')) renderPop();
+    if (!t.agora && t.quando && Date.now() - t.quando < 6e4) grava('pub-tempo-ult', JSON.stringify({ em: +t.quando, temp: t.temp, titulo: p.titulo, sub: p.sub }));   // v74: pra próxima abertura já mostrar algo
   }
   // na rota: uma linha só, já cruzada com a hora de chegada
   function pintarRotaTempo() {
     var p = E.plano, r = E.tela === 'nav' ? null : rotaAtual(), c = $('rotaTempo'); if (!p) return;
     var tx = p.titulo, alag = r ? (r.alagamentos || []).length : 0, bt = false;
-    if (p.estado === 'antes' && r) { var falta = p.chuvaH * 60 - p.agora.getMinutes(); tx = (r.min || 0) < falta ? 'Você chega antes da chuva (' + p.horas[p.chuvaH].h + ')' : 'Pode pegar chuva no caminho'; }
+    if (p.falta != null && r && (p.estado === 'antes' || p.estado === 'depois')) { tx = (r.min || 0) < p.falta ? 'Você chega antes da chuva (' + p.horas[p.chuvaH].h + ')' : 'Pode pegar chuva no caminho'; }
     else if (p.estado === 'chove' || p.estado === 'risco') tx = p.titulo + '. ' + p.sub;
     else if (p.estado === 'livre') tx = p.sub;
-    if (p.agua && alag && !(r && r.desviaAlag)) { tx = (p.estado === 'chove' && p.sairH < p.horas.length ? 'Chuva até perto ' + dasH(p.horas[p.sairH].h) + '. ' : '') + 'Passa por ' + alag + (alag === 1 ? ' ponto que alaga' : ' pontos que alagam'); bt = !E.alag; }
-    else if (p.agua && r && r.desviaAlag) tx = alag ? 'Ainda passa por ' + alag + (alag === 1 ? ' ponto que alaga' : ' pontos que alagam') : 'Caminho sem os pontos que alagam';
+    var pre = p.estado === 'chove' ? (p.sairH < p.horas.length ? 'Chuva até perto ' + dasH(p.horas[p.sairH].h) + '. ' : 'Chovendo agora. ') : p.estado === 'risco' ? 'Pode chover. ' : '';
+    if (p.agua && alag && !(r && r.desviaAlag)) { tx = pre + 'Passa por ' + alag + (alag === 1 ? ' ponto que alaga' : ' pontos que alagam'); bt = !E.alag; }
+    else if (p.agua && r && r.desviaAlag) tx = pre + (alag ? 'Ainda passa por ' + alag + (alag === 1 ? ' ponto que alaga' : ' pontos que alagam') : 'Caminho sem os pontos que alagam');
     c.className = p.estado === 'chove' ? 'chove' : '';
     c.innerHTML = '<button type="button" id="rotaTempoBt" class="toque" aria-haspopup="dialog">' + icPlano(p, E.tempo) + '<span>' + esc(tx) + '</span></button>' + (bt ? '<button type="button" id="rotaDesvio" class="toque">Desviar</button>' : '');
   }
   $('rotaTempo').addEventListener('click', function (ev) {
-    if (ev.target.closest('#rotaDesvio')) { E.alag = true; grava('pub-alag', '1'); pintarMenu(); refazerPorChuva(true); return; }
+    if (ev.target.closest('#rotaDesvio')) { E.alag = true; pediuDesvio = true; grava('pub-alag', '1'); pintarMenu(); refazerPorChuva(true); return; }
     abrirPop(true);
   });
   $('tempoBox').addEventListener('click', function (ev) {
     if (ev.target.closest('.vtMapa')) { verAgua(); return; }
+    if (!E.plano) { semTempo(false); atualizarTempo(true); return; }   // v74: ainda sem previsão: tocar tenta de novo
     if (!ev.target.closest('.vtTopo')) return;
     var bx = $('tempoBox'), ab = bx.getAttribute('data-aberto') !== '1';
     bx.setAttribute('data-aberto', ab ? '1' : '0'); bx.classList.toggle('abrindo', ab); document.body.classList.toggle('tempoAberto', ab); bx.querySelector('.vtTopo').setAttribute('aria-expanded', String(ab));
@@ -5107,9 +5122,9 @@ body.buscando #simBarra{display:none}
   });
   // v73: os botões do GPS e do sol/lua ficam sempre; só somem com o cartão aberto se não couberem entre a busca e o painel
   function vaoBotoes() {
-    var c = $('comBar'), cs = c && getComputedStyle(c), r = c && c.getBoundingClientRect();
-    var fim = r && r.height && cs.visibility !== 'hidden' && cs.display !== 'none' ? r.bottom : $('buscaBox').getBoundingClientRect().bottom;
-    document.body.classList.toggle('semVao', $('painelInicio').getBoundingClientRect().top - 66 < fim);
+    var c = $('comBar'), r = c && c.getBoundingClientRect(), topo = $('painelInicio').getBoundingClientRect().top, cobre = !!(r && r.height && innerWidth < 760 && topo < r.bottom - 6);
+    document.body.classList.toggle('cobreCom', cobre);   // v74: o painel passou por cima da barrinha de lugares: ela não fica pela metade
+    document.body.classList.toggle('semVao', topo - 66 < (r && r.height && !cobre ? r.bottom : $('buscaBox').getBoundingClientRect().bottom));
   }
   if (window.ResizeObserver) new ResizeObserver(vaoBotoes).observe($('painelInicio'));
   addEventListener('resize', vaoBotoes);
@@ -5117,7 +5132,7 @@ body.buscando #simBarra{display:none}
     var p = E.plano, t = E.tempo; if (!p) return;
     var pil = E.tela === 'nav' && p.estado === 'chove';   // pilotando na chuva não adianta mandar esperar
     $('popTit').textContent = pil ? (p.sairH < p.horas.length ? 'Chuva até perto ' + dasH(p.horas[p.sairH].h) : 'Chovendo') : p.titulo;
-    $('popSub').textContent = (E.tela === 'nav' ? t.temp + '° · ' : '') + (pil ? (p.agua ? 'Cuidado onde alaga' : 'Vá com calma') : p.sub);
+    $('popSub').textContent = (E.tela === 'nav' ? p.temp + '° · ' : '') + (pil ? (p.agua ? 'Cuidado onde alaga' : 'Vá com calma') : p.sub);
     if (E.tela !== 'nav') { $('popCena').setAttribute('data-av', p.aviso && p.aviso.nivel !== 'amarelo' ? p.aviso.nivel : ''); $('popCena').innerHTML = '<div class="vtMais">' + vtMais(p, t, false) + '</div>'; return; }
     $('popLista').innerHTML = p.horas.map(function (h, i) {
       var nome = i ? h.h.replace('meia-noite', '0h') : 'agora';
@@ -5183,21 +5198,40 @@ body.buscando #simBarra{display:none}
     var pr; try { pr = N.tempo(p, forcar); } catch (err) { return; }
     if (!pr || !pr.then) return;
     pr.then(function (t) {
-      if (!t) return;
+      if (!t) { semTempo(true); return; }
       usarTempo(t);
       if (t.mais && !t.junto) t.mais.then(function () { if (E.tempo === t) usarTempo(t); });   // o medidor respondeu depois
     }, function () {});
   }
+  // v74: sem previsão (sem internet ou fonte fora): o cartão diz isso e tenta de novo
+  var tentaT = 0;
+  function esperaTempo() {   // volta o cartão pro estado de espera (previsão velha demais)
+    var bx = $('tempoBox'); if (bx.getAttribute('data-e') === 'espera') return;
+    bx.setAttribute('data-e', 'espera'); bx.setAttribute('data-av', ''); bx.setAttribute('data-aberto', '0'); bx._html = null; document.body.classList.remove('tempoAberto');
+    bx.innerHTML = '<div class="vtTopo">' + IC.nuvem + '<span class="vtGrau"></span><span class="vtFrase"><strong></strong><span></span></span></div>';
+  }
+  function semTempo(falhou) {
+    var bx = $('tempoBox'); if (E.plano || bx.getAttribute('data-e') !== 'espera') return;
+    bx.classList.toggle('parou', falhou);
+    bx.querySelector('strong').textContent = falhou ? 'Sem previsão agora' : 'Vendo o tempo…';
+    if (!bx.querySelector('.vtGrau').textContent) bx.querySelector('.vtFrase span').textContent = falhou ? 'Confira a internet e toque aqui' : 'Buscando a previsão';
+    var s = falhou && N.tempoServico(), ag = Date.now(), av = s && s.aviso && s.aviso.nivel !== 'amarelo' && Date.parse(s.aviso.de) - ag < 36e5 && Date.parse(s.aviso.ate) > ag ? s.aviso : null;   // só a previsão caiu: o alerta e o medidor ainda valem
+    if (av) { bx.querySelector('strong').textContent = 'Alerta ' + av.nivel + ' do INMET'; bx.querySelector('.vtFrase span').textContent = 'Tempestade. Sem previsão por hora agora'; }
+    else if (s && s.medida && s.medida.chove && ag - s.medidaEm < 24e5) { bx.querySelector('strong').textContent = 'Chovendo agora'; bx.querySelector('.vtFrase span').textContent = 'Medido em Bauru. Sem previsão por hora agora'; }
+    clearTimeout(tentaT); if (falhou) tentaT = setTimeout(function () { atualizarTempo(false); }, 15e3);
+  }
+  addEventListener('online', function () { atualizarTempo(false); });
   function usarTempo(t) {
-      var antes = molhado(); E.tempo = t; E.chuva = !!(t.chovendo || (t.medida && t.medida.chove));
-      pintarTempo();
+      var antes = !!E.eraMolhado; E.tempo = t; pintarTempo();
+      E.chuva = !!(t.chovendo || (t.medida && t.medida.chove)) || !!(E.plano && E.plano.estado === 'chove'); E.eraMolhado = molhado();
       if (antes !== molhado() && (nav || E.tela === 'rota')) desenhar();
       if (E.tela === 'rota' && E.rotas.length) renderDados();
       if (antes !== molhado() && E.alag) refazerPorChuva(false);
   }
-  setTimeout(function () { atualizarTempo(false); }, 600);
+  setTimeout(function () { atualizarTempo(false); }, 0);
   setInterval(function () { atualizarTempo(!!nav); }, 5 * 60e3);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) atualizarTempo(false); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; if (E.tempo) pintarTempo(); atualizarTempo(false); });
+  setInterval(function () { if (E.tempo && !document.hidden) pintarTempo(); }, 60e3);   // v74: a hora vira e o cartão acompanha, mesmo sem internet
 
   // =====================================================================================================
   // v7b (01/12): bateria inteligente, perfil, bloqueio ao abrir (Face ID / digital / PIN), pergunta de perigo e versão nova
@@ -5812,7 +5846,7 @@ body.buscando #simBarra{display:none}
   });
 
   // ---------- versão nova (app da tela de início do iPhone segura a página velha) ----------
-  var VERSAO_APP = 'meu-v73';                                  // o publicador troca pelo número da versão
+  var VERSAO_APP = 'meu-v74';                                  // o publicador troca pelo número da versão
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                 // cópia local sem publicador: não confere
@@ -5876,7 +5910,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=73"></script>
+<script src="conta.js?v=74"></script>
 <script>
 /* Liquid Glass da Volt (v13, 02/12/2026): só no iPhone/computador; no Android fica o modo leve.
    1) marca os vidros (.lg) e garante posição pra borda de luz;
@@ -6110,7 +6144,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=73">
-<script src="neon.js?v=73"></script>   <!-- v28: Modo Neon (liga no menu) -->
+<link rel="stylesheet" href="neon.css?v=74">
+<script src="neon.js?v=74"></script>   <!-- v28: Modo Neon (liga no menu) -->
 </body>
 </html>
