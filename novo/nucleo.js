@@ -996,6 +996,28 @@
   const WMO = c => c === 0 ? ['Céu limpo', 'sol'] : c <= 2 ? ['Poucas nuvens', 'solnuvem'] : c === 3 ? ['Nublado', 'nuvem'] : c <= 48 ? ['Neblina', 'nuvem'] : c <= 57 ? ['Garoa', 'chuva'] : c === 61 ? ['Chuva fraca', 'chuva'] : c === 63 ? ['Chuva', 'chuva'] : c <= 67 ? ['Chuva forte', 'chuva'] : c <= 77 ? ['Neve', 'nuvem'] : c === 80 ? ['Pancadas fracas', 'chuva'] : c <= 82 ? ['Pancadas de chuva', 'chuva'] : ['Trovoada', 'raio'];
   const intens = mmh => mmh < 0.1 ? '' : mmh < 2.5 ? 'fraca' : mmh < 7.6 ? 'moderada' : 'forte';
   let tempoCache = null, tempoPend = null;
+  // v74: o que vem de fora é conferido antes de entrar na conta (número é número, alerta tem nível e horas)
+  const num = x => x == null || x === '' || !isFinite(+x) ? null : +x;
+  const okAviso = a => a && typeof a === 'object' && /^(amarelo|laranja|vermelho)$/.test(a.nivel) && Date.parse(a.de) && Date.parse(a.ate) ? { nivel: a.nivel, texto: String(a.texto || 'alerta').slice(0, 40), de: String(a.de), ate: String(a.ate) } : null;
+  const okMedida = m => m && typeof m === 'object' && num(m.mm) != null ? { mm: num(m.mm), onde: String(m.onde || '').slice(0, 40), ha: Math.max(0, num(m.ha) || 0), desde: num(m.desde), chove: m.chove === true ? true : m.chove === false ? false : null } : null;
+  // última resposta do medidor + INMET (fica no aparelho por causa da reabertura; é dado público, não tem nada da pessoa)
+  let servico = null; try { const s = JSON.parse(localStorage.getItem('pub-tempo-serv')); if (s && Date.now() - s.em >= 0 && Date.now() - s.em < 144e5) servico = { em: +s.em, medidor: !!s.medidor, inmet: !!s.inmet, medida: okMedida(s.medida), medidaEm: +s.medidaEm || +s.em, aviso: okAviso(s.aviso) }; } catch {}
+  function guardaServico(x) {
+    const ag = Date.now(), ant = servico, ok = x && typeof x === 'object' && !Array.isArray(x);
+    if (!ok && ant && ag - ant.em < 15 * 6e4) return;   // uma falha solta não apaga o que ele disse há pouco
+    const em = Math.min(ag, Date.parse(ok && x.em) || ag), s = { em, medidor: !!(ok && x.medidor), inmet: !!(ok && x.inmet), medida: ok ? okMedida(x.medida) : null, medidaEm: em };
+    if (!s.medidor && !s.medida && ant && ant.medida && ag - ant.medidaEm < 240 * 6e4) { s.medida = ant.medida; s.medidaEm = ant.medidaEm; }   // medidor caiu: a chuva medida continua valendo e envelhece
+    s.aviso = s.inmet ? okAviso(x.aviso) : ant && ant.aviso && Date.parse(ant.aviso.ate) > ag ? ant.aviso : null;
+    if (ok && x.medida && !s.medida) s.medidor = false; if (ok && x.aviso && !s.aviso) s.inmet = false;   // veio, mas estragado: não é "sem chuva"
+    servico = s; try { localStorage.setItem('pub-tempo-serv', JSON.stringify(s)); } catch {}
+  }
+  // junto = o serviço já respondeu a este pedido; conferido = dá pra confiar (respondeu agora ou há menos de 20 min)
+  function aplicaServico(v, junto) {
+    const s = servico && (junto || Date.now() - servico.em < 20 * 6e4) ? servico : null;
+    v.junto = junto; v.conferido = junto || !!s; v.medidor = s ? s.medidor : undefined; v.inmet = s ? s.inmet : undefined; v.medida = s ? s.medida : null; v.medidaEm = s ? s.medidaEm : null; v.aviso = s ? s.aviso : null;
+    return v;
+  }
+  const tempoServico = () => servico;
   // tempo(p, forcar) -> Promise {temp, desc, icone, dia, chovendo, intens, mmh, prob, resumo, horas:[{hora, temp, prob, mm, icone}], quando} ou null sem internet
   async function tempo(p, forcar) {
     p = p || [-22.3249, -49.07];
@@ -1004,16 +1026,26 @@
     if (tempoPend && tempoPend.ch === ch) return tempoPend.pr;
     const u = 'https://api.open-meteo.com/v1/forecast?latitude=' + p[0].toFixed(2) + '&longitude=' + p[1].toFixed(2) +
       '&current=temperature_2m,precipitation,weather_code,is_day&minutely_15=precipitation&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day' +
-      '&forecast_hours=13&forecast_minutely_15=16&timezone=America%2FSao_Paulo';   // v6: a hora atual + as 12 próximas
-    const extra = fetch('https://volt-tempo.balestracorporation.workers.dev/tempo', { signal: self.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(r => r.ok ? r.json() : null).catch(() => null);
+      '&forecast_hours=16&forecast_minutely_15=16&timezone=America%2FSao_Paulo';   // v6: a hora atual + as próximas (v74: 15, pra sobrar 12 mesmo com a previsão de até 3 h atrás)
+    // v74: o app.html já pediu os dois assim que abriu (VOLT_TEMPO); aproveita uma vez, se for a mesma região e recente
+    const pre = self.VOLT_TEMPO, cedo = pre && Date.now() - pre.em < 6e4 && Math.abs(p[0] - pre.p[0]) < 0.1 && Math.abs(p[1] - pre.p[1]) < 0.1 ? pre : null; self.VOLT_TEMPO = null;
+    const extra = cedo ? cedo.medidor : fetch('https://volt-tempo.balestracorporation.workers.dev/tempo', { signal: self.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const depois = v => { v.mais = extra.then(x => { guardaServico(x); return aplicaServico(v, true); }); return aplicaServico(v, false); };
+    const falhou = async () => {   // sem previsão nova: segue a última (a conta sabe a idade dela), com o medidor e o INMET em dia
+      if (tempoCache) return depois(tempoCache.v);
+      await Promise.race([extra.then(guardaServico), new Promise(ok => setTimeout(ok, 4000))]); return null;
+    };
     const pr = (async () => {
       try {
-        const r = await fetch(u); if (!r.ok) return tempoCache ? tempoCache.v : null;
-        const j = await r.json(), c = j.current || {}, h = j.hourly || {}, mq = j.minutely_15 || {};
-        const agoraMm = Math.max(+c.precipitation || 0, (mq.precipitation || [])[0] || 0);   // mm nos 15 min de agora
+        let j = cedo ? await cedo.previsao : null;
+        if (!j) { const r = await fetch(u, { signal: self.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined }); if (!r.ok) return await falhou(); j = await r.json(); }
+        if (!j || !j.hourly || !Array.isArray(j.hourly.time)) return await falhou();
+        const c = j.current || {}, h = j.hourly || {}, mq = j.minutely_15 || {};
+        const agoraMm = Math.max(num(c.precipitation) || 0, num((mq.precipitation || [])[0]) || 0);   // mm nos 15 min de agora
         const mmh = agoraMm * 4, codigo = +c.weather_code || 0, [desc, ic] = WMO(codigo);
         const chovendo = mmh >= 0.2 || (codigo >= 51 && codigo <= 67) || codigo >= 80;
-        const horas = (h.time || []).slice(1, 13).map((t, i) => { const k = i + 1, cod = h.weather_code[k]; return { hora: t.slice(11, 13) + 'h', temp: Math.round(h.temperature_2m[k]), prob: h.precipitation_probability[k], mm: h.precipitation[k], icone: WMO(cod)[1] === 'sol' && !h.is_day[k] ? 'lua' : WMO(cod)[1], desc: WMO(cod)[0], dia: !!h.is_day[k] }; });
+        const horas = (h.time || []).slice(1, 16).map((t, i) => { const k = i + 1, col = n => (h[n] || [])[k], cod = num(col('weather_code')) || 0, tp = num(col('temperature_2m')); return { hora: String(t).slice(11, 13) + 'h', temp: tp == null ? null : Math.round(tp), prob: num(col('precipitation_probability')), mm: num(col('precipitation')), cod, icone: WMO(cod)[1] === 'sol' && !col('is_day') ? 'lua' : WMO(cod)[1], desc: WMO(cod)[0], dia: !!col('is_day') }; });
+        const base = Date.parse((h.time || [])[0] + ':00-03:00') || null;   // v74: horas[0] começa aqui; a conta desconta o que já passou
         // resumo de chuva: está chovendo? começa em quanto tempo? senão a maior chance das próximas 3 h
         let resumo = '';
         const mm15 = mq.precipitation || [], t15 = mq.time || [];
@@ -1023,13 +1055,13 @@
           if (k > 0) resumo = 'Chuva em ' + k * 15 + ' min';
           else { const pm = Math.max(0, ...horas.slice(0, 3).map(x => x.prob || 0)); const hp = horas.slice(0, 3).find(x => x.prob === pm); resumo = pm >= 40 ? pm + '% de chance de chuva' + (hp ? ' às ' + hp.hora : '') : 'Sem chuva nas próximas 3 h'; }
         }
-        const v = { temp: Math.round(c.temperature_2m), desc: chovendo && intens(mmh) ? 'Chuva ' + intens(mmh) : desc, icone: chovendo ? (codigo >= 95 ? 'raio' : 'chuva') : (ic === 'sol' && !c.is_day ? 'lua' : ic), dia: !!c.is_day,
-          chovendo, intens: intens(mmh), mmh: +mmh.toFixed(1), prob: (h.precipitation_probability || [])[0], resumo, horas, quando: new Date() };
+        const v = { base, temp: num(c.temperature_2m) == null ? (horas[0] || {}).temp : Math.round(c.temperature_2m), desc: chovendo && intens(mmh) ? 'Chuva ' + intens(mmh) : desc, icone: chovendo ? (codigo >= 95 ? 'raio' : 'chuva') : (ic === 'sol' && !c.is_day ? 'lua' : ic), dia: !!c.is_day,
+          chovendo, intens: intens(mmh), mmh: +mmh.toFixed(1), prob: num((h.precipitation_probability || [])[0]), resumo, horas, quando: new Date() };
         // a previsão não espera o medidor: se ele demorar, entra depois (v.mais)
-        v.mais = extra.then(x => { v.medidor = !!(x && x.medidor); v.inmet = !!(x && x.inmet); v.medida = v.medidor && x.medida ? x.medida : null; v.aviso = v.inmet && x.aviso ? x.aviso : null; v.junto = true; return v; });
-        await Promise.race([v.mais, new Promise(ok => setTimeout(ok, 1500))]);
+        depois(v);
+        await Promise.race([v.mais, new Promise(ok => setTimeout(ok, 300))]);
         tempoCache = { ch, t: Date.now(), v }; return v;
-      } catch { return tempoCache ? tempoCache.v : null; } finally { tempoPend = null; }
+      } catch { return await falhou(); } finally { tempoPend = null; }
     })();
     tempoPend = { ch, pr }; return pr;
   }
@@ -1039,46 +1071,71 @@
   // Entra o resultado de tempo(); se houver, também t.medida {mm (em 1 h), onde, ha (min desde que mediu), desde (h que começou)} e t.aviso (INMET) {nivel, de, ate, texto}.
   // Hora de risco = 50% ou mais de chance (ou 0,4 mm com pelo menos 30%); a janela só conta se chegar a 60%. Medido em 55 dias (01/11 a 25/12/2026): avisou nos 19 dias que choveu,
   // mas de cada 10 dias avisados choveu em uns 5. Por isso o texto é sempre "pode chover". Chuva forte = 10 mm em 1 h; dura 3 h na mediana de 211 casos desde 2015.
-  const FORTE = 10, AGUA_MIN = 240;
+  // v74 (auditoria de 26/12): as horas ficam presas à previsão (t.base) e não ao relógio; "tranquilo" só com medidor e INMET respondendo; a volta pula a chuva e o alerta seguintes.
+  const FORTE = 10, AGUA_MIN = 240, BR = 108e5;   // BR: Brasília = UTC-3
   function planoChuva(t) {
-    if (!t || !(t.horas || []).length) return null;
-    const agora = t.agora || new Date(), H = agora.getHours(), hs = t.horas, m = t.medida || null;
+    if (!t) return null;
+    const agora = t.agora || new Date(), min = agora.getMinutes(), pula = t.base ? Math.max(0, Math.floor((agora - t.base) / 36e5)) : 0, idade = t.quando ? (agora - t.quando) / 6e4 : 0;
+    const hs = (t.horas || []).slice(pula, pula + 12); if (hs.length < 6 || idade > 180 || !hs.some(h => h.prob != null || h.mm != null)) return null;   // velha demais ou sem dado: melhor dizer que não sabe
+    const h0 = t.base ? t.base + pula * 36e5 : agora - min * 6e4 - agora.getSeconds() * 1000 - agora.getMilliseconds(), hb = d => new Date(+new Date(d) - BR), H = t.base ? hb(h0).getUTCHours() : agora.getHours();
+    const velha = idade > 45 ? (d => 'Previsão das ' + d.getUTCHours() + 'h' + ('0' + d.getUTCMinutes()).slice(-2))(hb(t.quando)) : '';
+    let m = t.medida || null; if (m && t.medidaEm) { const p = Math.max(0, (agora - t.medidaEm) / 6e4); m = Object.assign({}, m, { ha: m.ha + p, chove: p > 40 ? null : m.chove }); }
     const nh = k => { const h = (H + k) % 24; return h === 0 ? 'meia-noite' : h + 'h'; };   // horas[i] cobre de H+i até H+i+1
     const as = k => { const x = nh(k); return x === 'meia-noite' ? 'a meia-noite' : x === '1h' ? 'a 1h' : 'as ' + x; };
     const das = k => { const x = nh(k); return x === 'meia-noite' ? 'da meia-noite' : x === '1h' ? 'da 1h' : 'das ' + x; };
     const ate = k => as(k).replace(/^as /, 'às ').replace(/^a /, 'à ');
-    const mol = h => (h.mm || 0) >= 0.4 && (h.prob || 0) >= 30, risco = h => (h.prob || 0) >= 50 || mol(h), firme = h => (h.prob || 0) >= 60 || mol(h);
-    const jan = [];
-    for (let i = 0; i < hs.length; i++) if (risco(hs[i])) { let f = i; while (f < hs.length && risco(hs[f])) f++; const tr = hs.slice(i, f); if (tr.some(firme)) jan.push({ ini: i, fim: f, max: Math.max(...tr.map(h => h.prob || 0)) }); i = f; }
-    const forte = !!(m && m.mm >= FORTE && m.ha <= AGUA_MIN), chove = !!t.chovendo || !!(m && (m.chove != null ? m.chove : m.mm >= 0.4 && m.ha <= 20));
-    const j = jan[0] || null, seca = hs.length, r = { agora, forte, agua: forte, janela: j, horas: hs.map((h, i) => ({ h: nh(i), prob: h.prob || 0, mm: h.mm || 0, temp: i ? h.temp : t.temp, icone: i ? h.icone : t.icone, noite: h.dia != null ? !h.dia : ((H + i) % 24 >= 19 || (H + i) % 24 < 6), molha: jan.some(x => i >= x.ini && i < x.fim) })).map(x => { if (x.noite) x.icone = x.icone === 'sol' ? 'lua' : x.icone === 'solnuvem' ? 'nuvem' : x.icone; return x; }), medida: m, aviso: t.aviso || null, sairH: null, chuvaH: null };
+    const mol = h => (h.mm || 0) >= 0.4 && (h.prob == null || h.prob >= 30), risco = h => (h.prob || 0) >= 50 || mol(h), firme = h => (h.prob || 0) >= 60 || mol(h);
+    const cru = [], jan = [];
+    for (let i = 0; i < hs.length; i++) if (risco(hs[i])) { let f = i; while (f < hs.length && risco(hs[f])) f++; const tr = hs.slice(i, f); if (tr.some(firme)) cru.push({ ini: i, fim: f, max: Math.max(...tr.map(h => h.prob || 0)) }); i = f; }
+    for (const x of cru) { const u = jan[jan.length - 1]; if (u && x.ini - u.fim <= 1) { u.fim = x.fim; u.max = Math.max(u.max, x.max); } else jan.push(Object.assign({}, x)); }   // 1 h de folga entre duas chuvas não é hora de sair
+    const forte = !!(m && m.mm >= FORTE && m.ha <= AGUA_MIN), semLeitura = !!(m && m.chove === null), chove = (!!t.chovendo && idade <= 60) || !!(m && (m.chove === true || (m.chove === undefined && m.mm >= 0.4 && m.ha <= 20)));
+    const j = jan[0] || null, seca = hs.length, temp = pula || t.temp == null ? hs[0].temp : t.temp;
+    const r = { agora, forte, agua: forte, janela: j, velha, temp: temp == null ? '–' : temp, horas: hs.map((h, i) => ({ h: nh(i), prob: h.prob || 0, mm: h.mm || 0, temp: i || pula ? (h.temp == null ? '–' : h.temp) : t.temp, icone: i || pula ? h.icone : t.icone, noite: h.dia != null ? !h.dia : ((H + i) % 24 >= 19 || (H + i) % 24 < 6), molha: cru.some(x => i >= x.ini && i < x.fim) })).map(x => { if (x.noite) x.icone = x.icone === 'sol' ? 'lua' : x.icone === 'solnuvem' ? 'nuvem' : x.icone; return x; }), medida: m, aviso: t.aviso && Date.parse(t.aviso.ate) > +agora ? Object.assign({}, t.aviso) : null, sairH: null, chuvaH: null };
+    // alerta oficial laranja ou vermelho: vale a partir de 30 min antes de começar
+    const br = d => { const x = hb(d); return x.getUTCHours() + 'h' + (x.getUTCMinutes() ? ('0' + x.getUTCMinutes()).slice(-2) : ''); }, a = r.aviso;
+    if (a) a.quando = 'até ' + br(a.ate) + (hb(a.ate).getUTCDate() !== hb(agora).getUTCDate() ? ' de amanhã' : '');
+    const falta = a && a.nivel !== 'amarelo' ? (Date.parse(a.de) - agora) / 6e4 : 1e9, al = falta < 720 ? { ini: Math.max(0, Math.floor((Date.parse(a.de) - h0) / 36e5)), fim: Math.ceil((Date.parse(a.ate) - h0) / 36e5), ja: falta <= 30 } : null;
+    // primeira hora boa a partir de k, sem cair dentro de outra chuva ou do alerta (nem com menos de 1 h de folga)
+    const livreDe = k => { for (let mudou = true; mudou;) { mudou = false; for (const x of al ? jan.concat(al) : jan) if (x.ini <= k + 1 && k < x.fim) { k = x.fim; mudou = true; } } return k; };
+    const semFim = al && al.fim >= seca ? 'Alerta do INMET ' + a.quando : '';
+    const jaj = !!j && (j.ini === 0 || (j.ini === 1 && min >= 45)), conferindo = !!t.mais && !t.conferido;
     if (chove) {
-      let k = j && j.ini === 0 ? j.fim : 1;
+      let k = j && j.ini === 0 ? j.fim : min >= 40 ? 2 : 1;
       if (forte) k = Math.max(k, 3 - (m.desde != null ? (H - m.desde + 24) % 24 : 0));
+      const cor = k; k = livreDe(k);
       r.estado = 'chove'; r.sairH = k; r.chuvaH = 0;
-      for (let i = 0; i < Math.min(k, r.horas.length); i++) r.horas[i].molha = true;
+      for (let i = 0; i < Math.min(cor, r.horas.length); i++) r.horas[i].molha = true;
       r.titulo = forte ? 'Espere a chuva passar' : 'Chovendo agora';
-      r.sub = k >= seca ? 'Sem hora prevista pra parar' : 'Deve dar pra sair perto ' + das(k);
-    } else if (j && j.ini === 0) {
-      r.estado = 'risco'; r.chuvaH = 0; r.sairH = j.fim;
-      r.titulo = 'Pode chover a qualquer hora'; r.sub = j.fim >= seca ? 'Risco nas próximas 12 horas' : 'Mais tranquilo depois ' + das(j.fim);
+      r.sub = k >= seca ? semFim || 'Sem hora prevista pra parar' : 'Deve dar pra sair perto ' + das(k);
+    } else if (jaj || (forte && j && j.ini <= 1)) {
+      r.estado = 'risco'; r.chuvaH = 0; r.sairH = livreDe(j.fim);
+      r.titulo = jaj ? 'Pode chover a qualquer hora' : 'Pode voltar a chover'; r.sub = r.sairH >= seca ? semFim || 'Risco nas próximas 12 horas' : 'Mais tranquilo depois ' + das(r.sairH);
+    } else if (forte && semLeitura) {
+      r.estado = 'depois'; r.sairH = 0; r.chuvaH = j ? j.ini : null;
+      r.titulo = 'Olhe a rua antes de sair'; r.sub = 'Choveu forte e o medidor parou de responder';
     } else if (j) {
       r.estado = forte ? 'depois' : 'antes'; r.chuvaH = j.ini; r.sairH = 0;
       r.titulo = forte ? 'Já dá pra sair' : 'Melhor ir antes ' + das(j.ini);
-      r.sub = 'Pode chover ' + das(j.ini) + (j.fim >= seca ? ' em diante' : ' ' + ate(j.fim));
+      r.sub = 'Pode chover ' + das(j.ini) + (j.fim >= seca ? ' em diante' : ' ' + ate(j.fim) + (jan[1] ? ' e de novo ' + ate(jan[1].ini) : ''));
+      if (conferindo) { r.titulo = 'Pode chover ' + das(j.ini); r.sub = 'Conferindo a chuva de agora'; }
     } else {
       r.estado = forte ? 'depois' : 'livre'; r.sairH = 0;
       r.titulo = forte ? 'Já dá pra sair' : 'Pode sair tranquilo'; r.sub = forte ? 'Só evite onde alaga' : 'Sem chuva prevista até ' + as(seca);
-      const tv = hs.findIndex(risco); if (tv >= 0) { if (!forte) r.titulo = 'Dá pra sair'; r.sub = 'Chance de chuva perto ' + das(tv); }
-      else if (!forte && (t.aviso || hs.some(h => (h.prob || 0) >= 30))) { r.titulo = 'Dá pra sair'; r.sub = 'Chance baixa de chuva até ' + as(seca); }
+      const tv = hs.findIndex(risco);
+      if (!forte) {
+        if (tv >= 0) { r.titulo = 'Dá pra sair'; r.sub = tv ? 'Chance de chuva perto ' + das(tv) : 'Chance de chuva nesta hora'; }
+        else if (a || hs.some(h => h.prob == null || h.prob >= 30 || (h.mm || 0) >= 0.4 || (h.cod || 0) >= 95)) { r.titulo = 'Dá pra sair'; r.sub = 'Chance baixa de chuva até ' + as(seca); }
+        // sem confirmação do medidor não existe "pode sair": só o que a previsão diz
+        if (conferindo) { r.titulo = tv >= 0 ? 'Pode chover hoje' : 'Sem chuva prevista'; r.sub = 'Conferindo a chuva de agora'; }
+        else if (t.medidor === false || semLeitura) { r.titulo = tv >= 0 ? 'Pode chover hoje' : 'Sem chuva prevista'; r.sub = 'Sem medição da chuva de agora'; }
+        else if (t.inmet === false && r.titulo === 'Pode sair tranquilo') r.titulo = 'Dá pra sair';
+      }
     }
-    // alerta oficial laranja ou vermelho manda na conta: nunca dizer que está tranquilo dentro dele
-    const a = r.aviso, br = d => { const x = new Date(d); return x.getHours() + 'h' + (x.getMinutes() ? ('0' + x.getMinutes()).slice(-2) : ''); };
-    if (a) a.quando = a.ate ? 'até ' + br(a.ate) : '';
-    if (a && (a.nivel === 'laranja' || a.nivel === 'vermelho') && a.de && a.ate && new Date(a.ate) > agora && r.estado !== 'chove') {
-      const k = Math.max(0, Math.ceil((new Date(a.de) - agora) / 36e5 + agora.getMinutes() / 60 - 0.001));
-      if (k === 0) { r.titulo = 'Tempestade a qualquer hora'; r.sub = j ? (j.ini ? 'Maior chance ' + das(j.ini) + ' ' + ate(j.fim) : 'Maior chance até ' + as(j.fim)) : 'Alerta do INMET ' + a.quando; r.estado = 'risco'; r.chuvaH = 0; }
-      else if (k < seca && (r.chuvaH == null || k <= r.chuvaH)) { r.estado = 'antes'; r.chuvaH = k; r.titulo = 'Melhor ir antes ' + das(k); r.sub = 'Alerta de tempestade ' + a.quando; }
+    if (velha && !chove) { if (r.estado === 'livre') r.titulo = hs.some(risco) ? 'Pode chover hoje' : 'Sem chuva prevista'; if (r.estado === 'livre' || conferindo) r.sub = velha + ', sem atualizar'; }
+    r.falta = r.chuvaH > 0 ? r.chuvaH * 60 - min : null;   // minutos até a chuva (a rota compara com a hora de chegada)
+    if (al && !chove) {   // nunca dizer que está tranquilo dentro dele
+      if (al.ja) { r.titulo = 'Tempestade a qualquer hora'; r.sub = j ? (j.ini ? 'Maior chance ' + das(j.ini) + ' ' + ate(j.fim) : 'Maior chance até ' + as(j.fim)) : 'Alerta do INMET ' + a.quando; r.estado = 'risco'; r.chuvaH = 0; r.falta = null; }
+      else if (r.estado !== 'risco' && (r.falta == null || falta <= r.falta)) { const x = br(a.de); r.estado = 'antes'; r.chuvaH = Math.min(seca - 1, Math.max(1, al.ini)); r.falta = falta; r.titulo = 'Melhor ir antes ' + (/^0h$/.test(x) ? 'da meia-noite' : (/^[01]h/.test(x) ? 'da ' : 'das ') + x); r.sub = 'Alerta de tempestade ' + a.quando; }
     }
     return r;
   }
@@ -1536,6 +1593,6 @@
 
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
     cidadeNome, estou, buscar, buscarOnline, relatos, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
-    cofre, tempo, tempoUltimo, planoChuva, ruaPerto, bairroPerto, endereco, quadra, liberar() { ruasCache = null; },
+    cofre, tempo, tempoUltimo, tempoServico, planoChuva, ruaPerto, bairroPerto, endereco, quadra, liberar() { ruasCache = null; },
     pontoEm, rumoEm, manobraEm, perigosRota, falaPerigo, rampasGeo, PERIGO_TXT: PER_TXT, perigoAcao, bateria };
 })();
