@@ -528,6 +528,22 @@
       return !orig && !!g && g.k === k && Date.now() - g.t < 90 * 6e4;
     } catch { return false; }
   }
+   
+   
+   
+  function semExagero(base, de, para, o) {
+    if (base.m < 1000 || base.m < 1.5 * Rotas.metros(de, para)) return null;
+    const curta = Rotas.rota(G, de, para, { ...o, fugir: 1.5, ciclo: 2 });
+    if (!curta || base.m < 1.6 * curta.m || base.m - curta.m < 800) return null;
+    const av = r => r.partes.reduce((t, p) => t + (p.ruim ? p.m : 0), 0), pouca = r => av(r) <= 400 || av(r) <= av(base) + 50;
+    const com = (fugir, ciclo) => { const r = Rotas.rota(G, de, para, { ...o, fugir, ciclo }); if (r) { r.fugir = fugir; r.ciclo = ciclo; } return r; };
+    let r = null; for (const f of [12, 5]) { const x = com(f, 0); if (x && (x.m <= 1.25 * curta.m || x.m - curta.m < 300)) { r = x; break; } }
+    if (r && pouca(r)) { r.pouca = true; return r; }
+     
+    const c = com(30, 3); if (c && base.m >= 2 * c.m && base.m - c.m >= 1500 && pouca(c)) { c.pouca = true; return c; }
+    r = r || com(1.5, 0); if (!r || base.m < 1.6 * r.m || base.m - r.m < 800) return null;
+    r.pouca = pouca(r); return r;
+  }
   function rotas(de, para, op = {}) {
      
     const pertoDe = q => PRIV.find(x => Rotas.metros(x.p, q) < 200), dest = para && pertoDe(para), orig = de && pertoDe(de);
@@ -554,11 +570,14 @@
     const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
     if (!dentro(de) || !dentro(para)) { self.Nucleo.motivo = 'fora'; return []; }
     if (G.cidadeDe(de) !== G.cidadeDe(para)) { self.Nucleo.motivo = 'outra-cidade'; return []; }    
-    const base = Rotas.rota(G, de, para, o);
+    let base = Rotas.rota(G, de, para, o), longa = null, pelaAv = null;
+    if (base && !pref) { const c = semExagero(base, de, para, o); if (c && c.pouca) { longa = base; base = c; } else if (c) pelaAv = c; }
     if (!base) { self.Nucleo.motivo = 'sem-caminho'; return []; }
     if (base.linha.length < 2 || base.m < 15) { self.Nucleo.motivo = 'perto'; return []; }
     self.Nucleo.motivo = '';
-    let lista = [base, ...Rotas.alternativas(G, de, para, o, base, 3)];
+    let lista = [base, ...Rotas.alternativas(G, de, para, longa ? { ...o, fugir: base.fugir, ciclo: base.ciclo } : o, base, 3)];
+    if (longa && longa.m <= 2.5 * base.m) { longa.rotulo = base.ciclo ? 'Sem ciclovia' : 'Foge da avenida'; lista = lista.slice(0, 2).concat(longa); }
+    if (pelaAv && !lista.some(x => Math.abs(x.m - pelaAv.m) < 60)) { pelaAv.rotulo = 'Mais curta, pela avenida'; lista = lista.slice(0, 2).concat(pelaAv); }
     if (dest && orig && dest !== orig) for (const c of dest.combos) {
       if (!c || c.de !== orig.nome || !c.via) continue;
       const extra = new Map(o.extra); if (c.evitar) G.trechos.forEach((t, i) => { if (c.evitar.includes(t.nome)) extra.set(i, (extra.get(i) || 1) * 300); });
@@ -917,7 +936,7 @@
    
    
    
-  const CICLO_F = 0.85, ALAG_F = 6;    
+  const ALAG_F = 6;    
    
   const dSeg = (p, a, b) => Rotas.distSeg(p, a, b);
    
@@ -979,7 +998,7 @@
   function extraBase(alag) {
     const ex = new Map();
     for (const i of trechosPista()) ex.set(i, 1e6);
-    for (const i of trechosCiclo()) ex.set(i, (ex.get(i) || 1) * CICLO_F);
+     
     if (alag) for (const i of trechosAlag().keys()) ex.set(i, (ex.get(i) || 1) * ALAG_F);
     try { for (const [i, f] of trechosPerigo()) ex.set(i, (ex.get(i) || 1) * f); } catch {}    
     return ex;
@@ -988,6 +1007,7 @@
   function marcarRota(r) {
     const ci = trechosCiclo(), al = trechosAlag(); let m = 0; const nomes = new Set();
     for (const p of r.partes) { if (p.ti == null) continue; if (ci.has(p.ti)) m += p.m || 0; if (al.has(p.ti)) nomes.add(al.get(p.ti)); }
+    r.ciclovia = Math.round(r.partes.reduce((t, p) => t + (p.ti != null && G.trechos[p.ti].c === 0 ? p.m : 0), 0));    
     r.cicloM = Math.round(m); r.alagamentos = [...nomes];
     return r;
   }

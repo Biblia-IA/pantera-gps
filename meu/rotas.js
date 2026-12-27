@@ -56,16 +56,17 @@
     return Math.hypot(ax + t * dx, ay + t * dy) * 111320;
   }
 
-  const FATOR = [0.9, 1, 1.25, 2.2, 4, 1.4, 3.5];
+   
+  const FATOR = [60, 1, 1.25, 2.2, 4, 1.4, 3.5];
   function custo(G, t, sentido, op) {
-    let f = FATOR[t.c];
+    let f = t.c === 0 && op.ciclo ? op.ciclo : FATOR[t.c];
      
-    if (t.evitar) f = op.semEvitar ? 2.2 : 30;
+    if (t.evitar) f = op.semEvitar ? 2.2 : op.fugir || 30;    
     if (t.duvida) f = Math.max(f, 8);
     if (t.penal) f *= t.penal;
-    if (t.vel > 40) f = Math.max(f, t.vel >= 60 ? 6 : 3);
+    if (t.vel > 40) f = Math.max(f, op.fugir && op.fugir < 2 ? 1.5 : t.vel >= 60 ? 6 : 3);
      
-    if (!t.nome && op.livre && metros(t.g[0], op.livre[0]) > 400 && metros(t.g[0], op.livre[1]) > 400) f *= 6;
+    if (!t.nome && !(t.c === 0 && op.ciclo) && op.livre && metros(t.g[0], op.livre[0]) > 400 && metros(t.g[0], op.livre[1]) > 400) f *= 6;
     if (op.pico && t.c >= 2 && t.c <= 4) f *= 1.3;
     const sobe = (G.alt[t.b] - G.alt[t.a]) * sentido, grau = sobe / Math.max(t.m, 40);
     if (grau > 0.03) f *= 1 + (grau - 0.03) * (op.teto ? 30 : op.garupa ? 60 : 12) + ((op.garupa || op.teto) && grau > 0.07 ? 3 : 0);
@@ -84,10 +85,12 @@
 
    
    
+   
+  const soCiclo = (G, i) => G.viz[i].every(([, k]) => G.trechos[k].c === 0);
   function nosPerto(G, p, k) {
     const lista = [], cid = G.cidadeDe(p);
     for (let i = 0; i < G.pos.length; i++) {
-      if (!G.viz[i].length || G.grupo(i) !== cid) continue;
+      if (!G.viz[i].length || G.grupo(i) !== cid || soCiclo(G, i)) continue;
       const d = (G.pos[i][0] - p[0]) ** 2 + ((G.pos[i][1] - p[1]) * 0.925) ** 2;
       if (lista.length < k || d < lista[lista.length - 1][0]) { lista.push([d, i]); lista.sort((a, b) => a[0] - b[0]); if (lista.length > k) lista.pop(); }
     }
@@ -124,7 +127,7 @@
 
    
   function rota(G, de, para, op = {}) {
-    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra, livre: [de, para], teto: op.teto || 0 };
+    const o = { garupa: !!op.garupa, pico: !!op.pico, marcas: pesoMarcas(G, op.marcas), extra: op.extra, livre: [de, para], teto: op.teto || 0, fugir: op.fugir || 0, ciclo: op.ciclo || 0 };
     const inis = nosPerto(G, de, 8);
     for (const ini of inis) { const r = rotaDe(G, ini, para, op, o); if (r) return r; }
     return null;
