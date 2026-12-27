@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v76">
+<meta name="versao" content="novo-v77">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
@@ -1753,8 +1753,8 @@ body.buscando #simBarra{display:none}
     <div class="cab"><h2 id="cargaTit">Registrar bateria</h2><button class="redondo toque" type="button" data-fecha aria-label="Cancelar"><i data-ic="x"></i></button></div>
     <p class="modalSub" id="cargaSub">Registre antes de carregar e depois de carregar.</p>
     <p class="cargaRot" id="cargaRotBat">Quantas barrinhas agora?</p><div id="cargaBarras"></div>
-    <p class="cargaRot">ODO do painel (km total)</p>
-    <label class="campo cx"><i data-ic="relogio"></i><input id="cargaOdo" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="8" placeholder="Ex.: 1234" aria-label="ODO do painel, em km"></label>
+    <p class="cargaRot">KM do painel (total)</p>
+    <label class="campo cx"><i data-ic="relogio"></i><input id="cargaOdo" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="8" placeholder="Ex.: 1234" aria-label="KM total do painel"></label>
     <p id="cargaErro" role="alert" hidden></p>
     <div id="cargaBts">
       <button id="cargaPular" class="btVazio toque" type="button">Cancelar</button>
@@ -1794,18 +1794,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=76"></script>
-<script src="rotas.js?v=76"></script>
-<script src="areas.js?v=76"></script>
-<script src="lugares.js?v=76"></script>
-<script src="ciclovias.js?v=76"></script>
-<script src="pistas.js?v=76"></script>
-<script src="alagamentos.js?v=76"></script>
-<script src="perigos.js?v=76"></script>
-<script src="nucleo.js?v=76"></script>
+<script src="dados.js?v=77"></script>
+<script src="rotas.js?v=77"></script>
+<script src="areas.js?v=77"></script>
+<script src="lugares.js?v=77"></script>
+<script src="ciclovias.js?v=77"></script>
+<script src="pistas.js?v=77"></script>
+<script src="alagamentos.js?v=77"></script>
+<script src="perigos.js?v=77"></script>
+<script src="nucleo.js?v=77"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=76"></script>
+<script src="sync.js?v=77"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2959,6 +2959,7 @@ body.buscando #simBarra{display:none}
     var a = [], k, ev = r.evitadas || {}, rp = r.rapidas || {};
     for (k in ev) if (ev[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(ev[k]) + ' por avenida movimentada: ' + curto(k) });
     for (k in rp) if (rp[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(rp[k]) + ' por via rápida: ' + curto(k) + '. Vá com atenção.' });
+    if (r.ciclovia >= 30) a.push({ c: 'mov', t: 'Usa ' + N.km(r.ciclovia) + ' de ciclovia, na mão dos carros, porque sem ela a volta é grande. É estreita: vá devagar.' });    
     if (r.passaAlag && r.alagamentos && r.alagamentos.length) a.unshift({ c: 'alag', t: 'Passa por ponto de alagamento: ' + r.alagamentos.join('; ') + '. O desvio ficaria longo demais; a opção “Desvia da água” foge dele.' });
     else if (r.alagamentos && r.alagamentos.length && (molhado() || r.rotulo === 'Sem desvio')) a.unshift({ c: 'alag', t: (E.chuva ? 'Chovendo: passa' : 'Passa') + ' perto de ponto de alagamento: ' + r.alagamentos.join('; ') + (E.alag ? '' : '. Dá pra desviar: menu > Desviar de alagamentos.') });
     var pg = (r.perigos || []).filter(function (p) { return !p.chuva && p.tipo !== 'subida'; }), cont = {};
@@ -4621,8 +4622,8 @@ body.buscando #simBarra{display:none}
     if (!pn.usaPct) h += '<p class="autSub">Cada barrinha ≈ ' + Math.round(pg.solo.autonomia / pn.n) + ' km sozinho · ' + Math.round(pg.garupa.autonomia / pn.n) + ' km com garupa</p>';
     h += '<details class="autMais"><summary>Como eu calculo</summary>';
     h += '<div class="autComo"><ol>' +
-      '<li>Registre antes de carregar e depois de carregar: barrinhas e ODO. Se as barrinhas subiram, eu entendo que carregou.</li>' +
-      '<li>O ODO conta tudo o que a scooter rodou, até os rolês sem o app.</li>' +
+      '<li>Registre antes de carregar e depois de carregar: barrinhas e KM do painel. Se as barrinhas subiram, eu entendo que carregou.</li>' +
+      '<li>O KM do painel conta tudo o que a scooter rodou, até os rolês sem o app.</li>' +
       '<li>O número só muda quando uma carga fecha, e muda aos poucos. Uso as últimas ' + pg.nivelSolo.total + ' cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + '</li>' +
       '<li>Se uma carga der um resultado fora do normal, ela fica guardada, mas não entra na conta.</li>' +
       '<li>Com garupa, conto ' + Math.round((pg.fator - 1) * 100) + '% de gasto a mais.</li>' +
@@ -4644,7 +4645,7 @@ body.buscando #simBarra{display:none}
   $('mAutonomia').addEventListener('click', function () { abrirModal('menu', false); renderAutonomia(); abrirModal('autonomia', true); });
   $('autCorpo').addEventListener('click', function (ev) {
     var bt = ev.target.closest('[data-ign]'); if (!bt) return;
-    if (confirm('Tirar essa carga da conta? Use se anotou o ODO ou as barrinhas errado.')) { B.ignorarCiclo(bt.getAttribute('data-ign')); renderAutonomia(); toast('Tirei essa carga da conta'); }
+    if (confirm('Tirar essa carga da conta? Use se anotou o KM ou as barrinhas errado.')) { B.ignorarCiclo(bt.getAttribute('data-ign')); renderAutonomia(); toast('Tirei essa carga da conta'); }
   });
   $('autCarga').addEventListener('click', function () { abrirModal('autonomia', false); abrirCarga(); });
   $('autZerar').addEventListener('click', function () {
@@ -5256,7 +5257,7 @@ body.buscando #simBarra{display:none}
   function notaEstimativa(rs) {
     var pg = B.porGarupa(), g = !!E.garupa, nv = g ? pg.nivelGarupa : pg.nivelSolo;
     return 'Medição: ' + (nv.n ? nv.nome + ', ' + nv.n + '/' + nv.total + ' cargas.' : B.base().fonte === 'inicial' ? 'ainda é a estimativa inicial, registre a bateria pra medir.' : 'Aprendendo, suas cargas ainda são curtas pra medir bem.') +
-      (!rs ? '' : rs.mais ? ' As barrinhas mostram mais que isso. Se você carregou, toque em Registrar.' : rs.fonte === 'km' ? ' Rodou mais que isso? Toque em Registrar e ponha o ODO.' : ' Aqui valeu o painel: marque com a scooter ligada e parada por 1 minuto, porque andando as barrinhas caem.');
+      (!rs ? '' : rs.mais ? ' As barrinhas mostram mais que isso. Se você carregou, toque em Registrar.' : rs.fonte === 'km' ? ' Rodou mais que isso? Toque em Registrar e ponha o KM do painel.' : ' Aqui valeu o painel: marque com a scooter ligada e parada por 1 minuto, porque andando as barrinhas caem.');
   }
    
   function contaBat(rs, pv) {
@@ -5512,15 +5513,15 @@ body.buscando #simBarra{display:none}
   });
   function salvarCarga() {
     var txt = $('cargaOdo').value.replace(/\s/g, '').replace(',', '.'), odo = txt ? +txt : null, uo = B.ultimoOdo(), er = '';
-    if (!txt) er = 'Falta o ODO do painel: é ele que conta os km, até dos rolês sem o app.';
-    else if (!(odo > 0 && odo < 1e6)) er = 'Digite só o número do ODO (ex.: 1234).';
-    else if (uo != null && odo < uo) er = 'Esse ODO é menor que o do último registro (' + String(uo).replace('.', ',') + ' km). Confere o painel?';
+    if (!txt) er = 'Falta o KM do painel: ele conta tudo, até os rolês sem o app.';
+    else if (!(odo > 0 && odo < 1e6)) er = 'Digite só o número do KM (ex.: 1234).';
+    else if (uo != null && odo < uo) er = 'Esse KM é menor que o do último registro (' + String(uo).replace('.', ',') + ' km). Confere o painel?';
     else if (cargaAgora == null) er = 'Toque nas barrinhas pra marcar como está agora.';
     if (er) { perguntaCarga(null); $('cargaErro').textContent = er; $('cargaErro').hidden = false; return; }
     var pn = B.painel(), rg = { odo: odo, carregou: B.deduzir(cargaAgora, odo), antes: null, pct: cargaAgora, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n };
     var oe = cargaOdoOk ? null : B.odoEstranho(odo), km1 = function (x) { return String(x).replace('.', ',') + ' km'; };
-    if (oe) { perguntaCarga('odo', 'O Volt gravou ' + km1(oe.km) + ' desde o último registro, mas o ODO ' + (oe.dif > 0 ? 'só andou ' + km1(oe.dif) : 'está igual') + '. Confere no painel?'); return; }
-    if (!cargaOdoOk && uo != null && odo - uo > 150) { perguntaCarga('odo', 'O ODO andou ' + km1(Math.round((odo - uo) * 10) / 10) + ' desde o último registro. Confere no painel?'); return; }
+    if (oe) { perguntaCarga('odo', 'O Volt gravou ' + km1(oe.km) + ' desde o último registro, mas o KM do painel ' + (oe.dif > 0 ? 'só andou ' + km1(oe.dif) : 'está igual') + '. Confere no painel?'); return; }
+    if (!cargaOdoOk && uo != null && odo - uo > 150) { perguntaCarga('odo', 'O KM do painel andou ' + km1(Math.round((odo - uo) * 10) / 10) + ' desde o último registro. Confere no painel?'); return; }
     var sr = rg.carregou !== 'nao' && cargaConf == null ? B.subiuSemCerteza(cargaAgora) : null, uq = pn.usaPct ? '%' : ' barrinhas';
     if (sr) { perguntaCarga('carga', 'Subiu de ' + sr.de + ' pra ' + sr.para + uq + '. Você carregou? Se foi só o painel oscilando, toque em Não carreguei.'); return; }
     if (cargaConf === 'nao') rg.carregou = 'nao';
@@ -5838,7 +5839,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'novo-v76';                                   
+  var VERSAO_APP = 'novo-v77';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -5902,7 +5903,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=76"></script>
+<script src="conta.js?v=77"></script>
 <script>
 
 
@@ -6133,7 +6134,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=76">
-<script src="neon.js?v=76"></script>   
+<link rel="stylesheet" href="neon.css?v=77">
+<script src="neon.js?v=77"></script>   
 </body>
 </html>
