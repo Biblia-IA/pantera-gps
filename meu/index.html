@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v75">
+<meta name="versao" content="meu-v76">
 <meta name="robots" content="noindex">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
@@ -329,6 +329,7 @@ body.tempoAberto #painelInicio .ola,body.tempoAberto.semVao:not(.iniRecolhido) #
 .vtHoras .sair span{padding:0 7px;border-radius:8px;background:var(--neon);color:var(--neon-tinta);font-weight:700}
 .vtPe{display:flex;align-items:center;gap:9px;margin:7px 13px 0;font-size:13.5px;line-height:18px}
 .vtPe p{flex:1;margin:0;color:var(--txt)}
+.vtMed{margin:8px 13px 0;font-size:13.5px;line-height:18px;color:var(--txt)}
 .vtMapa,#rotaDesvio{flex:none;height:44px;padding:0 15px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);font-weight:800;font-size:14px}
 .vtNota{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:6px 13px 9px;font-size:12px;line-height:16px;color:var(--mudo)}
 .vtInmet{margin-right:auto;display:flex;align-items:center;gap:7px}
@@ -1794,19 +1795,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=75"></script>
-<script src="rotas.js?v=75"></script>
-<script src="areas.js?v=75"></script>
-<script src="lugares.js?v=75"></script>
-<script src="ciclovias.js?v=75"></script>
-<script src="pistas.js?v=75"></script>
-<script src="alagamentos.js?v=75"></script>
-<script src="perigos.js?v=75"></script>
+<script src="dados.js?v=76"></script>
+<script src="rotas.js?v=76"></script>
+<script src="areas.js?v=76"></script>
+<script src="lugares.js?v=76"></script>
+<script src="ciclovias.js?v=76"></script>
+<script src="pistas.js?v=76"></script>
+<script src="alagamentos.js?v=76"></script>
+<script src="perigos.js?v=76"></script>
 <script>self.VOLT_PESSOAL=true</script>
-<script src="nucleo.js?v=75"></script>
+<script src="nucleo.js?v=76"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=75"></script>
+<script src="sync.js?v=76"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2196,7 +2197,7 @@ body.buscando #simBarra{display:none}
        
       map.addSource('agua72', { type: 'geojson', data: VAZIO });
       (function () { var c = document.createElement('canvas'), g; c.width = c.height = 60; g = c.getContext('2d'); g.fillStyle = '#0A0E17'; g.beginPath(); g.arc(30, 30, 29, 0, 7); g.fill(); g.fillStyle = '#FFB020'; g.beginPath(); g.arc(30, 30, 25, 0, 7); g.fill(); g.fillStyle = '#0A0E17'; g.beginPath(); g.moveTo(30, 12); g.bezierCurveTo(34, 20, 42, 27, 42, 35); g.arc(30, 35, 12, 0, Math.PI); g.bezierCurveTo(18, 27, 26, 20, 30, 12); g.fill(); map.addImage('gota72', g.getImageData(0, 0, 60, 60), { pixelRatio: 3 }); })();
-      map.addLayer({ id: 'agua72-pt', type: 'symbol', source: 'agua72', layout: { 'icon-image': 'gota72', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.4] } }, 'nomes');
+      map.addLayer({ id: 'agua72-pt', type: 'symbol', source: 'agua72', layout: { 'icon-image': 'gota72', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.4] } });    
       map.addSource('marcas', { type: 'geojson', data: VAZIO });
       map.addLayer({ id: 'marcas', type: 'circle', source: 'marcas', paint: {
         'circle-radius': 7, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFFFFF',
@@ -2204,7 +2205,7 @@ body.buscando #simBarra{display:none}
       map.setLayoutProperty('nomes', 'text-size', 12);
       map.setPaintProperty('nomes', 'text-halo-width', 1.8);
     } catch (err) {}
-    pintarMapa(); comMostrar();
+    pintarMapa(); comMostrar(); pintarGotas();
      
     if (E.rotas.length && (E.tela === 'rota' || E.tela === 'nav')) desenhar();
     if (E.tela === 'rota' && E.rotas.length) { enquadrar(); iniciarPulso(); }
@@ -5048,6 +5049,12 @@ body.buscando #simBarra{display:none}
     }
     return '<svg' + (jaN ? ' class="vtN"' : '') + ' width="' + W + '" height="' + HT + '" viewBox="0 0 ' + W + ' ' + HT + '" aria-hidden="true">' + s + '</svg>';
   }
+   
+  function medidoTxt(p) {
+    var m = p.medida; if (!p.agua || !m) return '';
+    var ha = Math.round(m.ha || 0), q = ha <= 20 ? 'agora' : ha < 60 ? 'há ' + ha + ' min' : 'há ' + Math.round(ha / 60) + ' h';
+    return '<p class="vtMed"><b>Medidor marcou chuva forte ' + q + ':</b> ' + mmTxt(m.mm) + ' em 1 h' + (m.onde ? ' (' + esc(m.onde) + ')' : '') + '. A % é só da previsão.</p>';
+  }
   function vtMais(p, t, inicio) {
     var H = p.horas, hc = horaCerta(p), av = p.aviso, forte = av && av.nivel !== 'amarelo';
     var falta = t.mais && !t.conferido ? 'conferindo a chuva de agora' : t.medidor === false && t.inmet === false ? 'sem medição e sem alerta do INMET agora' : t.medidor === false ? 'sem medição de chuva agora' : t.inmet === false ? 'alerta do INMET fora do ar' : '';
@@ -5055,13 +5062,16 @@ body.buscando #simBarra{display:none}
       var c = [x.molha && 'molha', x.molha && !(i && H[i - 1].molha) && 'mi', x.molha && !(H[i + 1] && H[i + 1].molha) && 'mf', i === hc && 'sair'].filter(Boolean).join(' ');
       return '<li' + (c ? ' class="' + c + '"' : '') + '><span>' + (i ? x.h.replace('meia-noite', '0h') : 'agora') + '</span>' + (IC[x.icone] || IC.nuvem) + '<b>' + x.temp + '°</b><em>' + x.prob + '%</em></li>';
     }).join('') + '</ul></div></div>' +
+      medidoTxt(p) +
       (inicio && p.agua ? '<div class="vtPe"><svg width="24" height="24" viewBox="-12 -12 24 24" aria-hidden="true">' + gotaIc(0, 0, 12) + '</svg><p><b>Evite:</b> Nações Unidas, Nuno de Assis e Alfredo Maia</p><button class="vtMapa toque" type="button">Ver no mapa</button></div>' : '') +
       '<div class="vtNota">' + (forte ? '<span class="vtInmet forte"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="7" fill="var(--av)"/><path d="M15.7 4.5L8.2 12.4H13.8L7.3 19.5" fill="none" stroke="#080B12" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Alerta ' + esc(av.nivel) + ' do INMET</span>' : av ? '<span class="vtInmet"><i></i>INMET amarelo: ' + esc(av.texto) + '</span>' : falta ? '<span class="vtInmet">' + falta.charAt(0).toUpperCase() + falta.slice(1) + '</span>' : '') + '<span>' + esc(p.velha || 'Estimativa') + '</span></div>';
   }
+   
+  function pintarGotas() { var p = E.plano; fonte('agua72', { type: 'FeatureCollection', features: p && p.agua ? AGUA.map(function (a) { var q = a.pts[Math.floor(a.pts.length / 2)]; return { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [q[1], q[0]] } }; }) : [] }); }
   function pintarTempo() {
     var t = E.tempo, p = E.plano = t ? N.planoChuva(t) : null, bx = $('tempoBox');
     $('rotaTempo').hidden = !p; $('navTempo').hidden = !p;
-    fonte('agua72', { type: 'FeatureCollection', features: p && p.agua ? AGUA.map(function (a) { var q = a.pts[Math.floor(a.pts.length / 2)]; return { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [q[1], q[0]] } }; }) : [] });
+    pintarGotas();
     if (!p) { abrirPop(false); if (t) { esperaTempo(); semTempo(true); } return; }
     var av = p.aviso && p.aviso.nivel !== 'amarelo' ? p.aviso.nivel : '', ab = bx.getAttribute('data-aberto') === '1', hc = horaCerta(p);
     var html = '<button class="vtTopo toque" type="button" aria-expanded="' + ab + '" aria-controls="vtMais">' + (av ? IC.raio : icPlano(p, t)) + '<span class="vtGrau">' + p.temp + '°</span><span class="vtFrase"><strong' + (p.titulo.length > 24 ? ' class="longa"' : '') + '>' + esc(p.titulo) + '</strong><span>' + esc(p.sub) + '</span></span>' +
@@ -5830,7 +5840,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'meu-v75';                                   
+  var VERSAO_APP = 'meu-v76';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -5894,7 +5904,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=75"></script>
+<script src="conta.js?v=76"></script>
 <script>
 
 
@@ -6125,7 +6135,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=75">
-<script src="neon.js?v=75"></script>   
+<link rel="stylesheet" href="neon.css?v=76">
+<script src="neon.js?v=76"></script>   
 </body>
 </html>
