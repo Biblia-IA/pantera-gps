@@ -38,7 +38,7 @@
   if (C && A.modelos && $('autonomia')) {
     var cx = document.createElement('div'); cx.id = 'mediaCx'; cx.className = 'autComo';
     cx.innerHTML = '<b>Média por modelo</b><label class="campo cx"><select id="mediaSel" aria-label="Modelo da scooter"></select></label><div id="mediaTx" aria-live="polite"></div>';
-    $('autonomia').querySelector('.modalCx').appendChild(cx);
+    ($('autRola') || $('autonomia').querySelector('.modalCx')).appendChild(cx);
     var sel = $('mediaSel'); A.modelos.forEach(function (m) { if (m.id === 'outro') return; var o = document.createElement('option'); o.value = m.id; o.textContent = m.nome; sel.appendChild(o); });
     var pedido = 0, mostra = function () {
       var m = A.modelos.find(function (x) { return x.id === sel.value; }), n = ++pedido; if (!m) return;

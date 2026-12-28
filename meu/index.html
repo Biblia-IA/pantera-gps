@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v78">
+<meta name="versao" content="meu-v79">
 <meta name="robots" content="noindex">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
@@ -1684,13 +1684,19 @@ body.buscando #simBarra{display:none}
 .autCard .autXp{height:8px}.autNivel{display:flex;justify-content:space-between;gap:6px;margin-top:4px}.autCardConf{font-size:.78rem;color:var(--neon-txt);font-weight:700}
 .autMais{margin:4px 0 12px}.autMais summary{cursor:pointer;font-weight:700;color:var(--txt2);padding:8px 0;font-size:.92rem}
 .autMais .autComo{margin-top:6px}
+#autRola{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}#autRola>.secundario{width:100%}#autonomia .cab,#autCarga{flex:none}#autCarga{margin-top:10px}
+.logBeta{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;font-size:.7rem;font-weight:700;vertical-align:middle;color:var(--txt2)}.logFase{margin:-2px 0 10px}
+.logTit{margin:18px 0 8px;font-size:1.02rem;color:var(--txt)}.logCarga{border:1px solid var(--linha);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.logTopo{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.logTopo b{font-size:1.25rem;color:var(--txt)}.logTopo span,.logDur{color:var(--txt2);font-size:.84rem}
+.logCarga ul{list-style:none;margin:8px 0 0;padding:0}.logCarga li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:8px 0;border-top:1px solid var(--linha);font-size:.9rem;color:var(--txt2)}
+.logCarga li b{color:var(--txt)}.logCarga li small{grid-column:1/-1;font-size:.82rem}.logCarga li b.logNao{color:var(--txt2);font-weight:500}
 </style>
 <div id="autonomia" class="modal" role="dialog" aria-modal="true" aria-labelledby="autTit" inert>
   <div class="modalCx">
     <div class="cab"><h2 id="autTit">Autonomia da bateria</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
-    <div id="autCorpo"></div>
+    <div id="autRola"><div id="autCorpo"></div>
+    <button id="autZerar" class="secundario toque" type="button">Recomeçar a medição</button></div>
     <button id="autCarga" class="primario toque" type="button">Registrar bateria</button>
-    <button id="autZerar" class="secundario toque" type="button">Recomeçar a medição</button>
   </div>
 </div>
 
@@ -1795,19 +1801,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=78"></script>
-<script src="rotas.js?v=78"></script>
-<script src="areas.js?v=78"></script>
-<script src="lugares.js?v=78"></script>
-<script src="ciclovias.js?v=78"></script>
-<script src="pistas.js?v=78"></script>
-<script src="alagamentos.js?v=78"></script>
-<script src="perigos.js?v=78"></script>
+<script src="dados.js?v=79"></script>
+<script src="rotas.js?v=79"></script>
+<script src="areas.js?v=79"></script>
+<script src="lugares.js?v=79"></script>
+<script src="ciclovias.js?v=79"></script>
+<script src="pistas.js?v=79"></script>
+<script src="alagamentos.js?v=79"></script>
+<script src="perigos.js?v=79"></script>
 <script>self.VOLT_PESSOAL=true</script>
-<script src="nucleo.js?v=78"></script>
+<script src="nucleo.js?v=79"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=78"></script>
+<script src="sync.js?v=79"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -4610,6 +4616,24 @@ body.buscando #simBarra{display:none}
   $('btnEnviarTeste').addEventListener('click', function () { enviarTeste(); });
    
   function dataCurta(iso) { var d = new Date(iso); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
+   
+  function logHtml() {
+    var L = B.log(); if (!L.length) return '';
+    var qd = function (iso) { var d = new Date(iso); return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d.getDay()] + ', ' + dataCurta(iso) + ', ' + d.getHours() + 'h' + ('0' + d.getMinutes()).slice(-2); };
+    var nv = function (r, p) { if (p == null) return ''; if (r.unidade === 'pct') return Math.round(p) + '%'; var n = r.n || B.painel().n, k = p >= 99.5 ? n : B.barrasDePct(p, n); return k + (k === 1 ? ' barrinha' : ' barrinhas'); };
+    var km = function (x) { return String(x).replace('.', ','); };
+    var lin = function (t, r) { return '<li><span>' + t + '</span><b>' + qd(r.quando) + '</b><small>' + [r.odo != null ? 'KM ' + km(r.odo) : '', nv(r, r.pct)].filter(Boolean).join(' · ') + '</small></li>'; };
+    var dur = function (a, b) { var h = Math.round((Date.parse(b) - Date.parse(a)) / 36e5), d = Math.floor(h / 24); h -= d * 24; return [d ? d + (d > 1 ? ' dias' : ' dia') : '', h || !d ? h + ' h' : ''].filter(Boolean).join(' e '); };
+    var um = function (c) {
+      var at = !c.fim, f = c.pos || (at ? c.ult : null);
+      return '<div class="logCarga"><div class="logTopo"><b>' + (c.km == null ? 'KM não anotado' : km(c.km) + ' km') + '</b><span>' + (at ? 'Carga atual' : dataCurta(c.tirou.quando) + ' a ' + dataCurta((c.pos || c.fim).quando)) + '</span></div><ul>' +
+        lin(c.tirou.carregou === 'inicio' ? 'Começo da medição' : 'Tirou da tomada', c.tirou) +
+        (f ? lin(at ? 'Último registro' : 'Pôs pra carregar', f) : at ? '' : '<li><span>Pôs pra carregar</span><b class="logNao">não anotado</b>' + (c.antes != null ? '<small>' + nv(c.fim, c.antes) + '</small>' : '') + '</li>') +
+        '</ul>' + (c.pos ? '<small class="logDur">Durou ' + dur(c.tirou.quando, c.pos.quando) + '</small>' : '') + '</div>';
+    };
+    return '<h3 class="logTit">Registro da bateria <span class="logBeta">Beta</span></h3><p class="autSub logFase">Em fase de testes. Pode ter algum erro.</p>' + um(L[0]) + (L.length > 1 ? '<details class="autMais"><summary>Cargas anteriores (' + (L.length - 1) + ')</summary>' + L.slice(1).map(um).join('') + '</details>' : '') +
+      '<p class="autSub">Registre na hora de pôr na tomada e na hora de tirar. É a hora do registro que aparece aqui.</p>';
+  }
   function renderAutonomia() {
     var b = B.base(), h = '', pn = B.painel(), pg = B.porGarupa();
      
@@ -4622,6 +4646,7 @@ body.buscando #simBarra{display:none}
     var ns = pg.nivelSolo, ng = pg.nivelGarupa;
     h += '<p class="autSub">' + (ns.varia ? 'Suas cargas deram resultados bem diferentes, por isso o nível desceu. Registre com a scooter ligada e parada por 1 minuto.' : ns.n >= ns.total ? 'Barra completa. Continue registrando pra manter em dia.' : 'A barra enche com ' + ns.total + ' cargas registradas <b>antes</b> e <b>depois</b> de carregar.') + (ng.faltaGarupa ? ' Pra garupa subir, faltam cargas rodadas com e sem garupa.' : '') + '</p>';
     if (!pn.usaPct) h += '<p class="autSub">Cada barrinha ≈ ' + Math.round(pg.solo.autonomia / pn.n) + ' km sozinho · ' + Math.round(pg.garupa.autonomia / pn.n) + ' km com garupa</p>';
+    h += logHtml();
     h += '<details class="autMais"><summary>Como eu calculo</summary>';
     h += '<div class="autComo"><ol>' +
       '<li>Registre antes de carregar e depois de carregar: barrinhas e KM do painel. Se as barrinhas subiram, eu entendo que carregou.</li>' +
@@ -5842,7 +5867,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'meu-v78';                                   
+  var VERSAO_APP = 'meu-v79';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -5906,7 +5931,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=78"></script>
+<script src="conta.js?v=79"></script>
 <script>
 
 
@@ -6137,7 +6162,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=78">
-<script src="neon.js?v=78"></script>   
+<link rel="stylesheet" href="neon.css?v=79">
+<script src="neon.js?v=79"></script>   
 </body>
 </html>
