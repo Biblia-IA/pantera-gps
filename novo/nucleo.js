@@ -1303,6 +1303,20 @@
       }
       return v.filter(x => x && x.quando);
     },
+     
+     
+    log() {
+      const v = bateria.registros().slice().sort((a, b) => Date.parse(a.quando) - Date.parse(b.quando)), out = []; let c = null;
+      for (const r of v) {
+        if (r.carregou && r.carregou !== 'nao') {
+          if (c) { const u = c.ult, junto = u && u.odo != null && r.odo != null && Math.abs(r.odo - u.odo) <= 0.5; c.pos = junto ? u : null; c.antes = !junto && r.antes != null ? r.antes : null; c.fim = r; out.push(c); }
+          c = { tirou: r, ult: null, pos: null, fim: null };
+        } else if (c) c.ult = r;
+      }
+      if (c) out.push(c);
+      for (const x of out) { const f = x.fim || x.ult; x.km = f && f.odo != null && x.tirou.odo != null && f.odo >= x.tirou.odo ? Math.round((f.odo - x.tirou.odo) * 10) / 10 : null; }
+      return out.reverse();
+    },
     ultimoOdo() { const r = bateria.registros().find(x => x.odo != null); return r ? r.odo : null; },
     registrar(r = {}) {
       bateria._pg = null;
