@@ -1128,9 +1128,9 @@
     const cru = [], jan = [];
     for (let i = 0; i < hs.length; i++) if (risco(hs[i])) { let f = i; while (f < hs.length && risco(hs[f])) f++; const tr = hs.slice(i, f); if (tr.some(firme)) cru.push({ ini: i, fim: f, max: Math.max(...tr.map(h => h.prob || 0)) }); i = f; }
     for (const x of cru) { const u = jan[jan.length - 1]; if (u && x.ini - u.fim <= 1) { u.fim = x.fim; u.max = Math.max(u.max, x.max); } else jan.push(Object.assign({}, x)); }    
-    const forte = !!(m && m.mm >= FORTE && m.ha <= AGUA_MIN), semLeitura = !!(m && m.chove === null), chove = (!!t.chovendo && idade <= 60) || !!(m && (m.chove === true || (m.chove === undefined && m.mm >= 0.4 && m.ha <= 20)));
+    const forte = !!(m && m.mm >= FORTE && m.ha <= AGUA_MIN), semLeitura = !!(m && m.chove === null), chove = !!(m && (m.chove === true || (m.chove === undefined && m.mm >= 0.4 && m.ha <= 20))), modelo = !chove && !!t.chovendo && idade <= 60;    
     const j = jan[0] || null, seca = hs.length, temp = pula || t.temp == null ? hs[0].temp : t.temp;
-    const r = { agora, forte, agua: forte, janela: j, velha, temp: temp == null ? '–' : temp, horas: hs.map((h, i) => ({ h: nh(i), prob: h.prob || 0, mm: h.mm || 0, temp: i || pula ? (h.temp == null ? '–' : h.temp) : t.temp, icone: i || pula ? h.icone : t.icone, noite: h.dia != null ? !h.dia : ((H + i) % 24 >= 19 || (H + i) % 24 < 6), molha: cru.some(x => i >= x.ini && i < x.fim) })).map(x => { if (x.noite) x.icone = x.icone === 'sol' ? 'lua' : x.icone === 'solnuvem' ? 'nuvem' : x.icone; return x; }), medida: m, aviso: t.aviso && Date.parse(t.aviso.ate) > +agora ? Object.assign({}, t.aviso) : null, sairH: null, chuvaH: null };
+    const r = { agora, forte, agua: forte, janela: j, velha, temp: temp == null ? '–' : temp, horas: hs.map((h, i) => ({ h: nh(i), prob: h.prob || 0, mm: h.mm || 0, temp: i || pula ? (h.temp == null ? '–' : h.temp) : t.temp, icone: i || pula ? h.icone : modelo ? 'nuvem' : t.icone, noite: h.dia != null ? !h.dia : ((H + i) % 24 >= 19 || (H + i) % 24 < 6), molha: cru.some(x => i >= x.ini && i < x.fim) })).map(x => { if (x.noite) x.icone = x.icone === 'sol' ? 'lua' : x.icone === 'solnuvem' ? 'nuvem' : x.icone; return x; }), medida: m, aviso: t.aviso && Date.parse(t.aviso.ate) > +agora ? Object.assign({}, t.aviso) : null, sairH: null, chuvaH: null };
      
     const br = d => { const x = hb(d); return x.getUTCHours() + 'h' + (x.getUTCMinutes() ? ('0' + x.getUTCMinutes()).slice(-2) : ''); }, a = r.aviso;
     if (a) a.quando = 'até ' + br(a.ate) + (hb(a.ate).getUTCDate() !== hb(agora).getUTCDate() ? ' de amanhã' : '');
@@ -1147,9 +1147,9 @@
       for (let i = 0; i < Math.min(cor, r.horas.length); i++) r.horas[i].molha = true;
       r.titulo = forte ? 'Espere a chuva passar' : 'Chovendo agora';
       r.sub = k >= seca ? semFim || 'Sem hora prevista pra parar' : 'Deve dar pra sair perto ' + das(k);
-    } else if (jaj || (forte && j && j.ini <= 1)) {
-      r.estado = 'risco'; r.chuvaH = 0; r.sairH = livreDe(j.fim);
-      r.titulo = jaj ? 'Pode chover a qualquer hora' : 'Pode voltar a chover'; r.sub = r.sairH >= seca ? semFim || 'Risco nas próximas 12 horas' : 'Mais tranquilo depois ' + das(r.sairH);
+    } else if (jaj || modelo || (forte && j && j.ini <= 1)) {
+      r.estado = 'risco'; r.chuvaH = 0; r.sairH = livreDe(j && j.ini <= 1 ? j.fim : 1); if (modelo) r.horas[0].molha = true;
+      r.titulo = jaj || modelo ? 'Pode chover a qualquer hora' : 'Pode voltar a chover'; r.sub = r.sairH >= seca ? semFim || 'Risco nas próximas 12 horas' : 'Mais tranquilo depois ' + das(r.sairH);
     } else if (forte && semLeitura) {
       r.estado = 'depois'; r.sairH = 0; r.chuvaH = j ? j.ini : null;
       r.titulo = 'Olhe a rua antes de sair'; r.sub = 'Choveu forte e o medidor parou de responder';

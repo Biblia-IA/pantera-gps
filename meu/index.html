@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v77">
+<meta name="versao" content="meu-v78">
 <meta name="robots" content="noindex">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
@@ -1795,19 +1795,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=77"></script>
-<script src="rotas.js?v=77"></script>
-<script src="areas.js?v=77"></script>
-<script src="lugares.js?v=77"></script>
-<script src="ciclovias.js?v=77"></script>
-<script src="pistas.js?v=77"></script>
-<script src="alagamentos.js?v=77"></script>
-<script src="perigos.js?v=77"></script>
+<script src="dados.js?v=78"></script>
+<script src="rotas.js?v=78"></script>
+<script src="areas.js?v=78"></script>
+<script src="lugares.js?v=78"></script>
+<script src="ciclovias.js?v=78"></script>
+<script src="pistas.js?v=78"></script>
+<script src="alagamentos.js?v=78"></script>
+<script src="perigos.js?v=78"></script>
 <script>self.VOLT_PESSOAL=true</script>
-<script src="nucleo.js?v=77"></script>
+<script src="nucleo.js?v=78"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=77"></script>
+<script src="sync.js?v=78"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -5218,7 +5218,8 @@ body.buscando #simBarra{display:none}
   addEventListener('online', function () { tentaN = 0; atualizarTempo(false); });
   function usarTempo(t) {
       var antes = !!E.eraMolhado; E.tempo = t; tentaN = 0; pintarTempo();
-      E.chuva = !!(t.chovendo || (t.medida && t.medida.chove)) || !!(E.plano && E.plano.estado === 'chove'); E.eraMolhado = molhado();
+      E.chuva = E.plano ? E.plano.estado === 'chove' : !!(t.medida && t.medida.chove);    
+      E.eraMolhado = molhado();
       if (antes !== molhado() && (nav || E.tela === 'rota')) desenhar();
       if (E.tela === 'rota' && E.rotas.length) renderDados();
       if (antes !== molhado() && E.alag) refazerPorChuva(false);
@@ -5841,7 +5842,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'meu-v77';                                   
+  var VERSAO_APP = 'meu-v78';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -5905,7 +5906,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=77"></script>
+<script src="conta.js?v=78"></script>
 <script>
 
 
@@ -6136,7 +6137,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=77">
-<script src="neon.js?v=77"></script>   
+<link rel="stylesheet" href="neon.css?v=78">
+<script src="neon.js?v=78"></script>   
 </body>
 </html>
