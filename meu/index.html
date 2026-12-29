@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v79">
+<meta name="versao" content="meu-v80">
 <meta name="robots" content="noindex">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
@@ -354,7 +354,9 @@ body:not([data-tela="nav"]) #tempoPop .cab{padding:0 8px 8px 16px}
 body:not([data-tela="nav"]) #tempoPop .cab h2{font-size:19px}
 #tempoPop .cab small{font-size:13.5px;white-space:normal}
 body[data-tela="nav"] #popCena,body:not([data-tela="nav"]) #popLista{display:none}
-body[data-tela="nav"] #tempoPop{max-height:calc(100% - var(--st) - var(--sb) - 182px - 226px)!important}
+body[data-tela="nav"] #tempoPop{max-height:max(196px,calc(100% - var(--st) - var(--sb) - 182px - 320px))!important}
+@media (max-height:500px) and (orientation:landscape){body[data-tela="nav"] #tempoPop{max-height:calc(100% - var(--st) - var(--sb) - 182px - 226px)!important}body #navBaixo #velo{left:auto;right:calc(100% + 10px);bottom:0}}
+@media (max-height:740px){body:has(#tempoPop.on) #velo{width:56px;height:56px}body:has(#tempoPop.on) #velo b{font-size:21px}body:has(#tempoPop.on) #velo small{font-size:9.5px;margin-top:1px}}
 body[data-tela="nav"] #tempoPop{top:calc(var(--st) + 182px)}
 #rotaTempo.chove .svg,#navTempo.chove .svg{color:var(--ciano)!important}
 body.limpo #rotaTempo:not([hidden]){display:flex!important}
@@ -460,7 +462,12 @@ body.miniNav #faixa,body.miniNav #navBaixo,body.miniNav #perigo,body.miniNav #te
 #manRua{color:var(--mudo);font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #navBaixo{position:absolute;left:calc(var(--sl) + 10px);right:calc(var(--sr) + 10px);bottom:calc(var(--sb) + 10px);max-width:460px;margin:0 auto;display:flex;flex-direction:column;gap:10px;pointer-events:none}
 #navBaixo>*{pointer-events:auto}
-#navBaixo .lado{display:flex;justify-content:flex-end;gap:10px;pointer-events:none}
+#navBaixo .lado{position:relative;display:flex;justify-content:space-between;gap:6px;pointer-events:none}
+ 
+#navBaixo .lado>button.flut:not(#navTempo):not(#btnVersao){flex:0 1 50px;min-width:44px;padding:0}
+#navBaixo .lado>#navTempo,#navBaixo .lado>#seloGps,#navBaixo .lado>#seloPrevia{flex:none;margin-right:0;white-space:nowrap}
+#navBaixo .lado>#btnVersao{position:absolute;right:0;bottom:calc(100% + 10px);max-width:calc(100% - 94px);line-height:1.2}
+@media (max-width:400px){#navBaixo .lado>#navTempo,#navBaixo .lado>#seloGps,#navBaixo .lado>#seloPrevia{padding:0 9px;font-size:12.5px;letter-spacing:0;gap:4px}}
 #navBaixo .lado>*{pointer-events:auto}
 .flut{height:50px;min-width:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-weight:700;font-size:14px}
 #btnSom{padding:0;color:var(--neon-txt)}
@@ -484,18 +491,18 @@ body.miniNav #faixa,body.miniNav #navBaixo,body.miniNav #perigo,body.miniNav #te
 #barra .min{display:flex;align-items:baseline;gap:5px}
 #navVel{display:none!important}
  
-#velo{position:relative;flex:none;width:56px;height:56px;margin:-3px auto -3px 0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none}
+#velo{position:absolute;left:0;bottom:calc(100% + 10px);width:84px;height:84px;margin:0;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;pointer-events:none}
 #velo svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 #velo .trilho{fill:none;stroke:var(--linha2);stroke-width:3}
 #velo .arco{fill:none;stroke:var(--neon-forte);stroke-width:3.5;stroke-linecap:round;transition:stroke-dashoffset .4s ease,stroke .2s}
-#velo b{position:relative;font:700 21px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-#velo small{position:relative;margin-top:1px;font-size:9.5px;font-weight:800;color:var(--mudo)}
+#velo b{position:relative;font:700 33px 'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+#velo small{position:relative;margin-top:2px;font-size:12px;font-weight:800;color:var(--mudo)}
 #velo.acima{background:#E8283C;border-color:#E8283C;color:#fff;animation:veloPulsa 1.4s ease-in-out infinite}
 #velo.acima small{color:rgba(255,255,255,.85)}
 #velo.acima .arco{stroke:#fff}
 #velo.acima .trilho{stroke:rgba(255,255,255,.3)}
 @keyframes veloPulsa{50%{box-shadow:0 0 0 6px rgba(232,40,60,.3)}}
-#velo~#seloPrevia,#velo~#seloGps{margin-right:auto}
+
 @media (max-width:420px){#btnRecentrar span{display:none}}
 #chegouMax{margin:6px 0 0;color:var(--mudo);font-size:13.5px;font-weight:700}
 #chegouMax b{color:var(--txt)}
@@ -1801,19 +1808,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=79"></script>
-<script src="rotas.js?v=79"></script>
-<script src="areas.js?v=79"></script>
-<script src="lugares.js?v=79"></script>
-<script src="ciclovias.js?v=79"></script>
-<script src="pistas.js?v=79"></script>
-<script src="alagamentos.js?v=79"></script>
-<script src="perigos.js?v=79"></script>
+<script src="dados.js?v=80"></script>
+<script src="rotas.js?v=80"></script>
+<script src="areas.js?v=80"></script>
+<script src="lugares.js?v=80"></script>
+<script src="ciclovias.js?v=80"></script>
+<script src="pistas.js?v=80"></script>
+<script src="alagamentos.js?v=80"></script>
+<script src="perigos.js?v=80"></script>
 <script>self.VOLT_PESSOAL=true</script>
-<script src="nucleo.js?v=79"></script>
+<script src="nucleo.js?v=80"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=79"></script>
+<script src="sync.js?v=80"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -5867,7 +5874,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'meu-v79';                                   
+  var VERSAO_APP = 'meu-v80';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -5931,7 +5938,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=79"></script>
+<script src="conta.js?v=80"></script>
 <script>
 
 
@@ -6162,7 +6169,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=79">
-<script src="neon.js?v=79"></script>   
+<link rel="stylesheet" href="neon.css?v=80">
+<script src="neon.js?v=80"></script>   
 </body>
 </html>
