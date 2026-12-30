@@ -250,9 +250,6 @@
     return v;
   }
   const CHR = 'pub-relatos';
-   
-  const maoOk = r => { try { return r.tipo === 'contramao' && ((self.MAPA.correcoes || {}).maoOk || []).some(x => !(Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0) >= Date.parse(x.ate)) && (r.rumo == null || Math.abs(((r.rumo - x.rumo + 540) % 360) - 180) < 60) && x.linha.some((q, i) => i && pertoSeg(r.p, x.linha[i - 1], q) < 25)); } catch { return false; } };
-  const pertoSeg = (p, a, b) => { const k = Math.cos(p[0] * Math.PI / 180), ax = (a[1] - p[1]) * k, ay = a[0] - p[0], dx = (b[1] - a[1]) * k, dy = b[0] - a[0], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0; return Math.hypot(ax + t * dx, ay + t * dy) * 111320; };
   const lerR = () => { try { const v = JSON.parse(localStorage.getItem(CHR)); return Array.isArray(v) ? v : []; } catch { return []; } };
   const relatos = {
      
@@ -264,7 +261,6 @@
       return reg;
     },
     listar: tipo => lerR().filter(r => !tipo || r.tipo === tipo),
-    vencido: r => maoOk(r),    
      
     responder(quando, tipo, ainda) {
       const v = lerR(), r = v.find(x => x.quando === quando && x.tipo === tipo); if (!r) return null;
@@ -558,7 +554,7 @@
      
     try {
       const ag = Date.now(), idade = r => ag - Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0);
-      o.marcas = lerR().filter(r => r && r.p && !r.resolvido && !maoOk(r) && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
+      o.marcas = lerR().filter(r => r && r.p && !r.resolvido && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
         .slice(0, 60).map(r => ({ tipo: r.tipo, p: r.p, rumo: r.rumo }))
         .concat((self.VOLT_DESVIOS || []).map(d => ({ tipo: 'interditado', p: d })));    
     } catch {}    
