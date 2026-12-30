@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="meu-v80">
+<meta name="versao" content="meu-v81">
 <meta name="robots" content="noindex">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
@@ -1808,19 +1808,19 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=80"></script>
-<script src="rotas.js?v=80"></script>
-<script src="areas.js?v=80"></script>
-<script src="lugares.js?v=80"></script>
-<script src="ciclovias.js?v=80"></script>
-<script src="pistas.js?v=80"></script>
-<script src="alagamentos.js?v=80"></script>
-<script src="perigos.js?v=80"></script>
+<script src="dados.js?v=81"></script>
+<script src="rotas.js?v=81"></script>
+<script src="areas.js?v=81"></script>
+<script src="lugares.js?v=81"></script>
+<script src="ciclovias.js?v=81"></script>
+<script src="pistas.js?v=81"></script>
+<script src="alagamentos.js?v=81"></script>
+<script src="perigos.js?v=81"></script>
 <script>self.VOLT_PESSOAL=true</script>
-<script src="nucleo.js?v=80"></script>
+<script src="nucleo.js?v=81"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=80"></script>
+<script src="sync.js?v=81"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -3945,6 +3945,10 @@ body.buscando #simBarra{display:none}
     if (Date.now() < nav.recalcAte) return;
     nav.recalculando = true;
     nav.cursoRecalc = nav.solto ? nav.rumo : null;
+     
+    nav.fugas = (nav.fugas || []).filter(function (t) { return Date.now() - t < 18e4; }); nav.fugas.push(Date.now());
+    if (nav.fugas.length >= 3 || (nav.rota && nav.rota.curta)) nav.insiste = true;
+    var insiste = !!nav.insiste;
     if (nav.sim) { nav.sim.parar(); nav.sim = null; }
     PARTIDA = { nome: 'sua localização', p: p };
     toast('Recalculando…', 'calc');
@@ -3952,7 +3956,7 @@ body.buscando #simBarra{display:none}
     depoisDePintar(function () {
       if (!nav || !nav.recalculando) return;
       var rs = [], motivo = '';
-      try { rs = N.rotas(p, E.destino.p, { garupa: E.garupa, alagamento: desviaAlag() }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
+      try { rs = N.rotas(p, E.destino.p, { garupa: E.garupa, alagamento: desviaAlag(), insiste: insiste }) || []; motivo = N.motivo || ''; } catch (err) { rs = []; }
       rs = rs.filter(function (r) { return r && r.linha && r.linha.length > 1; });
       nav.recalculando = false;
       if (toastTipo === 'calc') esconderToast();
@@ -5414,7 +5418,7 @@ body.buscando #simBarra{display:none}
       var o = nav || livre; if (!o || !o.pos || E.tela !== 'nav') return;
       var pos = o.pos, rumo = o.rumo || 0, ag = Date.now();
       (N.relatos.listar() || []).forEach(function (r) {
-        if (!r || !r.p || r.resolvido || ['contramao', 'buraco', 'transito', 'interditado'].indexOf(r.tipo) < 0) return;
+        if (!r || !r.p || r.resolvido || N.relatos.vencido(r) || ['contramao', 'buraco', 'transito', 'interditado'].indexOf(r.tipo) < 0) return;
         var idade = ag - Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0);
         if ((r.tipo === 'transito' && idade > 3 * 36e5) || (r.tipo === 'interditado' && idade > 2 * 864e5) || (r.tipo === 'buraco' && idade > 30 * 864e5)) return;
         var d = metros(pos, r.p); if (d > 160 || d < 5) return;
@@ -5874,7 +5878,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'meu-v80';                                   
+  var VERSAO_APP = 'meu-v81';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -5938,7 +5942,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=80"></script>
+<script src="conta.js?v=81"></script>
 <script>
 
 
@@ -6169,7 +6173,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=80">
-<script src="neon.js?v=80"></script>   
+<link rel="stylesheet" href="neon.css?v=81">
+<script src="neon.js?v=81"></script>   
 </body>
 </html>

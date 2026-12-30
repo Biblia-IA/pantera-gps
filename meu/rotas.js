@@ -155,7 +155,7 @@
           if (!fim || c.custo + m < fim.total) fim = { total: c.custo + m, c, x, m };
         }
         if (fim) {
-          const r = resumo(G, semVoltas(G, fim.c.passos, o));
+          const r = resumo(G, semZigue(G, semVoltas(G, fim.c.passos, o), o));
           const ultimo = fim.x.geo;
           for (let q = r.linha.length ? 1 : 0; q < ultimo.length; q++) r.linha.push(ultimo[q]);
           r.partes.push({ g: ultimo, ruim: !!t.evitar, subida: false, nome: t.nome, m: fim.m, ti: i });
@@ -164,7 +164,7 @@
         }
       }
     }
-    for (const fim of nosPerto(G, para, 4)) { const c = caminho(G, ini, fim, o); if (c) return resumo(G, semVoltas(G, c.passos, o)); }
+    for (const fim of nosPerto(G, para, 4)) { const c = caminho(G, ini, fim, o); if (c) return resumo(G, semZigue(G, semVoltas(G, c.passos, o), o)); }
     return null;
   }
 
@@ -204,6 +204,38 @@
       }
       if (!troca) break;
       passos = [...passos.slice(0, troca.a), ...troca.c.passos, ...passos.slice(troca.b)];
+    }
+    return passos;
+  }
+
+   
+   
+  function semZigue(G, passos, o) {
+    if (!passos || passos.length < 3) return passos;
+    const nome = x => G.trechos[x[1]].nome, grau = (i, s) => { const t = G.trechos[i]; return (G.alt[s > 0 ? t.b : t.a] - G.alt[s > 0 ? t.a : t.b]) / Math.max(t.m, 40); };
+    const pode = (t, i, s) => t.c !== 0 && !t.evitar && !t.duvida && !t.penal && !(t.vel > 40) && ((o.marcas && Math.max(o.marcas.get(i + ':' + s) || 1, o.marcas.get(+i) || 1)) || 1) <= 1 && ((o.extra && o.extra.get(+i)) || 1) <= 1.3;
+    const reto = (rua, ini, fim, lim) => {
+      const d = new Map([[ini, 0]]), veio = new Map(), h = [[0, ini]];
+      while (h.length) {
+        let k = 0; for (let q = 1; q < h.length; q++) if (h[q][0] < h[k][0]) k = q;
+        const [c, u] = h.splice(k, 1)[0]; if (u === fim) break; if (c > d.get(u)) continue;
+        for (const [v, i, s] of G.viz[u]) { const t = G.trechos[i]; if (t.nome !== rua || !pode(t, i, s)) continue; const nc = c + t.m; if (nc <= lim && nc < (d.has(v) ? d.get(v) : Infinity)) { d.set(v, nc); veio.set(v, [u, i, s]); h.push([nc, v]); } }
+      }
+      if (!d.has(fim)) return null;
+      const ps = []; for (let u = fim; u !== ini; u = veio.get(u)[0]) ps.unshift(veio.get(u)); return ps;
+    };
+    for (let volta = 0; volta < 20; volta++) {
+      let troca = null;
+      for (let a = 0; a < passos.length - 2 && !troca; a++) {
+        const rua = nome(passos[a]); if (!rua || nome(passos[a + 1]) === rua) continue;
+        let m = 0, pior = 0;
+        for (let b = a + 1; b < passos.length && m < 2500; b++) {
+          if (nome(passos[b]) === rua) { const ps = reto(rua, passos[a + 1][0], passos[b][0], m * 1.05); if (ps && ps.length && Math.max(...ps.map(x => grau(x[1], x[2]))) <= Math.max(pior, o.teto || (o.garupa ? 0.08 : 0.12))) troca = { a, b, ps }; break; }
+          m += G.trechos[passos[b][1]].m; pior = Math.max(pior, grau(passos[b][1], passos[b][2]));
+        }
+      }
+      if (!troca) break;
+      passos = [...passos.slice(0, troca.a + 1), ...troca.ps, ...passos.slice(troca.b)];
     }
     return passos;
   }
