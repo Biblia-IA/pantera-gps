@@ -250,6 +250,9 @@
     return v;
   }
   const CHR = 'pub-relatos';
+   
+  const maoOk = r => { try { return r.tipo === 'contramao' && ((self.MAPA.correcoes || {}).maoOk || []).some(x => !(Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0) >= Date.parse(x.ate)) && (r.rumo == null || Math.abs(((r.rumo - x.rumo + 540) % 360) - 180) < 60) && x.linha.some((q, i) => i && pertoSeg(r.p, x.linha[i - 1], q) < 25)); } catch { return false; } };
+  const pertoSeg = (p, a, b) => { const k = Math.cos(p[0] * Math.PI / 180), ax = (a[1] - p[1]) * k, ay = a[0] - p[0], dx = (b[1] - a[1]) * k, dy = b[0] - a[0], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0; return Math.hypot(ax + t * dx, ay + t * dy) * 111320; };
   const lerR = () => { try { const v = JSON.parse(localStorage.getItem(CHR)); return Array.isArray(v) ? v : []; } catch { return []; } };
   const relatos = {
      
@@ -261,6 +264,7 @@
       return reg;
     },
     listar: tipo => lerR().filter(r => !tipo || r.tipo === tipo),
+    vencido: r => maoOk(r),    
      
     responder(quando, tipo, ainda) {
       const v = lerR(), r = v.find(x => x.quando === quando && x.tipo === tipo); if (!r) return null;
@@ -540,6 +544,8 @@
     let r = null; for (const f of [12, 5]) { const x = com(f, 0); if (x && (x.m <= 1.25 * curta.m || x.m - curta.m < 300)) { r = x; break; } }
     if (r && pouca(r)) { r.pouca = true; return r; }
      
+    for (const f of [12, 8, 5, 3]) { const x = com(f, 0); if (x && pouca(x) && base.m >= 1.6 * x.m && base.m - x.m >= 800) { x.pouca = true; return x; } }
+     
     const c = com(30, 3); if (c && base.m >= 2 * c.m && base.m - c.m >= 1500 && pouca(c)) { c.pouca = true; return c; }
     r = r || com(1.5, 0); if (!r || base.m < 1.6 * r.m || base.m - r.m < 800) return null;
     r.pouca = pouca(r); return r;
@@ -552,7 +558,7 @@
      
     try {
       const ag = Date.now(), idade = r => ag - Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0);
-      o.marcas = lerR().filter(r => r && r.p && !r.resolvido && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
+      o.marcas = lerR().filter(r => r && r.p && !r.resolvido && !maoOk(r) && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
         .slice(0, 60).map(r => ({ tipo: r.tipo, p: r.p, rumo: r.rumo }))
         .concat((self.VOLT_DESVIOS || []).map(d => ({ tipo: 'interditado', p: d })));    
     } catch {}    
@@ -563,8 +569,6 @@
     const comPref = ex => { if (!pref) return ex; const m = new Map(ex); G.trechos.forEach((t, i) => { if (pref.evitar.includes(t.nome)) m.set(i, (m.get(i) || 1) * (pref.curta ? 1e5 : 300)); }); (pref.corta || []).forEach(c => cortar(m, c)); return m; };
      
     const cortar = (m, [rua, a, b]) => { const de1 = n => new Set(G.trechos.filter(t => t.nome === n).flatMap(t => [t.a, t.b])), R = G.trechos.filter(t => t.nome === rua).flatMap(t => [t.a, t.b]), y = n => { const s = de1(n), k = R.find(q => s.has(q)); return k == null ? null : G.pos[k][0]; }, p = y(a), q = y(b); if (p == null || q == null) return; const lo = Math.min(p, q) - 1e-6, hi = Math.max(p, q) + 1e-6; G.trechos.forEach((t, i) => { if (t.nome === rua && [t.a, t.b].every(n => G.pos[n][0] >= lo && G.pos[n][0] <= hi)) m.set(i, (m.get(i) || 1) * 1e5); }); };
-     
-    if (pref && pref.ruaNao) G.trechos.forEach((t, i) => { if (t.nome === pref.ruaNao && t.mao === 0 && !t.duvida) (o.marcas = o.marcas || []).push({ tipo: 'sentido', k: i + ':' + (G.pos[t.a][1] < G.pos[t.b][1] ? 1 : -1) }); });
     if (pref) { o.extra = comPref(o.extra); if (pref.sozinho) o.garupa = false; if (pref.teto) o.teto = pref.teto; }
      
     const dentro = p => p && p[0] >= la0 && p[0] <= la1 && p[1] >= lo0 && p[1] <= lo1;
@@ -572,12 +576,16 @@
     if (G.cidadeDe(de) !== G.cidadeDe(para)) { self.Nucleo.motivo = 'outra-cidade'; return []; }    
     let base = Rotas.rota(G, de, para, o), longa = null, pelaAv = null;
     if (base && !pref) { const c = semExagero(base, de, para, o); if (c && c.pouca) { longa = base; base = c; } else if (c) pelaAv = c; }
+     
+     
+    if (base && !pref && !longa && !pelaAv) { const c = Rotas.rota(G, de, para, { ...o, fugir: 1.5, garupa: o.garupa && !op.insiste }); if (c && base.m - c.m >= (op.insiste ? 30 : 600)) pelaAv = c; }
+    if (base && op.insiste && !pref && pelaAv && !op.alagamento) { const t = base; base = pelaAv; pelaAv = null; base.curta = true; base.rotulo = 'Pela avenida'; base.fugir = 1.5; longa = t; }
     if (!base) { self.Nucleo.motivo = 'sem-caminho'; return []; }
     if (base.linha.length < 2 || base.m < 15) { self.Nucleo.motivo = 'perto'; return []; }
     self.Nucleo.motivo = '';
     let lista = [base, ...Rotas.alternativas(G, de, para, longa ? { ...o, fugir: base.fugir, ciclo: base.ciclo } : o, base, 3)];
     if (longa && longa.m <= 2.5 * base.m) { longa.rotulo = base.ciclo ? 'Sem ciclovia' : 'Foge da avenida'; lista = lista.slice(0, 2).concat(longa); }
-    if (pelaAv && !lista.some(x => Math.abs(x.m - pelaAv.m) < 60)) { pelaAv.rotulo = 'Mais curta, pela avenida'; lista = lista.slice(0, 2).concat(pelaAv); }
+    if (pelaAv && !lista.some(x => Math.abs(x.m - pelaAv.m) < 60)) { pelaAv.rotulo = 'Pela avenida'; pelaAv.curta = true; lista = lista.slice(0, 2).concat(pelaAv); }
     if (dest && orig && dest !== orig) for (const c of dest.combos) {
       if (!c || c.de !== orig.nome || !c.via) continue;
       const extra = new Map(o.extra); if (c.evitar) G.trechos.forEach((t, i) => { if (c.evitar.includes(t.nome)) extra.set(i, (extra.get(i) || 1) * 300); });
