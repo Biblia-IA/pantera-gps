@@ -74,8 +74,8 @@
 
    
   const cidadeNome = p => G.nomesCidade[G.cidadeDe(p)];
-  let cidAtual = 0;
-  const estou = p => { if (p) cidAtual = G.cidadeDe(p); return G.nomesCidade[cidAtual]; };
+  let cidAtual = 0, aquiP = null;
+  const estou = p => { if (p) { cidAtual = G.cidadeDe(p); aquiP = p; } return G.nomesCidade[cidAtual]; };
 
    
   const LUG = (M.lugares || []).filter(x => !/^C&C Casa/.test(x[0])).map(([n, la, lo, rua]) => ({ nome: n, sub: rua || 'Bauru', p: [la / 1e5, lo / 1e5], k: sem(n), tipo: 'lugar', cid: 0 }));
@@ -84,6 +84,7 @@
     const p = [la / 1e5, lo / 1e5], k = sem(n);
     if (!LUG.some(x => x.k === k && Rotas.metros(x.p, p) < 150)) LUG.push({ nome: n, sub: [end, t, G.cidadeDe(p) ? cidadeNome(p) : ''].filter(Boolean).join(' · ') || 'Bauru', p, k, cid: G.cidadeDe(p), tipo: t === 'Bairro' ? 'bairro' : 'lugar' });    
   }
+  { const V = self.LUGARES_NOVOS; if (V) for (const [n, la, lo, c, r, num] of V.l) LUG.push({ nome: n, sub: V.r[r] + (num ? ', ' + num : '') + ' · ' + V.c[c], p: [la / 1e5, lo / 1e5], k: sem(n), cid: 0, tipo: 'lugar', novo: 0.5 }); }    
    
    
   const REFERENCIAS = [
@@ -92,7 +93,7 @@
     { nome: 'Seo Espeto Bar', sub: 'R. Dionísio de Aguiar, 5-6 · Jardim Auri Verde (Contorno)', p: [-22.33380, -49.04517],    
       al: ['seo espeto', 'seu espeto', 'seo espeto bar', 'espeto contorno', 'espetinho contorno'] },
     { nome: 'Assaí Atacadista', sub: 'Av. Nações Unidas', p: [-22.31625, -49.06807],                             // perto do Boulevard (OpenStreetMap)
-      al: ['assai', 'acai', 'acai mercado', 'assai mercado', 'acai atacadista', 'assai atacadista'] },
+      al: ['assai', 'acai', 'mercado do acai', 'mercado do assai', 'mercado acai', 'mercado assai', 'supermercado assai', 'supermercado acai', 'acai mercado', 'assai mercado', 'acai atacadista', 'assai atacadista'] },
   ].map(r => ({ nome: r.nome, sub: r.sub, p: r.p, k: sem(r.nome), tipo: 'lugar', al: r.al.map(sem), ref: true }));
   for (const r of REFERENCIAS) {    
     for (let i = LUG.length - 1; i >= 0; i--) if (Rotas.metros(LUG[i].p, r.p) < 120 && (r.al.includes(LUG[i].k) || LUG[i].k === r.k)) LUG.splice(i, 1);
@@ -110,6 +111,9 @@
     while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++erros > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
     return erros + (a.length - i) + (b.length - j) <= 1;
   };
+  const FALADAS = new Set(['mercado', 'mercadinho', 'supermercado', 'farmacia', 'drogaria', 'padaria', 'restaurante', 'lanchonete', 'pizzaria', 'bar', 'posto', 'banco', 'igreja', 'escola', 'colegio', 'hospital', 'clinica', 'academia', 'shopping', 'hotel', 'oficina', 'salao', 'barbearia', 'sorveteria', 'acougue', 'creche', 'faculdade', 'autoescola', 'empresa', 'escritorio', 'consultorio', 'dentista']);
+  const PALS = new Map(), PALAVRA = [], NOTAS = new Map(); for (const l of [LUG, RUAS]) for (const x of l) x.wi = x.w.map(w => { let i = PALS.get(w); if (i === undefined) { PALS.set(w, i = PALAVRA.length); PALAVRA.push(w); } return i; });
+  function notasDe(t) { let N = NOTAS.get(t); if (N) return N; N = new Uint8Array(PALAVRA.length); for (let i = 0; i < N.length; i++) { const w = PALAVRA[i]; N[i] = w === t ? 0 : w.startsWith(t) ? 1 : t.length >= 3 && w.includes(t) ? 2 : t.length >= 4 && (quase(w.slice(0, t.length + 1), t) || quase(w, t)) ? 3 : 9; } if (NOTAS.size > 40) NOTAS.clear(); NOTAS.set(t, N); return N; }
    
   function nota(x, q, toks) {
     if (x.k.startsWith(q)) return 0;
@@ -119,33 +123,66 @@
     if (qc.length >= 5 && x.c.includes(qc)) return 2;
     let pior = 0;
     for (const t of toks) {
-      let n = 9;
-      for (const w of x.w) { if (w === t) { n = 0; break; } if (w.startsWith(t)) n = Math.min(n, 1); else if (t.length >= 3 && w.includes(t)) n = Math.min(n, 2); else if (t.length >= 4 && quase(w.slice(0, t.length + 1), t)) n = Math.min(n, 3); else if (t.length >= 4 && quase(w, t)) n = Math.min(n, 3); }
+      const N = notasDe(t); let n = 9; for (const i of x.wi) if (N[i] < n) n = N[i];
       if (n === 9) return 9; pior = Math.max(pior, n);
     }
     return 1 + pior;
   }
-  const acha = (lista, q, toks) => lista.map(x => [nota(x, q, toks), x]).filter(([n]) => n < 9).sort((a, b) => a[0] - b[0] || a[1].nome.length - b[1].nome.length).map(([, x]) => x);
+  const acha = (lista, q, toks) => lista.map(x => { const n = nota(x, q, toks); return [n < 9 ? n + (x.novo || 0) : 9, x, 0]; }).filter(a => a[0] < 9).map(a => { if (aquiP) a[2] = Rotas.metros(aquiP, a[1].p); return a; }).sort((a, b) => a[0] - b[0] || a[1].nome.length - b[1].nome.length || a[2] - b[2]).map(([, x]) => x);
    
   function pontoColado(texto) {
     const s = String(texto || ''), m = s.match(/!3d(-?\d{1,2}\.\d{3,})!4d(-?\d{1,3}\.\d{3,})/) || s.match(/@(-?\d{1,2}\.\d{3,}),(-?\d{1,3}\.\d{3,})/) || s.match(/(-?\d{1,2}\.\d{3,})\s*[,;]\s*(-?\d{1,3}\.\d{3,})/);
     if (!m) return null; const p = [+m[1], +m[2]];
     return Number.isFinite(p[0]) && Number.isFinite(p[1]) ? { nome: 'Ponto colado', sub: p[0].toFixed(5) + ', ' + p[1].toFixed(5), p, tipo: 'ponto' } : null;
   }
+  const TIPOS = [
+    ['mercado mercados supermercado supermercados mercadinho minimercado', /\bmercados?\b(?! livre)|supermerc|minimerc|hipermerc|mercadinh|hortifr|mercearia|^(atacadao|assai|spani|tauste|confianca)( (atacadista|bauru|max|flex|nacoes|rodoviaria|centro|- bauru|atacadista bauru|duque de caxias|rio branco))?( \||$)|\| ?mercado$/, /celular|estacionam|suco|cvc|associac|sindicato|decorac/],
+    ['farmacia farmacias drogaria', /farmac|drogar|drogasil|drogal\b/], ['posto postos gasolina combustivel etanol', /\bposto de combust|\| ?posto$|^(auto )?postos? (?!de (saude|atend|colet)|polic|fiscal|medic|avanc)/],
+    ['restaurante restaurantes', /restaurante/], ['padaria padarias', /padari|panific|panett/], ['banco bancos', /^(banco|bradesco|itau|santander|caixa economica|sicoob|sicredi)\b(?! (de (leite|sangue|aliment|racao)|24))|\| ?banco$/],
+    ['academia academias', /academia\b(?! (de letras|de musica|militar))|\bgym\b|crossfit/, /danca|pilates|estetic/], ['lanchonete lanches lanche', /lanch|burger|hamburg/], ['pizzaria pizza', /pizz/], ['sorveteria sorvete', /sorvet|gelat/], ['acai', /\bacai\b/],
+    ['petshop pet', /\bpet\b|petshop|agropec|\| ?pet/], ['veterinario veterinaria', /veterin/], ['oficina mecanico mecanica', /oficina|mecanic|auto ?center/], ['borracharia borracheiro pneu pneus', /borrach|pneu/],
+    ['hotel hoteis pousada', /hotel|pousada|\| ?hospedagem/], ['dentista', /dentist|odonto/], ['barbearia barbeiro', /barbear|barber|barbeir/], ['acougue', /acougue|casa de carnes/], ['hospital hospitais', /^hospital|^pronto|^upa\b/, /veterin|prontoped/], ['lavanderia', /lavander/], ['shopping shoppings', /^(bauru|boulevard) shopping/], ['rodoviaria', /^terminal rodoviario/], ['escola escolas', /escola|colegio/], ['igreja igrejas', /igreja|paroquia|capela|assembleia de deus/],
+  ].map(([p, r, nao]) => ({ p: p.split(' '), r, nao, l: null }));
+  const NAO_REF = /^(?!.*(acai|assai))/, semPerto = q => q.replace(/\b(aqui |mais )?(perto|proxim[oa]s?)( de mim| daqui| a mim)?\b/g, ' ').replace(/\b(posto) de (gasolina|combustivel|combustiveis)\b/g, '$1').replace(/\bpet shops?\b/g, 'petshop').replace(/\s+/g, ' ').trim();
+  function doTipo(q) {    
+    const w = q.split(' '), t = TIPOS.find(z => z.p.includes(w[0]) || (w.length === 1 && w[0].length >= 4 && z.p[0].startsWith(w[0]))); if (!t) return null;
+    let c = aquiP; if (w.length > 1) { const b = w.slice(1).filter(z => !GENERICAS.has(z) && !['jardim', 'jd', 'vila', 'parque', 'pq', 'nucleo', 'bairro'].includes(z)); if (!b.length) return null; const B = LUG.filter(x => (x.tipo === 'bairro' || /^(jardim|vila|parque|nucleo|presidente|conjunto) /.test(x.k)) && (x.cid || 0) === cidAtual && b.every(z => x.w.includes(z))).sort((x, y) => (x.tipo !== 'bairro') - (y.tipo !== 'bairro') || x.nome.length - y.nome.length)[0]; if (!B) return null; c = B.p; }
+    if (!c) return null; t.l = t.l || LUG.filter(x => x.tipo === 'lugar' && !/^(farmacia|estacionamento|residencial|edificio)/.test(t.p[0] === 'mercado' ? x.k : '') && !(t.nao && t.nao.test(x.k)) && t.r.test(x.k + ' | ' + sem(String(x.sub).split(' · ').pop())));
+    const v = []; for (const [, x] of t.l.map(x => [Rotas.metros(c, x.p), x]).sort((a, b) => a[0] - b[0])) { if (v.length >= 8) break; if (!v.some(y => Rotas.metros(y.p, x.p) < 60 && (y.k.includes(x.w[x.w.length - 1]) || x.k.includes(y.w[y.w.length - 1])))) v.push(x); } return { l: v, bairro: w.length > 1 };
+  }
+   
+  function comNumero(q) {
+    const m = q.match(/^(.*[a-z].*?)[\s,]+(?:(?:n|num|numero)[º°o]?)?\.?\s*(\d{1,3})\s*-\s*\d{1,4}$/) || q.match(/^(.*[a-z].*?)[\s,]+(?:(?:n|num|numero)[º°o]?)?\.?\s*(\d{1,5})$/); if (!m || cidAtual) return null; m[1] = m[1].replace(/[\s,]+n(um|umero)?[º°o]?\.?$/, '');
+    if (ruaDoNome(q)) return null; const k = ruaDoNome(m[1]); if (!k) return null; const x = daChave(k); if (!x) return null;
+    const n = /-\s*\d+$/.test(q) ? +m[2] : +m[2] >= 100 ? Math.floor(+m[2] / 100) : 0, z = n > 0 && n < 100 ? pontoQuadra(k, n) : null;
+    return { base: m[1], x: z ? { ...x, nome: x.nome + ', quadra ' + n, sub: 'Bauru · ponto aproximado', p: z.p } : { ...x, sub: 'Rua em Bauru · sem o número' } };
+  }
+  const daChave = k => { const T = k && idxRua.get(k); return T ? RUAS.find(x => !x.cid && x.nome === G.trechos[T[0]].nome) || null : null; };
   function buscar(texto) {
     const colado = pontoColado(texto); if (colado) return [colado];
     let q = sem(texto); if (q.length < 2) return [];
+    const nu = comNumero(q); if (nu) q = nu.base;
      
     const pediu = G.nomesCidade.findIndex((n, i) => i > 0 && q.endsWith(' ' + sem(n)));
     if (pediu > 0) q = q.slice(0, -sem(G.nomesCidade[pediu]).length).replace(/[\s,-]+(em)?[\s,-]*$/, '');
+    const q0 = q; q = semPerto(q) || q; const tipo = pediu > 0 ? null : doTipo(q);    
     let toks = q.split(' ').filter(Boolean);
     const limpa = r => r.map(({ nome, sub, p, tipo }) => ({ nome, sub, p, tipo }));
     let lug = acha(LUG, q, toks), ruas = acha(RUAS, q, toks);
+    if (tipo && (!tipo.bairro || !lug.length)) lug = tipo.l.concat(lug.filter(x => !tipo.l.includes(x)));    
      
     if (!lug.length && !ruas.length) { const t2 = toks.filter(t => !GENERICAS.has(t)); if (t2.length && t2.length < toks.length) { lug = acha(LUG, t2.join(' '), t2); ruas = acha(RUAS, t2.join(' '), t2); } }
-    const refs = refDe(q); lug = [...refs, ...lug.filter(x => !refs.includes(x))];    
+    if (!lug.length && !ruas.length) { const t2 = toks.filter(t => !GENERICAS.has(t) && !FALADAS.has(t)); if (t2.length && t2.length < toks.length && t2.join('').length >= 4) lug = acha(LUG, t2.join(' '), t2); }    
+    const refs = tipo && NAO_REF.test(q) ? [] : refDe(q); lug = [...refs, ...lug.filter(x => !refs.includes(x))]; if (tipo && q === 'acai') lug = [...tipo.l.slice(0, 3), ...refs, ...lug.filter(x => !refs.includes(x) && !tipo.l.slice(0, 3).includes(x))];    
+     
+    const querRua = !!tipoRua(q), certa = nu ? nu.x : querRua && pediu < 1 && !cidAtual ? daChave(ruaDoNome(q)) : null; if (certa) ruas = [certa, ...ruas.filter(x => x.nome !== certa.nome && (nu || x.k !== certa.k))];
+    const umaVez = l => l.filter((x, i) => !l.some((y, j) => j < i && sem(y.nome) === sem(x.nome) && Rotas.metros(y.p, x.p) < 250));
+    lug = umaVez(lug.slice(0, 60));
     const so = (l, c) => l.filter(x => (x.cid || 0) === c), aqui = pediu > 0 ? pediu : cidAtual;
-    const casa = [...so(lug, aqui).slice(0, 6), ...so(ruas, aqui).slice(0, 5)].slice(0, 9);
+     
+    const ck = chaveRua(q), perto1 = !querRua && !nu && !tipo && ck.length >= 3 ? so(ruas, aqui).filter(x => chaveRua(x.nome).startsWith(ck)).sort((x, y) => (chaveRua(y.nome) === ck) - (chaveRua(x.nome) === ck)).slice(0, 3) : [];
+    const Lq = so(lug, aqui), Rq = so(ruas, aqui), meio = [...Lq.filter(x => !x.novo).slice(0, 6), ...perto1], cabe = [...meio, ...Lq.filter(x => x.novo)].slice(0, Math.max(7, meio.length));
+    const casa = (querRua || nu ? [...Rq.slice(0, 5), ...Lq.slice(0, 6)] : perto1.length ? [...cabe, ...Rq.filter(x => !perto1.includes(x)).slice(0, 5)] : [...Lq.slice(0, 6), ...Rq.slice(0, 5)]).slice(0, 9);
     if (pediu > 0) return limpa(casa);
     const la = l => l.filter(x => (x.cid || 0) !== aqui), outra = [...la(ruas).slice(0, 1), ...la(lug).slice(0, 2)].slice(0, casa.length ? 2 : 6);
     return limpa([...casa, ...outra]);
@@ -546,7 +583,29 @@
     r = r || com(1.5, 0); if (!r || base.m < 1.6 * r.m || base.m - r.m < 800) return null;
     r.pouca = pouca(r); return r;
   }
+   
+   
+  const passaEm = (r, x) => !!r && !!x.ti && r.partes.some(p => p.ti != null && x.ti.includes(+p.ti));
   function rotas(de, para, op = {}) {
+    const V = (self.VOLT_RUAS || []).filter(x => x && Array.isArray(x.ti)), foge = self.VOLT_FOGE || {}, minhas = V.filter(x => foge[x.id]).flatMap(x => x.ti), imp = V.filter(x => x.tipo === 'impedida' && !foge[x.id]);
+    const L = rotasLivres(de, para, minhas.length ? { ...op, fechadas: minhas } : op), pega = imp.filter(x => passaEm(L[0], x)); if (!pega.length) return L;
+    const motivo = self.Nucleo.motivo;
+     
+    const tenta = S => {
+      const D = rotasLivres(de, para, { ...op, fechadas: minhas.concat(S.flatMap(x => x.ti)) }); self.Nucleo.motivo = motivo;
+      const livrou = pega.filter(x => !passaEm(D[0], x)); if (!D.length || !livrou.length || imp.some(x => !pega.includes(x) && passaEm(D[0], x))) return null;    
+      const mais = D[0].m - L[0].m; D[0].desviouDe = { nome: livrou[0].nome, id: livrou[0].id, mais: Math.max(0, Math.round(mais)) };
+      return { D, ok: livrou.some(x => x.certo) || mais <= 1500 || D[0].m <= 1.5 * L[0].m };
+    };
+    const a = tenta(imp); if (a && a.ok) return a.D;
+     
+    const naPonta = x => x.ti.some(i => { const g = G.trechos[i].g; for (let j = 1; j < g.length; j++) if (Math.min(Rotas.distSeg(de, g[j - 1], g[j]), Rotas.distSeg(para, g[j - 1], g[j])) < 60) return true; return false; });
+    const longe = imp.filter(x => !naPonta(x)), b = longe.length < imp.length && pega.some(x => longe.includes(x)) ? tenta(longe) : null, volta = a && a.D[0].m <= 3 * L[0].m ? a.D[0] : null;    
+    if (volta) volta.rotulo = 'Desvia da rua';
+    if (b && b.ok) return volta ? [b.D[0], volta, ...b.D.slice(1)].slice(0, 4) : b.D;
+    return volta ? [L[0], volta, ...L.slice(1)].slice(0, 4) : L;
+  }
+  function rotasLivres(de, para, op = {}) {
      
     const pertoDe = q => PRIV.find(x => Rotas.metros(x.p, q) < 200), dest = para && pertoDe(para), orig = de && pertoDe(de);
     const o = { garupa: !!op.garupa, pico: !!op.transito, rua: (dest && dest.rua) || undefined, extra: extraBase(!!op.alagamento) };
@@ -556,7 +615,7 @@
       const ag = Date.now(), idade = r => ag - Math.max(Date.parse(r.quando), r.confirmadoEm ? Date.parse(r.confirmadoEm) : 0);
       o.marcas = lerR().filter(r => r && r.p && !r.resolvido && ((r.tipo === 'contramao' && r.rumo != null) || (r.tipo === 'interditado' && idade(r) < 2 * 864e5) || (r.tipo === 'buraco' && idade(r) < 30 * 864e5)))
         .slice(0, 60).map(r => ({ tipo: r.tipo, p: r.p, rumo: r.rumo }))
-        .concat((self.VOLT_DESVIOS || []).map(d => ({ tipo: 'interditado', p: d })));    
+        .concat((self.VOLT_DESVIOS || []).map(d => ({ tipo: 'interditado', p: d }))).concat(op.fechadas && op.fechadas.length ? [{ tipo: 'trechos', ti: op.fechadas }] : []);    
     } catch {}    
      
      
@@ -840,18 +899,19 @@
     }
     return out;
   };
-  const gravarH = v => { try { localStorage.setItem(CHH, JSON.stringify(v.slice(0, 200))); return true; } catch { return false; } };
+  let semEspaco = false; const gravarH = v => { try { localStorage.setItem(CHH, JSON.stringify(v.slice(0, 200))); semEspaco = false; return true; } catch { semEspaco = true; return false; } };
   const kmhDe = (km, s) => s > 20 ? +(km / (s / 3600)).toFixed(1) : null;
   const doGrupo = (x, ini) => !!(x && x.grupo) && Math.abs(Date.parse(x.grupo) - ini) < 5000;    
   const historico = {
     listar: () => juntarH(lerH()),
+    semEspaco: () => semEspaco,                                  
      
     medir(fix) {
       const v = historico.viagem({ partes: [], m: 0 }, {}); let ms = 0, p = null, m = 0, tf = null;
       for (const f of fix || []) {
         if (!f || f[1] == null || f[2] == null || /^aviso:/.test(f[11] || '')) continue;
-        const sal = v.salto(); v.gps([f[1], f[2]], f[3], f[4], f[0]); if (f[3] == null || f[3] <= 40) tf = f[0];
-        if (!p || v.metrosGps() > m) { m = v.metrosGps(); ms = v.salto() !== sal ? Math.min(f[0], Math.round(v.salto().de + v.salto().m / 5 * 1000)) : f[0]; p = [f[1], f[2]]; }
+        const sal = v.salto(); const posto = f[11] === 'reabriu'; v.gps([f[1], f[2]], f[3], f[4], f[0], posto); if (f[3] == null || f[3] <= 40) tf = f[0];
+        if (!p || v.metrosGps() > m) { const dm = v.metrosGps() - m; m = v.metrosGps(); ms = posto && v.salto() === sal ? Math.min(f[0], Math.round(ms + dm / 5 * 1000)) : v.salto() !== sal ? Math.min(f[0], Math.round(v.salto().de + v.salto().m / 5 * 1000)) : f[0]; p = [f[1], f[2]]; }
       }
       return { m, ms, p, tf, est: v.estimado() };
     },
@@ -878,7 +938,7 @@
       const t0 = Date.now(), ruas = new Map(); let ult = null, andado = 0, ini = 0;
        
        
-      let gpsM = 0, gpsUlt = info.gpsUlt || null, gpsT = info.gpsT != null ? info.gpsT : null, estM = 0, salto = null;
+      let gpsM = 0, gpsUlt = info.gpsUlt || null, gpsT = info.gpsT != null ? info.gpsT : null, estM = 0, salto = null, bru = gpsUlt, bruT = gpsT, susp = null, movT = gpsT, posSalto = 0;
        
        
       const peloCaminho = (a, b, dm) => {
@@ -897,19 +957,31 @@
           if (!ult) ini = e.andado; ult = { s: e.andado, t: agora }; andado = e.andado;
         },
          
-        gps(p, acc, vel, quando) {
+        gps(p, acc, vel, quando, posto) {
           if (!p || !(acc == null || acc <= 40)) return gpsUlt;
           const ag = quando != null ? quando : Date.now(), sumiu = gpsT != null ? ag - gpsT : 0; gpsT = ag;
-          if (!gpsUlt) { gpsUlt = p; return gpsUlt; }
+          if (!gpsUlt) { gpsUlt = bru = p; bruT = movT = ag; return gpsUlt; }
+           
+          const dist = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
+          if (!posto && bru && bruT != null && ag > bruT && ag - bruT <= 20e3) {
+            const d = dist(p, bru);
+            if (d > 60 + (acc || 0) && d > 25 * (ag - bruT) / 1000) {
+              susp = susp && dist(p, susp.p) < 60 + 25 * (ag - susp.t) / 1000 ? { p, t: ag, n: susp.n + 1 } : { p, t: ag, n: 1 };
+              if (susp.n < 3) { gpsT = bruT; return gpsUlt; }
+              const dq = dist(p, gpsUlt); if (dq <= 1500 && dq <= 20 * (ag - (movT || t0)) / 1000) gpsM += dq;    
+              susp = null; bru = gpsUlt = p; bruT = movT = ag; return gpsUlt;
+            }
+          }
+          susp = null; bru = p; bruT = ag;
           const k = Math.cos(p[0] * Math.PI / 180), dm = Math.hypot((p[0] - gpsUlt[0]) * 111320, (p[1] - gpsUlt[1]) * 111320 * k);
           const min = vel != null && vel < 4 ? Math.max(20, (acc || 10) * 1.5) : Math.max(6, (acc || 10) * 0.8);
           if (sumiu > 20e3 && dm > 150) {                           
             const e = sumiu <= 90 * 6e4 ? peloCaminho(gpsUlt, p, dm) : 0;
-            if (e && e / (sumiu / 1000) <= 20) { gpsM += e; estM += e; salto = { m: e, de: ag - sumiu, ate: ag }; }    
-            gpsUlt = p; return gpsUlt;
+            if (e && e / (sumiu / 1000) <= 20) { gpsM += e; estM += e; salto = { m: e, de: ag - sumiu, ate: ag }; posSalto = gpsM; }    
+            gpsUlt = p; movT = ag; return gpsUlt;
           }
           if (dm > 1500) { gpsUlt = p; return gpsUlt; }             
-          if (dm >= min) { gpsM += dm; gpsUlt = p; }
+          if (dm >= min) { gpsM += dm; gpsUlt = p; movT = ag; }
           return gpsUlt;
         },
         ultGps: () => gpsUlt,
@@ -917,8 +989,10 @@
         ultT: () => gpsT,
         estimado: () => estM,                                     
         salto: () => salto,
+         
+        sobra: () => salto && gpsM - posSalto < 80 ? Math.max(0, Date.now() - Math.min(salto.ate, Math.round(salto.de + salto.m / 5 * 1000))) : 0,
         fechar(chegou) {
-          const d = new Date(t0), seg = Math.round((Date.now() - t0) / 1000), kmRota = Math.max(0, andado - ini) / 1000;
+          const d = new Date(t0), bruto = Math.round((Date.now() - t0) / 1000), sob = Math.round(this.sobra() / 1000), seg = Math.max(Math.min(1, bruto), bruto - sob), kmRota = Math.max(0, andado - ini) / 1000;
           const kmAnd = gpsM > 0 ? Math.max(gpsM / 1000, kmRota) : kmRota;
           const reg = { quando: d.toISOString(), grupo: info.grupo || null, dia: d.getDay(), hora: +(d.getHours() + d.getMinutes() / 60).toFixed(2), pico: horaDePico(d), destino: info.destino || '', garupa: !!info.garupa, transito: !!info.transito, simulada: !!info.simulada,
             kmPlanejado: +(rota.m / 1000).toFixed(2), kmAndado: +kmAnd.toFixed(2), kmEst: +(estM / 1000).toFixed(2), kmGps: gpsM > 0, segundos: seg, kmh: seg > 20 ? +(kmAnd / (seg / 3600)).toFixed(1) : null, chegou: !!chegou,
@@ -927,7 +1001,7 @@
           if (!reg.simulada && reg.grupo) {
             const v = lerH(), i = v.findIndex(x => x && x.grupo === reg.grupo), b = juntarH(v.filter(x => x && x.grupo === reg.grupo).map(x => Object.assign({}, x, x.junto ? { segundos: Math.max(30, x.segundos), _s: x.segundos } : {})))[0];
             let c = Object.assign({}, reg, { junto: true });
-            if (b) { const s = (b._s != null ? b._s : b.segundos || 0) + seg, k = +((b.kmAndado || 0) + reg.kmAndado).toFixed(2); c = Object.assign({}, b, { junto: true, kmAndado: k, segundos: s, kmh: kmhDe(k, s), kmEst: +((b.kmEst || 0) + reg.kmEst).toFixed(2), kmGps: b.kmGps || reg.kmGps, chegou: b.chegou || reg.chegou, ruas: (b.ruas || []).concat(reg.ruas) }); delete c._s; }
+            if (b) { const s = Math.max(1, (b._s != null ? b._s : b.segundos || 0) + bruto - sob), k = +((b.kmAndado || 0) + reg.kmAndado).toFixed(2); c = Object.assign({}, b, { junto: true, kmAndado: k, segundos: s, kmh: kmhDe(k, s), kmEst: +((b.kmEst || 0) + reg.kmEst).toFixed(2), kmGps: b.kmGps || reg.kmGps, chegou: b.chegou || reg.chegou, ruas: (b.ruas || []).concat(reg.ruas) }); delete c._s; }
             const resto = v.filter(x => !(x && x.grupo === reg.grupo)); resto.splice(Math.max(0, i), 0, c); gravarH(resto);
           } else if (!reg.simulada && seg >= 30) { const v = lerH(); v.unshift(reg); gravarH(v); }
           return reg;
@@ -1659,7 +1733,7 @@
      
     estatisticas() {
       const h = juntarH(lerH()).filter(x => x && !x.simulada), km = h.reduce((t, x) => t + (+x.kmAndado || 0), 0), seg = h.reduce((t, x) => t + (+x.segundos || 0), 0);
-      const cont = {}; for (const x of h) if (x.destino) cont[x.destino] = (cont[x.destino] || 0) + 1;
+      const cont = {}; for (const x of h) if (x.destino && x.destino !== 'Corrida livre') cont[x.destino] = (cont[x.destino] || 0) + 1;
       const top = Object.keys(cont).sort((a, b) => cont[b] - cont[a])[0] || '';
       return { km, corridas: h.length, kmh: seg > 60 && km > 0 ? km / (seg / 3600) : null, lugar: top, lugarN: top ? cont[top] : 0, base: bateria.base() };
     },
@@ -1672,8 +1746,71 @@
     return q ? { a: q.g[0].slice(0, 2), b: q.g[q.g.length - 1].slice(0, 2), rua: q.nome || '' } : null;
   }
 
+   
+   
+  const TIPO_RUA = [[/^(rua|r)\b\.?/, 'rua'], [/^(avenida|av)\b\.?/, 'avenida'], [/^(alameda|al)\b\.?/, 'alameda'], [/^(travessa|tv|trav)\b\.?/, 'travessa'], [/^(praca|pca)\b\.?/, 'praca'], [/^marginal\b/, 'marginal'], [/^(rodovia|rod)\b\.?/, 'rodovia'], [/^(estrada|est)\b\.?/, 'estrada'], [/^viaduto\b/, 'viaduto']];
+  const POR_EXTENSO = { dr: 'doutor', dra: 'doutora', cel: 'coronel', prof: 'professor', profa: 'professora', eng: 'engenheiro', cap: 'capitao', gen: 'general', mal: 'marechal', pe: 'padre', sta: 'santa', sto: 'santo', com: 'comendador', comend: 'comendador', pres: 'presidente', sen: 'senador', dep: 'deputado', ver: 'vereador', maj: 'major', ten: 'tenente', brig: 'brigadeiro', des: 'desembargador', sgt: 'sargento', gov: 'governador', pref: 'prefeito', min: 'ministro', nsa: 'nossa', sra: 'senhora', jd: 'jardim', pq: 'parque' };
+  const NUMERO = { primeiro: 1, um: 1, dois: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, xv: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30 };
+  const semAc = s => String(s == null ? '' : s).slice(0, 120).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+  const tipoRua = s => { const k = semAc(s), t = TIPO_RUA.find(x => x[0].test(k)); return t ? t[1] : ''; };
+  const chaveRua = s => {    
+    let k = semAc(s); const t = TIPO_RUA.find(x => x[0].test(k)); if (t) k = k.replace(t[0], '').trim();
+    const p = k.replace(/(\d)\s?[ºo°ª]\b\.?/g, '$1').replace(/[^a-z0-9]+/g, ' ').trim().split(' '); while (p.length > 1 && /^(d[aeo]s?)$/.test(p[0])) p.shift();
+    return p.map((x, i) => { if (NUMERO[x] && (p[i + 1] === 'de' || p[i + 1] === 'e')) return String(NUMERO[x]); if (/^\d+$/.test(x)) return String(+x); return (POR_EXTENSO[x] || x).replace(/y/g, 'i').replace(/([a-z])\1+/g, '$1'); }).join(' ');
+  };
+  let idxRua = null, idxNome = null, idxQuadra = null;
+  const digitos = s => (s.match(/\d+/g) || []).join(','), TITULO = /^(doutora?|coronel|profesora?|engenheiro|capitao|general|marechal|padre|santa|santo|comendador|presidente|senador|deputado|vereador|major|tenente|brigadeiro|desembargador|sargento|governador|prefeito|ministro|dom|dona) /;
+  const umaLetra = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i); };
+  function indiceRuas() { idxRua = new Map(); idxNome = new Map(); const vistos = new Map(); G.trechos.forEach((t, i) => { if (!t.nome || (t.a != null && G.grupo(t.a))) return; let c = vistos.get(t.nome); if (!c) { const n = chaveRua(t.nome), tp = tipoRua(t.nome); vistos.set(t.nome, c = tp + '|' + n); (idxNome.get(n) || idxNome.set(n, new Set()).get(n)).add(c); } (idxRua.get(c) || idxRua.set(c, []).get(c)).push(i); }); }
+  function ruaDoNome(nome) {    
+    if (!idxRua) indiceRuas(); const tp = tipoRua(nome), k = chaveRua(nome); if (!k) return '';
+    const so = n => { const s = idxNome.get(n); if (!s) return ''; if (tp && s.has(tp + '|' + n)) return tp + '|' + n; return s.size === 1 && (!tp || !/^(rodovia|estrada|viaduto|marginal)$/.test(tp)) ? [...s][0] : ''; };
+    if (idxNome.has(k)) return so(k); if (k.length < 4) return ''; const p = k.split(' '), d = digitos(k), T = [...idxNome.keys()].filter(z => digitos(z) === d), uma = c => c.length === 1 ? so(c[0]) : '';
+    const semT = k.replace(TITULO, ''); let c = T.filter(z => z.replace(TITULO, '') === semT); if (c.length) return uma(c);                               
+    if (p.length > 1) { c = T.filter(z => { const q = z.replace(TITULO, '').split(' '), r = semT.split(' '); return q.length === r.length && q.every((x, i) => x === r[i] || (i && (x.length === 1 || r[i].length === 1) && x[0] === r[i][0])); }); if (c.length) return uma(c);    
+      c = T.filter(z => { const q = z.split(' '); let i = 0; for (const x of q) if (x === p[i]) i++; return i === p.length && q[q.length - 1] === p[p.length - 1]; }); if (c.length) return uma(c); }                                           
+    return k.length >= 8 ? uma(T.filter(z => Math.abs(z.length - k.length) < 2 && umaLetra(z, k))) : '';
+  }
+  function quadrasDa(k) {
+    if (!idxQuadra) { idxQuadra = new Map(); for (const n in self.QUADRAS || {}) { const c = tipoRua(n) + '|' + chaveRua(n), v = self.QUADRAS[n], l = idxQuadra.get(c) || idxQuadra.set(c, []).get(c); for (let i = 0; i + 2 < v.length; i += 3) l.push([v[i], v[i + 1] / 1e5, v[i + 2] / 1e5]); } }
+    return idxQuadra.get(k) || [];
+  }
+  const naTrilha = (p, a, b) => { const kx = Math.cos(p[0] * Math.PI / 180), ax = (a[1] - p[1]) * kx, ay = a[0] - p[0], dx = (b[1] - a[1]) * kx, dy = b[0] - a[0], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0; return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]; };
+  function pousa(T, p, max) { let m = max, r = null; for (const i of T) { const g = G.trechos[i].g; for (let j = 1; j < g.length; j++) { const d = Rotas.distSeg(p, g[j - 1], g[j]); if (d < m) { m = d; r = { i, p: naTrilha(p, g[j - 1], g[j]) }; } } } return r; }
+  function pontoQuadra(k, n, fora) {    
+    const T = idxRua.get(k), L = quadrasDa(k).filter(x => x !== fora), de = N => { const a = L.find(x => x[0] === N); return a ? [a[1], a[2]] : null; };
+    const e = de(n); if (e) return pousa(T, e, 60);
+    let a = 0, b = 0; for (let i = n - 1; i >= 1 && n - i <= 3; i--) if (de(i)) { a = i; break; } for (let i = n + 1; i - n <= 3; i++) if (de(i)) { b = i; break; }
+    if (!a || !b || b - a > 4) return null; const A = de(a), B = de(b), d = Rotas.metros(A, B); if (d < 60 * (b - a) || d > 160 * (b - a)) return null;
+    const f = (n - a) / (b - a); return pousa(T, [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f], 45);
+  }
+   
+  function pedaco(i, p) {
+    const g = G.trechos[i].g, s = [0]; for (let j = 1; j < g.length; j++) s.push(s[j - 1] + Rotas.metros(g[j - 1], g[j])); const tot = s[s.length - 1];
+    let m = 1e9, em = 0; for (let j = 1; j < g.length; j++) { const d = Rotas.distSeg(p, g[j - 1], g[j]); if (d < m) { m = d; em = s[j - 1] + Rotas.metros(g[j - 1], naTrilha(p, g[j - 1], g[j])); } }
+    const borda = Math.min(25, tot / 2); em = Math.max(borda, Math.min(tot - borda, em)); const no = x => { let j = 1; while (j < g.length - 1 && s[j] < x) j++; const f = s[j] > s[j - 1] ? (x - s[j - 1]) / (s[j] - s[j - 1]) : 0; return [g[j - 1][0] + (g[j][0] - g[j - 1][0]) * f, g[j - 1][1] + (g[j][1] - g[j - 1][1]) * f]; };
+    const a = Math.max(0, em - 60), b = Math.min(tot, em + 60); return { p: no(em), l: [no(a), ...g.filter((_, j) => s[j] > a && s[j] < b).map(q => [q[0], q[1]]), no(b)] };
+  }
+   
+  function ondeRua(x) {
+    const k = x && ruaDoNome(x.rua); if (!k) return null; const T = idxRua.get(k), rua = G.trechos[T[0]].nome, lista = v => Array.isArray(v) ? v : [], ls = [], pts = [], ti = new Set();
+    for (const n of lista(x.quadras).filter(n => Number.isInteger(n) && n > 0 && n < 100).slice(0, 12)) {
+      const q = pontoQuadra(k, n); if (!q) continue; const c = pedaco(q.i, q.p), usa = [c]; ti.add(q.i);
+      for (const j of T) if (j !== q.i) { const o = pousa([j], c.p, 35); if (o && Rotas.metros(o.p, c.p) > 5) { const g = G.trechos[j].g; if (Rotas.metros(o.p, g[0]) > 12 && Rotas.metros(o.p, g[g.length - 1]) > 12) { usa.push(pedaco(j, o.p)); ti.add(j); } } }    
+      for (const u of usa) { ls.push(u.l); pts.push(u.p); }
+    }
+    const en = lista(x.entre).filter(n => typeof n === 'string').slice(0, 2);
+    if (!ls.length && en.length) {
+      const usa = new Set(), nos = en.map(n => { const z = ruaDoNome(n); if (!z || z === k) return null; const s = new Set(idxRua.get(z).flatMap(i => [G.trechos[i].a, G.trechos[i].b])), v = [...new Set(T.flatMap(i => [G.trechos[i].a, G.trechos[i].b]).filter(v => s.has(v)))]; return v.length && v.every(q => Rotas.metros(G.pos[q], G.pos[v[0]]) < 120) ? v[0] : null; });    
+      if (nos.length === 1 && nos[0] != null) T.filter(i => G.trechos[i].m < 260 && (G.trechos[i].a === nos[0] || G.trechos[i].b === nos[0])).forEach(i => usa.add(i));
+      if (nos.length === 2 && nos[0] != null && nos[1] != null) { const A = G.pos[nos[0]], B = G.pos[nos[1]], d = Rotas.metros(A, B); if (d > 20 && d < 900) T.forEach(i => { const g = G.trechos[i].g, a = g[0], b = g[g.length - 1], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; if (Rotas.metros(c, A) + Rotas.metros(c, B) < d * 1.08 + 10) usa.add(i); }); }
+      for (const i of usa) { const g = G.trechos[i].g, n = g.length, c = pedaco(i, n > 2 ? g[n >> 1] : [(g[0][0] + g[1][0]) / 2, (g[0][1] + g[1][1]) / 2]); ls.push(g.map(p => [p[0], p[1]])); pts.push(c.p); ti.add(i); }
+    }
+    return ls.length ? { rua, linhas: ls, pts, p: pts[0], ti: [...ti] } : { rua };
+  }
+
   self.Nucleo = { PARTIDA_DEMO: { nome: 'Bauru Shopping', p: [-22.34249, -49.04955] }, LIMITES: [[lo0, la0], [lo1, la1]], CENTRO: [-22.3249, -49.0700],
     cidadeNome, estou, buscar, buscarOnline, relatos, rotas, simular, seguir, localizar, favoritos, historico, horaDePico, estilo, coresAreas, linha, km, falar, narrador, zoomDe, azim,
-    cofre, tempo, tempoUltimo, tempoServico, planoChuva, ruaPerto, bairroPerto, endereco, quadra, liberar() { ruasCache = null; },
+    cofre, tempo, tempoUltimo, tempoServico, planoChuva, ruaPerto, bairroPerto, endereco, quadra, ondeRua, passaEm, liberar() { ruasCache = null; },
     pontoEm, rumoEm, manobraEm, perigosRota, falaPerigo, rampasGeo, PERIGO_TXT: PER_TXT, perigoAcao, bateria };
 })();
