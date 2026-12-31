@@ -710,7 +710,7 @@
         layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-field': ['get', 'n'], 'text-font': [P.fonte || 'osr'], 'text-size': 12, 'text-max-angle': 40, 'text-padding': 4 },
         paint: { 'text-color': ca.escuro ? '#FFB27A' : '#A33C00', 'text-halo-color': P.halo || P.fundo, 'text-halo-width': 2 } });
     return { version: 8, glyphs: BASE + 'letras-{fontstack}-{range}.pbf',
-      sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', data: vazio }, alts: { type: 'geojson', data: vazio }, pistas: { type: 'geojson', data: self.PISTAS || vazio, tolerance: 0.3, maxzoom: 14 }, ciclo: { type: 'geojson', data: self.CICLOVIAS || vazio, tolerance: 0.3, maxzoom: 15 } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
+      sources: Object.assign({ ruas: { type: 'geojson', data: ruasGeoJSON(), tolerance: 0.3, maxzoom: 14, buffer: 64 }, rota: { type: 'geojson', lineMetrics: true, data: vazio }, alts: { type: 'geojson', data: vazio }, pistas: { type: 'geojson', data: self.PISTAS || vazio, tolerance: 0.3, maxzoom: 14 }, ciclo: { type: 'geojson', data: self.CICLOVIAS || vazio, tolerance: 0.3, maxzoom: 15 } }, self.AREAS ? { areas: { type: 'geojson', data: self.AREAS, tolerance: 0.4, maxzoom: 14 } } : {}), layers: camadas };
   }
 
    
@@ -1305,8 +1305,12 @@
         v = bateria.cargas().map(c => ({ quando: c.quando, odo: c.odo, carregou: 'cheia', antes: c.antes, pct: 100, unidade: c.unidade, n: c.n, ignorar: !!c.ignorar }));
         gravJ(CHRG, v);
       }
-      return v.filter(x => x && x.quando);
+      return v.filter(x => x && x.quando && !x.apagado);
     },
+     
+    _troca(quando, fn) { const v = lerJ(CHRG, []), i = Array.isArray(v) ? v.findIndex(x => x && x.quando === quando) : -1; if (i < 0) return false; v[i] = fn(v[i]); bateria._pg = null; bateria._est = null; return gravJ(CHRG, v); },
+    desfazer(quando, leitura) { const ok = bateria._troca(quando, () => ({ quando, apagado: true })); if (ok) { if (leitura) gravJ(CHBL, leitura); else try { localStorage.removeItem(CHBL); } catch {} } return ok; },
+    porKm(quando, odo, odoOk) { return bateria._troca(quando, x => Object.assign({}, x, { odo: Math.round(+odo * 10) / 10 }, odoOk ? { odoOk: true } : null)); },
      
      
     log() {
@@ -1328,7 +1332,7 @@
       const lim = x => x == null || !Number.isFinite(+x) ? null : Math.max(0, Math.min(100, +x));
       const carregou = ['cheia', 'parcial'].includes(r.carregou) ? r.carregou : 'nao';
       const pct = carregou === 'cheia' ? 100 : lim(r.pct);
-      const v = bateria.registros(); v.unshift(Object.assign({ quando: new Date().toISOString(), odo, carregou, antes: carregou === 'nao' ? null : lim(r.antes), pct, unidade: r.unidade || 'barras', n: r.n || null }, r.semReg ? { semReg: true } : null, r.odoOk ? { odoOk: true } : null));
+      bateria.registros(); const v = lerJ(CHRG, []); v.unshift(Object.assign({ quando: new Date().toISOString(), odo, carregou, antes: carregou === 'nao' ? null : lim(r.antes), pct, unidade: r.unidade || 'barras', n: r.n || null }, r.semReg ? { semReg: true } : null, r.odoOk ? { odoOk: true } : null));
       if (pct != null) bateria.salvarLeitura(pct, { unidade: r.unidade || 'barras', n: r.n, cheia: carregou === 'cheia' });
       const ok = gravJ(CHRG, v.slice(0, 400)); bateria._est = null; return ok;    
     },
@@ -1381,6 +1385,12 @@
     },
      
      
+     
+    subiuDe(pct) {
+      const pn = bateria.painel(), u = bateria.registros().find(x => x.pct != null); if (!u || pct == null) return null;
+      const nivel = x => pn.usaPct ? Math.round(+x) : bateria.barrasDePct(x, pn.n), de = nivel(u.pct), para = nivel(pct), d = para - de;
+      return d >= (pn.usaPct ? 15 : 2) || (d > 0 && !pn.usaPct && para >= pn.n) ? { de, para } : null;
+    },
     subiuSemCerteza(pct) {
       const pn = bateria.painel(), u = bateria.registros().find(x => x.pct != null); if (!u || pct == null) return null;
       const nivel = x => pn.usaPct ? Math.round(+x) : bateria.barrasDePct(x, pn.n), de = nivel(u.pct), para = nivel(pct), min = (Date.now() - Date.parse(u.quando)) / 6e4;
@@ -1405,23 +1415,36 @@
        
        
       for (let i = 1; i < v.length; i++) {
-        const a = v[i - 1], r = v[i], nv = r.carregou === 'nao' ? r.pct : r.antes; if (r.odo == null || r.odoOk || r.odo !== a.odo) continue;
+        let k = i - 1; while (k > 0 && v[k].odo == null) k--;       
+        const a = v[k], r = v[i], nv = r.carregou === 'nao' ? r.pct : r.antes; if (r.odo == null || r.odoOk || r.odo !== a.odo) continue;
         if (bateria.kmApp(a.quando, r.quando) >= 1.5 || (a.pct != null && nv != null && bateria._faixaDe(a, a.pct).lo > bateria._faixaDe(r, nv).hi + 1)) v[i] = Object.assign({}, r, { _rep: true });
       }
-      let ini = null, obs = [];
+      let ini = null, obs = [], porque = null, tir = null, vazio = null, faltaKm = false; const motivos = {};
       const ponto = (r, pct, tipo) => { const f = bateria._faixaDe(r, pct); if (tipo === 'cheia') { f.lo = 97; f.hi = 100; } return Object.assign({ odo: r.odo, quando: r.quando, pct: +pct, tipo }, f); };
       const monta = (prox) => {
-        if (!ini || ini.odo == null) return null;
+        porque = null;                                                
+        if (!ini || ini.odo == null) { porque = 'km'; return null; }
         const o = obs.slice(); if (prox && prox.antes != null && prox.odo != null) o.push(ponto(prox, prox.antes, 'antes'));
         const ok = []; let ult = ini.odo;
         for (const x of o) { if (x.odo == null || x.odo < ult - 0.05) continue; ok.push(x); ult = Math.max(ult, x.odo); }    
-        if (!ok.length) return null;
+        if (!ok.length) { porque = o.length ? 'voltou' : faltaKm || (prox && prox.antes != null) ? 'km' : 'fim'; return null; }
         const fim = ok[ok.length - 1], km = fim.odo - ini.odo, gasto = ini.pct - fim.pct;
-        if (km < 1 || km > 400) return null;
+        if (km < 1 || km > 400) { porque = km < 1 ? 'pouco' : 'muito'; return null; }
         return { km, gasto, de: ini.quando, quando: prox ? prox.quando : fim.quando, aberto: !prox, ini, obs: ok,
           autonomia: km >= 3 && gasto >= 15 ? Math.round(km / gasto * 100) : null };    
       };
+       
+      const anota = (r) => {
+        if (r.ignorar) return 'tirou';
+        if (!ini || ini.quando !== tir.quando) return vazio || 'meio';
+        const c = monta(r._rep || r.semReg ? { quando: r.quando } : r);
+        return c || (r._rep && porque === 'fim' ? 'repetido' : porque);    
+      };
       for (const r of v) {
+        if (r.carregou && r.carregou !== 'nao') {
+          if (tir) motivos[tir.quando] = anota(r);
+          tir = r; vazio = r._rep ? 'repetido' : r.pct == null ? 'nivel' : null; faltaKm = false;
+        } else if (r.pct != null && r.odo == null) faltaKm = true;
         if (r._rep) {                                               
           if (r.carregou === 'nao') continue;
           const c = ini && !r.ignorar ? monta({ quando: r.quando }) : null; if (c) out.push(c);
@@ -1435,13 +1458,14 @@
           if (ini && !r.ignorar) { const c = monta(r); if (c) out.push(c); }
           ini = r.pct != null ? ponto(r, r.pct, r.carregou) : null; obs = [];
         } else if (r.pct == null) continue;
-        else if (!ini) { ini = ponto(r, r.pct, 'leitura'); obs = []; }
+        else if (!ini) { if (r.odo != null) { ini = ponto(r, r.pct, 'leitura'); obs = []; } }
         else if (r.odo != null) obs.push(ponto(r, r.pct, 'nao'));
       }
       const ab = ini ? monta(null) : null;
        
       const teto = bateria.modelo((bateria.perfil() || {}).modelo).km * 1.75, cabe = c => { const g = c.ini.hi - c.obs[c.obs.length - 1].lo; return c.km < 8 || (g > 0 && c.km / g * 100 <= teto); };
-      return { ciclos: out.filter(cabe), atual: ab ? { km: ab.km, gasto: ab.gasto, de: ab.de } : null, aberto: ab };
+      for (const q in motivos) if (motivos[q] && motivos[q].ini) motivos[q] = cabe(motivos[q]) ? null : 'teto';
+      return { motivos, ciclos: out.filter(cabe), atual: ab ? { km: ab.km, gasto: ab.gasto, de: ab.de } : null, aberto: ab };
     },
     ignorarCiclo(quando) { const v = bateria.registros(), c = v.find(x => x.quando === quando); if (!c) return false; c.ignorar = true; bateria._pg = null; bateria._est = null; return gravJ(CHRG, v); },
     recomecar() { const u = bateria.registros()[0]; bateria._pg = null; bateria._est = null; gravJ(CHRG, u ? [Object.assign({}, u, { carregou: 'inicio', antes: null, ignorar: false })] : []); gravJ(CHBA, []); return true; },

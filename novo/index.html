@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v82">
+<meta name="versao" content="novo-v83">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
@@ -731,7 +731,7 @@ body.buscando #telaInicio #comVazio,body.buscando #telaInicio #comBar,body.busca
 .parada .pBolha{position:absolute;bottom:70px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 12px;border-radius:16px;background:var(--vidro-solido,#fff);border:1px solid var(--linha2);box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap;color:var(--txt)}
 .parada .pBolha[hidden]{display:none}
 .parada .pBolha b{font-size:14px}.parada .pBolha small{font-size:12px;color:var(--txt2)}
-.parada .pTirar{margin-top:6px;height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--linha2);background:var(--sup2);color:var(--txt);font-weight:800;font-size:12.5px}
+.parada .pTirar{margin-top:6px;height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--linha2);background:var(--sup2);color:var(--txt);font-weight:800;font-size:12.5px}
  
 #menu .item.emBreve{opacity:.45;filter:grayscale(1)}
 #menu .item.emBreve>em,#menu .item.emBreve .chave{display:none}
@@ -758,6 +758,13 @@ body.semRota #manDist{font-size:22px;line-height:1.2;letter-spacing:-.3px;white-
 #livreModo button[aria-checked="true"]{background:var(--neon);color:var(--neon-tinta);border-color:transparent}
 #livreBts,#retomaBts{display:flex;gap:8px;margin-top:14px}#livreBts button,#retomaBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
 #cargaOdo{font-size:22px}
+.cgOp{display:block;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border-radius:20px;background:var(--sup2);border:1px solid var(--linha2);color:var(--txt)}
+.cgOp b{display:block;font-size:17px;font-weight:800}.cgOp small{display:block;margin-top:2px;font-size:13.5px;font-weight:600;color:var(--mudo)}
+.cgOp.traco{background:none;border-style:dashed;margin-top:14px}
+#cargaOkTx{margin:12px 0 0;padding:14px;border-radius:18px;background:var(--sup);border:1px solid var(--linha);font-size:15px;font-weight:600;line-height:1.45}
+#cargaP3 h3{margin:4px 0 0;font-size:21px;font-weight:800}#cargaP3 .cgBts{display:flex;gap:8px;margin-top:14px}#cargaP3 .cgBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
+#carga [hidden]{display:none!important}#carga .modalCx{overflow-y:auto}
+:root[data-tema="dia"] #carga .modalCx{--lg-tinta-forte:rgba(255,255,255,.93)}
 .cargaRot{margin:14px 2px 6px;font-size:13px;font-weight:700;color:var(--txt2)}
 #nomeBts button{flex:1;height:50px;border-radius:25px;font-weight:800;font-size:15px}
 .svDe{flex:none;height:44px;padding:0 12px;border-radius:22px;background:var(--sup);border:1px solid var(--linha2);color:var(--ciano);font-weight:800;font-size:12.5px;white-space:nowrap}
@@ -986,6 +993,32 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
   .entra.cima,.entra.baixo,.entra.cresce{transform:none}
+}
+
+ 
+#painelInicio.movendo{transition:none!important;max-height:none!important;overflow:visible}
+#painelInicio.movendo #dobraInicio{transition:none!important}
+#painelInicio.movendo #iniAlca .seta,#painelInicio.movendo #iniAlca::before{transition:none}
+#painelInicio.movendo #iniAlca .rot{display:flex;align-items:center;justify-content:center;gap:11px;position:absolute;left:0;right:0;top:-4px;height:calc(58px + var(--sb));font-size:20px;color:var(--txt2);pointer-events:none}
+#painelInicio.movendo.semGps #iniAlca .rot{color:var(--ambar)}
+#painelInicio.movendo #iniAlca .rot img.logoMini{width:30px;height:30px;border-radius:9px}
+#painelInicio.movendo.morfa #dobraInicio>div{overflow:visible!important}
+#painelInicio.movendo.morfa .selo,#painelInicio.movendo.morfa h1{transform-origin:0 0}
+.modal.mexe,#viagens.mexe,.modal.mexe .modalCx,#viagens.mexe #viagensCx{transition:none!important}
+.modal.mexe,#viagens.mexe{visibility:visible;opacity:1;background:none}
+@property --vo{syntax:"<number>";inherits:false;initial-value:0}
+.modal.mexe::before,#viagens.mexe::before{content:"";position:absolute;inset:0;background:var(--veu);--vo:inherit;opacity:var(--vo)}
+.modal.mexe>.modalCx,#viagens.mexe>#viagensCx{position:relative;z-index:1}
+.modal.saindo,#viagens.saindo{pointer-events:none}
+.modal.semVeu::before,#viagens.semVeu::before{display:none}
+@media (pointer:coarse){.modal:not(#nome)>.modalCx::after,#viagensCx::after{content:"";position:absolute;left:50%;top:7px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--linha2);pointer-events:none}.modalCx,#viagensCx{position:relative}}
+#cargaP3 .okPop{float:left;display:grid;place-items:center;width:46px;height:46px;margin:2px 14px 8px 0;border-radius:50%;background:var(--neon);color:var(--neon-tinta)}
+#cargaP3 .okPop .svg{width:26px;height:26px}#cargaP3 h3{min-height:50px;display:flex;align-items:center}#cargaP3 h3+p{clear:both}
+.pinoNasce{pointer-events:none;will-change:transform}.pinoNasce canvas{display:block;transform-origin:24.4% 85%}
+@media (prefers-reduced-motion:no-preference){
+  :where(html:not(.leve):not([data-eco])) #folha{transform:translateY(100%)}
+  :where(html:not(.leve):not([data-eco])) #faixa{transform:translateY(-120%)}
+  :where(html:not(.leve):not([data-eco])) #navBaixo{transform:translateY(70%)}
 }
 
  
@@ -1690,6 +1723,59 @@ body.buscando #simBarra{display:none}
 .autCard .autXp{height:8px}.autNivel{display:flex;justify-content:space-between;gap:6px;margin-top:4px}.autCardConf{font-size:.78rem;color:var(--neon-txt);font-weight:700}
 .autMais{margin:4px 0 12px}.autMais summary{cursor:pointer;font-weight:700;color:var(--txt2);padding:8px 0;font-size:.92rem}
 .autMais .autComo{margin-top:6px}
+#autRola:not([data-painel="regras"]) #autZerar,#autRola:not([data-painel="modelos"]) #mediaCx{display:none}
+:root[data-tema="dia"] #autonomia .modalCx{--lg-tinta-forte:rgba(255,255,255,.93)}
+#autCorpo summary{list-style:none;cursor:pointer}#autCorpo summary::-webkit-details-marker{display:none}
+#autCorpo .ic{display:inline-flex;flex:none;width:18px;height:18px}#autCorpo .ic svg{width:100%;height:100%}
+.autPilha{display:inline-flex;flex:none;gap:4px;padding:4px;border:2px solid var(--linha2);border-radius:12px;position:relative;--pc:var(--neon-forte)}
+.autPilha::after{content:"";position:absolute;right:-7px;top:50%;width:4px;height:12px;margin-top:-6px;border-radius:0 3px 3px 0;background:var(--linha2)}
+.autPilha[data-nivel="medio"]{--pc:var(--ambar)}.autPilha[data-nivel="baixo"]{--pc:var(--rosa)}
+.autPilha>i{width:17px;height:38px;border-radius:5px;background:var(--sup2);border:1px solid var(--linha)}.autPilha>i.on{background:var(--pc);border-color:var(--pc)}
+.autPilha.mini{gap:2px;padding:2px;border-width:1.5px;border-radius:6px}.autPilha.mini>i{width:6px;height:12px;border-radius:2px}.autPilha.mini::after{width:3px;height:6px;margin-top:-3px;right:-5px}
+.autPilha.uma>i{width:22px;height:30px}
+.autAtual,.autPainel{background:var(--sup);border:1px solid var(--linha);border-radius:18px;padding:14px;margin:0 0 10px}
+.autAtual>summary{display:flex;align-items:center;gap:20px}.autInfo{flex:1;min-width:0}.autInfo>b{display:block;font-size:1.6rem;font-weight:800;line-height:1.1;color:var(--txt)}.autInfo>b small{font-size:.85rem;font-weight:600;color:var(--mudo)}
+.autChips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.autChips>span{display:inline-flex;align-items:center;gap:4px;padding:4px 9px 4px 7px;border-radius:99px;background:var(--sup2);border:1px solid var(--linha);font-size:.82rem;font-weight:700;color:var(--txt2)}#autCorpo .autChips>span .ic{width:14px;height:14px}#autCorpo .autTira .ic{width:20px;height:20px}
+#autonomia{--aut-traco:#6B7690}:root[data-tema="dia"] #autonomia{--aut-traco:#6B7688}#autCorpo .autPilha{border-color:var(--aut-traco)}#autCorpo .autPilha::after{background:var(--aut-traco)}#autCorpo .autAbas button[aria-pressed="true"]{border-color:var(--neon-txt)}
+.autPilha.grande{width:116px}.autPilha.grande>i{flex:1;width:auto;min-width:0}
+.autPilha.mini{width:46px}.autPilha.mini>i{flex:1;width:auto;min-width:0}.autPilha:has(>i:nth-child(8)){gap:2px}.autPilha.mini:has(>i:nth-child(8)){gap:1px}
+#autCorpo .autAtual>summary{display:block}.autAgora{display:flex;align-items:center;gap:18px}.autNada{display:flex;align-items:center;gap:20px}
+.autPilhaCx{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}.autPilhaCx>small{font-size:.85rem;font-weight:700;color:var(--txt2)}
+.autResta{flex:1;min-width:0}.autDois{display:flex;flex-wrap:wrap;gap:2px 16px}.autDois>span{display:flex;align-items:center;gap:4px;color:var(--txt2)}.autDois b{font-size:1.6rem;font-weight:800;line-height:1.1;color:var(--txt)}.autResta>small{display:block;margin-top:2px;font-size:.85rem;font-weight:600;color:var(--txt2)}
+.autPe{display:flex;align-items:center;gap:8px;margin-top:12px}.autPe .autChips{flex:1;margin:0}.autChips>span{padding:4px 9px}
+.autPassos .autTrecho{display:block;position:relative;border-top:0;padding:0 0 8px 30px}.autTrecho::before{content:"";position:absolute;left:9px;top:-6px;bottom:-4px;width:2px;border-radius:1px;background:var(--linha2)}.autTrecho .autChips{margin-top:0}.autTrecho+li{border-top:0}.autPassos .autTrecho:first-child{padding:8px 0 4px}.autTrecho:first-child::before{display:none}.autFim{margin-top:0}
+#autCorpo .autCg>summary{grid-template-columns:46px 1fr 44px 18px 18px}#autCorpo .autCg>summary>b{text-align:right}.autMeio{min-width:0;position:relative}.autMeio .autBarra{display:block}.autFora{display:block;margin-top:3px;font-size:.76rem;font-weight:600;line-height:1.2;color:var(--txt2)}#autCorpo .autSem{grid-column:3/5;margin:0;font-weight:700;white-space:nowrap}
+#autCorpo .autPontos{display:block;padding:0}.autPontos+.autPontos{margin-top:14px}.autPontos>div{display:flex;align-items:center;gap:8px;margin-bottom:7px}.autPontos>div>b:last-child{margin-left:auto}#autCorpo .autPontos .autNv{padding:0;margin:0;border:0;background:none;font-size:.92rem;color:var(--neon-txt)}
+.autUma>span.autSolta{gap:9px;font-size:.92rem;font-weight:700;color:var(--txt)}.autSolta i{width:17px;height:38px;border-radius:5px;background:var(--neon-forte)}
+#autCorpo summary,#autCorpo .autPassos li>span,#autCorpo .autDt,#autCorpo .autUma>span{position:relative}
+.autTira{margin-left:auto;width:44px;height:44px;border-radius:50%;background:none;border:0;color:var(--mudo);display:inline-flex;align-items:center;justify-content:center}
+.autPassos{list-style:none;margin:12px 0 0;padding:0}.autPassos li{display:grid;grid-template-columns:20px auto 1fr auto;align-items:center;gap:10px;padding:9px 7px 9px 0;border-top:1px solid var(--linha);font-size:.92rem;font-weight:700;color:var(--txt)}.autPassos em{font-style:normal;font-size:.84rem;font-weight:600;color:var(--txt2);text-align:right}.autPassos small{font-weight:600;color:var(--txt2)}.autFalta{color:var(--mudo);font-weight:600}
+.autAbas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px;scroll-margin-top:4px}.autAbas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:8px 2px;border-radius:18px;background:var(--sup);border:1px solid var(--linha);color:var(--txt2);font-size:.76rem;font-weight:700}#autCorpo .autAbas .ic{width:22px;height:22px}
+.autAbas button[aria-pressed="true"]{background:var(--neon);border-color:var(--neon);color:#0C1400}
+.autLeg{display:flex;align-items:center;gap:14px;margin:0 0 6px;font-size:.78rem;font-weight:700;color:var(--txt2)}.autLeg>span:not(.logBeta)::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:3px;background:var(--linha2)}.autLeg>span.on:not(.logBeta)::before{background:var(--neon-forte)}.autLeg .logBeta{margin-left:auto}
+.autCg{border-top:1px solid var(--linha)}.autCg>summary{display:grid;grid-template-columns:46px 1fr auto 18px 18px;align-items:center;gap:8px;min-height:48px;margin:0 -8px;padding:0 8px;border-radius:12px;font-size:.9rem;color:var(--txt2)}.autCg>summary>b{font-size:1.1rem;color:var(--txt)}.autCg>summary>small{font-size:.76rem;margin-left:-4px}
+.autDt{font-weight:700;color:var(--txt);line-height:1.25}.autDt small{display:block;font-weight:600;color:var(--txt2)}
+.autBarra{height:16px;border-radius:8px;background:var(--sup2);overflow:hidden}.autBarra i{display:block;height:100%;border-radius:8px;background:var(--linha2)}.autCg.conta .autBarra i{background:var(--neon-forte)}
+.autCg[open]{padding-bottom:10px}.autCg .autPassos{margin-top:0}
+.autRegua{display:flex;align-items:center;gap:12px;color:var(--txt2)}.autRegua+.autRegua{margin-top:6px}.autTrilho{position:relative;flex:1;height:64px;margin:0 8px}.autTrilho::before{content:"";position:absolute;left:0;right:0;top:29px;height:6px;border-radius:3px;background:var(--sup2);border:1px solid var(--linha)}
+.autTrilho .faixa{position:absolute;top:26px;height:12px;border-radius:6px;background:var(--neon-forte);opacity:.45}.autTrilho .ponto{position:absolute;top:22px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:var(--neon-forte);border:3px solid var(--sup)}
+.autTrilho b,.autTrilho small{position:absolute;transform:translateX(-50%)}.autTrilho b{top:0;font-size:1.05rem;line-height:1;color:var(--txt)}.autTrilho small{top:46px;font-size:.78rem;font-weight:700;color:var(--txt2)}
+.autNv{display:inline-block;padding:4px 12px;margin-bottom:8px;border-radius:99px;background:var(--sup2);border:1px solid var(--linha);font-size:.82rem;font-weight:800;color:var(--neon-txt)}
+.autPontos{display:flex;align-items:center;gap:10px;padding:6px 0;color:var(--txt2)}.autPontos>span{flex:1;display:flex;gap:3px}.autPontos>span i{flex:1;height:14px;border-radius:4px;background:var(--sup2);border:1px solid var(--linha)}.autPontos>span i.on{background:var(--neon-forte);border-color:var(--neon-forte)}.autPontos b{font-size:.85rem;color:var(--txt)}
+.autUma{display:flex;align-items:center;justify-content:space-around}.autUma>span:not(.autPilha){display:inline-flex;align-items:center;gap:6px;color:var(--txt2);font-weight:600}.autUma b{font-size:1.3rem;color:var(--txt)}
+.autVazio{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px 0;color:var(--mudo);font-weight:700}
+#autRola::after{content:"";display:block;height:var(--folga,0px)}
+#autCorpo summary{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background-color .15s ease}
+#autCorpo .autSeta{color:var(--txt2)}#autCorpo details[open]>summary>.autSeta svg{transform:rotate(180deg)}
+#autCorpo .autAtual .autSeta{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--sup2);border:1px solid var(--linha);box-sizing:border-box}
+.autAtual>summary{margin:-14px;padding:14px;border-radius:17px}.autAtual[open]>.autPassos{margin-top:14px}
+#autCorpo summary:active{background:var(--sup2)}
+#autCorpo summary:focus-visible{outline:2px solid var(--ciano);outline-offset:-2px}
+.autQuieto *{animation:none!important}
+@media (prefers-reduced-motion:no-preference){#autCorpo .autSeta svg{transition:transform .2s ease}}
+@media (prefers-reduced-motion:no-preference){
+.autPilha.grande>i.on{animation:autSobe .35s calc(var(--q)*70ms) both cubic-bezier(.2,.8,.3,1)}.autBarra i,.autTrilho .faixa{animation:autAbre .5s both cubic-bezier(.2,.8,.3,1);transform-origin:left}.autPainel{animation:autEntra .25s both}
+@keyframes autSobe{from{transform:scaleY(.2);opacity:0}}@keyframes autAbre{from{transform:scaleX(0)}}@keyframes autEntra{from{opacity:0;transform:translateY(8px)}}}
 #autRola{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}#autRola>.secundario{width:100%}#autonomia .cab,#autCarga{flex:none}#autCarga{margin-top:10px}
 .logBeta{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:99px;border:1px solid currentColor;font-size:.7rem;font-weight:700;vertical-align:middle;color:var(--txt2)}.logFase{margin:-2px 0 10px}
 .logTit{margin:18px 0 8px;font-size:1.02rem;color:var(--txt)}.logCarga{border:1px solid var(--linha);border-radius:16px;padding:12px 14px;margin:0 0 10px}
@@ -1748,6 +1834,7 @@ body.buscando #simBarra{display:none}
   <div class="modalCx">
     <div class="cab"><h2 id="retomaTit">Continuar a corrida?</h2><button class="redondo toque" type="button" data-fecha aria-label="Decidir depois"><i data-ic="x"></i></button></div>
     <p class="modalSub" id="retomaTx"></p>
+    <div id="retomaBat" hidden></div>
     <div id="retomaBts">
       <button id="retomaFim" class="btVazio toque" type="button">Encerrar</button>
       <button id="retomaIr" class="btCheio toque" type="button">Continuar</button>
@@ -1764,14 +1851,28 @@ body.buscando #simBarra{display:none}
 <div id="carga" class="modal" role="dialog" aria-modal="true" aria-labelledby="cargaTit" inert>
   <div class="modalCx">
     <div class="cab"><h2 id="cargaTit">Registrar bateria</h2><button class="redondo toque" type="button" data-fecha aria-label="Cancelar"><i data-ic="x"></i></button></div>
-    <p class="modalSub" id="cargaSub">Registre antes de carregar e depois de carregar.</p>
-    <p class="cargaRot" id="cargaRotBat">Quantas barrinhas agora?</p><div id="cargaBarras"></div>
-    <p class="cargaRot">KM do painel (total)</p>
-    <label class="campo cx"><i data-ic="relogio"></i><input id="cargaOdo" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="8" placeholder="Ex.: 1234" aria-label="KM total do painel"></label>
-    <p id="cargaErro" role="alert" hidden></p>
-    <div id="cargaBts">
-      <button id="cargaPular" class="btVazio toque" type="button">Cancelar</button>
-      <button id="cargaSalvar" class="btCheio toque" type="button">Registrar</button>
+    <p class="modalSub" id="cargaSub"></p>
+    <div id="cargaP1">
+      <button class="cgOp traco toque" id="cargaFalta" type="button" hidden><b>Completar o KM</b><small id="cargaFaltaTx"></small></button>
+      <button class="cgOp toque" data-cg="agora" type="button"><b>Quanto tem agora</b><small>Rodei e quero anotar. Não carreguei.</small></button>
+      <button class="cgOp toque" data-cg="vou" type="button"><b>Vou carregar</b><small>Anota com quanto ela foi pra tomada.</small></button>
+      <button class="cgOp toque" data-cg="tirei" type="button"><b>Tirei da tomada</b><small>Carregou, cheia ou só um pouco.</small></button>
+    </div>
+    <div id="cargaP2" hidden>
+      <div id="cargaNivel"><p class="cargaRot" id="cargaRotBat">Quantas barrinhas agora?</p><div id="cargaBarras"></div></div>
+      <button class="cgOp traco toque" id="cargaKmAbre" type="button"><b>+ Pôr o KM do painel (opcional)</b><small>Não viu? Pode deixar sem.</small></button>
+      <div id="cargaKmCx"><p class="cargaRot" id="cargaKmRot">KM do painel (opcional)</p>
+      <label class="campo cx"><i data-ic="relogio"></i><input id="cargaOdo" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="8" placeholder="Ex.: 1234" aria-label="KM total do painel"></label></div>
+      <p id="cargaErro" role="alert" hidden></p>
+      <div id="cargaBts">
+        <button id="cargaPular" class="btVazio toque" type="button">Voltar</button>
+        <button id="cargaSalvar" class="btCheio toque" type="button">Salvar</button>
+      </div>
+    </div>
+    <div id="cargaP3" role="status" hidden>
+      <span class="okPop" aria-hidden="true"><i data-ic="check"></i></span><h3 id="cargaOkTit"></h3><p id="cargaOkTx"></p>
+      <button class="cgOp traco toque" id="cargaOkKm" type="button"><b>Ficou sem KM</b><small>Viu o painel? Toque aqui e complete.</small></button>
+      <div class="cgBts"><button id="cargaDesfaz" class="btVazio toque" type="button">Desfazer</button><button id="cargaPronto" class="btCheio toque" type="button">Pronto</button></div>
     </div>
   </div>
 </div>
@@ -1807,18 +1908,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=82"></script>
-<script src="rotas.js?v=82"></script>
-<script src="areas.js?v=82"></script>
-<script src="lugares.js?v=82"></script>
-<script src="ciclovias.js?v=82"></script>
-<script src="pistas.js?v=82"></script>
-<script src="alagamentos.js?v=82"></script>
-<script src="perigos.js?v=82"></script>
-<script src="nucleo.js?v=82"></script>
+<script src="dados.js?v=83"></script>
+<script src="rotas.js?v=83"></script>
+<script src="areas.js?v=83"></script>
+<script src="lugares.js?v=83"></script>
+<script src="ciclovias.js?v=83"></script>
+<script src="pistas.js?v=83"></script>
+<script src="alagamentos.js?v=83"></script>
+<script src="perigos.js?v=83"></script>
+<script src="nucleo.js?v=83"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=82"></script>
+<script src="sync.js?v=83"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -1874,6 +1975,11 @@ body.buscando #simBarra{display:none}
     pedras: svg('<rect x="3" y="5" width="7.5" height="5.5" rx="1.2"/><rect x="13.5" y="5" width="7.5" height="5.5" rx="1.2"/><rect x="7" y="13.5" width="10" height="5.5" rx="1.2"/>'),
     grava: svg('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.6" fill="currentColor"/>'),
     bateria: svg('<rect x="3" y="7" width="16" height="10" rx="2.5"/><path d="M21 10.5v3"/><path d="M6.5 10v4M9.5 10v4M12.5 10v4"/>'),
+    tomada: svg('<path d="M9 3v5M15 3v5M6.5 8h11v3.5a5.5 5.5 0 0 1-11 0zM12 17v4.5"/>'),
+    tomadaSai: svg('<path d="M9 3v2.5M15 3v5M11.5 8h6v3.5a5.5 5.5 0 0 1-.8 2.9M13.6 16.8A5.5 5.5 0 0 1 6.5 11.5V8M12 17v4.5M3.5 3.5l17 17"/>'),
+    regua: svg('<path d="M3 8v8M21 8v8M3 12h5.5M15.5 12H21"/><circle cx="12" cy="12" r="3.5"/>'),
+    scooter: svg('<circle cx="6" cy="17.5" r="2.5"/><circle cx="18" cy="17.5" r="2.5"/><path d="M8.5 17.5h4.5l3-5-2-7.5h-2.5M14.9 8.5l2.4 6.5M4 11.5h5.5M3.5 17.5c0-3 1-4.5 3-6"/>'),
+    menos: svg('<circle cx="12" cy="12" r="8.5"/><path d="M8.5 12h7"/>'),
     envia: svg('<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>')
   };
   var IC_PER = { subida: 'subida', buraco: 'buraco', cratera: 'buraco', 'lombada-ruim': 'lombada', desnivel: 'degrau', esburacada: 'buraco', terra: 'terra', paralelepipedo: 'pedras', cascalho: 'terra', alagamento: 'chuva' };
@@ -2125,7 +2231,7 @@ body.buscando #simBarra{display:none}
   var PARADA_CH = 'pub-parada', PARADA_ON = TEM_BANCO || temSim;
   var elParada = document.createElement('div');
   elParada.className = 'parada';
-  elParada.innerHTML = '<div class="pBolha" hidden><b>Scooter aqui</b><small class="pQuando"></small><button type="button" class="toque pTirar">Tirar marca</button></div>' +
+  elParada.innerHTML = '<div class="pBolha" hidden><b>Scooter aqui</b><small class="pQuando"></small><button type="button" class="toque pTirar pAqui">Está aqui comigo</button><button type="button" class="toque pTirar pSai">Tirar marca</button></div>' +
     '<button type="button" class="pIc toque" aria-label="Onde a scooter ficou parada"><img src="scooter-parada.png" alt="" width="44" height="44"></button><span class="pPonta"></span>';
   var paradaMk = new maplibregl.Marker({ element: elParada, anchor: 'bottom' }), paradaNoMapa = false;
   function paradaLer() { try { var v = JSON.parse(guarda(PARADA_CH) || 'null'); return v && v.p && v.p.length === 2 ? v : null; } catch (err) { return null; } }
@@ -2144,7 +2250,14 @@ body.buscando #simBarra{display:none}
   function paradaSalvar(p, quando) { if (!PARADA_ON || !p) return; grava(PARADA_CH, JSON.stringify({ p: [+p[0].toFixed(6), +p[1].toFixed(6)], quando: quando || new Date().toISOString() })); elParada.querySelector('.pBolha').hidden = true; paradaMostrar(); }
   function paradaTirar() { try { localStorage.removeItem(PARADA_CH); } catch (err) {} elParada.querySelector('.pBolha').hidden = true; paradaMostrar(); }
   elParada.querySelector('.pIc').addEventListener('click', function (ev) { ev.stopPropagation(); var b = elParada.querySelector('.pBolha'); var v = paradaLer(); if (v) elParada.querySelector('.pQuando').textContent = paradaHa(v.quando); b.hidden = !b.hidden; });
-  elParada.querySelector('.pTirar').addEventListener('click', function (ev) { ev.stopPropagation(); paradaTirar(); toast('Marca da scooter tirada'); });
+  elParada.querySelector('.pAqui').addEventListener('click', function (ev) {
+    ev.stopPropagation(); toast('Achando onde você está…', 'calc');
+    navigator.geolocation.getCurrentPosition(function (g) {
+      esconderToast(); if (g.coords.accuracy > 150) { toast('O GPS está fraco aqui. Tente de novo daqui a pouco', 'aviso'); return; }
+      paradaSalvar([g.coords.latitude, g.coords.longitude]); toast('Marquei a scooter aqui');
+    }, function () { esconderToast(); toast('Não achei sua posição. Veja se o GPS está liberado', 'aviso'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 });
+  });
+  elParada.querySelector('.pSai').addEventListener('click', function (ev) { ev.stopPropagation(); paradaTirar(); toast('Marca da scooter tirada'); });
   setInterval(function () { if (paradaNoMapa) { var v = paradaLer(); if (v) elParada.querySelector('.pQuando').textContent = paradaHa(v.quando); } }, 30000);
   paradaMostrar();
 
@@ -2434,7 +2547,7 @@ body.buscando #simBarra{display:none}
   }
 
    
-  var comNoMapa = '', COM_OP = ['case', ['any', ['boolean', ['feature-state', 'aberto'], false], ['boolean', ['feature-state', 'fora'], false]], 0, 1];    
+  var comNoMapa = '', COM_OP = ['case', ['any', ['boolean', ['feature-state', 'aberto'], false], ['boolean', ['feature-state', 'fora'], false], ['boolean', ['feature-state', 'nasce'], false]], 0, 1];    
   function comFeicao(o, k) {
     var c = o.cx[o.a];
     return { type: 'Feature', geometry: { type: 'Point', coordinates: [o.lo, o.la] }, properties: { i: o.i, z: o.z, s: COM_TAM[o.f],
@@ -2520,6 +2633,7 @@ body.buscando #simBarra{display:none}
       var es = comEstilo(), k = comSel && E.tela === 'inicio' ? comSel : '', agora = k + '|' + es;
       document.body.classList.toggle('temLugares', !!k);
       if (agora === comNoMapa) return;
+      var novo = k && k !== comNoMapa.split('|')[0]; comNasceFim();
       if (es !== comNoMapa.split('|')[1]) comCamadas.forEach(function (c) {
         map.setPaintProperty(c, 'text-color', es === 'dia' ? '#16203A' : '#F3F6FB');
         map.setPaintProperty(c, 'text-halo-color', es === 'dia' ? '#FFFFFF' : es === 'eco' ? '#000000' : COM_TINTA);
@@ -2530,7 +2644,27 @@ body.buscando #simBarra{display:none}
       fonte('comercios', k ? comGeo(k) : VAZIO);
       if (comAt) map.setFeatureState({ source: 'comercios', id: comAt.i }, { aberto: true });
       comBordas(true);
+      if (novo) comNasce(k);
     } catch (err) {}
+  }
+  var comNasc = [];
+  function comNasceFim() { comNasc.splice(0).forEach(function (n) { if (n.a) n.a.onfinish = null; try { map.setFeatureState({ source: 'comercios', id: n.i }, { nasce: false }); } catch (err) {} n.mk.remove(); }); }
+  function comNasce(k) {
+    if (anModo() !== 'cheia' || document.hidden || !document.body.animate) return;
+    var im = map.getImage(comImagem('pino', k)); if (!im || !im.data || !im.data.data) return;
+    var nv = COM_NIVEIS[0], z = comZ || map.getZoom(), a = comObstArea, mx = innerWidth / 2, my = a ? (a.y0 + a.piso) / 2 : innerHeight / 2, L = [];
+    COM_NIVEIS.forEach(function (v) { if (v <= z) nv = v; });
+    var es = Math.pow(2, z - map.getZoom()); if (Math.abs(es - 1) < 0.02) es = 1;    
+    comPlano(k).forEach(function (o) { var q = map.project([o.lo, o.la]), x = innerWidth / 2 + (q.x - innerWidth / 2) * es, y = innerHeight / 2 + (q.y - innerHeight / 2) * es; if (o.z > nv || es === 1 && comFora[o.i] || x < 0 || x > innerWidth || y < 0 || y > innerHeight) return; L.push([Math.hypot(x - mx, y - my), o]); });
+    L.sort(function (p, q) { return p[0] - q[0]; }).slice(0, 8).forEach(function (p, n) {
+      var o = p[1], s = COM_TAM[o.f], w = im.data.width, h = im.data.height, el = document.createElement('div'), c = document.createElement('canvas');
+      c.width = w; c.height = h; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(im.data.data), w, h), 0, 0);
+      c.style.width = w / 3 * s + 'px'; c.style.height = h / 3 * s + 'px'; el.className = 'pinoNasce'; el.setAttribute('aria-hidden', 'true'); el.appendChild(c);
+      var mk = new maplibregl.Marker({ element: el, anchor: 'top-left', offset: [-13.5 * 0.85 * s, -57 * 0.85 * s] }).setLngLat([o.lo, o.la]).addTo(map), it = { i: o.i, mk: mk };
+      map.setFeatureState({ source: 'comercios', id: o.i }, { nasce: true }); comNasc.push(it);
+      it.a = c.animate([{ opacity: 0, transform: 'translateY(-26px) scale(.5)', easing: 'cubic-bezier(.3,.6,.4,1)' }, { opacity: 1, transform: 'translateY(2px) scale(1.08)', offset: 0.55, easing: 'ease-in-out' }, { opacity: 1, transform: 'none' }], { duration: 340, delay: n * 40, fill: 'backwards' });
+      it.a.onfinish = function () { try { map.setFeatureState({ source: 'comercios', id: o.i }, { nasce: false }); } catch (err) {} setTimeout(function () { mk.remove(); }, 70); var u = comNasc.indexOf(it); if (u >= 0) comNasc.splice(u, 1); };
+    });
   }
   function comCores() { comPintar(); }
   function comMostrar() {
@@ -2574,7 +2708,7 @@ body.buscando #simBarra{display:none}
   }
   function comAbrir(i, ponto) {
     if (comAt && comAt.i === i) return;                           
-    comFechar();
+    comFechar(); comNasceFim();
     var x = COM_L[i], nm = comCaixa(x[0]), pl = comPlano(x[3]).filter(function (o) { return o.i === i; })[0], p = [pl.la, pl.lo], sub = x[4] || COM[x[3]].um, pn = document.createElement('div'), el = document.createElement('div');
     pn.className = 'comPino' + (ponto ? ' doPonto' : ''); pn.style.setProperty('--c', COM[x[3]].c); pn.innerHTML = comRaio(x[3]);
     pn.setAttribute('role', 'presentation'); pn.setAttribute('aria-label', nm);
@@ -2639,19 +2773,26 @@ body.buscando #simBarra{display:none}
    
   function tela(nome) {
     E.tela = nome;
+    if (nome !== 'inicio') pnAcaba(); if (nome !== 'rota') rotaDesenhada();
     document.body.setAttribute('data-tela', nome); comTela();
     document.body.classList.toggle('semRota', nome === 'nav' && !!livre && !nav);
     $('livreBar').hidden = !livre || nome === 'nav'; document.body.classList.toggle('comLivre', !$('livreBar').hidden);               
     if (nome !== 'rota') { pararPulso(); document.body.classList.remove('mapaLivre'); var bm = document.getElementById('barraMapa'); if (bm) bm.hidden = true; }
   }
 
+  function anPula(el, gira) {                                        
+    var m = anModo(); if (!el || !el.animate || m === 'sem' || document.hidden) return;
+    var g = gira ? ['rotate(-90deg) ', 'rotate(8deg) ', 'rotate(-2deg) ', ''] : ['', '', '', ''];
+    el.animate(m === 'leve' ? [{ opacity: 0, transform: 'scale(.8)' }, { opacity: 1, transform: 'none' }] :
+      [{ opacity: 0, transform: g[0] + 'scale(.4)', easing: 'cubic-bezier(.2,.7,.3,1)' }, { opacity: 1, transform: g[1] + 'scale(1.14)', offset: 0.5, easing: 'ease-in-out' }, { opacity: 1, transform: g[2] + 'scale(.97)', offset: 0.78, easing: 'ease-in-out' }, { opacity: 1, transform: 'none' }], { duration: m === 'leve' ? 160 : 460 });
+  }
    
   var toastT = 0, toastTipo = '';
   function toast(txt, tipo) {
     toastTipo = tipo || 'ok';
     $('toastIc').innerHTML = toastTipo === 'calc' ? '<span class="gira"></span>' : toastTipo === 'aviso' ? IC.alerta : IC.check;
     $('toastTxt').textContent = txt;
-    $('toast').classList.add('on');
+    $('toast').classList.add('on'); if (toastTipo === 'ok' && !nav) anPula($('toastIc').firstElementChild);
     clearTimeout(toastT);
     if (toastTipo !== 'calc') toastT = setTimeout(esconderToast, 2600);
   }
@@ -2729,33 +2870,177 @@ body.buscando #simBarra{display:none}
     if (f && f.p) escolher(f);
   });
    
-  function recolherInicio(mini, salvar) {
-    mini = !!mini;
+  var anMov = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false }, anVivas = [], anRaf = 0, anT = 0;
+  function anModo() { return anMov.matches ? 'sem' : E.eco || document.documentElement.classList.contains('leve') ? 'leve' : 'cheia'; }
+  function lim(x, a, b) { return x < a ? a : x > b ? b : x; }
+  function Mola(x, resp, z, pinta, px) { this.x = this.alvo = x; this.v = 0; this.r0 = resp; this.z0 = z; this.pinta = pinta; this.k = px ? 1 : 0.004; this.fim = null; }
+  Mola.prototype.vai = function (alvo, o) {
+    o = o || {}; var leve = anModo() !== 'cheia';
+    this.alvo = alvo; if (o.v != null) this.v = o.v; this.r = (o.r || this.r0) * (leve ? 0.72 : 1); this.z = leve ? 1 : o.z || this.z0; this.fim = o.fim || null;
+    if (anVivas.indexOf(this) < 0) anVivas.push(this);
+    if (document.hidden) { this.x = alvo; this.v = 0; }            
+    if (!anRaf) { anT = 0; anRaf = requestAnimationFrame(anQuadro); }
+    if (document.hidden) anQuadro(performance.now());
+  };
+  Mola.prototype.para = function () { var i = anVivas.indexOf(this); if (i >= 0) anVivas.splice(i, 1); this.v = 0; this.fim = null; };
+  Mola.prototype.passo = function (dt) {
+    var w = 2 * Math.PI / this.r, z = this.z, d = this.x - this.alvo, e, c;
+    if (z >= 1) { c = this.v + w * d; e = Math.exp(-w * dt); this.x = this.alvo + (d + c * dt) * e; this.v = (c - w * (d + c * dt)) * e; }
+    else { var wd = w * Math.sqrt(1 - z * z), B = (this.v + z * w * d) / wd, C = Math.cos(wd * dt), S = Math.sin(wd * dt); e = Math.exp(-z * w * dt); this.x = this.alvo + e * (d * C + B * S); this.v = e * ((B * wd - z * w * d) * C - (d * wd + z * w * B) * S); }
+    if (Math.abs(this.x - this.alvo) < 0.35 * this.k && Math.abs(this.v) < 6 * this.k) { this.x = this.alvo; this.v = 0; return true; }
+    return false;
+  };
+  function anQuadro(t) {
+    if (anRaf) cancelAnimationFrame(anRaf); anRaf = 0;
+    var dt = Math.min(anT ? t - anT : 8, 100) / 1000; anT = t;    
+    anVivas.slice().forEach(function (m) {
+      if (anVivas.indexOf(m) < 0) return;
+      var parou = m.passo(dt);
+      try { m.pinta(m.x); } catch (err) {}
+      if (parou && m.x === m.alvo) { var i = anVivas.indexOf(m), f = m.fim; if (i >= 0) anVivas.splice(i, 1); m.fim = null; if (f) f(); }
+    });
+    if (anVivas.length && !anRaf) anRaf = requestAnimationFrame(anQuadro);
+  }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { anVivas.forEach(function (m) { m.x = m.alvo; m.v = 0; }); if (anVivas.length) anQuadro(performance.now()); } });
+  function anElastico(x) { return 60 * (1 - 1 / (x / 110 + 1)); }    
+   
+  function anDedo() { var p = []; return { poe: function (t, y) { p.push([t, y]); while (p.length > 2 && t - p[0][0] > 90) p.shift(); }, v: function (t) { var a = p[0], b = p[p.length - 1]; return !a || t - b[0] > 80 || b[0] === a[0] ? 0 : (b[1] - a[1]) / (b[0] - a[0]) * 1000; } }; }
+   
+  function anPuxa(el, o) {
+    var y0, x0, st = 0, dd = null;                                 
+    el.addEventListener('touchstart', function (ev) {
+      if (st === 2) return; st = 0;
+      if (ev.touches.length !== 1 || ev.target.closest('input,textarea,select,[role="slider"]') || !o.pode(ev)) return;
+      for (var n = ev.target; n && n !== el.parentElement; n = n.parentElement) if (n.scrollTop > 0) return;
+      y0 = ev.touches[0].clientY; x0 = ev.touches[0].clientX; dd = anDedo(); dd.poe(ev.timeStamp, y0); st = 1;
+    }, { passive: true });
+    el.addEventListener('touchmove', function (ev) {
+      if (!st) return; if (ev.touches.length !== 1) { if (st === 1) st = 0; return; }
+      var y = ev.touches[0].clientY, x = ev.touches[0].clientX, dy = y - y0, dx = x - x0;
+      if (st === 1) {
+        if (Math.abs(dy) < 4 && Math.abs(dx) < 4) return;
+        if (dy <= 0 || Math.abs(dx) > dy || !ev.cancelable || !o.ini()) { st = 0; return; }
+        st = 2; y0 = y; dy = 0;
+      }
+      if (ev.cancelable) ev.preventDefault();
+      dd.poe(ev.timeStamp, y); o.move(dy);
+    }, { passive: false });
+    var solta = function (ev) {
+      if (st !== 2) { st = 0; return; }
+      st = 0; el._puxou = Date.now(); o.fim(ev.type === 'touchend' ? dd.v(ev.timeStamp) : 0);
+    };
+    el.addEventListener('touchend', solta); el.addEventListener('touchcancel', solta);
+    el.addEventListener('click', function (ev) { if (ev.isTrusted && el._puxou && Date.now() - el._puxou < 350) { ev.stopPropagation(); ev.preventDefault(); } }, true);
+  }
+
+   
+  var iniMini = false, pn = null, pnPronto = false, pnMola = new Mola(0, 0.42, 0.92, function (x) { pnPinta(x); }, true);
+  function pnLayout(mini) {
     $('painelInicio').classList.toggle('mini', mini); document.body.classList.toggle('iniRecolhido', mini);
     $('dobraInicio').classList.toggle('fechada', mini);
+  }
+  function pnPode() {
+    return pnPronto && innerWidth < 760 && anModo() !== 'sem' && !document.hidden && E.tela === 'inicio' && !document.body.classList.contains('buscando') && +getComputedStyle($('painelInicio')).opacity > 0.5;
+  }
+   
+  function pnPega() {
+    if (pn) return;
+    var p = $('painelInicio'), era = p.classList.contains('mini'), dentro = $('dobraInicio').firstElementChild, ola = p.querySelector('.ola'), rel = function (e, b) { var r = e.getBoundingClientRect(); return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; }, q = {}, b;
+    p.classList.add('movendo'); p.classList.remove('movendo'); p.style.transition = 'none'; $('dobraInicio').style.transition = 'none';
+    pnLayout(true); b = p.getBoundingClientRect(); q.fechado = b.height; q.lm = rel(p.querySelector('.logoMini'), b); q.tm = rel($('iniAlcaTx'), b);
+    pnLayout(false); b = p.getBoundingClientRect(); q.aberto = b.height; q.max = Math.max(1, q.aberto - q.fechado);
+    q.selo = ola.querySelector('.selo'); q.h1 = ola.querySelector('h1');
+    q.morfa = anModo() === 'cheia' && ola.offsetHeight > 0 && dentro.scrollTop < 1 && dentro.scrollHeight <= dentro.clientHeight + 1 && $('iniAlcaTx').textContent === q.h1.textContent;
+    if (q.morfa) { q.la = rel(q.selo, b); var rg = document.createRange(), r; rg.selectNodeContents(q.h1); r = rg.getBoundingClientRect(); q.ta = { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height }; }
+    q.itens = [].filter.call(dentro.children, function (e) { return e.offsetHeight > 0 && !(q.morfa && e === ola); });
+    if (q.morfa) q.junto = [ola.querySelector('.marca'), ola.querySelector('p')];
+    var pb = parseFloat(getComputedStyle(p).paddingBottom) || 0;
+    p.style.height = (q.aberto + 80) + 'px'; p.style.paddingBottom = (pb + 80) + 'px'; p.style.setProperty('bottom', '-80px', 'important');    
+    p.classList.add('movendo'); p.classList.toggle('morfa', q.morfa);
+    q.rot = p.querySelector('#iniAlca .rot'); q.seta = p.querySelector('#iniAlca .seta');
+    pn = q; pnMola.para(); pnMola.x = pnMola.alvo = era ? q.max : 0; pnPinta(pnMola.x);
+  }
+  function pnPinta(x) {
+    if (!pn) return;
+    var q = pn, y = x < 0 ? -anElastico(-x) : x > q.max ? q.max + anElastico(x - q.max) * 0.4 : x, p = lim(1 - y / q.max, 0, 1), cheia = anModo() === 'cheia', pt = lim(p / 0.07, 0, 1);
+    $('painelInicio').style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,0)';
+    q.seta.style.transform = 'rotate(' + (180 * (1 - p)).toFixed(1) + 'deg)';
+    q.rot.style.opacity = q.morfa ? 1 - pt : lim(1 - p * 3, 0, 1);
+    if (q.morfa) {
+      var a = 1 - p, vai = function (e, m, f, s) { e.style.opacity = pt; e.style.transform = 'translate3d(' + ((m.x - f.x) * a).toFixed(2) + 'px,' + ((m.y - f.y) * a).toFixed(2) + 'px,0) scale(' + (1 + (s - 1) * a).toFixed(4) + ')'; };
+      vai(q.selo, q.lm, q.la, q.lm.w / q.la.w); vai(q.h1, q.tm, q.ta, q.tm.w / q.ta.w);
+      q.junto.forEach(function (e) { e.style.opacity = lim((p - 0.6) / 0.4, 0, 1); });
+    }
+    q.itens.forEach(function (e, i) {                                
+      var t = cheia ? lim((p - 0.08 - Math.min(i, 6) * 0.055) / 0.5, 0, 1) : lim((p - 0.1) / 0.6, 0, 1);
+      e.style.opacity = t; if (cheia) e.style.transform = t < 1 ? 'translate3d(0,' + ((1 - t) * (1 - t) * 34).toFixed(2) + 'px,0)' : 'none';
+    });
+  }
+  function pnVai(v) {
+    pnMola.vai(iniMini ? pn.max : 0, { v: v == null ? pnMola.v : v, z: Math.abs(v || 0) > 200 ? 0.8 : 0.92, fim: pnAcaba });
+  }
+  function pnAcaba() {
+    if (!pn) return;
+    var q = pn, p = $('painelInicio'); pn = null; pnMola.para();
+    p.style.transition = 'none'; pnLayout(iniMini); p.classList.remove('movendo', 'morfa');
+    ['height', 'padding-bottom', 'bottom', 'transform'].forEach(function (k) { p.style.removeProperty(k); });
+    q.itens.concat(q.morfa ? q.junto.concat(q.selo, q.h1) : [], q.rot).forEach(function (e) { e.style.opacity = e.style.transform = ''; });
+    q.seta.style.transition = 'none'; q.seta.style.transform = '';
+    void p.offsetHeight; p.style.transition = ''; $('dobraInicio').style.transition = ''; q.seta.style.transition = '';
+    try { if (COM_L.length) { comEncaixa(true); comBordas(true); } vaoBotoes(); } catch (err) {}
+  }
+  function recolherInicio(mini, salvar, v) {
+    mini = !!mini; var mudou = mini !== iniMini; iniMini = mini;
     $('dobraInicio').inert = mini;
     var a = $('iniAlca');
     a.setAttribute('aria-expanded', String(!mini));
     a.setAttribute('aria-label', mini ? 'Abrir o painel' : 'Recolher o painel e ver o mapa inteiro');
     if (salvar) grava('pub-painel-mini', mini ? '1' : '0');
+    if (pn && !pnPode()) pnAcaba();
+    if (!pn && mudou && pnPode()) pnPega();                           
+    if (pn) pnVai(v); else pnLayout(mini);
   }
+  function pnSolta(base, dy, v) { recolherInicio(base + dy + v * 0.3 > pn.max / 2, true, v); }
   (function () {
-    var a = $('iniAlca'), y0 = null, arrastou = false;
-    a.addEventListener('pointerdown', function (ev) { y0 = ev.clientY; arrastou = false; try { a.setPointerCapture(ev.pointerId); } catch (err) {} });
+    var a = $('iniAlca'), y0 = null, arrastou = false, base = 0, indo = false, dd = null;
+    a.addEventListener('pointerdown', function (ev) {
+      if (ev.button) return;
+      y0 = ev.clientY; arrastou = indo = false; dd = anDedo(); dd.poe(ev.timeStamp, y0); try { a.setPointerCapture(ev.pointerId); } catch (err) {}
+      if (pn) { pnMola.para(); base = pnMola.x; }                     
+    });
+    a.addEventListener('pointermove', function (ev) {
+      if (y0 === null) return;
+      var dy = ev.clientY - y0;
+      if (!indo) {
+        if (Math.abs(dy) < 5) return;
+        if (!pn) { if (!pnPode()) return; pnPega(); base = pnMola.x; }
+        indo = true; y0 = ev.clientY; dy = 0;
+      }
+      if (!pn) return;
+      dd.poe(ev.timeStamp, ev.clientY); pnMola.x = base + dy; pnPinta(pnMola.x);
+    });
     a.addEventListener('pointerup', function (ev) {
       if (y0 === null) return;
       var dy = ev.clientY - y0; y0 = null;
-      if (Math.abs(dy) > 18) { arrastou = true; recolherInicio(dy > 0, true); setTimeout(function () { arrastou = false; }, 80); }
+      if (indo && pn) { arrastou = true; pnSolta(base, dy, dd.v(ev.timeStamp)); }
+      else if (Math.abs(dy) > 18) { arrastou = true; recolherInicio(dy > 0, true); }
+      if (arrastou) setTimeout(function () { arrastou = false; }, 80);
+      indo = false;
     });
-    a.addEventListener('pointercancel', function () { y0 = null; });
+    a.addEventListener('pointercancel', function () { if (y0 !== null && pn) pnVai(0); y0 = null; indo = false; });
     a.addEventListener('click', function () {
       if (arrastou) { arrastou = false; return; }
-      var mini = $('painelInicio').classList.contains('mini');
+      var mini = iniMini;
       recolherInicio(!mini, true);
       if (mini && (gps.estado === 'pedir' || gps.estado === 'falha' || gps.estado === 'negado')) pedirGps();
     });
+    var b0 = 0, d0 = 0;
+    anPuxa($('dobraInicio').firstElementChild, { pode: function () { return !iniMini && pnPode(); },
+      ini: function () { if (!pnPode()) return false; pnPega(); pnMola.para(); b0 = pnMola.x; d0 = 0; return true; },
+      move: function (dy) { d0 = dy; if (pn) { pnMola.x = b0 + dy; pnPinta(pnMola.x); } },
+      fim: function (v) { if (pn) pnSolta(b0, d0, v); } });
   })();
-  recolherInicio(guarda('pub-painel-mini') === '1', false);
+  recolherInicio(guarda('pub-painel-mini') === '1', false); pnPronto = true;
   $('btnCentro').addEventListener('click', function () {
     if (!temPartida) { if (!pedirGps()) toast(gps.estado === 'fora' ? 'Você está fora da área do mapa' : 'Ainda não sei onde você está', 'aviso'); return; }
     comZ = 15; gps.reto = true;
@@ -2886,13 +3171,32 @@ body.buscando #simBarra{display:none}
   }
   $('pegarX').addEventListener('click', pararPegar);
 
+  var rtMola = null;
+  function rotaGrad(p) {
+    ['rota-luz', 'rota-borda', 'rota', 'rota-fio'].forEach(function (c) {
+      try {
+        if (!map.getLayer(c)) return;
+        if (p == null) { map.setPaintProperty(c, 'line-gradient', null); return; }
+        var cor = map.getPaintProperty(c, 'line-color'); if (typeof cor !== 'string') return;
+        map.setPaintProperty(c, 'line-gradient', ['step', ['line-progress'], cor, lim(p, 0.0005, 0.9995), 'rgba(0,0,0,0)']);
+      } catch (err) {}
+    });
+  }
+  function rotaDesenhada() { if (!rtMola) return; rtMola.para(); rtMola = null; rotaGrad(null); if (E.tela === 'rota') { desenhar(); iniciarPulso(); } }
+  function rotaTraca() {
+    rotaDesenhada();
+    if (!pronto || anModo() !== 'cheia' || document.hidden || E.tela !== 'rota') return false;
+    rtMola = new Mola(0, 0.8, 1, rotaGrad); fonte('perigos', VAZIO); fonte('rampas', VAZIO); rotaGrad(0);
+    rtMola.k = 0.02; rtMola.vai(1, { fim: rotaDesenhada });
+    return true;
+  }
   function mostrarRota() {
     pino.setLngLat(ll(E.destino.p)).addTo(map);
     renderRota();
     tela('rota');
     desenhar();
     requestAnimationFrame(enquadrar);
-    iniciarPulso();
+    if (!rotaTraca()) iniciarPulso();
   }
 
    
@@ -3810,6 +4114,7 @@ body.buscando #simBarra{display:none}
    
   var RETOMA_MS = 30 * 60e3, retomando = null, escondeuEm = 0, retomaVivo = false;
   function corridaAberta() { var j = temTeste(); return j && !j.fim && !j.simulada && Array.isArray(j.fix) && !isNaN(Date.parse(j.inicio)) && !(grav && grav.inicio === j.inicio) ? j : null; }
+  function cortadaAntiga() { var j = temTeste(); return j && j.fim && j.recuperada && !j.vista && !j.chegou && !j.livre && !j.simulada && Array.isArray(j.fix) && Date.now() - Date.parse(j.fim) < 48 * 36e5 && destPend(j) ? j : null; }
   function destPend(j) {
     if (j.est && j.est.dest && j.est.dest.p) return lugar(j.est.dest);
     var r = (j.rotas || [])[(j.rotas || []).length - 1], l = r && r.linha;    
@@ -3829,8 +4134,8 @@ body.buscando #simBarra{display:none}
    
   function fecharPendente(j) {
     var m = registrarCorrida(j, true), fim = new Date(Date.parse(j.inicio) + m.ms).toISOString(), antes = guarda(GRAV_CH);
-    j.fim = fim; j.chegou = m.chegou; j.recuperada = true;
-    if (m.p && !paradaLer()) { try { paradaSalvar(m.p, fim); } catch (err) {} }
+    j.fim = fim; j.chegou = m.chegou; j.recuperada = true; j.vista = 1;
+    var mk = paradaLer(); if (m.p && !(mk && Date.parse(mk.quando) > Date.parse(fim))) { try { paradaSalvar(m.p, fim); } catch (err) {} }
     if (TEM_BANCO && j.fix.length >= 30) {
       try { localStorage.removeItem(GRAV_CH); } catch (err) {}                
       if (!filaPor(gravAparar(j))) { try { localStorage.setItem(GRAV_CH, antes); } catch (err) {} toast('Pouco espaço no celular: a corrida ficou guardada', 'aviso'); return null; }
@@ -3844,24 +4149,58 @@ body.buscando #simBarra{display:none}
   function avisarFechada(j, m) { if (m) toast('Corrida das ' + horaDe(j.inicio) + ' encerrada: ' + N.km(m.m)); }
   function pintarRetoma(j) {
     var m = N.historico.medir(j.fix);
+    pintarPasso('', 'Continuar a corrida?', null, 'Encerrar', 'Continuar');
     $('retomaTx').textContent = (j.livre ? 'Corrida livre' : 'Pra ' + (j.destino || 'seu destino')) + ', desde as ' + horaDe(j.inicio) + '. ' + N.km(m.m) + ' até agora.';
   }
+   
+  function completar(j) {
+    var d = j.livre ? null : destPend(j); if (!d) return fecharPendente(j);
+    var m = N.historico.medir(j.fix), l = ((j.rotas || [])[0] || {}).linha, ini = Date.parse(j.inicio), p = m.p, u = j.fix.length ? j.fix[j.fix.length - 1][0] : 0;
+    if (!p && l && l.length) { p = l[0]; j.fix.push([u, r6(p[0]), r6(p[1]), 20, null, null, null, null, null, '', null, 'reabriu']); }    
+    var f = p ? metros(p, d.p) * 1.3 / 5 * 1000 : 0;
+    j.fix.push([Math.round(Math.min(Math.max(u, Date.now() - ini), u + Math.max(30e3, Math.min(80 * 6e4, f)))), r6(d.p[0]), r6(d.p[1]), 20, null, null, null, null, null, '', null, 'reabriu']);
+    return fecharPendente(j);
+  }
+  var retomaPasso = '';                                                       
+  function pintarPasso(passo, tit, tx, fim, ir) {
+    retomaPasso = passo; $('retomaTit').textContent = tit; if (tx != null) $('retomaTx').textContent = tx;
+    $('retomaFim').textContent = fim; $('retomaIr').textContent = ir || ''; $('retomaIr').hidden = !ir; $('retomaBat').hidden = passo !== 'bat';
+  }
+  function noDestino(j) { var d = j && !j.livre ? destPend(j) : null; return !!(d && temPartida && !ORIGEM && metros(PARTIDA.p, d.p) < 200); }
+  function perguntarChegou(j) {
+    pintarPasso('chegou', 'Você chegou?', 'A gravação da corrida pra ' + (j.destino || 'seu destino') + ', das ' + horaDe(j.inicio) + ', parou no meio: ' + N.km(N.historico.medir(j.fix).m) + '. Se você chegou, completo o resto pelas ruas.', 'Não cheguei', 'Cheguei');
+    abrirModal('retomaCx', true);
+  }
+  function chegouFim(j) {
+    var m = completar(j); if (!m) { abrirModal('retomaCx', false); return; }
+    var pn = B.painel();
+    $('retomaBat').innerHTML = painelHtml(null); retomaPct = null;
+    pintarPasso('bat', 'Corrida salva', N.km(m.m) + (m.est > 50 ? ', com ' + N.km(m.est) + ' calculados pelas ruas' : '') + '. ' + (pn.usaPct ? 'Quanto de bateria agora?' : 'Quantas barrinhas agora?') + ' (com a scooter parada há 1 minutinho)', 'Pular', pn.usaPct ? 'Anotar' : '');
+    abrirModal('retomaCx', true);
+  }
+  var retomaPct = null;
+  function anotarRetoma(pct) { var pn = B.painel(); B.registrar({ odo: null, carregou: 'nao', pct: pct, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n }); batEnviar(); abrirModal('retomaCx', false); try { renderBat(); } catch (err) {} toast('Bateria anotada'); }
+  $('retomaBat').addEventListener('click', function (ev) {
+    var x = toquePainel(ev, retomaPct); if (!x) return;
+    if (!B.painel().usaPct) { anotarRetoma(x.pct); return; }
+    retomaPct = x.pct; $('retomaBat').innerHTML = painelHtml(x.pct);
+  });
   var verT0 = 0;
   function verPendente() {
     if (nav || livre) return;
-    var j = corridaAberta(); if (!j) return;
+    var j = corridaAberta(), velha = j ? null : cortadaAntiga(); if (velha) j = velha; if (!j) return;
+    if (!$('pin').hidden) { setTimeout(verPendente, 1500); return; }          
+    if (velha) { if (noDestino(j)) chegouFim(j); else perguntarChegou(j); return; }
     var ult = Date.parse(j.inicio) + (j.fix.length ? j.fix[j.fix.length - 1][0] : 0);
-    var faz = Date.now() - ult;
-    if (faz > RETOMA_MS || (!j.livre && !destPend(j))) {
-      if (faz < 90 * 6e4 ) {                              
+    var faz = Date.now() - ult, dp = j.livre ? null : destPend(j);
+    if (dp && faz < 24 * 36e5) {
+      if (noDestino(j)) { chegouFim(j); return; }
+      if (faz > RETOMA_MS) {                                                  
         verT0 = verT0 || Date.now();
         if (!temPartida && Date.now() - verT0 < 15000) { setTimeout(verPendente, 700); return; }
-        var dp = j.livre ? null : destPend(j);
-        if (temPartida && dp && metros(PARTIDA.p, dp.p) < 200) j.fix.push([Date.now() - Date.parse(j.inicio), r6(PARTIDA.p[0]), r6(PARTIDA.p[1]), 20, null, null, null, null, null, '', null, 'reabriu']);
+        perguntarChegou(j); return;
       }
-      avisarFechada(j, fecharPendente(j)); return;
-    }
-    if (!$('pin').hidden) { setTimeout(verPendente, 1500); return; }          
+    } else if (faz > RETOMA_MS || !j.livre) { avisarFechada(j, fecharPendente(j)); return; }
     retomaVivo = false; pintarRetoma(j); abrirModal('retomaCx', true);
   }
   function retomar(j) {
@@ -3882,20 +4221,31 @@ body.buscando #simBarra{display:none}
       });
     })();
   }
-  $('retomaIr').addEventListener('click', function () { abrirModal('retomaCx', false); if (retomaVivo) return; var j = corridaAberta(); if (j) retomar(j); });
+  $('retomaIr').addEventListener('click', function () {
+    if (retomaPasso === 'bat') { if (retomaPct == null) { toast('Marque quanto tem de bateria', 'aviso'); return; } anotarRetoma(retomaPct); return; }
+    if (retomaPasso === 'chegou') { var k = corridaAberta() || cortadaAntiga(); if (k) chegouFim(k); else abrirModal('retomaCx', false); return; }
+    abrirModal('retomaCx', false); if (retomaVivo) return; var j = corridaAberta(); if (j) retomar(j); });
   $('retomaFim').addEventListener('click', function () {
     abrirModal('retomaCx', false);
+    if (retomaPasso === 'bat') return;
     var j = null;
     if (retomaVivo && grav && (nav || livre)) {                               
-      j = grav; grav = null;
+      gravSalvar(); j = grav; grav = null;
       if (livre) { clearInterval(livre.relogio); cancelAnimationFrame(livre.raf); livre = null; voltarInicio(); $('livreBar').hidden = true; recolherInicio(guarda('pub-painel-mini') === '1', false); soltarTela(); } else { nav.viagem = null; voltarInicio(); }
-    } else if (!nav && !livre) j = corridaAberta();
-    if (j) avisarFechada(j, fecharPendente(j));
+    } else if (!nav && !livre) { j = corridaAberta(); var va = j ? null : cortadaAntiga(); if (va) { va.vista = 1; try { localStorage.setItem(GRAV_CH, JSON.stringify(va)); } catch (err) {} return; } }
+    if (!j) return;
+    if (retomaPasso === '' && !j.livre && destPend(j)) {                       
+      var p = N.historico.medir(j.fix).p;
+      if (noDestino(j)) { chegouFim(j); return; }
+      if (!p || metros(p, destPend(j).p) >= 80) { perguntarChegou(j); return; }
+    }
+    avisarFechada(j, fecharPendente(j));
   });
   function aoEsconder() { if (!escondeuEm) escondeuEm = Date.now(); if (grav) gravSalvar(); }    
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState !== 'visible') { aoEsconder(); return; }
     var fora = escondeuEm ? Date.now() - escondeuEm : 0; escondeuEm = 0;
+    if (!nav && !livre) { if (TEM_BANCO) setTimeout(filaMandar, 3000); setTimeout(meusEnviar, 5000); }
     if (!grav || !(livre || (nav && nav.real && !nav.fim))) return;
     if (fora > RETOMA_MS) { retomaVivo = true; pintarRetoma(grav); abrirModal('retomaCx', true); }
     if (nav) setTimeout(function () { if (nav && nav.real && !nav.fim && !nav.recalculando && Date.now() - (nav.tGps || 0) > 4500) ligarGuia(nav.rota); }, 5000);    
@@ -4515,7 +4865,7 @@ body.buscando #simBarra{display:none}
   function abrirViagens(abre) {
     var cx = $('viagens');
     if (abre) { armarApagar(false); renderViagens(); }
-    cx.classList.toggle('on', !!abre);
+    if (cx.classList.contains('on') !== !!abre) { cx.classList.toggle('on', !!abre); jnMexe('viagens', !!abre); }
     cx.inert = !abre;
     if (abre) { try { $('btnFecharViagens').focus({ preventScroll: true }); } catch (err) {} }
   }
@@ -4524,9 +4874,67 @@ body.buscando #simBarra{display:none}
 
    
   var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome', 'perfil', 'priv', 'carga', 'autonomia', 'livreCx', 'retomaCx'];
+  var jns = {}, jnToque = [0, 0, -1e9];
+  document.addEventListener('pointerdown', function (ev) { jnToque = [ev.clientX, ev.clientY, performance.now()]; }, true);
+  function jnPega(id) {
+    if (jns[id]) return jns[id];
+    var cx = $(id), j = jns[id] = { id: id, cx: cx, box: cx.firstElementChild, org: null, fundo: false, em: -1e9, h: 1 };
+    j.m = new Mola(0, 0.4, 0.86, function () { jnPinta(j); }); j.y = new Mola(0, 0.36, 0.86, function () { jnPinta(j); }, true);
+    return j;
+  }
+  function jnPinta(j) {
+    var a = j.m.x, y = j.y.x < 0 ? -anElastico(-j.y.x) * 0.3 : j.y.x, cheia = anModo() === 'cheia' && j.org;
+    j.cx.style.setProperty('--vo', j.fundo ? 1 : (lim(a * 1.6, 0, 1) * lim(1 - Math.max(0, y) / (j.h * 1.15), 0, 1)).toFixed(3));    
+    j.box.style.opacity = lim(a * 2.2, 0, 1);
+    j.box.style.transform = 'translate3d(0,' + (y + (cheia ? 0 : (1 - a) * 28)).toFixed(2) + 'px,0)' + (cheia ? ' scale(' + Math.max(0, 0.3 + 0.7 * a).toFixed(4) + ')' : '');
+  }
+  function jnLimpa(j) {
+    j.m.para(); j.y.para(); j.y.x = 0; j.fundo = false;
+    j.cx.style.removeProperty('--vo'); j.box.style.opacity = j.box.style.transform = j.box.style.transformOrigin = '';
+    if (!j.cx.classList.contains('on')) j.m.x = 0;
+    j.cx.style.transition = j.box.style.transition = 'none'; j.cx.classList.remove('saindo', 'semVeu', 'mexe'); void j.box.offsetHeight; j.cx.style.transition = j.box.style.transition = '';    
+  }
+  function jnMexe(id, abre) {
+    var j = jnPega(id), t = performance.now();
+    if (anModo() === 'sem' || document.hidden) { jnLimpa(j); j.m.x = abre ? 1 : 0; j.em = t; return; }
+    var outra = Object.keys(jns).map(function (k) { return jns[k]; }).filter(function (o) { return o !== j && (abre || t - o.em < 400) && o.cx.classList.contains('on') !== !!abre && o.cx.classList.contains('mexe'); })[0];
+    j.em = t; j.cx.classList.remove('semVeu');
+    if (abre) {
+      if (!j.cx.classList.contains('mexe')) { j.m.x = 0; j.y.x = 0; }
+      j.cx.classList.add('mexe'); j.cx.classList.remove('saindo');
+      if (j.m.x === 0) {
+        j.box.style.transform = 'none'; var r = j.box.getBoundingClientRect(), tq = t - jnToque[2] < 900; j.h = r.height || 1;
+        j.org = [tq ? jnToque[0] : r.left + r.width / 2, tq ? jnToque[1] : r.bottom];
+        j.box.style.transformOrigin = (j.org[0] - r.left).toFixed(0) + 'px ' + (j.org[1] - r.top).toFixed(0) + 'px';
+      }
+      if (outra) { outra.cx.classList.add('semVeu'); j.fundo = true; }    
+      j.y.vai(0); j.m.vai(1, { fim: function () { if (j.cx.classList.contains('on') && anVivas.indexOf(j.y) < 0) jnLimpa(j); else j.y.fim = function () { if (j.cx.classList.contains('on')) jnLimpa(j); }; } });
+      jnPinta(j);
+    } else {
+      if (!j.cx.classList.contains('mexe')) j.m.x = 1;
+      j.cx.classList.add('mexe', 'saindo'); j.fundo = false;
+      if (outra) { j.cx.classList.add('semVeu'); outra.fundo = true; jnPinta(outra); }
+      if (j.y.x > 4) { j.h = j.box.offsetHeight || j.h; j.y.vai(j.h + 60, { v: Math.max(j.vy || 0, 300), r: 0.34, z: 1, fim: function () { jnLimpa(j); } }); }
+      else j.m.vai(0, { r: outra ? 0.2 : 0.3, z: 1, fim: function () { jnLimpa(j); } });
+      jnPinta(j);
+    }
+  }
+   
+  function jnPuxavel(id, fecha) {
+    var cx = $(id), j, b0 = 0, d0 = 0;
+    anPuxa(cx.firstElementChild, { pode: function () { return cx.classList.contains('on') && anModo() !== 'sem' && !(id === 'perfil' && pf.primeiro); },
+      ini: function () { j = jnPega(id); if (!cx.classList.contains('mexe')) { j.m.x = j.m.alvo = 1; j.y.x = 0; } j.m.para(); j.y.para(); j.m.x = 1; cx.classList.add('mexe'); j.h = j.box.offsetHeight; b0 = j.y.x; d0 = 0; return true; },
+      move: function (dy) { d0 = dy; j.y.x = b0 + dy; jnPinta(j); },
+      fim: function (v) {
+        j.vy = v;
+        if (cx.classList.contains('on') && v > -200 && b0 + d0 + v * 0.25 > Math.min(j.h * 0.45, 260)) fecha();
+        else if (cx.classList.contains('on')) j.y.vai(0, { v: v, fim: function () { if (cx.classList.contains('on')) jnLimpa(j); } });
+        j.vy = 0;
+      } });
+  }
   function abrirModal(id, abre) {
     var cx = $(id);
-    cx.classList.toggle('on', !!abre);
+    if (cx.classList.contains('on') !== !!abre) { cx.classList.toggle('on', !!abre); jnMexe(id, !!abre); }
     cx.inert = !abre;
     if (abre) { try { cx.querySelector('[data-fecha]').focus({ preventScroll: true }); } catch (err) {} }
   }
@@ -4545,6 +4953,9 @@ body.buscando #simBarra{display:none}
     }
     if (ev.key === 'Escape') { if ($('tempoPop').classList.contains('on')) { abrirPop(false); try { $('navTempo').focus({ preventScroll: true }); } catch (err) {} return; } if (E.pegando) pararPegar(); fecharModais(); }
   });
+
+  MODAIS.forEach(function (id) { if (id !== 'nome') jnPuxavel(id, function () { $(id).querySelector('[data-fecha]').click(); }); });
+  jnPuxavel('viagens', function () { abrirViagens(false); });
 
   function pintarMenu() {
     var dia = tema === 'dia', ab = cofreAberto();
@@ -4625,40 +5036,115 @@ body.buscando #simBarra{display:none}
   $('btnEnviarTeste').addEventListener('click', function () { enviarTeste(); });
    
   function dataCurta(iso) { var d = new Date(iso); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2); }
+  var autAba = '';    
+  var autTocou = null, AUT_BLOCOS = ['autPCards', 'autPAtual', 'autPAbas', 'autPPainel'];
    
-  function logHtml() {
-    var L = B.log(); if (!L.length) return '';
-    var qd = function (iso) { var d = new Date(iso); return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d.getDay()] + ', ' + dataCurta(iso) + ', ' + d.getHours() + 'h' + ('0' + d.getMinutes()).slice(-2); };
-    var nv = function (r, p) { if (p == null) return ''; if (r.unidade === 'pct') return Math.round(p) + '%'; var n = r.n || B.painel().n, k = p >= 99.5 ? n : B.barrasDePct(p, n); return k + (k === 1 ? ' barrinha' : ' barrinhas'); };
-    var km = function (x) { return String(x).replace('.', ','); };
-    var lin = function (t, r) { return '<li><span>' + t + '</span><b>' + qd(r.quando) + '</b><small>' + [r.odo != null ? 'KM ' + km(r.odo) : '', nv(r, r.pct)].filter(Boolean).join(' · ') + '</small></li>'; };
-    var dur = function (a, b) { var h = Math.round((Date.parse(b) - Date.parse(a)) / 36e5), d = Math.floor(h / 24); h -= d * 24; return [d ? d + (d > 1 ? ' dias' : ' dia') : '', h || !d ? h + ' h' : ''].filter(Boolean).join(' e '); };
-    var um = function (c) {
-      var at = !c.fim, f = c.pos || (at ? c.ult : null);
-      return '<div class="logCarga"><div class="logTopo"><b>' + (c.km == null ? 'KM não anotado' : km(c.km) + ' km') + '</b><span>' + (at ? 'Carga atual' : dataCurta(c.tirou.quando) + ' a ' + dataCurta((c.pos || c.fim).quando)) + '</span></div><ul>' +
-        lin(c.tirou.carregou === 'inicio' ? 'Começo da medição' : 'Tirou da tomada', c.tirou) +
-        (f ? lin(at ? 'Último registro' : 'Pôs pra carregar', f) : at ? '' : '<li><span>Pôs pra carregar</span><b class="logNao">não anotado</b>' + (c.antes != null ? '<small>' + nv(c.fim, c.antes) + '</small>' : '') + '</li>') +
-        '</ul>' + (c.pos ? '<small class="logDur">Durou ' + dur(c.tirou.quando, c.pos.quando) + '</small>' : '') + '</div>';
-    };
-    return '<h3 class="logTit">Registro da bateria <span class="logBeta">Beta</span></h3><p class="autSub logFase">Em fase de testes. Pode ter algum erro.</p>' + um(L[0]) + (L.length > 1 ? '<details class="autMais"><summary>Cargas anteriores (' + (L.length - 1) + ')</summary>' + L.slice(1).map(um).join('') + '</details>' : '') +
-      '<p class="autSub">Registre na hora de pôr na tomada e na hora de tirar. É a hora do registro que aparece aqui.</p>';
+  function pintaAut(id, html, chave) {
+    var el = $(id), mesma = el._h != null && el._k === chave, abertas = [], foco = null, a = document.activeElement;
+    if (mesma && el._h === html) return;
+    if (mesma) {
+      el.querySelectorAll('details[open][data-k]').forEach(function (d) { abertas.push(d.getAttribute('data-k')); });
+      if (a && el.contains(a)) { var da = a.closest('details[data-k]'); foco = da ? da.getAttribute('data-k') : ''; }
+    }
+    el.classList.toggle('autQuieto', mesma);
+    el.innerHTML = html; el._h = html; el._k = chave;
+    if (!mesma) return;
+    var achou = null;
+    el.querySelectorAll('details[data-k]').forEach(function (d) { var k = d.getAttribute('data-k'); if (abertas.indexOf(k) >= 0) d.open = true; if (k === foco) achou = d.querySelector('summary'); });
+    if (foco != null) { achou = achou || $('autPAbas').querySelector('[aria-pressed="true"]'); if (achou) achou.focus({ preventScroll: true }); }
+  }
+   
+  function limpaAut() {
+    autAba = ''; autTocou = null;
+    AUT_BLOCOS.forEach(function (id) { var el = $(id); if (el) { el.innerHTML = ''; el._h = null; } });
+    $('autRola').style.setProperty('--folga', '0px'); $('autRola').scrollTop = 0;
+  }
+   
+  function mostraAut(topo, y, quer) {
+    var r = $('autRola'), c = r.getBoundingClientRect(), falta = y + quer - c.bottom, cabe = topo.getBoundingClientRect().top - c.top - 4, d = Math.min(falta, cabe);
+    if (d > 1) r.scrollTo({ top: r.scrollTop + d, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+  function trocaAba(q) {
+    var r = $('autRola'), st = r.scrollTop, ch = r.clientHeight;
+    r.style.setProperty('--folga', ch + 'px');               
+    autAba = autAba === q ? '' : q; renderAutonomia();
+    var natural = r.scrollHeight - ch;                        
+    r.style.setProperty('--folga', (autAba ? Math.max(0, Math.ceil(st + ch - natural)) : 0) + 'px');
+    r.scrollTop = st;
+    if (autAba) { var ab = $('autPAbas'), y = ab.getBoundingClientRect().bottom; mostraAut(ab, y, Math.min(220, natural - (y - r.getBoundingClientRect().top + r.scrollTop))); }
   }
   function renderAutonomia() {
-    var b = B.base(), h = '', pn = B.painel(), pg = B.porGarupa();
+    var b = B.base(), h = '', pn = B.painel(), pg = B.porGarupa(), rola = $('autRola'), st0 = rola.scrollTop;
+    if (!$('autPCards')) $('autCorpo').innerHTML = AUT_BLOCOS.map(function (id) { return '<div id="' + id + '"></div>'; }).join('');
+    var seta = '<i class="ic autSeta" aria-hidden="true">' + IC.chevron + '</i>';
      
     var cartao = function (tit, ic, x, nv) {
       return '<div class="autCard"><span class="autCardTit"><i class="ic">' + (IC[ic] || '') + '</i>' + tit + '</span><b class="num">' + x.autonomia + '<small> km</small></b>' +
-        '<div class="autXp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + nv.barra + '" aria-valuetext="' + nv.nome + ', ' + nv.n + ' de ' + nv.total + ' cargas" aria-label="Confiança, ' + tit + '"><div style="width:' + Math.max(3, nv.barra) + '%"></div></div>' +
-        '<small class="autCardConf autNivel"><span>' + nv.nome + '</span><span>' + nv.n + '/' + nv.total + '</span></small></div>';    
+        '<div class="autXp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + nv.barra + '" aria-valuetext="' + nv.nome + ', ' + nv.n + ' de ' + nv.total + ' cargas" aria-label="Confiança, ' + tit + '"><div style="width:' + Math.max(3, nv.barra) + '%"></div></div></div>';    
     };
     h += '<p class="autSub autTopo">Com a bateria cheia</p><div class="autCards">' + cartao('Sozinho', 'pessoa', pg.solo, pg.nivelSolo) + cartao('Com garupa', 'dupla', pg.garupa, pg.nivelGarupa) + '</div>';
-    var ns = pg.nivelSolo, ng = pg.nivelGarupa;
+    pintaAut('autPCards', h); h = '';
+    var ns = pg.nivelSolo, ng = pg.nivelGarupa, n1 = function (x) { return String(Math.round(x * 10) / 10).replace('.', ','); }, ic = function (x) { return '<i class="ic" aria-hidden="true">' + (IC[x] || '') + '</i>'; };
+     
+    var pilha = function (k, n, cls) { var o = '<span class="autPilha ' + (cls || '') + '" data-nivel="' + (k / n <= 0.2 ? 'baixo' : k / n <= 0.4 ? 'medio' : 'ok') + '" role="img" aria-label="' + k + ' de ' + n + ' barrinhas">'; for (var q = 1; q <= n; q++) o += '<i class="' + (q <= k ? 'on' : '') + '" style="--q:' + q + '"></i>'; return o + '</span>'; };
+    var nivel = function (r, p) { if (p == null) return ''; if (r.unidade === 'pct') return '<b>' + Math.round(p) + '%</b>'; var n = r.n || pn.n; return pilha(p >= 99.5 ? n : B.barrasDePct(p, n), n, 'mini'); };
+    var DS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], dia = function (iso) { return DS[new Date(iso).getDay()] + ' ' + dataCurta(iso); };
+    var hora = function (iso) { var d = new Date(iso); return dia(iso) + ' <small>' + d.getHours() + 'h' + ('0' + d.getMinutes()).slice(-2) + '</small>'; };
+    var dur = function (a, z) { var q = Math.max(0, Math.round((Date.parse(z) - Date.parse(a)) / 36e5)), d = Math.floor(q / 24); q -= d * 24; return [d ? d + (d > 1 ? ' dias' : ' dia') : '', q || !d ? q + ' h' : ''].filter(Boolean).join(' e '); };
+    var sl = function (x) { return '<span class="soLeitor">' + x + '</span>'; };
+    var passo = function (icone, nome, r, p) { return '<li>' + ic(icone) + '<span>' + sl(nome + ' ') + (r ? hora(r.quando) : '<span class="autFalta">sem registro</span>') + '</span><em>' + (r && r.odo != null ? 'KM ' + n1(r.odo) : r ? 'sem KM' : '') + '</em>' + (r || p != null ? nivel(r || {}, p) : '') + '</li>'; };
+    var saiu = function (r) { return r.carregou === 'inicio' ? passo('regua', 'Começo da medição', r, r.pct) : passo('tomadaSai', 'Tirou da tomada', r, r.pct); };
+     
+    var trecho = function (d, gasto, n) {
+      var p = (d ? '<span>' + ic('relogio') + sl('Durou ') + d + '</span>' : '') + (gasto != null ? '<span>' + sl('Bateria caiu ') + '<span aria-hidden="true">−</span>' + Math.max(0, Math.round(gasto)) + '%</span>' : '') + (n > 1 ? '<span>' + n + ' leituras</span>' : '');
+      return p ? '<li class="autTrecho"><div class="autChips">' + p + '</div></li>' : '';
+    };
+    var L = B.log(), at = L.find(function (c) { return !c.fim; }), rs = null; try { rs = B.restam(); } catch (err) {}
+    var lt = B.leitura();    
+    if (at && at.tirou.pct == null && !(lt && Date.parse(lt.quando) >= Date.parse(at.tirou.quando))) rs = null;
+    if (at || rs || b.atual) {
+      var kk = rs ? Math.max(0, Math.min(pn.n, B.barrasDePct(rs.pct, pn.n))) : 0, rodou = rs ? Math.round(rs.km) : 0, abre = !!(at || b.atual);
+      var resta = function (icone, quem, x) { return '<span>' + ic(icone) + sl(quem + ', cerca de ') + '<b class="num"><span aria-hidden="true">~</span>' + Math.round(rs.pct / 100 * x.autonomia) + '</b></span>'; };
+      h += (abre ? '<details class="autAtual" data-k="' + esc(at ? at.tirou.quando : 'atual') + '"><summary>' : '<div class="autAtual">') +
+        (rs ? '<span class="autAgora"><span class="autPilhaCx">' + pilha(kk, pn.n, 'grande').replace('aria-label="', 'aria-label="cerca de ') + (pn.usaPct ? '<small class="num">~' + Math.round(rs.pct) + '%</small>' : '') + '</span><span class="autResta"><span class="autDois">' + resta('pessoa', 'Sozinho', pg.solo) + resta('dupla', 'Com garupa', pg.garupa) + '</span><small>km que restam</small></span></span>' : '<b>Sem leitura da bateria</b>') +
+        '<span class="autPe"><span class="autChips">' + (at ? '<span>desde ' + dia(at.tirou.quando) + '</span>' : '') + (rodou > 0 ? '<span>rodou ' + rodou + ' km</span>' : '') + '</span>' + (abre ? seta : '') + '</span>' +
+        (abre ? '</summary><ul class="autPassos">' + (at ? saiu(at.tirou) : '') + trecho(at && at.ult ? dur(at.tirou.quando, at.ult.quando) : '', b.atual ? b.atual.gasto : null, 0) + (at && at.ult ? passo('lapis', 'Último registro', at.ult, at.ult.pct) : '') + '</ul></details>' : '</div>');
+    } else h += '<div class="autAtual autNada">' + pilha(0, pn.n, 'grande').replace('data-nivel="baixo"', '') + '<b>Registre a 1ª carga</b></div>';
+    var aba = function (id, icone, nome) { return '<button type="button" class="toque" data-aba="' + id + '">' + ic(icone) + '<span>' + nome + '</span></button>'; };
+    pintaAut('autPAtual', h); h = '';
+    pintaAut('autPAbas', '<div class="autAbas">' + aba('cargas', 'tomada', 'Cargas') + aba('precisao', 'regua', 'Precisão') + aba('modelos', 'scooter', 'Modelos') + aba('regras', 'info', 'Regras') + '</div>');
+    $('autPAbas').querySelectorAll('[data-aba]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-aba') === autAba)); });
+    $('autRola').setAttribute('data-painel', autAba);
+    if (autAba === 'cargas') {
+      var usadas = {}, fech = L.filter(function (c) { return c.fim; }), mx = Math.max.apply(null, [1].concat(fech.map(function (c) { return c.km || 0; }), b.ciclos.map(function (c) { return c.km; })));
+      var md = B.medicao(), FORA = { tirou: 'você tirou da conta', km: 'faltou anotar o KM', fim: 'faltou anotar o fim', nivel: 'faltou anotar a bateria', repetido: 'KM igual ao anterior', voltou: 'KM menor que o anterior', pouco: 'menos de 1 km', muito: 'KM alto demais', teto: 'km demais pra 1 carga', meio: 'carregou no meio', antiga: 'só valem as últimas ' + pg.nivelSolo.total };
+      var porque = function (c) {    
+        if (b.ciclos.some(function (x) { return x.de > c.tirou.quando && x.quando <= c.fim.quando; })) return 'só uma parte entrou';
+        if (md.ciclos.some(function (x) { return x.de === c.tirou.quando; })) return FORA.antiga;
+        var q = (md.motivos || {})[c.tirou.quando]; if (q === 'pouco' && c.km >= 1) q = 'fim';
+        return FORA[q] || '';
+      };
+      var linha = function (de, ate, km, conta, dentro, fora) {
+        return '<details class="autCg' + (conta ? ' conta' : '') + '" data-k="' + esc(de) + '"><summary><span class="autDt">' + dataCurta(de) + sl(' até ') + '<small>' + dataCurta(ate) + '</small></span><span class="autMeio"><span class="autBarra">' + (km > 0 ? '<i style="width:' + Math.max(3, Math.round(km / mx * 100)) + '%"></i>' : '') + '</span>' + (conta ? sl('Entra na conta') : sl('Fora da conta ') + (fora ? '<small class="autFora">' + fora + '</small>' : '')) + '</span>' + (km == null ? '<small class="autSem">sem KM</small>' : '<b class="num">' + n1(km) + '</b><small>km</small>') + seta + '</summary>' + dentro + '</details>';
+      };
+      var tira = function (c) { return '<div class="autChips autFim">' + (c.autonomia != null ? '<span>cheia daria ~' + c.autonomia + ' km</span>' : '<span>carga curta</span>') + '<button class="toque autTira" type="button" data-ign="' + esc(c.quando) + '" aria-label="Tirar essa carga da conta">' + ic('menos') + '</button></div>'; };
+      var entre = function (cy, d) { return trecho(d, cy ? cy.gasto : null, cy && cy.obs ? cy.obs.length : 0); };
+      h += '<div class="autPainel"><div class="autLeg"><span class="on">entra na conta</span><span>fora</span><span class="logBeta">Beta</span></div>' + (fech.length || b.ciclos.length ? '' : '<p class="autVazio">' + ic('tomada') + 'Nenhuma ainda</p>') + fech.map(function (c) {
+        var cy = b.ciclos.find(function (x) { return x.de === c.tirou.quando; }); if (cy) usadas[cy.quando] = 1;
+        return { t: Date.parse(c.tirou.quando), h: linha(c.tirou.quando, (c.pos || c.fim).quando, c.km, !!cy, '<ul class="autPassos">' + saiu(c.tirou) + entre(cy, c.pos ? dur(c.tirou.quando, c.pos.quando) : '') + passo('tomada', 'Pôs pra carregar', c.pos || null, c.pos ? c.pos.pct : c.antes) + '</ul>' + (cy ? tira(cy) : ''), cy ? '' : porque(c)) };
+      }).concat(b.ciclos.filter(function (c) { return !usadas[c.quando]; }).map(function (c) { return { t: Date.parse(c.de), h: linha(c.de, c.quando, c.km, true, '<ul class="autPassos">' + entre(c, '') + '</ul>' + tira(c)) }; })).sort(function (x, y) { return y.t - x.t; }).map(function (x) { return x.h; }).join('') + '</div>';
+    }
+    if (autAba === 'precisao') {
+      var m0 = Math.max(0, Math.floor((Math.min(pg.solo.lo, pg.garupa.lo) - 8) / 10) * 10), m1 = Math.ceil((Math.max(pg.solo.hi, pg.garupa.hi) + 5) / 10) * 10, ps = function (v) { return ((v - m0) / (m1 - m0) * 100).toFixed(1) + '%'; };
+      var regua = function (x, icone, nome) { return '<div class="autRegua" role="img" aria-label="' + nome + ': ' + x.autonomia + ' km, de ' + x.lo + ' a ' + x.hi + '">' + ic(icone) + '<div class="autTrilho"><i class="faixa" style="left:' + ps(x.lo) + ';right:calc(100% - ' + ps(x.hi) + ')"></i><i class="ponto" style="left:' + ps(x.autonomia) + '"></i><b style="left:' + ps(x.autonomia) + '">' + x.autonomia + '</b><small style="left:' + ps(x.lo) + '">' + x.lo + '</small><small style="left:' + ps(x.hi) + '">' + x.hi + '</small></div></div>'; };
+      var pontos = function (nv, icone, nome) { var o = '<div class="autPontos" role="img" aria-label="' + nome + ': ' + nv.nome + ', ' + nv.n + ' de ' + nv.total + ' cargas"><div>' + ic(icone) + '<b class="autNv">' + nv.nome + '</b><b>' + nv.n + '/' + nv.total + '</b></div><span>'; for (var q = 1; q <= nv.total; q++) o += '<i class="' + (q <= nv.n ? 'on' : '') + '"></i>'; return o + '</span></div>'; };
+      h += '<div class="autPainel">' + regua(pg.solo, 'pessoa', 'Sozinho') + regua(pg.garupa, 'dupla', 'Com garupa') + '</div><div class="autPainel">' + pontos(ns, 'pessoa', 'Sozinho') + pontos(ng, 'dupla', 'Com garupa') + '</div>' +
+        (pn.usaPct ? '' : '<div class="autPainel autUma"><span class="autSolta"><i></i>1 barrinha</span><span>' + ic('pessoa') + sl('Sozinho ') + '<b class="num">' + Math.round(pg.solo.autonomia / pn.n) + '</b> km</span><span>' + ic('dupla') + sl('Com garupa ') + '<b class="num">' + Math.round(pg.garupa.autonomia / pn.n) + '</b> km</span></div>');
+    }
+    if (autAba === 'regras') {
     h += '<p class="autSub">' + (ns.varia ? 'Suas cargas deram resultados bem diferentes, por isso o nível desceu. Registre com a scooter ligada e parada por 1 minuto.' : ns.n >= ns.total ? 'Barra completa. Continue registrando pra manter em dia.' : 'A barra enche com ' + ns.total + ' cargas registradas <b>antes</b> e <b>depois</b> de carregar.') + (ng.faltaGarupa ? ' Pra garupa subir, faltam cargas rodadas com e sem garupa.' : '') + '</p>';
-    if (!pn.usaPct) h += '<p class="autSub">Cada barrinha ≈ ' + Math.round(pg.solo.autonomia / pn.n) + ' km sozinho · ' + Math.round(pg.garupa.autonomia / pn.n) + ' km com garupa</p>';
-    h += logHtml();
-    h += '<details class="autMais"><summary>Como eu calculo</summary>';
     h += '<div class="autComo"><ol>' +
-      '<li>Registre antes de carregar e depois de carregar: barrinhas e KM do painel. Se as barrinhas subiram, eu entendo que carregou.</li>' +
+      '<li>Em Registrar bateria você diz o que aconteceu: quanto tem agora, vou carregar ou tirei da tomada. O KM é opcional, mas sem ele não dá pra medir a carga.</li>' +
       '<li>O KM do painel conta tudo o que a scooter rodou, até os rolês sem o app.</li>' +
       '<li>O número só muda quando uma carga fecha, e muda aos poucos. Uso as últimas ' + pg.nivelSolo.total + ' cargas.' + (b.cargas ? '' : ' Até lá uso a média das scooters elétricas (' + b.inicial + ' km).') + '</li>' +
       '<li>Se uma carga der um resultado fora do normal, ela fica guardada, mas não entra na conta.</li>' +
@@ -4667,22 +5153,25 @@ body.buscando #simBarra{display:none}
       '<li>No trajeto, a conta é: sua média, menos o que já gastou desde a carga, menos a ida e volta. Chuva, frio e subida acima do normal da cidade contam a mais. Se o painel mostrar menos bateria que a conta, vale o painel, porque é melhor errar pra menos.</li>' +
       '<li>Pra dizer que dá, exijo uma folga: cerca de 10% do trajeto em Aprendendo e Boa, 5% em Ótima e nenhuma em Excelente. Se as cargas gastam pouca bateria ou variam bastante, a folga continua 10%.</li>' +
       '<li>Mesmo Excelente ainda é uma medição por barrinhas, não um número exato. Se o registro sair errado sempre do mesmo jeito, eu não consigo perceber.</li></ol></div>';
-    if (b.atual && b.atual.km > 0) h += '<p class="autSub">Carga atual: <b>' + String(Math.round(b.atual.km * 10) / 10).replace('.', ',') + ' km</b> rodados, bateria caiu ' + Math.max(0, Math.round(b.atual.gasto)) + '%.</p>';
-    if (b.ciclos.length) {
-      h += '<ul class="autLista">' + b.ciclos.slice().reverse().map(function (c) {
-        return '<li><span>' + dataCurta(c.de) + ' → ' + dataCurta(c.quando) + ': <b>' + String(Math.round(c.km * 10) / 10).replace('.', ',') + ' km</b>, gastou ' + Math.round(c.gasto) + '%' + (c.autonomia != null ? ' → <b>~' + c.autonomia + ' km</b>' : ' <i>(carga curta)</i>') + (c.obs && c.obs.length > 1 ? ' · ' + c.obs.length + ' leituras' : '') + '</span>' +
-          '<button class="toque" type="button" data-ign="' + esc(c.quando) + '" aria-label="Tirar essa carga da conta">×</button></li>';
-      }).join('') + '</ul>';
+    h += '<p class="autSub">O registro das cargas está em fase de testes e pode ter algum erro. Vale a hora em que você registra: na hora de pôr na tomada e na hora de tirar.</p>';
     }
-    h += '</details>';
-    $('autCorpo').innerHTML = h;
+    pintaAut('autPPainel', h, autAba);
+    if (rola.scrollTop !== st0) rola.scrollTop = st0;
     $('mAutonomiaV').textContent = pg.solo.autonomia + ' km';
   }
-  $('mAutonomia').addEventListener('click', function () { abrirModal('menu', false); renderAutonomia(); abrirModal('autonomia', true); });
+  $('mAutonomia').addEventListener('click', function () { abrirModal('menu', false); limpaAut(); renderAutonomia(); abrirModal('autonomia', true); });
   $('autCorpo').addEventListener('click', function (ev) {
+    var ab = ev.target.closest('button[data-aba]');
+    if (ab) { trocaAba(ab.getAttribute('data-aba')); return; }
+    var su = ev.target.closest('summary'); if (su) { autTocou = su.parentNode; return; }
     var bt = ev.target.closest('[data-ign]'); if (!bt) return;
-    if (confirm('Tirar essa carga da conta? Use se anotou o KM ou as barrinhas errado.')) { B.ignorarCiclo(bt.getAttribute('data-ign')); renderAutonomia(); toast('Tirei essa carga da conta'); }
+    if (confirm('Tirar essa carga da conta? Use se anotou o KM ou as barrinhas errado.')) { B.ignorarCiclo(bt.getAttribute('data-ign')); renderAutonomia(); try { $('autCorpo').querySelector('[data-aba="cargas"]').focus({ preventScroll: true }); } catch (err) {} toast('Tirei essa carga da conta'); }
   });
+   
+  $('autCorpo').addEventListener('toggle', function (ev) {
+    var d = ev.target; if (d !== autTocou) return; autTocou = null;
+    if (d.open) mostraAut(d, d.getBoundingClientRect().top, d.offsetHeight + 8);
+  }, true);
   $('autCarga').addEventListener('click', function () { abrirModal('autonomia', false); abrirCarga(); });
   $('autZerar').addEventListener('click', function () {
     if (confirm('Recomeçar a medição do zero? As cargas anotadas saem da conta e volta a estimativa de ' + B.base().inicial + ' km.')) { B.recomecar(); renderAutonomia(); toast('Medição recomeçada'); }
@@ -5016,6 +5505,7 @@ body.buscando #simBarra{display:none}
     grava('pub-tema', tema);
     if (pulsoRaf) pararPulso();
     pintarTema();
+    if (!nav) document.querySelectorAll('.btnTema .ic').forEach(function (e) { if (e.offsetWidth) anPula(e, true); });
     toast(tema === 'dia' ? 'Modo dia' : 'Modo noite');
   }
   document.querySelectorAll('.btnTema').forEach(function (b) { b.addEventListener('click', trocarTema); });
@@ -5171,7 +5661,7 @@ body.buscando #simBarra{display:none}
   }
   var mmTxt = function (mm) { mm = +mm || 0; return mm <= 0 ? '0 mm' : (mm < 0.1 ? '<0,1' : mm.toFixed(1).replace('.', ',')) + ' mm'; };
   function verAgua() {
-    if (E.tela === 'inicio' && !$('painelInicio').classList.contains('mini')) $('iniAlca').click();
+    if (E.tela === 'inicio' && !iniMini) $('iniAlca').click();
     var la = [], lo = []; AGUA.forEach(function (a) { a.pts.forEach(function (q) { la.push(q[0]); lo.push(q[1]); }); });
     setTimeout(function () { try { map.fitBounds([[Math.min.apply(0, lo), Math.min.apply(0, la)], [Math.max.apply(0, lo), Math.max.apply(0, la)]], { padding: { top: 200, bottom: E.tela === 'rota' ? 360 : 130, left: 40, right: 40 }, pitch: 0, bearing: 0, duration: reduz ? 0 : 700 }); toast('Gotas: onde a água costuma juntar', 'aviso'); } catch (err) {} }, 260);
   }
@@ -5343,11 +5833,16 @@ body.buscando #simBarra{display:none}
   function batEnviar() {
     try {
       if (!podeMandar() || !window.VoltSync) return;
-      var lin = B.registros().filter(function (r) { return r && r.quando && r.carregou; }).map(function (r) {
+      var lin = B.registros().filter(function (r) { return r && r.quando && r.carregou; }), pend = []; try { pend = JSON.parse(guarda('pub-bat-troca') || '[]'); } catch (err) {}
+      lin = lin.map(function (r) {
         return { quando: r.quando, odo: r.odo, carregou: r.carregou, antes: r.antes, pct: r.pct, unidade: r.unidade, n: r.n, versao: String(typeof VERSAO_APP !== 'undefined' ? VERSAO_APP : '').slice(0, 30) };
       });
-      if (!lin.length) return;
+      if (!lin.length && !pend.length) return;
       window.VoltSync.token().then(function (tk) {
+         
+        return Promise.all(pend.map(function (q) { return fetch(SUPA_URL + '/rest/v1/bateria?quando=eq.' + encodeURIComponent(q), { method: 'DELETE', headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + tk } }).then(function (r) { return r.ok ? q : null; }, function () { return null; }); })).then(function (foi) { if (pend.length) { var fica = JSON.parse(guarda('pub-bat-troca') || '[]').filter(function (q) { return foi.indexOf(q) < 0; }); grava('pub-bat-troca', JSON.stringify(fica)); } return tk; });
+      }).then(function (tk) {
+        if (!lin.length) return;
         return fetch(SUPA_URL + '/rest/v1/bateria?on_conflict=user_id,quando', { method: 'POST', keepalive: true,
           headers: { apikey: SUPA_KEY, Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(lin) });
       }).catch(function () {});
@@ -5526,8 +6021,8 @@ body.buscando #simBarra{display:none}
   var cargaPerg = null, cargaOdoOk = false, cargaConf = null;    
   function perguntaCarga(q, txt) {
     cargaPerg = q; var e = $('cargaErro'); e.classList.toggle('perg', !!q); e.textContent = txt || ''; e.hidden = !q;
-    $('cargaPular').textContent = q === 'carga' ? 'Não carreguei' : q ? 'Corrigir' : 'Cancelar';
-    $('cargaSalvar').textContent = q === 'carga' ? 'Carreguei' : q ? 'Está certo' : 'Registrar';
+    $('cargaPular').textContent = q === 'carga' ? 'Não carreguei' : q ? 'Corrigir' : 'Voltar';
+    $('cargaSalvar').textContent = q === 'carga' ? 'Carreguei' : q ? 'Está certo' : 'Salvar';
     if (q) { try { $('cargaOdo').blur(); e.scrollIntoView({ block: 'nearest' }); } catch (err) {} }
   }
    
@@ -5535,50 +6030,99 @@ body.buscando #simBarra{display:none}
     var u = B.registros()[0]; if (!u || u.odo == null) return false;
     var idade = Date.now() - Date.parse(u.quando); return idade >= 0 && idade < 48 * 36e5 && B.kmApp(u.quando) < 1.5;
   }
+   
+  var cargaModo = '', cargaAlvo = null, cargaFeito = null;
+  function kmTx(x) { return String(x).replace('.', ','); }
+  function nivelTx(p) { var pn = B.painel(); if (pn.usaPct) return Math.round(p) + '%'; return (p >= 99.5 ? pn.n : B.barrasDePct(p, pn.n)) + ' de ' + pn.n + ' barrinhas'; }
+  function cargaPasso(n, tit, sub) { [1, 2, 3].forEach(function (i) { $('cargaP' + i).hidden = i !== n; }); $('cargaTit').textContent = tit; $('cargaSub').textContent = sub; $('cargaSub').hidden = !sub; }
+  function cargaKmMostra(sim) { $('cargaKmCx').hidden = !sim; $('cargaKmAbre').hidden = sim; }
+  function quandoTx(iso) { var h = new Date(), d = new Date(iso); return (d.toDateString() === h.toDateString() ? 'hoje' : dataCurta(iso)) + ', ' + horaDe(iso); }
+   
+  function semKm() { var u = B.registros()[0]; return u && u.odo == null && B.kmApp(u.quando) < 0.3 ? u : null; }
   function abrirCarga() {
-    var uo = B.ultimoOdo();
-    cargaOdoOk = false; cargaConf = null; perguntaCarga(null); cargaAgora = null;
-    $('cargaRotBat').textContent = B.painel().usaPct ? 'Quanto de bateria agora?' : 'Quantas barrinhas agora?';
-    $('cargaBarras').innerHTML = painelHtml(null);
-    $('cargaOdo').value = odoPronto() ? String(uo).replace('.', ',') : ''; $('cargaOdo').placeholder = uo ? 'Último: ' + String(uo).replace('.', ',') : 'Ex.: 1234';
+    var u = B.registros()[0], f = semKm();
+    cargaModo = ''; cargaAlvo = null; cargaFeito = null; perguntaCarga(null);
+    $('cargaFalta').hidden = !f; if (f) $('cargaFaltaTx').textContent = 'Do registro de ' + quandoTx(f.quando) + ', se ela não rodou depois.';
+    cargaPasso(1, 'Bateria', u ? 'Último registro: ' + (u.pct != null ? nivelTx(u.pct) + ', ' : '') + quandoTx(u.quando) + (u.odo != null ? ', KM ' + kmTx(u.odo) : ', sem KM') : 'O que você quer anotar?');
     abrirModal('carga', true);
   }
+  function cargaIr(modo, alvo) {
+    var uo = B.ultimoOdo(), pn = B.painel(), pronto = modo !== 'km' && odoPronto();
+    cargaModo = modo; cargaAlvo = alvo || null; cargaOdoOk = false; cargaConf = null; perguntaCarga(null);
+    cargaAgora = modo === 'tirei' ? 100 : null;
+    $('cargaNivel').hidden = modo === 'km';
+    $('cargaRotBat').textContent = (pn.usaPct ? 'Quanto de bateria' : 'Quantas barrinhas') + (modo === 'tirei' ? (pn.usaPct ? ' ficou' : ' ficaram') + '? Já marquei cheia' : ' agora?');
+    $('cargaBarras').innerHTML = painelHtml(cargaAgora);
+    $('cargaOdo').value = pronto ? kmTx(uo) : ''; $('cargaOdo').placeholder = uo ? 'Último: ' + kmTx(uo) : 'Ex.: 1234';
+    $('cargaKmRot').textContent = modo === 'km' ? 'KM do painel (total)' : pronto ? 'KM do painel (igual ao último registro)' : 'KM do painel (opcional)';
+    cargaKmMostra(modo === 'km' || pronto || modo === 'vou' || modo === 'tirei');
+    cargaPasso(2, modo === 'agora' ? 'Quanto tem agora' : modo === 'vou' ? 'Vou carregar' : modo === 'tirei' ? 'Tirei da tomada' : 'Completar o KM',
+      modo === 'km' ? 'Do registro de ' + quandoTx(alvo) + '. O KM não muda com a scooter parada.' : modo === 'agora' ? 'Olhe com a scooter parada há 1 minuto.' : 'Com o KM eu meço quantos km cada carga faz. Sem ele, anoto só o nível.');
+  }
+  $('cargaP1').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'cargaFalta') { var f = semKm(); if (f) cargaIr('km', f.quando); return; }
+    cargaIr(b.getAttribute('data-cg'));
+  });
+  $('cargaKmAbre').addEventListener('click', function () { cargaKmMostra(true); try { $('cargaOdo').focus(); } catch (err) {} });
   $('iniBat').addEventListener('click', function () { abrirCarga(); });
   $('cargaBarras').addEventListener('click', function (ev) {
     var t = toquePainel(ev, cargaAgora); if (!t) return;
     cargaAgora = t.pct; cargaConf = null; $('cargaBarras').innerHTML = painelHtml(t.pct); perguntaCarga(null);
   });
-  function salvarCarga() {
-    var txt = $('cargaOdo').value.replace(/\s/g, '').replace(',', '.'), odo = txt ? +txt : null, uo = B.ultimoOdo(), er = '';
-    if (!txt) er = 'Falta o KM do painel: ele conta tudo, até os rolês sem o app.';
-    else if (!(odo > 0 && odo < 1e6)) er = 'Digite só o número do KM (ex.: 1234).';
-    else if (uo != null && odo < uo) er = 'Esse KM é menor que o do último registro (' + String(uo).replace('.', ',') + ' km). Confere o painel?';
-    else if (cargaAgora == null) er = 'Toque nas barrinhas pra marcar como está agora.';
-    if (er) { perguntaCarga(null); $('cargaErro').textContent = er; $('cargaErro').hidden = false; return; }
-    var pn = B.painel(), rg = { odo: odo, carregou: B.deduzir(cargaAgora, odo), antes: null, pct: cargaAgora, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n };
-    var oe = cargaOdoOk ? null : B.odoEstranho(odo), km1 = function (x) { return String(x).replace('.', ',') + ' km'; };
-    if (oe) { perguntaCarga('odo', 'O Volt gravou ' + km1(oe.km) + ' desde o último registro, mas o KM do painel ' + (oe.dif > 0 ? 'só andou ' + km1(oe.dif) : 'está igual') + '. Confere no painel?'); return; }
-    if (!cargaOdoOk && uo != null && odo - uo > 150) { perguntaCarga('odo', 'O KM do painel andou ' + km1(Math.round((odo - uo) * 10) / 10) + ' desde o último registro. Confere no painel?'); return; }
-    var sr = rg.carregou !== 'nao' && cargaConf == null ? B.subiuSemCerteza(cargaAgora) : null, uq = pn.usaPct ? '%' : ' barrinhas';
-    if (sr) { perguntaCarga('carga', 'Subiu de ' + sr.de + ' pra ' + sr.para + uq + '. Você carregou? Se foi só o painel oscilando, toque em Não carreguei.'); return; }
-    if (cargaConf === 'nao') rg.carregou = 'nao';
-    rg.odoOk = cargaOdoOk;
-    B.registrar(rg);
-    batEnviar();
-    try { $('cargaOdo').blur(); } catch (err) {}
-    abrirModal('carga', false); renderBat();
-    var b = B.base();
-    toast((rg.carregou === 'cheia' ? 'Registrado: bateria cheia' : rg.carregou === 'parcial' ? 'Registrado: carregou um pouco' : 'Registrado') + '. Autonomia: uns ' + b.autonomia + ' km');
-    try { renderAutonomia(); } catch (err) {}
+  function cargaResumo(r) {
+    var ini = B.registros().find(function (x) { return x.carregou !== 'nao'; }), pg = B.porGarupa();    
+    $('cargaOkTit').textContent = (r.carregou === 'cheia' ? 'Anotado: bateria cheia' : 'Anotado: ' + nivelTx(r.pct));
+    $('cargaOkTx').textContent = (r.carregou !== 'nao' ? 'Contei como carga. Uma carga nova começa agora.' :
+      cargaModo === 'vou' ? 'Contei como gasto: ela foi pra tomada assim. Quando tirar, toque em Tirei da tomada.' :
+      'Contei como gasto, não como carga.' + (ini ? ' Você ainda está na carga de ' + dataCurta(ini.quando) + '.' : '')) + ' Autonomia com a bateria cheia: ' + pg.solo.autonomia + ' km sozinho, ' + pg.garupa.autonomia + ' km com garupa.';
+    $('cargaOkKm').hidden = r.odo != null;
+    cargaPasso(3, 'Tudo certo', ''); anPula(document.querySelector('#cargaP3 .okPop'));
   }
+  function batTroca(q) { var l = []; try { l = JSON.parse(guarda('pub-bat-troca') || '[]'); } catch (err) {} if (l.indexOf(q) < 0) l.push(q); grava('pub-bat-troca', JSON.stringify(l.slice(-50))); }
+  function salvarCarga() {
+    var txt = $('cargaKmCx').hidden ? '' : $('cargaOdo').value.replace(/\s/g, '').replace(',', '.'), odo = txt ? +txt : null, uo = B.ultimoOdo(), er = '', km1 = function (x) { return kmTx(x) + ' km'; };
+    if (cargaModo !== 'km' && cargaAgora == null) er = B.painel().usaPct ? 'Marque quanto tem de bateria.' : 'Toque nas barrinhas pra marcar como está agora.';
+    else if (cargaModo === 'km' && !txt) er = 'Digite o KM que está no painel.';
+    else if (txt && !(odo > 0 && odo < 1e6)) er = 'Digite só o número do KM (ex.: 1234).';
+    else if (odo != null && uo != null && odo < uo) er = 'Esse KM é menor que o do último registro (' + kmTx(uo) + ' km). Confere o painel?';
+    if (er) { perguntaCarga(null); $('cargaErro').textContent = er; $('cargaErro').hidden = false; return; }
+    if (odo != null && !cargaOdoOk) {
+      var oe = B.odoEstranho(odo);
+      if (oe) { perguntaCarga('odo', 'O Volt gravou ' + km1(oe.km) + ' desde o último KM anotado, mas o KM do painel ' + (oe.dif > 0 ? 'só andou ' + km1(oe.dif) : 'está igual') + '. Confere no painel?'); return; }
+      if (uo != null && odo - uo > 150) { perguntaCarga('odo', 'O KM do painel andou ' + km1(Math.round((odo - uo) * 10) / 10) + ' desde o último KM anotado. Confere no painel?'); return; }
+    }
+    try { $('cargaOdo').blur(); } catch (err) {}
+    if (cargaModo === 'km') {
+      B.porKm(cargaAlvo, odo, cargaOdoOk); batTroca(cargaAlvo); batEnviar(); renderBat(); try { renderAutonomia(); } catch (err) {}
+      var x = B.registros().find(function (y) { return y.quando === cargaAlvo; }); cargaFeito = null;
+      cargaResumo(x); $('cargaOkTit').textContent = 'KM anotado: ' + kmTx(odo); $('cargaDesfaz').hidden = true; return;
+    }
+     
+    var sr = cargaModo !== 'tirei' && cargaConf == null ? B.subiuDe(cargaAgora) : null, pn = B.painel();
+    if (sr) { perguntaCarga('carga', 'Subiu de ' + sr.de + ' pra ' + sr.para + (pn.usaPct ? '%' : ' barrinhas') + ' desde o último registro. Você carregou no meio?'); return; }
+    var cheio = pn.usaPct ? cargaAgora >= 98 : B.barrasDePct(cargaAgora, pn.n) >= pn.n, leitura = B.leitura();
+    var rg = { odo: odo, carregou: cargaModo === 'tirei' || cargaConf === 'sim' ? (cheio ? 'cheia' : 'parcial') : 'nao', antes: null, pct: cargaAgora, unidade: pn.usaPct ? 'pct' : 'barras', n: pn.n, odoOk: cargaOdoOk };
+    if (!B.registrar(rg)) { $('cargaErro').textContent = 'Não consegui salvar: o celular está sem espaço.'; $('cargaErro').hidden = false; return; }
+    var feito = B.registros()[0]; cargaFeito = { quando: feito.quando, leitura: leitura };
+    batEnviar(); renderBat(); try { renderAutonomia(); } catch (err) {}
+    $('cargaDesfaz').hidden = false; cargaResumo(feito);
+  }
+  $('cargaOkKm').addEventListener('click', function () { var f = B.registros()[0]; if (f && f.odo == null) cargaIr('km', f.quando); });
+  $('cargaPronto').addEventListener('click', function () { abrirModal('carga', false); });
+  $('cargaDesfaz').addEventListener('click', function () {
+    if (!cargaFeito) return;
+    B.desfazer(cargaFeito.quando, cargaFeito.leitura); batTroca(cargaFeito.quando); cargaFeito = null; setTimeout(batEnviar, 1500);
+    renderBat(); try { renderAutonomia(); } catch (err) {} abrirCarga(); toast('Desfeito');
+  });
   $('cargaSalvar').addEventListener('click', function () { if (cargaPerg === 'odo') cargaOdoOk = true; else if (cargaPerg === 'carga') cargaConf = 'sim'; salvarCarga(); });
   $('cargaPular').addEventListener('click', function () {
     if (cargaPerg === 'carga') { cargaConf = 'nao'; salvarCarga(); }
     else if (cargaPerg === 'odo') { perguntaCarga(null); try { $('cargaOdo').focus(); $('cargaOdo').select(); } catch (err) {} }
-    else abrirModal('carga', false);
+    else abrirCarga();
   });
   $('cargaOdo').addEventListener('input', function () { cargaOdoOk = false; perguntaCarga(null); });
-  $('batCarreguei').addEventListener('click', abrirCarga);
+  $('batCarreguei').addEventListener('click', function () { abrirCarga(); });
 
    
   var ORDEM_ST = { verde: 0, amarelo: 1, vermelho: 2 };
@@ -5876,7 +6420,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'novo-v82';                                   
+  var VERSAO_APP = 'novo-v83';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -5940,7 +6484,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=82"></script>
+<script src="conta.js?v=83"></script>
 <script>
 
 
@@ -6171,7 +6715,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=82">
-<script src="neon.js?v=82"></script>   
+<link rel="stylesheet" href="neon.css?v=83">
+<script src="neon.js?v=83"></script>   
 </body>
 </html>
