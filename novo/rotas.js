@@ -36,6 +36,7 @@
   function pesoMarcas(G, marcas) {
     const f = new Map();
     for (const mk of marcas || []) {
+      if (mk.tipo === 'trechos') { for (const i of mk.ti) f.set(+i, 1000); continue; }    
       if (mk.tipo === 'sentido') { f.set(mk.k, 1e6); continue; }    
       G.trechos.forEach((t, i) => {
         if (!t.g.some((p, j) => j && distSeg(mk.p, t.g[j - 1], p) < 20)) return;

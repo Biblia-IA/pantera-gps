@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src blob:; child-src blob:; connect-src 'self' data: blob: https://wdtphnyxayumsycwxbxc.supabase.co https://volt-busca.balestracorporation.workers.dev https://volt-chave.balestracorporation.workers.dev https://photon.komoot.io https://api.open-meteo.com https://volt-tempo.balestracorporation.workers.dev https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://unpkg.com; style-src 'self' 'unsafe-inline' https://unpkg.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; worker-src blob:; child-src blob:; connect-src 'self' data: blob: https://wdtphnyxayumsycwxbxc.supabase.co https://volt-busca.balestracorporation.workers.dev https://volt-chave.balestracorporation.workers.dev https://photon.komoot.io https://api.open-meteo.com https://volt-tempo.balestracorporation.workers.dev https://volt-ruas.balestracorporation.workers.dev https://unpkg.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080B12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icone-192.png">
 <link rel="apple-touch-icon" href="icone-180.png">
 <title>Volt</title>
-<meta name="versao" content="novo-v83">
+<meta name="versao" content="novo-v95">
 <script> 
 try{self.VOLT_TEMPO={em:Date.now(),p:[-22.3249,-49.07],serv:fetch("https://volt-tempo.balestracorporation.workers.dev/tempo",{signal:self.AbortSignal&&AbortSignal.timeout?AbortSignal.timeout(8000):undefined}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}}catch(e){}</script>
 <script>try{if(localStorage.getItem("pub-eco")==="1"){document.documentElement.setAttribute("data-eco","");document.querySelector('meta[name="theme-color"]').setAttribute("content","#000000")}else if(localStorage.getItem("pub-tema")==="dia"){document.documentElement.setAttribute("data-tema","dia");document.querySelector('meta[name="theme-color"]').setAttribute("content","#E6EAF0")}}catch(e){}</script>
@@ -279,11 +279,11 @@ body.mapaLivre #folha,body.mapaLivre #rotaDP,body.mapaLivre #btnTemaRota{display
 #tempoPop{position:fixed;z-index:25;left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);top:calc(var(--st) + 118px);max-width:420px;margin:0 auto;max-height:calc(100% - var(--st) - var(--sb) - 118px - 236px);display:flex;flex-direction:column;border-radius:24px;background:var(--vidro-solido);border:1px solid var(--linha2);box-shadow:0 14px 40px rgba(0,0,0,.45);padding:10px 8px 8px 16px;opacity:0;visibility:hidden;transform:translateY(-8px) scale(.98);transform-origin:50% 0;transition:opacity .16s ease,transform .18s ease,visibility 0s linear .18s}
  
 #tempoBox{margin:-4px 0 14px}
-@media (max-width:759px){#painelInicio{display:flex;flex-direction:column;max-height:calc(100% - var(--st) - 8px)}#painelInicio>#iniAlca{flex:none}#dobraInicio{flex:0 1 auto;min-height:0}#painelInicio:not(.mini) #dobraInicio>div{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}#dobraInicio>div::-webkit-scrollbar{display:none}}
+@media (max-width:759px){#painelInicio{display:flex;flex-direction:column;max-height:calc(100% - var(--st) - 234px)}#painelInicio>#iniAlca{flex:none}#dobraInicio{flex:0 1 auto;min-height:0}#painelInicio:not(.mini) #dobraInicio>div{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}#dobraInicio>div::-webkit-scrollbar{display:none}}
 @media (max-width:759px){body.tempoAberto:not(.iniRecolhido) #painelInicio{max-height:max(300px,calc(100% - var(--st) - 252px))}} 
 body.tempoAberto #painelInicio #gpsBox{display:none}
 body.cobreCom:not(.iniRecolhido) #comBar{visibility:hidden}
-body.tempoAberto #painelInicio .ola,body.tempoAberto.semVao:not(.iniRecolhido) #painelInicio #btnCentro,body.tempoAberto.semVao:not(.iniRecolhido) #painelInicio #btnTema{display:none}
+body.sobBusca:not(.iniRecolhido) #painelInicio #btnCentro,body.sobBusca:not(.iniRecolhido) #painelInicio #btnTema,body.tempoAberto #painelInicio .ola,body.tempoAberto.semVao:not(.iniRecolhido) #painelInicio #btnCentro,body.tempoAberto.semVao:not(.iniRecolhido) #painelInicio #btnTema{display:none}
 @media (max-width:759px) and (max-height:760px){body.tempoAberto #painelInicio .rotLinha,body.tempoAberto #painelInicio #favs,body.tempoAberto #painelInicio #semFav{display:none}}
 .vt{--vtDia:#2A3650;--vtNoite:#141C2F;--vtAsf:#080B12;--vtGuia:#3A465E;--vtMoto:#F2F5FA;--vtBanco:#9AA6BC;--vtNuv:#5A6780;--vtNuv2:#3D4961;--vtTemp:#3A4660;--vtRisco:var(--ciano);--vtSol:var(--neon);--vtBorda:var(--neon);--vtAbrigo:#9AA6BC;--vtCiano:#3DE8FF;--vtMolha:color-mix(in srgb,var(--ciano) 13%,transparent);--vtCuid:var(--ambar);--av:#FF8A1F}
 :root[data-neon] .vt,:root[data-doom] .vt{--vtCiano:var(--ciano)}
@@ -620,6 +620,18 @@ body[data-tela="nav"] .eu .ponto{display:none}
 #relFiltro::-webkit-scrollbar{display:none}
 .chip{flex:none;height:44px;padding:0 14px;border-radius:22px;background:var(--sup);border:1px solid var(--linha2);color:var(--txt2);font-weight:800;font-size:13px;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--neon-suave);border-color:var(--neon-borda);color:var(--neon-txt)}
+html[data-tema="dia"] body #ruasCx .modalCx{background:rgba(255,255,255,.95)!important}
+#ruasBt{display:flex;align-items:center;gap:11px;width:100%;min-height:48px;margin:10px 0;padding:6px 12px;border-radius:18px;border:1px solid var(--linha2);background:var(--sup);color:var(--txt);text-align:left;font-size:14px;font-weight:700}
+#ruasBt[hidden],#rotaRua[hidden]{display:none}@media (max-height:740px){#folha #rotaRua{margin:0 0 6px;font-size:13px}#folha #rotaRua .svg{width:17px;height:17px}#folha #rotaRua span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+#rotaRua{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:0 2px;font-size:14px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}#rotaRua .svg{width:20px;height:20px;flex:none;color:var(--ambar)}#rotaRua[data-t="impedida"] .svg{color:var(--rosa)}
+#ruasBt .svg{width:21px;height:21px;color:var(--ambar);flex:none}#ruasBt span{flex:1;min-width:0;line-height:1.25}#ruasBt .vai .svg{width:18px;height:18px;color:var(--mudo)}
+#ruasLista{list-style:none;margin:10px 0 0;padding:0;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+#ruasLista li{padding:14px 0;border-bottom:1px solid var(--linha)}#ruasLista li:last-child{border-bottom:0}
+#ruasLista .tp{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ambar)}#ruasLista li[data-t="impedida"] .tp{color:var(--rosa)}#ruasLista .tp .svg{width:17px;height:17px}
+#ruasLista b.nm{display:block;margin-top:3px;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}
+#ruasLista small{display:block;margin-top:3px;font-size:13px;line-height:1.35;color:var(--txt2)}#ruasLista small a{color:inherit;display:inline-block;padding:13px 0;margin:-13px 0}
+#ruasLista .fez{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-size:14px;font-weight:700}#ruasLista .fez span{flex:1}#ruasLista .fez button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--linha2);background:var(--sup);color:var(--txt);font-weight:700;font-size:14px}
+#ruasLista .bts{display:flex;gap:8px;margin-top:10px}#ruasLista .bts button{flex:1;min-width:0;min-height:44px;padding:0 8px;border-radius:22px;border:1px solid var(--linha2);background:var(--sup);color:var(--txt);font-weight:700;font-size:14px}
 #relLista{list-style:none;margin:8px 0 0;padding:0;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
 #relLista li{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--linha)}
 #relLista li:last-child{border-bottom:0}
@@ -715,6 +727,7 @@ body.buscando #telaInicio #comVazio,body.buscando #telaInicio #comBar,body.busca
 .comCartao>div{min-width:0;flex:1}
 .comCartao b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14.5px;font-weight:800;line-height:1.22;overflow-wrap:anywhere}
 .comLug.longo b{font-size:13.5px;-webkit-line-clamp:4}
+.comCartao a{display:inline-block;margin:-3px 0 -13px;padding:12px 10px 15px 0;font-size:12.5px;font-weight:700;color:var(--txt2);text-decoration:underline;text-underline-offset:3px}
 .comCartao small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:2px;font-size:12.5px;line-height:1.3;color:var(--txt2)}
 .comCartao button{flex:none;height:44px;min-width:54px;padding:0 15px;border-radius:22px;background:var(--neon);color:var(--neon-tinta);font-weight:800;font-size:15px;box-shadow:var(--neon-aro)}
 :root[data-neon]:not([data-doom]) .comCartao button{color:#1A0F2E}
@@ -850,7 +863,7 @@ body[data-tela="nav"].comPerigo #toast{top:calc(var(--st) + 176px)}
 .batTopo{display:flex;align-items:center;gap:8px;min-height:32px}
 .batTopo>i{color:var(--neon-txt)}
 .batTopo>i .svg{width:20px;height:20px}
-#batTit{flex:1;min-width:0;font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#batTit{flex:1;min-width:0;font-weight:800;font-size:14.5px;line-height:1.2}
 .batBt{flex:none;height:36px;padding:0 14px;border-radius:18px;background:var(--sup2);border:1px solid var(--linha2);font-weight:800;font-size:13px}
 #batSim{background:var(--neon);color:var(--neon-tinta);border-color:var(--neon-forte)}
 .barras{display:flex;align-items:center;gap:5px;margin:8px 0 2px;padding:4px;border-radius:12px;border:2px solid var(--linha2)}
@@ -937,10 +950,14 @@ body[data-tela="nav"] .eu .onda{display:none;animation:none}
   .vidro{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--vidro-solido)}
 }
 
+@media (max-width:379px){#navResta .as{display:none}}    
+@media (min-width:760px) and (max-height:600px){body #painelInicio:not(.mini) #btnCentro,body #painelInicio:not(.mini) #btnTema{display:grid!important;right:-60px;top:0}body #painelInicio:not(.mini) #btnTema{top:58px}}
+.batBt,.iniAcoes button{position:relative}.batBt::after,.iniAcoes button::after{content:'';position:absolute;inset:-4px 0}
  
 @media (min-width:760px){
   #buscaBox{left:24px;top:24px;right:auto;width:400px}
-  #painelInicio{left:24px;bottom:24px;right:auto;width:400px;border-radius:30px;border-bottom:1px solid var(--linha);padding:20px 16px 14px}
+  #painelInicio{left:24px;bottom:24px;right:auto;width:400px;border-radius:30px;border-bottom:1px solid var(--linha);padding:20px 16px 14px;display:flex;flex-direction:column;max-height:calc(100% - 212px)}
+  #painelInicio>#iniAlca{flex:none}#dobraInicio{flex:0 1 auto;min-height:0}#painelInicio:not(.mini) #dobraInicio>div{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}#dobraInicio>div::-webkit-scrollbar{display:none}    
   #btnCentro{right:0}
   #comVazio{top:202px;left:24px;transform:none}
   #comBar{top:142px;left:12px;right:auto;max-width:min(720px,calc(100% - 24px))}
@@ -1334,6 +1351,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       </div>
     </div>
     <div class="iniAcoes"><button id="iniLivre" class="btVazio toque" type="button"><i data-ic="play"></i>Corrida livre</button><button id="iniBat" class="btVazio toque" type="button"><i data-ic="raio"></i>Registrar bateria</button></div>
+    <button id="ruasBt" class="toque" type="button" aria-haspopup="dialog" hidden><i data-ic="alerta"></i><span></span><i class="vai" data-ic="seta"></i></button>
     <section id="tempoBox" class="vt" data-aberto="0" data-e="espera" aria-label="Tempo"><div class="vtTopo"><svg class="svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 11.1 3.5 3.5 0 0 0 7 18z"/></svg><span class="vtGrau"></span><span class="vtFrase"><strong>Vendo o tempo…</strong><span>Buscando a previsão</span></span></div><div class="vtVia" aria-hidden="true"><i><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></i></div></section>
     <script> 
     try{(function(){var u=JSON.parse(localStorage.getItem('pub-tempo-ult')),id=u?Date.now()-u.em:-1;if(!(id>=0&&id<108e5)||typeof u.temp!=='number')return;var b=document.getElementById('tempoBox'),d=new Date(u.em);b.querySelector('.vtGrau').textContent=u.temp+'°';var novo=id<9e5&&u.sub;b.querySelector('strong').textContent=novo?String(u.titulo).slice(0,40):'Atualizando o tempo…';b.querySelector('.vtFrase span').textContent=novo?String(u.sub).slice(0,60):'Às '+d.getHours()+'h'+('0'+d.getMinutes()).slice(-2)+': '+String(u.titulo).slice(0,40)})()}catch(e){}</script>
@@ -1391,6 +1409,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       </div>
       <button id="btnVerMapa" class="toque" type="button" aria-label="Ver a rota inteira no mapa, arrastando livre"><i data-ic="alvo"></i>Ver rota no mapa</button>
       <div id="rotaTempo" hidden></div>
+      <div id="rotaRua" role="status" hidden><i data-ic="alerta"></i><span></span></div>
       <div id="bat" hidden>
         <div class="batTopo"><i data-ic="bateria"></i><b id="batTit">Bateria agora</b><button id="batSim" class="batBt toque" type="button" hidden>Sim</button><button id="batCarreguei" class="batBt toque" type="button">Registrar</button></div>
         <div id="batPainel" role="group" aria-label="Leitura da bateria"></div>
@@ -1461,7 +1480,7 @@ html[data-eco] body #viagens, html[data-eco] body .modal{ background:rgba(0,0,0,
       <div class="esq"><div class="min"><span id="navMin" class="num">0</span><em>min</em></div><div id="navVel" class="num" hidden></div></div>
       <div class="resto">
         <div id="navKm" class="num"></div>
-        <small id="navResta">Chega às <b id="navChega" class="num"></b></small><small id="navMediaCx">Média <b id="navMedia" class="num">–</b></small>
+        <small id="navResta">Chega <span class="as">às </span><b id="navChega" class="num"></b></small><small id="navMediaCx">Média <b id="navMedia" class="num">–</b></small>
       </div>
       <button id="btnSair" class="toque" type="button" aria-label="Encerrar a corrida e ver o resumo"><i data-ic="x"></i>Encerrar</button>
     </div>
@@ -1605,6 +1624,12 @@ body.buscando #simBarra{display:none}
 </div>
 
 
+<div id="ruasCx" class="modal" role="dialog" aria-modal="true" aria-labelledby="ruasTit" inert>
+  <div class="modalCx">
+    <div class="cab"><h2 id="ruasTit">Ruas com possível problema</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
+    <ul id="ruasLista"></ul>
+  </div>
+</div>
 <div id="relatos" class="modal" role="dialog" aria-modal="true" aria-labelledby="relatosTit" inert>
   <div class="modalCx">
     <div class="cab"><h2 id="relatosTit">Meus avisos</h2><button class="redondo toque" type="button" data-fecha aria-label="Fechar"><i data-ic="x"></i></button></div>
@@ -1674,11 +1699,12 @@ body.buscando #simBarra{display:none}
       <button id="privApagarTudo" class="item toque" type="button"><i data-ic="x"></i><span>Apagar todos os meus dados<small>Apaga a conta e tudo que é seu, do servidor e deste aparelho.</small></span></button>
     </div>
     <details id="privTermos" class="modalSub">
-      <summary class="toque" style="cursor:pointer;font-weight:600;color:inherit">Termos e política de privacidade</summary>
+      <summary class="toque" style="padding:13px 0;cursor:pointer;font-weight:600;color:inherit">Termos e política de privacidade</summary>
       <p><b>Sem conta.</b> Dá pra usar o Volt sem conta: lugares, viagens, perfil e ajustes ficam só neste aparelho.</p>
       <p><b>Com conta.</b> Você entra com seu e-mail e um código, sem senha. Ficam na sua conta (Supabase, em São Paulo): e-mail, nome, apelido, modelo da scooter, recorde de velocidade, registros de bateria, ajustes do app e o resumo das viagens (data, distância, tempo). Seus <b>lugares, destinos, ruas por onde passou, foto e avisos pessoais</b> vão <b>embaralhados</b>: a chave fica em outro serviço (Cloudflare), separada do banco. O servidor registra data e IP do acesso. A posição da scooter parada fica só no aparelho.</p>
-      <p><b>Localização.</b> Usada só com o app aberto, pra mostrar você no mapa e navegar. O caminho completo de um rolê só é gravado na conta do desenvolvedor do app, embaralhado, pra melhorar a rota.</p>
+      <p><b>Localização.</b> Usada só com o app aberto, pra mostrar você no mapa e navegar. O caminho das suas corridas fica só no seu celular. A única exceção é a conta do desenvolvedor do app, que grava os próprios caminhos pra melhorar as rotas.</p>
       <p><b>Avisos compartilhados.</b> Só se você ligar (Menu › Compartilhar avisos com outros; a 1ª marcação pergunta antes). Buraco, trânsito, interditado e contramão aparecem pra todos com o tipo, o <b>ponto aproximado</b> (~45 m), a rua, a quadra fechada (no interditado) e <b>só o dia</b>. Nunca seu nome, velocidade ou destino. Saem do servidor em até <b>30 dias</b>. Sem login, isso cria uma conta anônima.</p>
+      <p><b>Ruas com possível problema.</b> Vêm de notícias (JCNET, Prefeitura e TV TEM/g1) lidas por um serviço nosso. Quando você responde se a rua continua assim, vai só a resposta, sem conta e sem a sua posição. Pra contar cada pessoa uma vez, o serviço guarda um código embaralhado do seu IP por até 40 dias.</p>
       <p><b>Lugar Público.</b> Ao salvar um lugar, você escolhe Privado ou Público. O Público manda o nome e o ponto do lugar pra conferência, <b>sem ligação com a sua conta</b>, e só entra no mapa depois de aprovado.</p>
       <p><b>Média do modelo.</b> A autonomia da sua scooter entra numa média que só aparece com 5 pessoas ou mais, sem mostrar ninguém.</p>
       <p><b>Serviços de terceiros.</b> A busca manda o texto que você digita (Photon/OpenStreetMap e, quando ligada, Google Places). O tempo vem do Open-Meteo, com a coordenada arredondada a cerca de 1 km. O mapa vem do OpenStreetMap. O código de entrada chega por e-mail (Gmail).</p>
@@ -1697,7 +1723,7 @@ body.buscando #simBarra{display:none}
     <p class="lema">Vai de Volt</p>
     <p class="versao">Versão <span id="sobreVersao"></span></p>
     <p class="linhaS">Desenvolvido por Balestra Corporation</p>
-    <p class="osm">Dados do mapa <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores do OpenStreetMap</a>, licença ODbL</p>
+    <p class="osm">Dados do mapa <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© colaboradores do OpenStreetMap</a>, licença ODbL. Parte dos lugares: <a href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noopener">Overture Maps Foundation</a> (Meta, Microsoft e Foursquare)</p>
   </div>
 </div>
 
@@ -1908,18 +1934,18 @@ body.buscando #simBarra{display:none}
 
 <div id="toast" role="status" aria-live="polite"><i id="toastIc" class="ic"></i><span id="toastTxt"></span></div>
 
-<script src="dados.js?v=83"></script>
-<script src="rotas.js?v=83"></script>
-<script src="areas.js?v=83"></script>
-<script src="lugares.js?v=83"></script>
-<script src="ciclovias.js?v=83"></script>
-<script src="pistas.js?v=83"></script>
-<script src="alagamentos.js?v=83"></script>
-<script src="perigos.js?v=83"></script>
-<script src="nucleo.js?v=83"></script>
+<script src="dados.js?v=95"></script>
+<script src="rotas.js?v=95"></script>
+<script src="areas.js?v=95"></script>
+<script src="lugares.js?v=95"></script>
+<script src="ciclovias.js?v=95"></script>
+<script src="pistas.js?v=95"></script>
+<script src="alagamentos.js?v=95"></script>
+<script src="perigos.js?v=95"></script>
+<script src="nucleo.js?v=95"></script>
 <script>window.VOLT_BANCO = { u: 'https://wdtphnyxayumsycwxbxc.supabase.co', k: 'sb_publishable_KCLlsFxICvemBuXgx5eTtw_t9qbCLG8' };</script>
 
-<script src="sync.js?v=83"></script>
+<script src="sync.js?v=95"></script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js" integrity="sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj" crossorigin="anonymous"></script>
 <script>
 (function () {
@@ -2322,6 +2348,11 @@ body.buscando #simBarra{display:none}
       map.addSource('agua72', { type: 'geojson', data: VAZIO });
       (function () { var c = document.createElement('canvas'), g; c.width = c.height = 60; g = c.getContext('2d'); g.fillStyle = '#0A0E17'; g.beginPath(); g.arc(30, 30, 29, 0, 7); g.fill(); g.fillStyle = '#FFB020'; g.beginPath(); g.arc(30, 30, 25, 0, 7); g.fill(); g.fillStyle = '#0A0E17'; g.beginPath(); g.moveTo(30, 12); g.bezierCurveTo(34, 20, 42, 27, 42, 35); g.arc(30, 35, 12, 0, Math.PI); g.bezierCurveTo(18, 27, 26, 20, 30, 12); g.fill(); map.addImage('gota72', g.getImageData(0, 0, 60, 60), { pixelRatio: 3 }); })();
       map.addLayer({ id: 'agua72-pt', type: 'symbol', source: 'agua72', layout: { 'icon-image': 'gota72', 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 16, 1.4] } });    
+       
+      map.addSource('ruas95', { type: 'geojson', data: VAZIO });
+      map.addLayer({ id: 'ruas95-linha', type: 'line', source: 'ruas95', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 't'], 'impedida', '#FF4D5E', '#FFB020'], 'line-width': ['interpolate', ['linear'], ['zoom'], 12, 4, 17, 11], 'line-dasharray': [1.2, 0.8] } }, 'nomes');
+      ['#FFB020', '#FF4D5E'].forEach(function (cor, i) { var c = document.createElement('canvas'), g; c.width = c.height = 60; g = c.getContext('2d'); g.fillStyle = '#0A0E17'; g.beginPath(); g.arc(30, 30, 29, 0, 7); g.fill(); g.fillStyle = cor; g.beginPath(); g.arc(30, 30, 25, 0, 7); g.fill(); g.fillStyle = '#0A0E17'; if (i) g.fillRect(16, 26, 28, 8); else { g.fillRect(27, 14, 6, 20); g.beginPath(); g.arc(30, 43, 4, 0, 7); g.fill(); } map.addImage('rua95-' + i, g.getImageData(0, 0, 60, 60), { pixelRatio: 2 }); });
+      map.addLayer({ id: 'ruas95-pt', type: 'symbol', source: 'ruas95', filter: ['==', ['geometry-type'], 'Point'], layout: { 'icon-image': ['match', ['get', 't'], 'impedida', 'rua95-1', 'rua95-0'], 'icon-allow-overlap': true, 'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.75, 16, 1.2] } });
       map.addSource('marcas', { type: 'geojson', data: VAZIO });
       map.addLayer({ id: 'marcas', type: 'circle', source: 'marcas', paint: {
         'circle-radius': 7, 'circle-stroke-width': 2.5, 'circle-stroke-color': '#FFFFFF',
@@ -2329,7 +2360,7 @@ body.buscando #simBarra{display:none}
       map.setLayoutProperty('nomes', 'text-size', 12);
       map.setPaintProperty('nomes', 'text-halo-width', 1.8);
     } catch (err) {}
-    pintarMapa(); comMostrar(); pintarGotas();
+    pintarMapa(); comMostrar(); pintarGotas(); ruasPintar();
      
     if (E.rotas.length && (E.tela === 'rota' || E.tela === 'nav')) desenhar();
     if (E.tela === 'rota' && E.rotas.length) { enquadrar(); iniciarPulso(); }
@@ -2396,7 +2427,8 @@ body.buscando #simBarra{display:none}
     var p = function (c) { return '<path class="' + c + '" d="' + COM_RAIO + '"/>'; };
     return '<svg class="cRa" viewBox="-4 -4 68 76" width="68" height="76" aria-hidden="true">' + p('cA1') + p('cA2') + p('cA3') + p('cCorpo') + '<circle class="cPe" cx="15.5" cy="57" r="2.5"/><g class="cIc" transform="translate(14.25 8.95) scale(1.0625)">' + COM_IC[k] + '</g></svg>';
   }
-  var COM_L = self.COMERCIOS || [], comSel = '', comPronto = false, comZ = 0;
+  var COM_L = (self.COMERCIOS || []).slice(), COM_VELHO = COM_L.length, comSel = '', comPronto = false, comZ = 0;
+  if (self.LUGARES_NOVOS) self.LUGARES_NOVOS.l.forEach(function (x) { if (x[6]) COM_L.push([x[0], x[1], x[2], LUGARES_NOVOS.a[x[6]], LUGARES_NOVOS.r[x[4]] + (x[5] ? ', ' + x[5] : ''), 0]); });
   var comAt = null;    
    
    
@@ -2506,15 +2538,15 @@ body.buscando #simBarra{display:none}
   function comPlano(k) {
     if (comPlanos[k]) return comPlanos[k];
     var merc = function (la) { return (1 - Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360)) / Math.PI) / 2; };
-    var L = [], pinos = [];
+    var L = [], NV = [], pinos = [], iguais = {};
     COM_L.forEach(function (x, i) {
       if (x[3] !== k) return;
        
-      if (L.some(function (o) { return o.n === x[0] && metros([x[1] / 1e5, x[2] / 1e5], [COM_L[o.i][1] / 1e5, COM_L[o.i][2] / 1e5]) < 200; })) return;
+      var ig = iguais[x[0]] = iguais[x[0]] || []; if (ig.some(function (q) { return metros([x[1] / 1e5, x[2] / 1e5], q) < 200; })) return; ig.push([x[1] / 1e5, x[2] / 1e5]);
       var n = comNome(x[0]);
-      L.push({ i: i, n: x[0], f: x[5] || 0, lo: x[2] / 1e5, la: x[1] / 1e5, x: x[2] / 1e5 / 360 + 0.5, y: merc(x[1] / 1e5), l0: comLinhas(n, 100), l1: comLinhas(n, 88), z: 99, a: 0 });
+      (i < COM_VELHO ? L : NV).push({ i: i, n: x[0], f: x[5] || 0, lo: x[2] / 1e5, la: x[1] / 1e5, x: x[2] / 1e5 / 360 + 0.5, y: merc(x[1] / 1e5), l0: comLinhas(n, 100), l1: comLinhas(n, 88), z: 99, a: 0 });
     });
-    L.forEach(function (o, u) { o.u = u; o.cx = [0, 1, 2].map(function (l) { return comCaixas(o, l); }); });
+    L.concat(NV).forEach(function (o, u) { o.u = u; o.cx = [0, 1, 2].map(function (l) { return comCaixas(o, l); }); });
      
      
     var N = L.length, conta = new Float64Array(N * N * 9), toca = function (p, a, o, l) {
@@ -2543,14 +2575,40 @@ body.buscando #simBarra{display:none}
       }
       o.x = x0; o.y = y0;
     });
-    return (comPlanos[k] = L);
+     
+    var esc = function (z) { return 512 * Math.pow(2, z); }, cEl = 260 / esc(COM_NIVEIS[0]), gr = {}, cela = function (o) { return Math.floor(o.x / cEl) + ',' + Math.floor(o.y / cEl); };
+    NV.forEach(function (o) { o.nec = [0, 0, 0]; (gr[cela(o)] = gr[cela(o)] || []).push(o); });
+    var marca = function (p) {                            
+      var s = esc(p.z), rx = 260 / s, ry = 170 / s, X = Math.floor(p.x / cEl), Y = Math.floor(p.y / cEl);
+      for (var a = -1; a < 2; a++) for (var b = -1; b < 2; b++) (gr[(X + a) + ',' + (Y + b)] || []).forEach(function (o) {
+        if (o.z !== 99) return; var dx = o.x - p.x, dy = o.y - p.y; if (Math.abs(dx) > rx || Math.abs(dy) > ry) return;
+        for (var l = 0; l < 3; l++) { var c = comToca(p.cx[p.a].c, o.cx[l].c, dx, dy); if (c > s && c > o.nec[l]) o.nec[l] = c; }
+      });
+    };
+    if (NV.length) pinos.forEach(marca);
+    COM_NIVEIS.forEach(function (z) {
+      NV.forEach(function (o) { if (o.z === 99) [0, 1, 2].some(function (l) { if (o.nec[l] > esc(z)) return false; poe(o, l, z); marca(o); return true; }); });
+    });
+     
+    var soltos = [], PT = [-8, -8, 8, 8];
+    NV.forEach(function (o) {
+      if (o.z !== 99) return;
+      var x0 = o.x, y0 = o.y, la0 = o.la, viz = pinos.concat(soltos).filter(function (p) { return Math.abs(p.x - x0) < 260 / sF + 60 * m && Math.abs(p.y - y0) < 170 / sF + 60 * m; });
+      var bate = function (c) { return viz.some(function (p) { return comToca(p.z === 99 ? [PT, PT] : p.cx[p.a].c, c, o.x - p.x, o.y - p.y) > sF; }); };
+      var vai = function (r, g) { o.x = x0 + Math.cos(g * Math.PI / 8) * r * m; o.y = y0 + Math.sin(g * Math.PI / 8) * r * m; };
+      var fica = function (r) { o.lo = (o.x - 0.5) * 360; o.la = la0 + (y0 - o.y) / m / 111320; o.m = r; };
+      for (var r = 3; r <= 24; r += 3) for (var g = 0; g < 16; g++) { vai(r, g); for (var l = 0; l < 3; l++) if (!bate(o.cx[l].c)) { fica(r); poe(o, l, 18.5); return; } }
+      for (r = 0; r <= 60; r += 2) for (g = 0; g < (r ? 16 : 1); g++) { vai(r, g); if (!bate([PT, PT])) { fica(r); soltos.push(o); return; } }
+      o.x = x0; o.y = y0;
+    });
+    return (comPlanos[k] = L.concat(NV));
   }
 
    
   var comNoMapa = '', COM_OP = ['case', ['any', ['boolean', ['feature-state', 'aberto'], false], ['boolean', ['feature-state', 'fora'], false], ['boolean', ['feature-state', 'nasce'], false]], 0, 1];    
   function comFeicao(o, k) {
     var c = o.cx[o.a];
-    return { type: 'Feature', geometry: { type: 'Point', coordinates: [o.lo, o.la] }, properties: { i: o.i, z: o.z, s: COM_TAM[o.f],
+    return { type: 'Feature', geometry: { type: 'Point', coordinates: [o.lo, o.la] }, properties: { i: o.i, z: o.z, nv: o.i < COM_VELHO ? 0 : 1, s: COM_TAM[o.f],
       m: comImagem('pino', k), p: comImagem('ponto', k), n: (o.a ? o.l1 : o.l0).t, a: ['top', 'top-left', 'top-right'][o.a], j: ['center', 'left', 'right'][o.a], o: [c.of[0] / COM_PX, c.of[1] / COM_PX] } };
   }
   function comGeo(k) { return { type: 'FeatureCollection', features: comPlano(k).map(function (o) { return comFeicao(o, k); }) }; }
@@ -2565,6 +2623,8 @@ body.buscando #simBarra{display:none}
      
     map.addLayer({ id: 'com-ponto', type: 'symbol', source: 'comercios', layout: { 'icon-image': ['get', 'p'], 'icon-overlap': 'cooperative', 'icon-padding': 0,
       'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.8, 14, 1] }, paint: { 'icon-opacity': COM_OP } });
+    map.addLayer({ id: 'com-ponto-n', type: 'symbol', source: 'comercios', minzoom: 13.5, filter: ['==', ['get', 'nv'], 1], layout: { 'icon-image': ['get', 'p'], 'icon-overlap': 'cooperative', 'icon-padding': 0, 'icon-size': ['interpolate', ['linear'], ['zoom'], 12, 0.8, 14, 1] }, paint: { 'icon-opacity': COM_OP } });
+    map.setFilter('com-ponto', ['==', ['get', 'nv'], 0]);
     var camada = function (id, z0, z1) {
       var c = { id: id, type: 'symbol', source: 'comercios', layout: {
         'icon-image': ['get', 'm'], 'icon-size': ['get', 's'], 'icon-anchor': 'top-left', 'icon-offset': [-13.5 * 0.85, -57 * 0.85], 'icon-padding': 0,
@@ -2576,19 +2636,20 @@ body.buscando #simBarra{display:none}
       map.addLayer(c); comCamadas.push(id);
     };
     COM_NIVEIS.forEach(function (z, n) { camada('com-p' + n, n ? z : 0, COM_NIVEIS[n + 1] || 0); });
+    if (map.getLayer('ruas95-pt')) map.moveLayer('ruas95-pt');    
   }
    
   function comAchar(pt) {
     var f = [], b = [1e9, null], pl = {}, R = 22;
-    try { f = map.queryRenderedFeatures([[pt.x - R, pt.y - R], [pt.x + R, pt.y + R]], { layers: comCamadas.concat('com-ponto') }); } catch (err) {}
+    try { f = map.queryRenderedFeatures([[pt.x - R, pt.y - R], [pt.x + R, pt.y + R]], { layers: comCamadas.concat('com-ponto', map.getZoom() >= 13.5 ? 'com-ponto-n' : []) }); } catch (err) {}
     if (!f.length) return null;
     comPlano(comSel).forEach(function (o) { pl[o.i] = o; });
     f.forEach(function (t) {
       var o = pl[t.properties.i]; if (!o) return;
       var a = map.project([o.lo, o.la]), dx = pt.x - a.x, dy = pt.y - a.y, d = Math.hypot(dx, dy);
-      if (t.layer.id !== 'com-ponto') o.cx[o.a].c.forEach(function (c) { d = Math.min(d, Math.hypot(Math.max(c[0] - dx, 0, dx - c[2]), Math.max(c[1] - dy, 0, dy - c[3]))); });
+      if (t.layer.id.indexOf('com-ponto')) o.cx[o.a].c.forEach(function (c) { d = Math.min(d, Math.hypot(Math.max(c[0] - dx, 0, dx - c[2]), Math.max(c[1] - dy, 0, dy - c[3]))); });
       if (comFora[o.i]) return;                           
-      if (d < b[0]) b = [d, { i: o.i, ponto: t.layer.id === 'com-ponto' }];
+      if (d < b[0]) b = [d, { i: o.i, ponto: !t.layer.id.indexOf('com-ponto') }];
     });
     return b[0] <= R ? b[1] : null;
   }
@@ -2606,9 +2667,10 @@ body.buscando #simBarra{display:none}
       ['painelInicio', 'btnTema', 'btnCentro', 'livreBar'].forEach(function (id) { var b = $(id).getBoundingClientRect(); if (b.width) r.push(b); });
       comObst = r; comObstArea = comArea();
     }
-    var a = comObstArea, nv = comPinoAgora(), tem = false;
+    var a = comObstArea, nv = comPinoAgora(), tem = false, lim = map.getBounds(), dl = (lim.getNorth() - lim.getSouth()) * .3, dg = (lim.getEast() - lim.getWest()) * .6, perto = map.getZoom() >= 13.5;
     comPlano(k).forEach(function (o) {
-      var q = map.project([o.lo, o.la]), pino = o.z <= nv;
+      if (!comFora[o.i] && (o.la > lim.getNorth() + dl || o.la < lim.getSouth() - dl || o.lo > lim.getEast() + dg || o.lo < lim.getWest() - dg)) return;
+      var q = map.project([o.lo, o.la]), pino = o.z <= nv; if (!pino && !perto && o.i >= COM_VELHO && !comFora[o.i]) return;
       var fora = pino && q.x > -120 && q.x < innerWidth + 120 && q.y > -120 && q.y < innerHeight + 120 && comObst.some(function (b) {
         return o.cx[o.a].c.some(function (c) { return q.x + c[0] + 3 < b.right && q.x + c[2] - 3 > b.left && q.y + c[1] + 3 < b.bottom && q.y + c[3] - 3 > b.top; }); });
       if (fora !== !!comFora[o.i]) { comFora[o.i] = fora; map.setFeatureState({ source: 'comercios', id: o.i }, { fora: fora }); }
@@ -2709,13 +2771,14 @@ body.buscando #simBarra{display:none}
   function comAbrir(i, ponto) {
     if (comAt && comAt.i === i) return;                           
     comFechar(); comNasceFim();
-    var x = COM_L[i], nm = comCaixa(x[0]), pl = comPlano(x[3]).filter(function (o) { return o.i === i; })[0], p = [pl.la, pl.lo], sub = x[4] || COM[x[3]].um, pn = document.createElement('div'), el = document.createElement('div');
+    var x = COM_L[i], nm = comCaixa(x[0]), pl = comPlano(x[3]).filter(function (o) { return o.i === i; })[0], p = [pl.la, pl.lo], sub = COM[x[3]].um + (x[4] ? ' · ' + x[4] : ''), pn = document.createElement('div'), el = document.createElement('div');
     pn.className = 'comPino' + (ponto ? ' doPonto' : ''); pn.style.setProperty('--c', COM[x[3]].c); pn.innerHTML = comRaio(x[3]);
     pn.setAttribute('role', 'presentation'); pn.setAttribute('aria-label', nm);
     el.className = 'comLug' + (nm.length > 42 ? ' longo' : ''); el.setAttribute('role', 'group'); el.setAttribute('aria-label', nm + ', ' + COM[x[3]].um);
-    el.innerHTML = '<div class="comCartao">' + comPlaca(x[3]) + '<div><b></b><small></small></div><button type="button" class="toque">Ir</button></div>';
+    el.innerHTML = '<div class="comCartao">' + comPlaca(x[3]) + '<div><b></b><small></small><a target="_blank" rel="noopener noreferrer">Ver no Google</a></div><button type="button" class="toque">Ir</button></div>';
     el.style.setProperty('--c', COM[x[3]].c);
     el.querySelector('b').textContent = nm; el.querySelector('small').textContent = sub.replace(/(\d)-(\d)/g, '$1-\u2060$2');    
+    var gg = el.querySelector('a'); gg.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(nm + ', ' + (x[4] ? x[4] + ', ' : '') + (N.cidadeNome && N.cidadeNome(p) || 'Bauru')); gg.setAttribute('aria-label', 'Ver ' + nm + ' no Google');
     var bt = el.querySelector('button'); bt.setAttribute('aria-label', 'Ir até ' + nm);
     ['click', 'dblclick', 'touchstart', 'pointerdown', 'mousedown', 'contextmenu'].forEach(function (n) { el.addEventListener(n, function (ev) { ev.stopPropagation(); }); });
     bt.addEventListener('click', function () { comFechar(); comVolta = { c: map.getCenter(), z: map.getZoom(), d: x[1] / 1e5 + ',' + x[2] / 1e5 }; escolher({ nome: nm, sub: sub, p: [x[1] / 1e5, x[2] / 1e5], tipo: 'lugar' }); });
@@ -2911,6 +2974,7 @@ body.buscando #simBarra{display:none}
     el.addEventListener('touchstart', function (ev) {
       if (st === 2) return; st = 0;
       if (ev.touches.length !== 1 || ev.target.closest('input,textarea,select,[role="slider"]') || !o.pode(ev)) return;
+      if (el.id === 'painelInicio' && !ev.target.closest('#iniAlca') && [el, $('dobraInicio'), $('dobraInicio').firstElementChild].some(function (z) { return z && z.scrollTop > 0; })) return;    
       for (var n = ev.target; n && n !== el.parentElement; n = n.parentElement) if (n.scrollTop > 0) return;
       y0 = ev.touches[0].clientY; x0 = ev.touches[0].clientX; dd = anDedo(); dd.poe(ev.timeStamp, y0); st = 1;
     }, { passive: true });
@@ -3276,6 +3340,11 @@ body.buscando #simBarra{display:none}
     var a = [], k, ev = r.evitadas || {}, rp = r.rapidas || {};
     for (k in ev) if (ev[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(ev[k]) + ' por avenida movimentada: ' + curto(k) });
     for (k in rp) if (rp[k] > 0) a.push({ c: 'mov', t: 'Passa ' + N.km(rp[k]) + ' por via rápida: ' + curto(k) + '. Vá com atenção.' });
+var rn = ruasNaRota(r), rImp = rn.filter(function (x) { return x.tipo === 'impedida'; })[0], rL = $('rotaRua'), outra = (E.rotas || []).some(function (y) { return y !== r && !ruasNaRota(y).some(function (x) { return x.tipo === 'impedida'; }); });
+    rn.forEach(function (x) { a.unshift({ c: 'rua', t: ruaFrase(x) + ': ' + x.nome + ' (' + x.motivo + ')' + (x.tipo !== 'impedida' ? '. Vá com atenção.' : outra ? '. Tem outra opção que não passa lá.' : '. Não achei outro caminho.') }); });
+    if (r.desviouDe) a.unshift({ c: 'rua', t: 'Desviei de ' + r.desviouDe.nome + (r.desviouDe.mais >= 50 ? ': +' + N.km(r.desviouDe.mais) : '') + '. Pode estar impedida.' });    
+    rL.hidden = !(r.desviouDe || rn.length); rL.dataset.t = rImp ? 'impedida' : '';
+    if (!rL.hidden) rL.querySelector('span').textContent = [r.desviouDe && 'Desviei de ' + r.desviouDe.nome + (r.desviouDe.mais >= 50 ? ' (+' + N.km(r.desviouDe.mais) + ')' : ''), rn.length && 'Passa por ' + (rImp || rn[0]).nome + ', ' + ruaFrase(rImp || rn[0]).toLowerCase()].filter(Boolean).join('. ');
     if (r.ciclovia >= 30) a.push({ c: 'mov', t: 'Usa ' + N.km(r.ciclovia) + ' de ciclovia, na mão dos carros, porque sem ela a volta é grande. É estreita: vá devagar.' });    
     if (r.passaAlag && r.alagamentos && r.alagamentos.length) a.unshift({ c: 'alag', t: 'Passa por ponto de alagamento: ' + r.alagamentos.join('; ') + '. O desvio ficaria longo demais; a opção “Desvia da água” foge dele.' });
     else if (r.alagamentos && r.alagamentos.length && (molhado() || r.rotulo === 'Sem desvio')) a.unshift({ c: 'alag', t: (E.chuva ? 'Chovendo: passa' : 'Passa') + ' perto de ponto de alagamento: ' + r.alagamentos.join('; ') + (E.alag ? '' : '. Dá pra desviar: menu > Desviar de alagamentos.') });
@@ -3368,7 +3437,7 @@ body.buscando #simBarra{display:none}
    
   var nomeOp = null;
   var nomeVis = '';
-  function pintarVis() { var cx = $('nomeVis'); if (!cx) return; cx.hidden = !(nomeOp && nomeOp.vis); cx.querySelectorAll('[data-v]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === nomeVis)); }); $('nomeSalvar').disabled = !cx.hidden && !nomeVis; }
+  function pintarVis() { var cx = $('nomeVis'); if (!cx) return; cx.hidden = !(nomeOp && nomeOp.vis); cx.querySelectorAll('[data-v]').forEach(function (b) { b.setAttribute('aria-checked', String(b.getAttribute('data-v') === nomeVis)); }); $('nomeSalvar').style.opacity = !cx.hidden && !nomeVis ? '.55' : ''; }
   function pedirNome(op) {
     nomeOp = op; nomeVis = ''; pintarVis();                        
     $('nomeTit').textContent = op.titulo;
@@ -3500,7 +3569,9 @@ body.buscando #simBarra{display:none}
       clearTimeout(cliqueT); cliqueT = 0;
       if (duplo) return;
       if (!E.pegando && document.body.classList.contains('buscando')) { fecharBusca(); return; }
+      if (!E.pegando && ruasToque(ev.point, 9)) return;           
       if (comToque(ev.point)) return;                             
+      if (!E.pegando && ruasToque(ev.point, 16)) return;          
       var lo = ev.lngLat.lng, la = ev.lngLat.lat;
       cliqueT = setTimeout(function () {
         cliqueT = 0;
@@ -3569,7 +3640,10 @@ body.buscando #simBarra{display:none}
    
   var VEL_LIMS = [25, 32, 40, 50, 0];
   function velLimite() { var v = guarda('pub-vel-limite'); if (v === null) return 32; v = +v; return VEL_LIMS.indexOf(v) >= 0 ? v : 32; }
+  var velEm = 0, ruasViu = {}, navDesde = 0;
+  setInterval(function () { if ((nav && !nav.previa && !nav.sim || livre && !livre.sim) && velEm && Date.now() - velEm > 8000) pintarVel(null); }, 2000);
   function pintarVel(v) {
+    velEm = v != null ? Date.now() : 0;
     var tem = v != null && v >= 2, n = tem ? Math.round(v) : null, lim = velLimite(), acima = tem && lim > 0 && n > lim;
     var t = (tem ? n : '–') + '|' + acima;
     if (U.vel === t) return;
@@ -3734,7 +3808,7 @@ body.buscando #simBarra{display:none}
     if (!ORIGEM) paradaTirar();                                
     cancelarCalc(); alvo = opAtual(); pintarModo();
     if (vozSalva === null) { vozSalva = '1'; E.som = true; grava('pub-voz', '1'); renderSom(); }    
-    travarTela();
+    travarTela(); ruasViu = {}; navDesde = Date.now();    
     semDesfazer();
     var previa = !!ORIGEM, real = !previa && !simulando();        
     pararPegar();
@@ -4017,9 +4091,10 @@ body.buscando #simBarra{display:none}
     if (txt.length > GRAV_MAX) { grav.cheio = true; while (txt.length > GRAV_MAX && grav.fix.length > 10) { grav.fix.splice(-Math.ceil(grav.fix.length / 20)); txt = JSON.stringify(grav); } }
     try { localStorage.setItem(GRAV_CH, txt); } catch (err) { grav.cheio = true; }
   }
+  var fimReal = 0;
   function gravFechar(chegou) {
     if (!grav) return false;
-    grav.fim = new Date().toISOString(); grav.chegou = !!chegou;
+    grav.fim = new Date(fimReal || Date.now()).toISOString(); grav.chegou = !!chegou;
     var feito = grav;
     gravSalvar(); grav = null;
     if (TEM_BANCO) { try { gravEnviar(feito); } catch (err) {} }
@@ -4162,7 +4237,9 @@ body.buscando #simBarra{display:none}
     return fecharPendente(j);
   }
   var retomaPasso = '';                                                       
+  var retomaEm = 0;
   function pintarPasso(passo, tit, tx, fim, ir) {
+    retomaEm = Date.now();    
     retomaPasso = passo; $('retomaTit').textContent = tit; if (tx != null) $('retomaTx').textContent = tx;
     $('retomaFim').textContent = fim; $('retomaIr').textContent = ir || ''; $('retomaIr').hidden = !ir; $('retomaBat').hidden = passo !== 'bat';
   }
@@ -4222,10 +4299,12 @@ body.buscando #simBarra{display:none}
     })();
   }
   $('retomaIr').addEventListener('click', function () {
+    if (Date.now() - retomaEm < 600) return;
     if (retomaPasso === 'bat') { if (retomaPct == null) { toast('Marque quanto tem de bateria', 'aviso'); return; } anotarRetoma(retomaPct); return; }
     if (retomaPasso === 'chegou') { var k = corridaAberta() || cortadaAntiga(); if (k) chegouFim(k); else abrirModal('retomaCx', false); return; }
     abrirModal('retomaCx', false); if (retomaVivo) return; var j = corridaAberta(); if (j) retomar(j); });
   $('retomaFim').addEventListener('click', function () {
+    if (Date.now() - retomaEm < 600) return;
     abrirModal('retomaCx', false);
     if (retomaPasso === 'bat') return;
     var j = null;
@@ -4332,6 +4411,7 @@ body.buscando #simBarra{display:none}
       narr.iniciar(E.destino.nome);
       pintarComeco(r);
       ligarGuia(r);
+      if (r.desviouDe) toast('Desviei de ' + r.desviouDe.nome.replace(/, quadra.*/, ''));    
     });
   }
 
@@ -4375,6 +4455,7 @@ body.buscando #simBarra{display:none}
     var gravou = livre ? false : gravFechar(false);                
     if (gravou && era && !TEM_BANCO) setTimeout(function () { toast('Teste gravado. Envie pelo menu: Enviar teste'); }, 600);
     escondePerigo(); escondePergunta(); $('btnVersao').hidden = true;
+    if (window.VoltApp && VoltApp.fecharPopup) VoltApp.fecharPopup(); self.VOLT_FOGE = {};    
     cancelAnimationFrame(raf); raf = 0;
     nav = null;
     miniNav(false);
@@ -4656,13 +4737,16 @@ body.buscando #simBarra{display:none}
   function pintarEst(m) { $('chegouEst').hidden = !(m >= 300); $('chegouEst').textContent = m >= 300 ? N.km(m) + ' foram estimados pelas ruas, porque a tela ficou bloqueada. Da próxima, use a Tela preta.' : ''; }
   function chegar(encerrou) {
     if (!nav) return;
-    var r = nav.rota, seg = Math.round((Date.now() - nav.ini) / 1000), previa = !!nav.previa;
+    if (retomaVivo) { retomaVivo = false; abrirModal('retomaCx', false); }    
+    var sobra = 0; try { sobra = nav.real && nav.viagem ? nav.viagem.sobra() : 0; } catch (err) {} fimReal = sobra ? Date.now() - sobra : 0;
+    var r = nav.rota, seg = Math.max(1, Math.round((Date.now() - nav.ini - sobra) / 1000)), previa = !!nav.previa;
     var aqui = nav.pos || (temPartida ? PARTIDA.p : null);
     var kmAteAqui = kmFeito();
     var reg = fecharViagem(!encerrou), kmT = reg ? nav.kmAnt : (encerrou ? kmAteAqui : r.m / 1000);
      
     if (!previa) { try { paradaSalvar((nav.real && PARTIDA && PARTIDA.p) || aqui); } catch (err) {} }
-    var gravou = gravFechar(true);
+    var gravou = gravFechar(true); fimReal = 0;
+    if (!previa && nav.real && N.historico.semEspaco()) setTimeout(function () { toast('Celular sem espaço: a corrida não foi salva', 'aviso'); }, 900);
     pintarEst(nav.real ? nav.estM || 0 : 0);
     var bt = nav.bat, real = !!nav.real, vMax = !previa ? (nav.vMax || 0) : 0;
     if (real && vMax) { try { var rec = JSON.parse(guarda('pub-vel-max') || 'null'); if (!rec || vMax > rec.kmh) grava('pub-vel-max', JSON.stringify({ kmh: Math.round(vMax), quando: new Date().toISOString() })); } catch (err) {} }
@@ -4851,7 +4935,7 @@ body.buscando #simBarra{display:none}
       var quando = ok ? DIAS[d.getDay()] + ', ' + d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
       return '<li><div class="topo"><b>' + esc(x.destino || 'Destino sem nome') + '</b><small>' + esc(quando) + '</small></div>' +
         '<div class="nums num"><span>' + esc(N.km((+x.kmAndado || 0) * 1000)) + '</span><span>' + esc(tempoTxt(x.segundos)) + '</span>' +
-        (x.kmh != null ? '<span>média ' + Math.round(+x.kmh || 0) + ' km/h</span>' : '') + (x.chegou ? '' : '<em>não concluída</em>') + '</div></li>';
+        (x.kmh != null ? '<span>média ' + Math.round(+x.kmh || 0) + ' km/h</span>' : '') + (x.chegou || x.destino === 'Corrida livre' ? '' : '<em>não concluída</em>') + '</div></li>';
     }).join('');
   }
   var apagarT = 0;
@@ -4873,7 +4957,7 @@ body.buscando #simBarra{display:none}
   $('viagens').addEventListener('click', function (ev) { if (ev.target === $('viagens')) abrirViagens(false); });
 
    
-  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome', 'perfil', 'priv', 'carga', 'autonomia', 'livreCx', 'retomaCx'];
+  var MODAIS = ['menu', 'salvos', 'sobre', 'escolha', 'relatos', 'nome', 'perfil', 'priv', 'carga', 'autonomia', 'livreCx', 'retomaCx', 'ruasCx'];
   var jns = {}, jnToque = [0, 0, -1e9];
   document.addEventListener('pointerdown', function (ev) { jnToque = [ev.clientX, ev.clientY, performance.now()]; }, true);
   function jnPega(id) {
@@ -5643,6 +5727,7 @@ body.buscando #simBarra{display:none}
   function vaoBotoes() {
     var c = $('comBar'), r = c && c.getBoundingClientRect(), topo = $('painelInicio').getBoundingClientRect().top, cobre = !!(r && r.height && innerWidth < 760 && topo < r.bottom - 6);
     document.body.classList.toggle('cobreCom', cobre);    
+    document.body.classList.toggle('sobBusca', topo - 61 < $('buscaBox').getBoundingClientRect().bottom);
     document.body.classList.toggle('semVao', topo - 66 < (r && r.height && !cobre ? r.bottom : $('buscaBox').getBoundingClientRect().bottom));
   }
   if (window.ResizeObserver) new ResizeObserver(vaoBotoes).observe($('painelInicio'));
@@ -5757,6 +5842,7 @@ body.buscando #simBarra{display:none}
    
    
   var B = N.bateria;
+  try { renderAutonomia(); } catch (err) {}    
   var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   function mesAno(d) { var t = new Date(d); return isNaN(t.getTime()) ? '' : MESES[t.getMonth()] + '/' + String(t.getFullYear()).slice(2); }
   var r5 = function (x) { return Math.max(0, Math.min(100, Math.round(x / 5) * 5)); };
@@ -5808,7 +5894,7 @@ body.buscando #simBarra{display:none}
     if (l) {
       var rs = livre ? B.restam(new Date(livre.ini).toISOString(), [{ quando: new Date(livre.ini).toISOString(), segundos: (Date.now() - livre.ini) / 1000, garupa: !!livre.garupa, kmAndado: (livre.base || 0) / 1000 + (livre.viagem && livre.viagem.metrosGps() || 0) / 1000 }]) : B.restam(), pv = B.previsao(r, rs.pct, ctxBat()), c = contaBat(rs, pv);
       st = pv.naoVai || c.F < 1 ? 'vermelho' : pv.status;
-      if (pv.naoVai || c.FI < 1) tx = c.FI < 0 ? 'Não dá pra ir. Sobram ' + c.S + ' km e a ida gasta ' + c.I + '. Carregue antes.' : c.FI < 1 ? 'Não dá pra ir: chegaria sem bateria. Carregue antes.' : 'Muito justo até pra ir: chegaria com uns ' + c.FI + ' km. Carregue antes.';
+      if (pv.naoVai || c.FI < 1) tx = c.FI < 0 ? 'Não dá pra ir. Sobram ' + c.S + ' km e a ida gasta ' + c.I + '. Carregue antes.' : c.FI < 1 ? 'Não dá pra ir: chegaria sem bateria. Carregue antes.' : 'Muito justo até pra ir: chegaria com cerca de ' + c.FI + ' km. Carregue antes.';
       else if (st === 'vermelho') tx = c.F < 1 ? 'Dá pra ir, mas não pra voltar. Carregue antes.' : 'Dá pra ir, mas a volta é arriscada: ficaria com uns ' + c.F + ' km. Carregue antes.';
       else if (st === 'amarelo') tx = 'Dá ida e volta, mas fica com pouco: uns ' + c.F + ' km. Leve o carregador.';
       else tx = 'Dá ida e volta e ainda sobram uns ' + c.F + ' km.';
@@ -5908,7 +5994,7 @@ body.buscando #simBarra{display:none}
   $('alertaNao').addEventListener('click', function () { responderAlerta(false); });
   function conferirAlertas() {
     try {
-      var o = nav || livre; if (!o || !o.pos || E.tela !== 'nav') return;
+      var o = nav || livre; if (!o || !o.pos || E.tela !== 'nav' || (window.VoltApp && VoltApp.popupAberto && VoltApp.popupAberto())) return;    
       var pos = o.pos, rumo = o.rumo || 0, ag = Date.now();
       (N.relatos.listar() || []).forEach(function (r) {
         if (!r || !r.p || r.resolvido || ['contramao', 'buraco', 'transito', 'interditado'].indexOf(r.tipo) < 0) return;
@@ -5961,6 +6047,109 @@ body.buscando #simBarra{display:none}
     } catch (err) {}
   }
   setInterval(conferirFechadas, 1500);
+
+   
+  var RUAS_URL = 'https://volt-ruas.balestracorporation.workers.dev', ruasT = 0, ruasLidas = [], ruasAchadas = [], ruasFez = {}, ruasAbriu = 0;
+  try { ruasFez = JSON.parse(localStorage.getItem('pub-ruas-fez')) || {}; } catch (err) {}
+  function ruaFrase(x) { return (x.certo ? '' : 'Possivelmente ') + (x.tipo === 'impedida' ? (x.certo ? 'Impedida' : 'impedida') : (x.certo ? 'Obstruída' : 'obstruída')); }
+  function ruasRecebe(L) {
+    var ag = Date.now(); ruasLidas = (Array.isArray(L) ? L : []).filter(function (x) { return x && typeof x.id === 'string' && typeof x.rua === 'string' && (x.tipo === 'impedida' || x.tipo === 'obstruida') && Date.parse(x.ate) > ag; }).slice(0, 40);
+    ruasAchadas = ruasLidas.map(function (x) {
+      var o = null; try { o = N.ondeRua({ rua: x.rua, quadras: Array.isArray(x.quadras) ? x.quadras : [], entre: Array.isArray(x.entre) ? x.entre : [] }); } catch (err) {}
+      if (!o || !o.p) return null; var q = (Array.isArray(x.quadras) ? x.quadras : []).filter(    
+        function (n) { return typeof n === 'number'; });
+      return { id: x.id, tipo: x.tipo, certo: !!x.certo, motivo: (typeof x.motivo === 'string' && x.motivo || 'aviso').slice(0, 40), fonte: (typeof x.fonte === 'string' && x.fonte || 'Notícia').slice(0, 30), url: /^https:\/\//.test(x.url) ? x.url : '', quando: x.quando, nome: o.rua + (q.length ? ', quadra' + (q.length > 1 ? 's ' : ' ') + q.join(', ').replace(/, (\d+)$/, ' e $1') : ''), p: o.p, pts: o.pts, linhas: o.linhas, ti: o.ti };
+    }).filter(Boolean);
+    ruasVale();
+  }
+  function ruasDisse(x) { var f = ruasFez[x.id]; return f && f.quando === x.quando ? f : null; }
+  function ruasVale() { self.VOLT_RUAS = ruasAchadas.filter(function (x) { var f = ruasDisse(x); return !(f && f.nao); }); ruasPintar(); }
+  function ruasGuarda() { for (var k in ruasFez) if (Date.now() - ruasFez[k].em > 40 * 864e5) delete ruasFez[k]; try { localStorage.setItem('pub-ruas-fez', JSON.stringify(ruasFez)); } catch (err) {} }
+  function ruasPintar() {
+    var L = self.VOLT_RUAS || [], b = $('ruasBt'); b.hidden = !L.length;
+    b.querySelector('span').textContent = L.length === 1 ? L[0].nome.replace(/, quadra.*/, '') + ' pode estar ' + (L[0].tipo === 'impedida' ? 'impedida' : 'obstruída') : L.length + ' ruas com possível problema';
+    if (pronto) fonte('ruas95', { type: 'FeatureCollection', features: L.filter(function (x) { return x.linhas; }).flatMap(function (x) { var pr = { t: x.tipo, i: x.id }; return x.linhas.map(function (l) { return { type: 'Feature', properties: pr, geometry: { type: 'LineString', coordinates: l.map(ll) } }; }).concat({ type: 'Feature', properties: pr, geometry: { type: 'Point', coordinates: ll(x.p) } }); }) });
+    if ($('ruasCx').classList.contains('on')) ruasListar();
+  }
+  function ruasListar() {
+     
+    var L = ruasAchadas.filter(function (x) { var f = ruasDisse(x); return !(f && f.nao) || f.em >= ruasAbriu; }).sort(function (a, b) { return (b.id === ruasTopo) - (a.id === ruasTopo) || (b.tipo === 'impedida') - (a.tipo === 'impedida') || Date.parse(b.quando) - Date.parse(a.quando); });
+    $('ruasLista').innerHTML = L.map(function (x) {
+      var d = new Date(x.quando), dt = ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2), f = ruasDisse(x), li = esc(x.fonte) + (isFinite(d) ? ', ' + dt : '');
+      return '<li data-t="' + x.tipo + '" data-id="' + esc(x.id) + '"><span class="tp">' + (x.tipo === 'impedida' ? IC.bloqueio : IC.alerta) + ruaFrase(x) + '</span><b class="nm">' + esc(x.nome) + '</b><small>' + esc(x.motivo.charAt(0).toUpperCase() + x.motivo.slice(1)) + '</small><small>' + (x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + li + '</a>' : li) + '</small>' +
+        (f ? '<div class="fez"><span>' + (f.nao ? 'Tirei do seu mapa. Valeu!' : 'Você confirmou. Valeu!') + '</span>' + (f.pend && !ruasIndo[x.id] ? '<button type="button" class="toque" data-r="d">Desfazer</button>' : '') + '</div>' : '<div class="bts"><button type="button" class="toque" data-r="1">Continua assim</button><button type="button" class="toque" data-r="0">Já liberou</button></div>') + '</li>';
+    }).join('');
+    if (!L.length) abrirModal('ruasCx', false);
+  }
+   
+  function ruasResponde(id, ainda) {
+    var x = ruasAchadas.find(function (r) { return r.id === id; }); if (!x) return;
+    ruasFez[id] = { nao: !ainda, quando: x.quando, em: Date.now(), pend: 1 }; ruasGuarda(); ruasVale(); setTimeout(ruasEnviar, 6000);
+    if (!$('ruasCx').classList.contains('on')) toast(ainda ? 'Valeu! O aviso continua' : 'Valeu! Tirei do seu mapa');
+  }
+  function ruasDesfaz(id) { if (!ruasFez[id] || !ruasFez[id].pend || ruasIndo[id]) return; delete ruasFez[id]; ruasGuarda(); ruasVale(); }
+  var ruasIndo = {}, ruasTopo = null;
+  function ruasEnviar() {
+    if (navigator.onLine === false) return;
+    Object.keys(ruasFez).forEach(function (id) {
+      var f = ruasFez[id]; if (!f.pend || ruasIndo[id] || Date.now() - f.em < 5500) return; ruasIndo[id] = 1;
+      fetch(RUAS_URL + '/resposta', { method: 'POST', body: JSON.stringify({ id: id, ainda: !f.nao }), signal: self.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(function (r) { if (r.ok || r.status === 404 || r.status === 400) { delete f.pend; ruasGuarda(); } }).catch(function () {}).then(function () { delete ruasIndo[id]; ruasRedes(); });
+    });
+    ruasRedes();    
+  }
+  function ruasRedes() { if ($('ruasCx').classList.contains('on')) ruasListar(); }
+  function ruasAbrir(id) { ruasTopo = id || null; if (!$('ruasCx').classList.contains('on')) ruasAbriu = Date.now(); ruasListar(); abrirModal('ruasCx', true); }
+  function ruasBusca() {
+    if (navigator.onLine === false || document.hidden) return; ruasT = Date.now(); ruasEnviar();
+    fetch(RUAS_URL + '/ruas', { signal: self.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(9000) : undefined }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { if (!j || !Array.isArray(j.ruas)) return; try { localStorage.setItem('pub-ruas', JSON.stringify(j.ruas)); } catch (err) {} ruasRecebe(j.ruas); }).catch(function () {});
+  }
+   
+  function ruasVelhas() { var ag = Date.now(); if (ruasLidas.some(function (x) { return !(Date.parse(x.ate) > ag); })) ruasRecebe(ruasLidas); }
+  function ruasToque(pt, R) {
+    var f = []; try { f = map.queryRenderedFeatures([[pt.x - R, pt.y - R], [pt.x + R, pt.y + R]], { layers: ['ruas95-pt'] }); } catch (err) {}
+    if (!f.length) return false; ruasAbrir(f[0].properties.i); return true;
+  }
+  function ruasNaRota(r) {
+    if (!r || !r.partes) return [];
+    return (self.VOLT_RUAS || []).filter(function (x) { return N.passaEm(r, x); });
+  }
+  $('ruasBt').addEventListener('click', function () { ruasAbrir(); });
+  $('ruasLista').addEventListener('click', function (ev) { var b = ev.target.closest('[data-r]'); if (!b) return; var id = b.closest('li').getAttribute('data-id'), q = b.getAttribute('data-r'); if (q === 'd') ruasDesfaz(id); else ruasResponde(id, q === '1'); });
+  function ruasDesviar(x) {
+    if (!nav || nav.fim || !nav.pos) return; var o = nav, n = 0;
+    var falta = o.rota && o.rota.acum ? o.rota.acum[o.rota.acum.length - 1] - (o.s || 0) : 0;
+    (self.VOLT_FOGE = self.VOLT_FOGE || {})[x.id] = 1; nav.recalcAte = 0; recalcular([nav.pos[0], nav.pos[1]]);
+    var ve = setInterval(function () {    
+      if (nav !== o || nav.fim || ++n > 40) { clearInterval(ve); return; } if (nav.recalculando) return; clearInterval(ve);
+      if (ruasNaRota(nav.rota).some(function (y) { return y.id === x.id; })) { toast('Não achei outro caminho. Vá com atenção.', 'aviso'); if (E.som) try { N.falar('Não achei outro caminho.', true); } catch (err) {} return; }
+      var mais = nav.rota.m - falta; toast(mais >= 100 ? 'Desviando: +' + N.km(mais) : 'Desviando');
+    }, 250);
+  }
+  function ruasConferir() {
+    try {
+      if (!nav || nav.previa || nav.fim || !nav.pos || E.tela !== 'nav' || !window.VoltApp || !VoltApp.popup || VoltApp.popupAberto() || !$('alertaCentro').hidden || Date.now() - navDesde < 6000) return;
+      (self.VOLT_RUAS || []).some(function (x) {
+        if (!x.pts) return false;
+        if (!N.passaEm(nav.rota, x)) return false; var s = null, m = null; x.pts.forEach(function (p) { var v = sNaRota(p, 14); if (v != null && v > nav.s - 15 && (s == null || v < s)) { s = v; m = p; } });
+        if (s == null) return false; var d = Math.max(0, s - nav.s), v = ruasViu[x.id] || (ruasViu[x.id] = {}), nm = x.tipo === 'impedida' ? 'impedida' : 'obstruída';
+        if (d <= 450 && d > 60 && !v.longe) {
+          v.longe = 1; if (E.som) try { N.falar('Atenção: rua ' + (x.certo ? '' : 'possivelmente ') + nm + ' à frente.', true); } catch (err) {}
+          VoltApp.popup('Rua ' + (x.certo ? '' : 'possivelmente ') + nm, x.nome.replace(/, quadra.*/, '').replace(/^Avenida /, 'Av. ') + ', a ' + Math.round(d / 10) * 10 + ' m', ['Desviar', function () { ruasDesviar(x); }], ['Seguir', function () { toast('Seguindo pela mesma rota'); }], null, x.tipo === 'obstruida' && 'ambar');
+          return true;
+        }
+        if (d <= 60 && !v.perto && !ruasDisse(x)) {
+          v.perto = 1; VoltApp.popup('A rua continua ' + nm + '?', x.nome.replace(/, quadra.*/, '').replace(/^Avenida /, 'Av. '), ['Continua assim', function () { ruasResponde(x.id, true); }], ['Já liberou', function () { ruasResponde(x.id, false); }], null, x.tipo === 'obstruida' && 'ambar');
+          return true;
+        }
+        return false;
+      });
+    } catch (err) {}
+  }
+  setInterval(ruasConferir, 1500);
+  setTimeout(function () { try { ruasRecebe(JSON.parse(localStorage.getItem('pub-ruas'))); } catch (err) {} ruasBusca(); }, 2500);    
+  setInterval(function () { ruasVelhas(); ruasEnviar(); if (Date.now() - ruasT > 10 * 6e4) ruasBusca(); }, 6e4);
+  document.addEventListener('visibilitychange', function () { if (document.hidden) return; ruasVelhas(); if (Date.now() - ruasT > 10 * 6e4) ruasBusca(); });
+  addEventListener('online', function () { ruasEnviar(); });
 
    
    
@@ -6018,12 +6207,12 @@ body.buscando #simBarra{display:none}
   function painelHtml(v) { var pn = B.painel(); return pn.usaPct ? htmlPct(v == null ? 50 : r5(v), v == null) : htmlBarras(pn.n, v == null ? 0 : B.barrasDePct(v, pn.n)); }
    
    
-  var cargaPerg = null, cargaOdoOk = false, cargaConf = null;    
+  var cargaPergEm = 0, cargaPerg = null, cargaOdoOk = false, cargaConf = null;    
   function perguntaCarga(q, txt) {
     cargaPerg = q; var e = $('cargaErro'); e.classList.toggle('perg', !!q); e.textContent = txt || ''; e.hidden = !q;
     $('cargaPular').textContent = q === 'carga' ? 'Não carreguei' : q ? 'Corrigir' : 'Voltar';
     $('cargaSalvar').textContent = q === 'carga' ? 'Carreguei' : q ? 'Está certo' : 'Salvar';
-    if (q) { try { $('cargaOdo').blur(); e.scrollIntoView({ block: 'nearest' }); } catch (err) {} }
+    if (q) { cargaPergEm = Date.now(); try { $('cargaOdo').blur(); e.scrollIntoView({ block: 'nearest' }); } catch (err) {} }
   }
    
   function odoPronto() {
@@ -6075,7 +6264,7 @@ body.buscando #simBarra{display:none}
     $('cargaOkTit').textContent = (r.carregou === 'cheia' ? 'Anotado: bateria cheia' : 'Anotado: ' + nivelTx(r.pct));
     $('cargaOkTx').textContent = (r.carregou !== 'nao' ? 'Contei como carga. Uma carga nova começa agora.' :
       cargaModo === 'vou' ? 'Contei como gasto: ela foi pra tomada assim. Quando tirar, toque em Tirei da tomada.' :
-      'Contei como gasto, não como carga.' + (ini ? ' Você ainda está na carga de ' + dataCurta(ini.quando) + '.' : '')) + ' Autonomia com a bateria cheia: ' + pg.solo.autonomia + ' km sozinho, ' + pg.garupa.autonomia + ' km com garupa.';
+      (ini ? 'Contei como gasto, não como carga.' : 'Anotei quanto tem de bateria.') + (ini ? ' Você ainda está na carga de ' + dataCurta(ini.quando) + '.' : '')) + ' Autonomia com a bateria cheia: ' + pg.solo.autonomia + ' km sozinho, ' + pg.garupa.autonomia + ' km com garupa.';
     $('cargaOkKm').hidden = r.odo != null;
     cargaPasso(3, 'Tudo certo', ''); anPula(document.querySelector('#cargaP3 .okPop'));
   }
@@ -6115,7 +6304,8 @@ body.buscando #simBarra{display:none}
     B.desfazer(cargaFeito.quando, cargaFeito.leitura); batTroca(cargaFeito.quando); cargaFeito = null; setTimeout(batEnviar, 1500);
     renderBat(); try { renderAutonomia(); } catch (err) {} abrirCarga(); toast('Desfeito');
   });
-  $('cargaSalvar').addEventListener('click', function () { if (cargaPerg === 'odo') cargaOdoOk = true; else if (cargaPerg === 'carga') cargaConf = 'sim'; salvarCarga(); });
+  $('cargaSalvar').addEventListener('click', function () { if (cargaPerg && Date.now() - cargaPergEm < 700) return;    
+    if (cargaPerg === 'odo') cargaOdoOk = true; else if (cargaPerg === 'carga') cargaConf = 'sim'; salvarCarga(); });
   $('cargaPular').addEventListener('click', function () {
     if (cargaPerg === 'carga') { cargaConf = 'nao'; salvarCarga(); }
     else if (cargaPerg === 'odo') { perguntaCarga(null); try { $('cargaOdo').focus(); $('cargaOdo').select(); } catch (err) {} }
@@ -6420,7 +6610,7 @@ body.buscando #simBarra{display:none}
   });
 
    
-  var VERSAO_APP = 'novo-v83';                                   
+  var VERSAO_APP = 'novo-v95';                                   
   var versaoNova = '', versaoT = 0;
   function conferirVersao() {
     if (VERSAO_APP === '__' + 'VERSAO__') return;                  
@@ -6484,7 +6674,7 @@ body.buscando #simBarra{display:none}
   pintarTema();
 })();
 </script>
-<script src="conta.js?v=83"></script>
+<script src="conta.js?v=95"></script>
 <script>
 
 
@@ -6715,7 +6905,7 @@ body.buscando #simBarra{display:none}
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 })();
 </script>
-<link rel="stylesheet" href="neon.css?v=83">
-<script src="neon.js?v=83"></script>   
+<link rel="stylesheet" href="neon.css?v=95">
+<script src="neon.js?v=95"></script>   
 </body>
 </html>

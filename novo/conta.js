@@ -24,7 +24,8 @@
     '#int8[hidden]{display:none}#int8 b{display:block;font-size:23px;font-weight:900}#int8 p{margin:4px 0 14px;font-size:16px;color:#D7DEEA}',
     '#int8 .bts{display:flex;gap:10px}#int8 button{flex:1;min-height:64px;border-radius:18px;border:0;font-family:inherit;font-size:18px;font-weight:800;background:#C6FF3A;color:#0C1400}',
     '#int8 button+button{background:#2A3142;color:#fff}#int8 .tempo{height:6px;border-radius:3px;background:#2A3142;margin:14px 0 0;overflow:hidden}',
-    '#int8 .tempo i{display:block;height:100%;background:#FF4D5E;transform-origin:left;animation:t8 8s linear forwards}@keyframes t8{to{transform:scaleX(0)}}'
+    '#int8 .tempo i{display:block;height:100%;background:#FF4D5E;transform-origin:left;animation:t8 8s linear forwards}@keyframes t8{to{transform:scaleX(0)}}',
+    '#int8.nav{bottom:auto;right:auto;margin:0;padding:12px 14px;border-radius:24px}#int8.nav b{font-size:18px;line-height:1.2}#int8.nav p{margin:2px 0 10px;font-size:14.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#int8.nav.baixo{padding:7px 12px 9px;border-radius:20px;overflow:hidden}#int8.nav.baixo b{font-size:16px}#int8.nav.baixo p{margin:0 0 5px;font-size:14px;line-height:1.2}#int8.nav.baixo button{min-height:44px;font-size:16px;border-radius:14px}#int8.nav.baixo .tempo{position:absolute;left:0;right:0;bottom:0;margin:0;height:4px}#int8.nav button{min-height:52px;font-size:17px}#int8.nav .tempo{margin-top:10px;height:4px}#int8.ambar{border-color:#FFB020}#int8.ambar .tempo i{background:#FFB020}'
   ].join('\n'); document.head.appendChild(css);
 
    
@@ -55,9 +56,11 @@
 
    
   var it = document.createElement('div'); it.id = 'int8'; it.hidden = true; it.setAttribute('role', 'alert'); document.body.appendChild(it); var tm = 0;
-  A.popup = function (tit, sub, a, b, fim) {                               
+  A.popup = function (tit, sub, a, b, fim, cor) {                               
     clearTimeout(tm); it.innerHTML = '<b></b><p></p><div class="bts"><button type="button"></button><button type="button"></button></div><div class="tempo"><i></i></div>';
-    it.querySelector('b').textContent = tit; it.querySelector('p').textContent = sub; it.hidden = false;
+    it.querySelector('b').textContent = tit; it.querySelector('p').textContent = sub;
+    var fx = $('faixa'), rf = fx && document.body.dataset.tela === 'nav' ? fx.getBoundingClientRect() : null, nv = !!(rf && rf.height); it.className = (nv ? 'nav' : '') + (innerHeight > 740 ? '' : ' baixo') + (cor === 'ambar' ? ' ambar' : '');
+    it.style.top = nv ? Math.round(rf.bottom + (innerHeight > 740 ? 62 : 49)) + 'px' : ''; it.style.left = nv ? Math.round(rf.left) + 'px' : ''; it.style.width = nv ? Math.round(rf.width) + 'px' : ''; it.hidden = false;
     var bs = it.querySelectorAll('button'), some = function (f) { clearTimeout(tm); it.hidden = true; if (f) f(); };
     [a, b].forEach(function (x, i) { bs[i].textContent = x[0]; bs[i].onclick = function () { some(x[1]); }; });
     tm = setTimeout(function () { some(fim); }, 8000);
